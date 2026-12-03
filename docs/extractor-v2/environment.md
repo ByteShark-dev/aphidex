@@ -1,0 +1,42 @@
+# Entorno y artefactos locales
+
+## Estación y proyecto
+
+- Host Linux x86_64 CachyOS; shell configurada `/bin/fish`. La Toshiba está montada como NTFS (`ntfs3`); su UUID y todas las rutas concretas están solo en `device.local.json`.
+- Repo canónico: `ByteShark-dev/aphidex`, rama `main`, HEAD `b93fc88dc9e4c5a9ec6349df91f3004dc38d48be`, limpio y alineado con `origin/main` al iniciar la fase. Había tres stashes preexistentes; se preservaron.
+- La carpeta de sesión no era el repo. La copia canónica de Aphidex está bajo la raíz Toshiba configurada localmente; no se creó una copia nueva.
+- Política DevKit declarada: v0.5.1. El `devkit.py` local no publica una versión de paquete verificable. El preflight Linux reconoció el perfil y Toshiba sin bloqueo. Avisó diferencias de Flutter/PATH, variables Android SDK no configuradas y JDK bajo Temp; no se alteraron.
+
+## Herramientas detectadas
+
+| Herramienta | Estado observado |
+|---|---|
+| Python | Python 3.14.10 disponible |
+| Flutter | 3.47.7 stable, build del 2026-10-08 |
+| Dart | 3.13.5 incluido en Flutter; el shim `/usr/bin/dart` falla con `unionfs failed`, pero el Dart empaquetado por Flutter funciona |
+| .NET SDK/runtime | `dotnet` no está disponible en PATH |
+| PowerShell, Windows y WSL | `pwsh`, `powershell.exe`, `wsl.exe` y `wslpath.exe` no encontrados |
+| Wine | 11.22 disponible; no se usó para lanzar FModel ni UE4SS |
+| Android | SDK Linux registrado en DevKit y SDK Windows en Toshiba; no relevantes para leer paquetes UE |
+
+La estación activa no es Windows ni WSL. Los árboles NTFS comparten artefactos con formato Windows; los scripts shell/Python del extractor v1 consumen exports sobre el montaje Linux. Esto hace probable el flujo histórico Windows/FModel → NTFS → Linux/Python, pero no prueba qué host hizo cada export ni la configuración de la sesión FModel.
+
+## Instalaciones y exportaciones
+
+Las raíces concretas de Grounded, Grounded 2, FModel, UE4SS, extractor v1, dumper y exports se guardan en `device.local.json`.
+
+| Recurso | Evidencia y tamaño observado |
+|---|---|
+| Grounded 1 | Instalación local presente con proyecto interno `Maine`, ejecutable WinGDK y paquetes `.pak`/`.ucas`/`.utoc`; el contenedor principal UCAS observado mide 10,574,850,896 bytes. |
+| Grounded 2 | Instalación local presente con proyecto interno `Augusta`, ejecutable WinGDK y paquetes `.pak`/`.ucas`/`.utoc`; el contenedor principal UCAS observado mide 37,998,286,192 bytes. |
+| FModel exports Maine | 51,976 JSON, 2,163,898,133 bytes (aprox. 2.02 GiB). No hay imágenes en ese árbol exportado. |
+| FModel exports Augusta | 81,534 archivos, 8,329,936,956 bytes (aprox. 7.76 GiB): 75,707 JSON, 5,812 PNG, 11 LOCRES, 1 LOCMETA y 3 ZIP. |
+| Extractor v1 | Raíz local de aprox. 4.4 GiB con múltiples outputs; un output principal inventariado contiene 108 archivos/588,219,230 bytes y QA `PASS_WITH_SOURCE_WARNINGS`. No se regeneró. |
+| UE4SS Localization Dumper | Mod `AphidexLocalizationDumper` presente en la instalación Augusta; `Output` contiene dumps TSV de 13 culturas con 433 filas por archivo. No se cambió ni ejecutó el juego. |
+| Espacio Toshiba | 824 GiB libres de 1.9 TiB observados en `df` durante la inspección. |
+
+Las cifras de export son inventarios actuales; no equivalen a tamaño de instalación total ni a número de paquetes únicos. El índice SQLite del v1 contiene 81,475 filas solo para Augusta (~8,324,033,372 bytes) y ninguna para Maine. Por tanto está desfasado respecto de los árboles actuales: faltan Maine y 59 archivos/~5.9 MB de Augusta. No usarlo como inventario actual ni refrescarlo durante Fase 0.
+
+## Configuración local y reservas
+
+`device.local.json` contiene solamente rutas de dispositivo y estados de localización de herramientas. No contiene AES keys, contenido de mappings ni valores privados de FModel. Los perfiles de FModel, el mapping activo, su procedencia y la configuración de exportación no se pudieron confirmar desde este Linux sin iniciar la aplicación Windows; se registran como desconocidos, no se infieren de nombres de carpetas. Los TSV de UE4SS no incluyen identificador de build/plataforma.
