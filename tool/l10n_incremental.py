@@ -8,6 +8,8 @@ from pathlib import Path
 import re
 import sys
 import unicodedata
+import plistlib
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = 1
@@ -25,6 +27,9 @@ COMMON = ("equipment", "defenses", "mixr")
 STRING = re.compile(r"'(?:\\.|[^'\\\n])*'")
 VAR = re.compile(r"\$\{([A-Za-z_]\w*(?:\.\w+)*)\}|\$([A-Za-z_]\w*)")
 ARG = re.compile(r"\s*([A-Za-z_]\w*)\s*(?:,\s*(plural|selectordinal|select)\s*,\s*)?")
+PRINTF = re.compile(r"%%|%((?:[1-9][0-9]*\$)?)([@diuoxXfeEgGcs])")
+MAP_COPY = re.compile(r"/\* l10n:map\.([A-Za-z0-9_]+) \*/\s*")
+ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 CASE = re.compile(r"\s*(=?[A-Za-z0-9_-]+)\s*\{")
 
 
@@ -76,7 +81,58 @@ def source_manifest(root=ROOT):
             if keys[-1:] == ("name",) and isinstance(node, dict) and "en" in node:
                 locator = "/".join(map(str, keys))
                 add(f"g2:{kind}/{locator}", node["en"], f"{kind} / {locator}", path)
+    dynamic_path = "tool/l10n/dynamic_en.json"
+    for key, text in read(root / dynamic_path).items():
+        add(f"dynamic:{key}", text, f"UI dynamic / {key}", dynamic_path)
+    map_path = "lib/screens/map_screen.dart"
+    map_source = (root / map_path).read_text(encoding="utf-8")
+    for marker in MAP_COPY.finditer(map_source):
+        literal = STRING.match(map_source, marker.end())
+        if not literal:
+            raise ValueError(f"Invalid map copy at {marker[1]}")
+        add(f"map:{marker[1]}", _decode_dart(literal[0][1:-1]), f"Map / {marker[1]}", map_path)
+    for key, text, path in _native_source(root):
+        add(f"native:{key}", text, f"Native / {key}", path)
     return {"schema": SCHEMA, "entries": entries}
+
+
+def _native_source(root):
+    apple = "ios/Runner/Info.plist"
+    ios = plistlib.loads((root / apple).read_bytes())
+    for key, text in sorted(ios.items()):
+        if key in {"CFBundleDisplayName", "CFBundleName"} or key.endswith("UsageDescription"):
+            if not isinstance(text, str):
+                raise ValueError(f"iOS string {key} must be text")
+            if not text.startswith("$("):
+                yield ("ios/" + key, text, apple)
+
+    manifest_path = "android/app/src/main/AndroidManifest.xml"
+    manifest = ElementTree.parse(root / manifest_path).getroot()
+    app = manifest.find("application")
+    if app is None:
+        raise ValueError("Android manifest has no application")
+    label = app.get(ANDROID_NS + "label", "")
+    if label and not label.startswith("@"):
+        yield ("android/appLabel", label, manifest_path)
+    rows = set()
+    default_values = root / "android/app/src/main/res/values"
+    for filename in sorted(default_values.glob("*.xml")):
+        resources = ElementTree.parse(filename).getroot()
+        path = filename.relative_to(root).as_posix()
+        for node in resources:
+            short = node.get("name")
+            if not short or node.get("translatable") == "false":
+                continue
+            if node.tag == "string":
+                rows.add(short)
+                yield ("android/string/" + short, "".join(node.itertext()), path)
+            elif node.tag in {"plurals", "string-array"}:
+                for index, item in enumerate(node.findall("item")):
+                    variant = item.attrib["quantity"] if node.tag == "plurals" else str(index)
+                    yield (f"android/{node.tag}/{short}/{variant}", "".join(item.itertext()), path)
+    if label.startswith("@string/") and label.split("/", 1)[1] not in rows:
+        raise ValueError("Android app label points at an uninventoried string")
+
 
 
 def _decode_dart(text):
@@ -139,6 +195,12 @@ def message_signature(text):
                 return i + 1
             if text[i] == "}":
                 raise ValueError("Unmatched closing brace")
+            native = PRINTF.match(text, i)
+            if native:
+                if native[0] != "%%":
+                    values[(*scope, "printf", native[1], native[2])] += 1
+                i = native.end()
+                continue
             variable = VAR.match(text, i)
             if variable:
                 values[(*scope, "var", variable[1] or variable[2])] += 1
@@ -266,8 +328,9 @@ def main():
             if args.mode == "coverage":
                 result = {"entries": len(manifest["entries"]),
                           "areas": dict(Counter(k.split(":")[0] for k in manifest["entries"])),
-                          "uncovered": ["dynamic Dart messages", "native strings", "map/recommendations",
-                                        "embedded variant names and specialized presentation overrides not in the allowlist"]}
+                          "uncovered": ["unregistered dynamic scenarios and other screens with inline copy",
+                                        "recommendation presentation overrides and embedded variant names",
+                                        "resource overlays for target languages not yet implemented"]}
             elif args.mode == "inventory":
                 result = manifest
             elif args.mode == "delta":

@@ -23,6 +23,34 @@ class IncrementalTests(unittest.TestCase):
         self.assertEqual(rows["creature:g2_centipede/name"]["source"], "Skritch Centipede")
         self.assertIn("ui:settingsTitle", rows)
 
+    def test_actual_dynamic_map_and_native_strings_are_inventoried(self):
+        rows = l10n.source_manifest()["entries"]
+        self.assertIn("{displayName}", rows["dynamic:playerProfileShareMessage/withName"]["source"])
+        self.assertIn("{dailyLimit}", rows["dynamic:scannerTokensRemaining"]["source"])
+        self.assertEqual(rows["map:surface"]["source"], "Surface")
+        self.assertEqual(rows["map:abyss"]["source"], "Abyss")
+        self.assertEqual(rows["map:markerA11y"]["source"], "Map marker")
+        self.assertEqual(rows["map:clusterA11y"]["source"], "$count markers")
+        self.assertEqual(rows["native:android/appLabel"]["source"], "Aphidex")
+        self.assertIn("camera", rows["native:ios/NSCameraUsageDescription"]["source"])
+        self.assertFalse(any("/world/" in key for key in rows))
+
+    def test_native_placeholders_preserve_format_and_index(self):
+        signature = l10n.message_signature
+        self.assertEqual(signature("Olá %1$s, %2$d"), signature("%2$d para %1$s"))
+        self.assertNotEqual(signature("Olá %1$s"), signature("Olá %1$d"))
+        self.assertNotEqual(signature("Olá %@"), signature("Olá"))
+        self.assertFalse(signature("100%%"))
+
+    def test_glossary_seed_uses_actual_catalog_identifiers(self):
+        seed = l10n.read(l10n.ROOT / "tool/l10n/glossary_seed.json")
+        for public_id, row in seed["entries"].items():
+            data = l10n.read(l10n.ROOT / f"assets/data/creatures/en/details/{public_id}.json")
+            self.assertEqual(data["id"], public_id)
+            for key in ("speciesKey", "technicalId", "bestiaryId"):
+                self.assertEqual(row[key], data.get(key))
+        self.assertEqual(seed["entries"]["g2_orc_toe_biter"]["technicalId"], "ToeBiterAdultORC")
+
     def test_unicode_sha_nfc(self):
         self.assertEqual(l10n.sha("opção"), l10n.sha("opc\u0327a\u0303o"))
         self.assertNotEqual(l10n.sha("opção"), l10n.sha("opcao"))
