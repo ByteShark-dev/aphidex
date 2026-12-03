@@ -33,6 +33,16 @@ arguments and a conservative plural/select subset. Unsupported syntax must
 be reviewed. Do not equate strict success in this inventory with app-wide
 localization completeness. Inventory does not write app assets.
 
+Plural validation is not locale-aware yet: the validator requires the same
+selector cases in source and candidate, and requires `other`, but it does not
+apply CLDR category rules for English, Spanish, Russian or pt-BR. It does not
+validate ordinal categories, ICU offsets or the presence of `#` in each
+plural branch. Until that is implemented, a passing signature only proves the
+recognized placeholders and branch structure match; it does not prove that a
+translation has the correct plural forms for its language. Native review is
+required for those cases. pt-BR remains an inventory/glossary candidate and
+is not enabled in production by this PR.
+
 ## Game terminology
 The versioned glossary seed links representative Aphidex IDs to existing game
 IDs where available. Empty labels mean no official dump was validated in
