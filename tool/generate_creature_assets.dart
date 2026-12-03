@@ -5,6 +5,7 @@ const catalogRoot = 'assets/data/creatures';
 const catalogLocales = ['en', 'es', 'ru'];
 const catalogGames = ['g1', 'g2'];
 final _idPattern = RegExp(r'^g[12]_[a-z0-9_]+$');
+const _assetFields = ['cardNormal', 'cardGold', 'listIconAsset'];
 
 Never _invalid(String message) => throw FormatException(message);
 
@@ -40,6 +41,7 @@ Map<String, File> validateCatalog(Directory root) {
             decoded['name'] != row['name']) {
           _invalid('$detailPath: ID/name does not match the index');
         }
+        _validateCreatureAssets(decoded, detailPath);
         expected[detailPath] = detail;
       }
       final reference = referenceIds.putIfAbsent(game, () => ids);
@@ -58,6 +60,50 @@ Map<String, File> validateCatalog(Directory root) {
     }
   }
   return expected;
+}
+
+void _validateCreatureAssets(Map<String, dynamic> creature, String path) {
+  final assetPaths = <String, String>{};
+  for (final field in _assetFields) {
+    final raw = creature[field];
+    if (raw == null) continue;
+    if (raw is! String) _invalid('$path: $field must be a string or null');
+    final assetPath = raw.trim();
+    if (assetPath.isEmpty) {
+      assetPaths[field] = '';
+      continue;
+    }
+    final segments = assetPath.split('/');
+    if (!assetPath.startsWith('assets/') ||
+        assetPath.contains('\\') ||
+        segments.any(
+          (segment) => segment.isEmpty || segment == '.' || segment == '..',
+        )) {
+      _invalid('$path: invalid local asset path in $field');
+    }
+    if (FileSystemEntity.typeSync(assetPath) != FileSystemEntityType.file) {
+      _invalid('$path: missing creature asset for $field: $assetPath');
+    }
+    assetPaths[field] = assetPath;
+  }
+
+  final hasNormal = (assetPaths['cardNormal'] ?? '').isNotEmpty;
+  final hasGold = (assetPaths['cardGold'] ?? '').isNotEmpty;
+  final expectedFlags = <String, dynamic>{
+    'hasCreatureCard': hasNormal || hasGold,
+    'hasGoldCreatureCard': hasGold,
+    'hasSelectableCardVariants': hasNormal && hasGold,
+    'defaultCardVariant': hasNormal
+        ? 'normal'
+        : hasGold
+        ? 'gold'
+        : null,
+  };
+  for (final entry in expectedFlags.entries) {
+    if (creature.containsKey(entry.key) && creature[entry.key] != entry.value) {
+      _invalid('$path: ${entry.key} does not match the available card assets');
+    }
+  }
 }
 
 String _entryId(dynamic value, String path, String game) {

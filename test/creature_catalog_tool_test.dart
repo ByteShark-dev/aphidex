@@ -92,4 +92,30 @@ void main() {
     detail.deleteSync();
     expect(() => tool.validateCatalog(output), throwsFormatException);
   });
+
+  test('validates creature card paths, files and derived card flags', () {
+    final output = Directory('${temp.path}/export');
+    tool.exportCatalog(source, output);
+    final detailPath = '${output.path}/en/details/g1_black_ox_beetle.json';
+    final detail = File(detailPath);
+    final original = detail.readAsStringSync();
+
+    final missingImage = jsonDecode(original) as Map<String, dynamic>;
+    missingImage['cardNormal'] = 'assets/g1/creatures/cards/missing.webp';
+    detail.writeAsStringSync(jsonEncode(missingImage));
+    expect(() => tool.validateCatalog(output), throwsFormatException);
+
+    final unsafePath = jsonDecode(original) as Map<String, dynamic>;
+    unsafePath['cardNormal'] = 'assets/../outside.webp';
+    detail.writeAsStringSync(jsonEncode(unsafePath));
+    expect(() => tool.validateCatalog(output), throwsFormatException);
+
+    final mismatchedFlags = jsonDecode(original) as Map<String, dynamic>;
+    mismatchedFlags['hasGoldCreatureCard'] = false;
+    detail.writeAsStringSync(jsonEncode(mismatchedFlags));
+    expect(() => tool.validateCatalog(output), throwsFormatException);
+
+    detail.writeAsStringSync(original);
+    expect(() => tool.validateCatalog(output), returnsNormally);
+  });
 }
