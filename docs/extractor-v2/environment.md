@@ -14,10 +14,12 @@
 | Python | Python 3.14.10 disponible |
 | Flutter | 3.47.7 stable, build del 2026-10-08 |
 | Dart | 3.13.5 incluido en Flutter; el shim `/usr/bin/dart` falla con `unionfs failed`, pero el Dart empaquetado por Flutter funciona |
-| .NET SDK/runtime | `dotnet` no está disponible en PATH |
+| .NET SDK/runtime | SDK 10.0.404 / runtime 10.0.15 disponible en toolchain aislada por usuario; no añadido al PATH global |
 | PowerShell, Windows y WSL | `pwsh`, `powershell.exe`, `wsl.exe` y `wslpath.exe` no encontrados |
 | Wine | 11.22 disponible; no se usó para lanzar FModel ni UE4SS |
 | Android | SDK Linux registrado en DevKit y SDK Windows en Toshiba; no relevantes para leer paquetes UE |
+
+El SDK .NET se instaló en un directorio de toolchain local ya existente, con descarga oficial verificada por SHA-512 (243,138,887 bytes); dependencias base de Linux presentes. No se instalaron paquetes de sistema.
 
 La estación activa no es Windows ni WSL. Los árboles NTFS comparten artefactos con formato Windows; los scripts shell/Python del extractor v1 consumen exports sobre el montaje Linux. Esto hace probable el flujo histórico Windows/FModel → NTFS → Linux/Python, pero no prueba qué host hizo cada export ni la configuración de la sesión FModel.
 
@@ -39,4 +41,12 @@ Las cifras de export son inventarios actuales; no equivalen a tamaño de instala
 
 ## Configuración local y reservas
 
-`device.local.json` contiene solamente rutas de dispositivo y estados de localización de herramientas. No contiene AES keys, contenido de mappings ni valores privados de FModel. Los perfiles de FModel, el mapping activo, su procedencia y la configuración de exportación no se pudieron confirmar desde este Linux sin iniciar la aplicación Windows; se registran como desconocidos, no se infieren de nombres de carpetas. Los TSV de UE4SS no incluyen identificador de build/plataforma.
+`device.local.json` contiene solamente rutas de dispositivo y estados de localización de herramientas. No contiene AES keys, contenido de mappings ni valores privados de FModel. Los perfiles de FModel, su configuración funcional y la procedencia/compatibilidad del mapping activo para cada build no se pudieron confirmar desde este Linux sin iniciar la aplicación Windows; se registran como desconocidos, no se infieren de nombres de carpetas. El campo local de observación de mapping no basta para verificar perfil activo ni compatibilidad. Los TSV de UE4SS no incluyen identificador de build/plataforma.
+
+## Fase 1R: toolchain y bloqueo del lector
+
+- Se recuperó un JDK Temurin 21 existente usado por Gradle 8.14 y se corrigió únicamente la ruta privada de DevKit, que apuntaba a un directorio temporal de QA ya no estable. Java y `javac` ejecutables; preflight posterior sin bloqueos. No se instaló otro JDK ni se cambió Minty Goals.
+- .NET SDK 10.0.404 (runtime 10.0.15) instalado aisladamente bajo el toolchain local ya existente. Procedencia: Microsoft builds oficial; SHA-512 de release metadata validado antes de extraer; tamaño descargado 243,138,887 bytes; tamaño instalado medido localmente. No requiere paquetes globales ni sudo.
+- NuGet CUE4Parse y CUE4Parse-Conversion `1.2.2.202612` apuntan a `net10.0`. El lector recomendado continúa siendo un CLI Aphidex pequeño sobre NuGet oficial.
+- Los perfiles deben permanecer separados: `grounded1` = Maine y `grounded2` = Augusta, cada uno con directorio de paquetes, build, plataforma, Unreal version, mapping validado, cache y temp propios. Sus valores concretos van solo en `device.local.json`; faltan build/plataforma, versión Unreal y mapping activo verificados.
+- POC `doctor` posible; `list`, `inspect`, `export`, `references`, `texture` no probados porque no se implementó un lector y falta validar mappings/configuración crítica. No desarrollar adaptadores a ciegas.

@@ -29,4 +29,10 @@ No se descargó ni ejecutó ningún proyecto externo.
 - [sinnafuls/cue4parse-mcp](https://github.com/sinnafuls/cue4parse-mcp) ofrece CLI/MCP, búsqueda, propiedades, DataTables, JSON, texturas y dependencias, pero apunta a Windows x64 y requiere revisar su dependencia ImageSharp 3.1.12 señalada en su propio README con advisories. También puede descargar mappings/keys configurados, lo que no conviene automatizar para este flujo.
 - [f14XuanLv/CUE4Parse-MCP](https://github.com/f14XuanLv/CUE4Parse-MCP) se describe como read-only con paginación y consultas acotadas, pero requiere .NET 10. Licencia, mantenimiento y compatibilidad exacta con Maine/Augusta siguen sin comprobarse.
 
-Para producción conviene un CLI Aphidex pequeño, determinista y versionado sobre CUE4Parse NuGet. Un MCP podría ser una interfaz opcional de investigación; no debe ser dependencia permanente ni transmitir dumps a un modelo.
+Para producción conviene un CLI Aphidex pequeño, determinista y versionado sobre CUE4Parse NuGet. Mantener `CUE4Parse` y `CUE4Parse-Conversion` fijados a la misma versión, revisar dependencias transitivas/licencias y comenzar con muestras existentes pequeñas; la conversión trae ImageSharp y SkiaSharp, por lo que la ruta de texturas requiere revisión específica. Un MCP podría ser una interfaz opcional de investigación; no debe ser dependencia permanente ni transmitir dumps a un modelo.
+
+## Fase 1R: selección del SDK y condición de POC
+
+La versión estable observada de ambos paquetes es `1.2.2.202612`, con destino `net10.0`; se selecciona SDK .NET 10 LTS por compatibilidad directa. La instalación local es aislada y no modifica proyectos ni SDK globales. El CLI mínimo propio sigue siendo preferible a adaptar proyectos externos MCP/CLI, que añaden dependencias y todavía no demuestran compatibilidad Maine/Augusta.
+
+**Bloqueado para leer paquetes:** el host conserva instalaciones/exportaciones y un candidato de mapping, pero no hay evidencia verificable del perfil activo de FModel, su Unreal version/build ni que el mapping candidato corresponda a cada juego. No cargarlo por nombre ni generar/reemplazar mappings. Recuperar la configuración de la estación Windows donde FModel funcionaba y confirmar mapping/build/plataforma; después ejecutar una POC desechable y pequeña con JSON FModel de comparación.

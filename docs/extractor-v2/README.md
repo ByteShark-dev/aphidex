@@ -26,8 +26,10 @@ Los nombres de proyectos Unreal y las referencias de código se documentan como 
 
 ## Estado al cierre
 
-- Entorno: verificado; preflight Linux sin bloqueo.
-- Lectura directa CUE4Parse: probable y técnicamente adecuada; falta validación de ambos juegos en un entorno con .NET.
-- Selección de versión Unreal, perfil exacto de FModel y mapping activo: desconocidos desde el host actual.
-- Localización pt-BR oficial: G2 tiene TSV locales que coinciden por clave con las 433 requests, pero no registran build ni demuestran cambio efectivo de cultura; G1 y el criterio de control siguen bloqueados (Issue #10).
-- Fase 1: no iniciada.
+- Fase 0 consolidada en commit independiente; documentación revisada para evitar rutas del dispositivo, claves, mappings o dumps privados.
+- Fase 1A: PR #8, #7, #3, #4, #9 y #12 integrados en `main`; QA focalizada y regresión completa aprobadas. Issues #1, #2, #5 y #6 cerrados; Issue #10 permanece bloqueado por evidencia del propietario.
+- Entorno: JDK Temurin 21 existente recuperado en configuración privada del DevKit; preflight Linux sin bloqueos. .NET SDK 10.0.404 instalado de forma aislada por usuario y verificado contra SHA-512 oficial.
+- CUE4Parse y CUE4Parse-Conversion `1.2.2.202612` requieren `net10.0`; el SDK permite preparar la toolchain, pero no acredita compatibilidad con los paquetes sin probar.
+- Grounded 1 y Grounded 2, paquetes originales y exports existentes están disponibles localmente. La configuración activa de FModel y el mapping compatible con cada build no se verificaron en este host.
+- Lectura directa: parcialmente preparada; POC bloqueada hasta recuperar/verificar perfiles y mappings de Maine y Augusta. No se usan candidatos por inferencia.
+- Issue #10 y localización oficial pt-BR siguen bloqueados por procedencia y controles de cultura/build.
