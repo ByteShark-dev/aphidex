@@ -1,347 +1,171 @@
 import 'dart:convert';
 import 'dart:io';
 
-const _languages = ['es', 'en', 'ru'];
-const _sourceFiles = {
-  'g1': 'assets/data/enemies_g1.json',
-  'g2': 'assets/data/enemies_g2.json',
-};
-const _outputRoot = 'assets/data/creatures';
-const _indexFields = [
-  'id',
-  'speciesKey',
-  'game',
-  'name',
-  'tier',
-  'danger',
-  'underConstruction',
-  'isBoss',
-  'order',
-  'defaultGold',
-  'favoriteKey',
-  'goldLinkId',
-  'cardNormal',
-  'cardGold',
-  'listIconAsset',
-  'hasCreatureCard',
-  'hasGoldCreatureCard',
-  'hasSelectableCardVariants',
-  'defaultCardVariant',
-  'weaknesses',
-  'resistances',
-  'temperament',
-  'health',
-  'collectionGroup',
-  'technicalId',
-  'bestiaryId',
-  'cardTier',
-  'bossCardStyle',
-  'groupId',
-];
+const catalogRoot = 'assets/data/creatures';
+const catalogLocales = ['en', 'es', 'ru'];
+const catalogGames = ['g1', 'g2'];
+final _idPattern = RegExp(r'^g[12]_[a-z0-9_]+$');
 
-void main() {
-  final outputRoot = Directory(_outputRoot);
-  if (outputRoot.existsSync()) {
-    outputRoot.deleteSync(recursive: true);
-  }
+Never _invalid(String message) => throw FormatException(message);
 
-  final sources = <String, List<Map<String, dynamic>>>{};
-  for (final entry in _sourceFiles.entries) {
-    final file = File(entry.value);
-    if (!file.existsSync()) {
-      throw StateError('Missing source file: ${entry.value}');
-    }
-
-    final decoded = jsonDecode(file.readAsStringSync()) as List<dynamic>;
-    final normalizedSource = _canonicalizeGameSource(
-      _normalizeValue(decoded) as List<dynamic>,
-      game: entry.key,
-    );
-    final normalizedJson = jsonEncode(normalizedSource);
-    if (file.readAsStringSync() != normalizedJson) {
-      file.writeAsStringSync(normalizedJson);
-    }
-
-    sources[entry.key] = normalizedSource
-        .whereType<Map>()
-        .map((item) => item.cast<String, dynamic>())
-        .toList(growable: false);
-  }
-
-  for (final language in _languages) {
-    final languageDir = Directory('$_outputRoot/$language');
-    final detailsDir = Directory('${languageDir.path}/details');
-    detailsDir.createSync(recursive: true);
-
-    for (final source in sources.entries) {
-      final index = <Map<String, dynamic>>[];
-
-      for (final creature in source.value) {
-        final normalized = _withDerivedCardFields(creature);
-        if (normalized['enabled'] == false) {
-          continue;
-        }
-        index.add(_buildIndexEntry(normalized, language));
-        final detail = _localizeValue(normalized, language);
-        final id = creature['id'] as String?;
-        if (id == null || id.trim().isEmpty) {
-          throw StateError(
-            'Creature without id in ${_sourceFiles[source.key]}',
-          );
-        }
-        _writeJson(File('${detailsDir.path}/$id.json'), detail);
+/// Read-only validation of the canonical runtime snapshots.
+Map<String, File> validateCatalog(Directory root) {
+  final expected = <String, File>{};
+  final referenceIds = <String, List<String>>{};
+  for (final locale in catalogLocales) {
+    final expectedDetails = <String>{};
+    final directory = Directory('${root.path}/$locale/details');
+    for (final game in catalogGames) {
+      final indexPath = '$locale/index_$game.json';
+      final index = File('${root.path}/$indexPath');
+      if (FileSystemEntity.typeSync(index.path, followLinks: false) !=
+          FileSystemEntityType.file) {
+        _invalid('$indexPath: missing or non-regular index');
       }
-
-      _writeJson(File('${languageDir.path}/index_${source.key}.json'), index);
+      expected[indexPath] = index;
+      final rows = jsonDecode(index.readAsStringSync());
+      if (rows is! List || rows.isEmpty) {
+        _invalid('$indexPath: non-empty array required');
+      }
+      final ids = <String>[];
+      for (final row in rows) {
+        final id = _entryId(row, indexPath, game);
+        if (!expectedDetails.add(id)) _invalid('$indexPath: duplicate ID $id');
+        ids.add(id);
+        final detailPath = '$locale/details/$id.json';
+        final detail = File('${root.path}/$detailPath');
+        if (!detail.existsSync()) _invalid('$detailPath: missing detail');
+        final decoded = jsonDecode(detail.readAsStringSync());
+        if (_entryId(decoded, detailPath, game) != id ||
+            decoded['name'] != row['name']) {
+          _invalid('$detailPath: ID/name does not match the index');
+        }
+        expected[detailPath] = detail;
+      }
+      final reference = referenceIds.putIfAbsent(game, () => ids);
+      if (reference.length != ids.length ||
+          !reference.toSet().containsAll(ids)) {
+        _invalid('$indexPath: ID set differs from English');
+      }
+    }
+    for (final file in directory.listSync(followLinks: false)) {
+      final name = file.uri.pathSegments.last;
+      if (file is! File ||
+          !name.endsWith('.json') ||
+          !expectedDetails.contains(name.substring(0, name.length - 5))) {
+        _invalid('${file.path}: orphan or unexpected entry');
+      }
     }
   }
+  return expected;
 }
 
-List<dynamic> _canonicalizeGameSource(
-  List<dynamic> source, {
-  required String game,
-}) {
-  if (game != 'g2') {
-    return source;
+String _entryId(dynamic value, String path, String game) {
+  if (value is! Map<String, dynamic>) _invalid('$path: expected an object');
+  final id = value['id'];
+  final name = value['name'];
+  if (id is! String ||
+      !_idPattern.hasMatch(id) ||
+      !id.startsWith('${game}_') ||
+      value['game'] != game ||
+      name is! String ||
+      name.trim().isEmpty ||
+      value['tier'] is! int) {
+    _invalid('$path: invalid ID, game, name or tier');
   }
-
-  return source
-      .map((item) {
-        if (item is! Map) {
-          return item;
-        }
-
-        final creature = Map<String, dynamic>.from(
-          item.cast<String, dynamic>(),
-        );
-        final isUnderConstruction = creature['underConstruction'] == true;
-        final danger = creature['danger']?.toString().trim().toLowerCase();
-        creature['danger'] = isUnderConstruction
-            ? 'proximamente'
-            : switch (danger) {
-                'media' => 'intermedia',
-                'imposible_alt' || 'imposible_alta' => 'imposible_superior',
-                _ => danger,
-              };
-        return creature;
-      })
-      .toList(growable: false);
+  // These fields are optional in historical records, but never switch shape.
+  for (final key in ['attacks', 'locations', 'loot', 'advancedLootTable']) {
+    if (value[key] != null && value[key] is! List) {
+      _invalid('$path: $key must be an array');
+    }
+  }
+  return id;
 }
 
-Map<String, dynamic> _buildIndexEntry(
-  Map<String, dynamic> creature,
-  String language,
+/// Compares a validated candidate to a separately retained catalog baseline.
+Map<String, List<String>> compareCatalog(
+  Directory baseline,
+  Directory candidate,
 ) {
-  final entry = <String, dynamic>{};
-  for (final field in _indexFields) {
-    if (!creature.containsKey(field)) {
-      continue;
-    }
-    final value = creature[field];
-    entry[field] = field == 'name' ? _localizeValue(value, language) : value;
-  }
-  return entry;
-}
-
-Map<String, dynamic> _withDerivedCardFields(Map<String, dynamic> creature) {
-  final normalized = Map<String, dynamic>.from(creature);
-  final normal = _validatedCardPath(
-    creature['cardNormal'],
-    creatureId: normalized['id']?.toString() ?? '<unknown>',
-    fieldName: 'cardNormal',
-  );
-  final gold = _validatedCardPath(
-    creature['cardGold'],
-    creatureId: normalized['id']?.toString() ?? '<unknown>',
-    fieldName: 'cardGold',
-  );
-  final listIcon = _validatedAssetPath(
-    creature['listIconAsset'],
-    creatureId: normalized['id']?.toString() ?? '<unknown>',
-    fieldName: 'listIconAsset',
-  );
-
-  final hasNormal = normal.isNotEmpty;
-  final hasGold = gold.isNotEmpty;
-  normalized['cardNormal'] = normal;
-  normalized['cardGold'] = gold;
-  normalized['listIconAsset'] = listIcon;
-  normalized['hasCreatureCard'] = hasNormal || hasGold;
-  normalized['hasGoldCreatureCard'] = hasGold;
-  normalized['hasSelectableCardVariants'] = hasNormal && hasGold;
-  normalized['defaultCardVariant'] = hasNormal
-      ? 'normal'
-      : hasGold
-      ? 'gold'
-      : null;
-  return normalized;
-}
-
-String _validatedCardPath(
-  dynamic raw, {
-  required String creatureId,
-  required String fieldName,
-}) {
-  return _validatedAssetPath(raw, creatureId: creatureId, fieldName: fieldName);
-}
-
-String _validatedAssetPath(
-  dynamic raw, {
-  required String creatureId,
-  required String fieldName,
-}) {
-  final path = raw?.toString().trim() ?? '';
-  if (path.isEmpty) {
-    return '';
-  }
-  if (!File(path).existsSync()) {
-    throw StateError(
-      'Missing creature card asset for $creatureId ($fieldName): $path',
-    );
-  }
-  return path;
-}
-
-dynamic _localizeValue(dynamic value, String language) {
-  if (value is List) {
-    return value.map((item) => _localizeValue(item, language)).toList();
-  }
-
-  if (value is Map) {
-    final map = value.cast<String, dynamic>();
-    final keys = map.keys.toSet();
-    final isLocalizedMap =
-        keys.isNotEmpty &&
-        keys.every(_languages.contains) &&
-        keys.any(_languages.contains);
-
-    if (isLocalizedMap) {
-      for (final code in [language, 'es', 'en', 'ru']) {
-        final localized = map[code];
-        if (localized != null && localized.toString().trim().isNotEmpty) {
-          return localized.toString();
-        }
-      }
-      return '';
-    }
-
-    return {
-      for (final entry in map.entries)
-        entry.key: _localizeValue(entry.value, language),
-    };
-  }
-
-  if (value is String) {
-    return _repairText(value);
-  }
-
-  return value;
-}
-
-dynamic _normalizeValue(dynamic value) {
-  if (value is List) {
-    return value.map(_normalizeValue).toList();
-  }
-  if (value is Map) {
-    return {
-      for (final entry in value.entries)
-        entry.key.toString(): _normalizeValue(entry.value),
-    };
-  }
-  if (value is String) {
-    return _repairText(value);
-  }
-  return value;
-}
-
-String _repairText(String value) {
-  var current = value;
-  while (true) {
-    final repaired = _repairUtf8Mojibake(current);
-    if (repaired == current) {
-      return current;
-    }
-    current = repaired;
-  }
-}
-
-String _repairUtf8Mojibake(String value) {
-  if (!_looksMojibake(value)) {
-    return value;
-  }
-
-  try {
-    final repaired = utf8.decode(_encodeWindows1252(value));
-    return _mojibakeScore(repaired) < _mojibakeScore(value) ? repaired : value;
-  } on FormatException {
-    return value;
-  }
-}
-
-List<int> _encodeWindows1252(String value) {
-  const cp1252 = {
-    0x20AC: 0x80,
-    0x201A: 0x82,
-    0x0192: 0x83,
-    0x201E: 0x84,
-    0x2026: 0x85,
-    0x2020: 0x86,
-    0x2021: 0x87,
-    0x02C6: 0x88,
-    0x2030: 0x89,
-    0x0160: 0x8A,
-    0x2039: 0x8B,
-    0x0152: 0x8C,
-    0x017D: 0x8E,
-    0x2018: 0x91,
-    0x2019: 0x92,
-    0x201C: 0x93,
-    0x201D: 0x94,
-    0x2022: 0x95,
-    0x2013: 0x96,
-    0x2014: 0x97,
-    0x02DC: 0x98,
-    0x2122: 0x99,
-    0x0161: 0x9A,
-    0x203A: 0x9B,
-    0x0153: 0x9C,
-    0x017E: 0x9E,
-    0x0178: 0x9F,
+  final before = validateCatalog(baseline);
+  final after = validateCatalog(candidate);
+  return {
+    'added': after.keys.where((key) => !before.containsKey(key)).toList()
+      ..sort(),
+    'removed': before.keys.where((key) => !after.containsKey(key)).toList()
+      ..sort(),
+    'modified':
+        before.keys
+            .where(
+              (key) =>
+                  after.containsKey(key) &&
+                  before[key]!.readAsStringSync() !=
+                      after[key]!.readAsStringSync(),
+            )
+            .toList()
+          ..sort(),
   };
+}
 
-  final bytes = <int>[];
-  for (final rune in value.runes) {
-    if (rune <= 0xFF) {
-      bytes.add(rune);
-      continue;
-    }
-    final mapped = cp1252[rune];
-    if (mapped == null) {
-      throw const FormatException('Cannot encode rune as Windows-1252');
-    }
-    bytes.add(mapped);
+/// Writes a byte-identical export to a new sibling staging directory; never
+/// edits canonical inputs, replaces an existing export, or writes inside them.
+void exportCatalog(Directory source, Directory requested) {
+  final files = validateCatalog(source);
+  final destination = Uri.file(
+    requested.absolute.path,
+  ).normalizePath().toFilePath();
+  final parent = Directory(File(destination).parent.resolveSymbolicLinksSync());
+  final name = File(destination).uri.pathSegments.last;
+  final resolved = '${parent.path}/$name';
+  final canonical = source.resolveSymbolicLinksSync();
+  if (resolved == canonical ||
+      resolved.startsWith('$canonical/') ||
+      FileSystemEntity.typeSync(resolved, followLinks: false) !=
+          FileSystemEntityType.notFound) {
+    _invalid('Export must be a new directory outside the canonical catalog');
   }
-  return bytes;
-}
-
-bool _looksMojibake(String value) {
-  return value.contains('Ã') ||
-      value.contains('Â') ||
-      value.contains('Ð') ||
-      value.contains('Ñ') ||
-      value.contains('â');
-}
-
-int _mojibakeScore(String value) {
-  var score = 0;
-  const suspicious = ['Ã', 'Â', 'Ð', 'Ñ', 'â', '�'];
-  for (final token in suspicious) {
-    score += token.allMatches(value).length;
+  final stage = parent.createTempSync('.aphidex-catalog-');
+  try {
+    for (final entry in files.entries) {
+      final target = File('${stage.path}/${entry.key}');
+      target.parent.createSync(recursive: true);
+      entry.value.copySync(target.path);
+    }
+    validateCatalog(stage);
+    if (FileSystemEntity.typeSync(resolved, followLinks: false) !=
+        FileSystemEntityType.notFound) {
+      _invalid('Export destination already exists');
+    }
+    stage.renameSync(resolved);
+  } finally {
+    if (stage.existsSync()) stage.deleteSync(recursive: true);
   }
-  return score;
 }
 
-void _writeJson(File file, Object? data) {
-  file.parent.createSync(recursive: true);
-  file.writeAsStringSync(jsonEncode(data));
+void main(List<String> args) {
+  final source = Directory(catalogRoot);
+  try {
+    if (args.isEmpty || (args.length == 1 && args.first == '--check')) {
+      stdout.writeln(
+        'Validated ${validateCatalog(source).length} canonical catalog files.',
+      );
+    } else if (args.length == 2 && args.first == '--export') {
+      exportCatalog(source, Directory(args[1]));
+      stdout.writeln('Exported the canonical catalog to ${args[1]}.');
+    } else if (args.length == 2 && args.first == '--compare') {
+      final changes = compareCatalog(Directory(args[1]), source);
+      stdout.writeln(jsonEncode(changes));
+      if (changes.values.any((files) => files.isNotEmpty)) exitCode = 1;
+    } else {
+      _invalid(
+        'Usage: dart tool/generate_creature_assets.dart [--check | --export NEW_DIRECTORY | --compare BASELINE]',
+      );
+    }
+  } on FormatException catch (error) {
+    stderr.writeln(error.message);
+    exitCode = 1;
+  } on FileSystemException catch (error) {
+    stderr.writeln(error);
+    exitCode = 1;
+  }
 }
