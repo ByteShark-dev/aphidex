@@ -21,14 +21,14 @@ Rutas: (1) CUE4Parse como lector normal; (2) FModel como respaldo/manual para ai
 
 ## Roadmap
 
-1. **Fase 1 POC**: CLI C# pequeño y pinned CUE4Parse. Abrir los mismos builds locales de G1 y G2; consultar un DataTable bestiary, un Blueprint normal, un jefe/variante reciente, y una textura/card por juego. No enumerar/exportar todos los paquetes. Entregar JSONL de schema/refs y una imagen por juego a scratch local.
-2. Comparar JSON objeto/filas/campos con el export FModel ya existente y una muestra equivalente v1; comparar imagen pixel dimensions/alpha/hash con PNG actual. Devolver diferencias por campo y errores, no reemplazar el catálogo.
-3. Aceptación POC: montaje verificable de ambos formatos de contenedor, mapping/versioning explicitados, referencias hard/soft identificadas, stable ID crosswalk sin join por nombre, cache hit selectivo tras segunda consulta, outputs reproducibles y validación read-only del catálogo.
-4. Después de aceptación: portar un dominio v1 a proveedor directo; no migrar otros dominios hasta equivalencia de QA.
+1. **Fase 1C, completada parcialmente**: CLI C# read-only con CUE4Parse para ambos juegos. Muestras de Blueprint, variante, equipamiento y tabla. G1 obtuvo paridad completa en tres paquetes; G2 probó montaje, pero la pareja build 0.5 local/export 0.6 impide aceptar paridad completa. Metadata JSON de tres texturas coincide, sin conversión a píxeles.
+2. **Siguiente POC cuando se disponga de build alineado**: volver a comparar exports G2 de 0.5 o conseguir paquetes originales G2 0.6; escoger un objeto de bestiario reciente, tabla y gráfico. Resolver dependencia segura de conversión antes de probar píxeles y alpha.
+3. Criterios pendientes: referencias hard/soft identificadas, stable ID crosswalk sin join por nombre, cache hit selectivo, outputs reproducibles, adaptador v1 formal y validación read-only del catálogo.
+4. Después de aceptar esos criterios: portar un dominio v1 al proveedor directo; no migrar otros dominios hasta equivalencia de QA.
 
-## Bloqueo de Fase 1
+## Bloqueos pendientes de POC
 
-En esta estación no está instalado .NET y no hay Windows ni WSL ejecutable. No instalar durante Fase 0. Para ejecutar la POC se requiere un host .NET autorizado o decisión posterior sobre instalar SDK/runtime; el código del v1 y los exports ya están disponibles para diseñar el contrato.
+Hace falta alinear los paquetes originales/export de Grounded 2 al build 0.6.0.0 para validar ese mapping. Para identificar con certeza el mapping activo de FModel se requiere la configuración funcional de la estación Windows. La conversión gráfica espera una dependencia revisada sin advisories activos.
 
 ## Métricas de recursos
 

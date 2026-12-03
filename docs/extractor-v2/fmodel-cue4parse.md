@@ -1,11 +1,29 @@
 # FModel y CUE4Parse
 
-## Instalación y perfiles observables
+## Instalación, mappings y perfiles observables
 
 - El binario FModel local es PE Windows x64; las cadenas de metadatos confirman FModel `4.4.4.0` y commit de aplicación `39a465a2ebef70f45b5357d9616571f0289576f3`. Incluye .NET 10 app host y referencias a `CUE4Parse`, `CUE4Parse_Conversion` y `CUE4Parse-Natives`.
 - Los árboles exportados usan los nombres de proyecto `Maine` (Grounded 1) y `Augusta` (Grounded 2). Esto verifica el nombre exportado; el perfil seleccionado y sus ajustes de UI son `probable`, no verificados.
-- No se pudo determinar la versión de Unreal seleccionada por perfil, build objetivo exacto de FModel, el SHA de CUE4Parse embebido, mapping activo/procedencia, idioma/export options configurados ni ajustes personalizados. FModel no se ejecutó porque el host no tiene Windows/WSL y no se quiso tocar su configuración bajo Wine.
-- Un directorio local candidato contiene un archivo `.usmap`; otra carpeta de mappings está vacía. No se inspeccionó ni copió su contenido. La selección activa por FModel sigue desconocida.
+- La configuración de FModel no se ejecutó ni se recuperó en esta estación. El perfil UI activo, Unreal seleccionado en FModel, SHA de CUE4Parse embebido, mapping activo, idioma y opciones personalizadas permanecen desconocidos.
+
+### Archivos encontrados y compatibilidad comprobada
+
+Los cuatro archivos son mappings binarios `.usmap` (firma/magic USMAP `0x30C4`), no JSON ni configuraciones de FModel. Las rutas, hashes y bytes permanecen únicamente en el config local ignorado.
+
+| Candidato | Juego/build indicado | Procedencia y fecha | Prueba CUE4Parse | Estado |
+|---|---|---|---|---|
+| `Mappings.usmap` | Maine / Grounded 1; build no codificado | Está en `Ordenar`; ZIP hermano fechado 2025-07-31, mtime del archivo 2026-08-09. La fecha real de generación y autor no son verificables. | `GAME_UE4_27`, instalación Maine actual: 2 contenedores, 64,145 paquetes. Wolf Spider normal 23 exports, infectada 32, Koi Armor 6; todos los campos serializados comparados exactamente contra FModel (0 rutas distintas). | **Verificado para las muestras y build local**; probable que sirva como mapping Maine esperado. No se certifica que FModel lo tuviera activo. |
+| `Augusta-5.7.4-3178075+++Augusta+release-0.6.0.0-5e627997.usmap` | Augusta / 0.6.0.0 / build 3178075 / Unreal 5.7.4 | En `Ordenar`; mtime 2026-10-09. La etiqueta del archivo aporta build, pero no se encontró registro de generación. | El parser USMAP lo lee. No están disponibles los paquetes originales coincidentes de 0.6 para validación integral. | **Parcial**; mapa válido y etiquetado, pero su build de contenido correspondiente no está en la instalación local. |
+| Augusta `5.6.1-2991639`, release 0.4.2.2 | Augusta / build 2991639 | Empaquetado con UE4SS bajo la instalación G2; mtime 2026-08-09. | Archivo USMAP parseable. No se usó para certificar la lectura de la instalación actual. | **Parcial**; origen exacto/invocación no registrado. |
+| Augusta `5.6.1-3052596`, release 0.5.0.1 | Augusta / build 3052596 | Empaquetado con UE4SS; mtime 2026-08-11. `UE4SS-settings.ini` fija major/minor 5.6 y el log confirma UE 5.6. La guía/changelog local documenta el dumper USMAP de UE4SS. | `GAME_UE5_6`, instalación G2 actual: 2 contenedores, 110,343 paquetes, cero AES requeridas. ORC Ant Soldier 13 exports, Acorn Armor 7, `DT_StatusEffects` 1 export. | **Verificado para montar y leer esas muestras**; probable UE4SS DumpUSMAP, pero el log no acredita el evento concreto de generación. |
+
+El ZIP/mtime solo son fechas observadas, no prueba de la fecha real de creación. UE4SS incluye dumper de mappings: la [documentación oficial](https://docs.ue4ss.com/dev/feature-overview/dumpers.html) y [API `DumpUSMAP`](https://docs.ue4ss.com/dev/lua-api/global-functions/dumpusmap.html) confirman que puede producir `Mappings.usmap` desde el juego. La [changelog de UE4SS](https://github.com/UE4SS-RE/RE-UE4SS/blob/main/assets/Changelog.md) atribuye el port a UnrealMappingsDumper de OutTheShade. Esto hace probable el origen de los candidatos Augusta empaquetados junto al mod, pero no demuestra cuándo ni quién generó cada archivo. El log no registra una acción de dump ni hay automatización de regeneración configurada. No se regeneró ninguno.
+
+### Build actual frente a exports existentes
+
+El conjunto original instalado de G2 usa Unreal 5.6 y contiene marcadores de contenido 0.5; la búsqueda selectiva de paquetes no encontró `Termite_King_Bestiary` ni contenido `Release_0_6_0`. En cambio, el árbol de exports FModel incluye esa entidad 0.6, y el mapping versionado encontrado está etiquetado 0.6.0.0 / 3178075 / UE 5.7.4. La asociación del árbol FModel a 0.6 es **probable**, mientras que el desajuste con la instalación actual es **verificado**. No se debe interpretar una diferencia G2 como fallo del mapping sin exports y paquetes del mismo build.
+
+Contra FModel, Acorn Armor G2 del build local coincide exactamente (7 exports); ORC ant variante da diferencias de serialización/campos visuales y `DT_StatusEffects` difiere en 8 rutas de fila/valor. Por la disparidad de build, ambos resultados son **inconclusos**. El paquete 0.6 de Termite King no pudo leerse desde la instalación local.
 
 ## Archivos y conversión
 
@@ -16,11 +34,11 @@
 
 ## Viabilidad CUE4Parse
 
-**Probable: sustituir FModel como lector de producción para objetos seleccionados**, preservando FModel como inspector manual de respaldo. CUE4Parse ofrece `DefaultFileProvider`, carga de paquetes/objetos, imports, tablas, FText y referencias; su repositorio oficial documenta `.pak`, `.utoc`, `.ucas`, `.uasset`/`.umap`, `.usmap` y `UTexture2D.Decode`. CUE4Parse-Conversion añade exportadores de tipos gráficos. El formato de entrada del v1 ya es JSON normalizado, por lo que se recomienda un adaptador desde objetos CUE4Parse a ese contrato en lugar de reescribir la lógica de dominio.
+**Verificado en la POC: lectura directa sustituye las exportaciones manuales de FModel para muestras Maine y Augusta** usando CLI mínimo propio, CUE4Parse core y perfiles privados. FModel sigue siendo respaldo de investigación. CUE4Parse lee `DefaultFileProvider`, objetos, tablas, imports y referencias observables. G1 obtuvo igualdad semántica en 3 paquetes (Spider normal, Infected y Koi Armor); G2 obtuvo igualdad en Acorn Armor y disparidad de build en otras muestras. El contrato JSON de v1 se puede alimentar desde exportaciones CUE4Parse serializadas sin cambiar reglas, pero el adaptador formal todavía no está implementado.
 
-El proyecto upstream es Apache-2.0, separado del FModel GPL-3.0. La release upstream observada el 2026-12-02 es `1.2.2.202612`; esta no identifica la versión embebida por FModel. Deben fijarse versiones y revisar avisos/licencias transitivas al crear el proyecto .NET. Referencias: [CUE4Parse](https://github.com/FabianFG/CUE4Parse), [releases](https://github.com/FabianFG/CUE4Parse/releases), [FModel submodule](https://github.com/4sval/FModel/blob/dev/.gitmodules).
+Se exportaron los JSON de propiedades de una Creature Card normal, Gold Card y un icono de equipamiento. Cada uno es un `Texture2D` y cada export serializado coincidió con FModel (1/1, cero rutas distintas). **La conversión a imagen sigue bloqueada/no probada**: dimensiones, alpha, formato final y correspondencia de píxeles no se comprobaron. CUE4Parse-Conversion `1.2.2.202612` trae ImageSharp 3.1.12 con advisories de seguridad activos en la fuente consultada; por eso el proyecto POC solo fija CUE4Parse core y no escribe imágenes.
 
-La compatibilidad Maine/Augusta aún requiere prueba real. El host de esta fase carece de .NET, así que no se instaló SDK ni se montaron paquetes con CUE4Parse. Un lector directo deberá comprobar version container, claves, mapping, serialización de DataTable/Blueprint y referencias contra muestras exportadas pequeñas.
+El proyecto upstream es Apache-2.0, separado del FModel GPL-3.0. La release upstream observada el 2026-12-02 es `1.2.2.202612`; esta no identifica la versión embebida por FModel. Referencias: [CUE4Parse](https://github.com/FabianFG/CUE4Parse), [releases](https://github.com/FabianFG/CUE4Parse/releases), [FModel submodule](https://github.com/4sval/FModel/blob/dev/.gitmodules).
 
 ## CLI/MCP existentes
 
@@ -31,8 +49,19 @@ No se descargó ni ejecutó ningún proyecto externo.
 
 Para producción conviene un CLI Aphidex pequeño, determinista y versionado sobre CUE4Parse NuGet. Mantener `CUE4Parse` y `CUE4Parse-Conversion` fijados a la misma versión, revisar dependencias transitivas/licencias y comenzar con muestras existentes pequeñas; la conversión trae ImageSharp y SkiaSharp, por lo que la ruta de texturas requiere revisión específica. Un MCP podría ser una interfaz opcional de investigación; no debe ser dependencia permanente ni transmitir dumps a un modelo.
 
-## Fase 1R: selección del SDK y condición de POC
+## Fase 1C: lector directo y límites de la POC
 
-La versión estable observada de ambos paquetes es `1.2.2.202612`, con destino `net10.0`; se selecciona SDK .NET 10 LTS por compatibilidad directa. La instalación local es aislada y no modifica proyectos ni SDK globales. El CLI mínimo propio sigue siendo preferible a adaptar proyectos externos MCP/CLI, que añaden dependencias y todavía no demuestran compatibilidad Maine/Augusta.
+La POC versionada está en `tool/game-reader-poc/`. Comandos: `doctor`, `list`, `inspect`, `export`, `references` y `texture`. `export` limita salida al scratch configurado localmente y usa `CreateNew`; `references` separa imports del paquete de rutas halladas en propiedades, sin adjudicar aún semántica hard/soft. `texture` identifica la clase y no decodifica píxeles. Pruebas de paquete se hicieron en lectura; no hay extracción masiva ni DB/Asset Graph.
 
-**Bloqueado para leer paquetes:** el host conserva instalaciones/exportaciones y un candidato de mapping, pero no hay evidencia verificable del perfil activo de FModel, su Unreal version/build ni que el mapping candidato corresponda a cada juego. No cargarlo por nombre ni generar/reemplazar mappings. Recuperar la configuración de la estación Windows donde FModel funcionaba y confirmar mapping/build/plataforma; después ejecutar una POC desechable y pequeña con JSON FModel de comparación.
+SDK .NET 10 aislado y CUE4Parse `1.2.2.202612` (`net10.0`) compilan la POC; `dotnet list package --vulnerable --include-transitive` informó cero paquetes vulnerables en ese proyecto. No se añadió Conversion por su dependencia ImageSharp con advisories. El build final no reportó advertencias.
+
+Medición puntual no extrapolada: un `doctor` G1 tardó 5.04 s y montó 2 contenedores con 64,145 paquetes indexados. Cuatro JSON de muestras ya presentes en el scratch sumaban 13,508 bytes; tres corresponden a las texturas comparadas. El tiempo depende del montaje y caché de este host; no representa una extracción por lote ni ahorro medido frente a FModel.
+
+La CLI propia es preferible a adaptar MCP/CLI externos: menos dependencias, límites de salida y sin servidor permanente. El formato v1/serialización equivale en las muestras, pero falta implementar y validar el adaptador oficial.
+
+### Bloqueos concretos que siguen
+
+- Para validar G2 0.6: hace falta acceso local a los paquetes originales del build 3178075 / release 0.6.0.0 o exportaciones FModel del mismo build que la instalación 0.5. No regenerar el mapping existente.
+- Para afirmar qué mapping/perfil estaba activo en FModel: recuperar el archivo de configuración/perfil de la estación Windows funcional; no se halló en este host y no se inventó.
+- Para entregar PNG: resolver una dependencia de conversión sin advisories y validarla contra formatos/dimensiones/píxeles; por ahora solo está demostrada la lectura y paridad de JSON de textura.
+- La automatización de mapping UE4SS no está configurada. El dumper se puede invocar desde Lua, pero automatizarlo necesita decidir/controlar una operación runtime en el juego y validar el build producido.

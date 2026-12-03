@@ -1,6 +1,6 @@
-# Aphidex Extractor v2 — Fase 0
+# Aphidex Extractor v2 — continuidad de Fase 0 a Fase 1C
 
-Reconocimiento técnico de solo lectura realizado el 2026-12-02. Esta carpeta registra evidencia para diseñar una prueba de concepto pequeña; no contiene código del extractor v2, paquetes del juego, mappings, claves, rutas del dispositivo ni dumps.
+Reconocimiento técnico realizado el 2026-12-02 y actualizado con la POC acotada de Fase 1C. La POC vive en `tool/game-reader-poc/`; esta documentación no contiene paquetes del juego, mappings, claves, rutas del dispositivo ni dumps.
 
 ## Cómo retomar
 
@@ -8,7 +8,8 @@ Reconocimiento técnico de solo lectura realizado el 2026-12-02. Esta carpeta re
 2. Consultar `device.local.json` en esta misma carpeta para rutas de esta estación. Está ignorado por Git; no copiar sus valores a mensajes, issues ni documentación versionada.
 3. Reutilizar los exports existentes. No lanzar los importadores históricos sin una revisión puntual: algunos reescriben catálogos y `tool/import_grounded2_v4_4.py` elimina imágenes de tarjetas que no encuentra referenciadas.
 4. Marcar cada evidencia con estado: `verified`, `probable`, `unknown` o `blocked`. `coverage.csv` es la matriz consultable.
-5. Esta fase no ejecutó el extractor v1, no instaló dependencias, no modificó instalaciones de juegos ni modificó ramas remotas.
+5. `device.local.json` conserva solo configuración específica de estación y está ignorado por Git. No copiar sus rutas a documentación o mensajes.
+6. La POC es de lectura; sus exportaciones de prueba se restringen a su scratch local y nunca sobrescriben archivos existentes.
 
 ## Documentos
 
@@ -28,8 +29,10 @@ Los nombres de proyectos Unreal y las referencias de código se documentan como 
 
 - Fase 0 consolidada en commit independiente; documentación revisada para evitar rutas del dispositivo, claves, mappings o dumps privados.
 - Fase 1A: PR #8, #7, #3, #4, #9 y #12 integrados en `main`; QA focalizada y regresión completa aprobadas. Issues #1, #2, #5 y #6 cerrados; Issue #10 permanece bloqueado por evidencia del propietario.
-- Entorno: JDK Temurin 21 existente recuperado en configuración privada del DevKit; preflight Linux sin bloqueos. .NET SDK 10.0.404 instalado de forma aislada por usuario y verificado contra SHA-512 oficial.
-- CUE4Parse y CUE4Parse-Conversion `1.2.2.202612` requieren `net10.0`; el SDK permite preparar la toolchain, pero no acredita compatibilidad con los paquetes sin probar.
-- Grounded 1 y Grounded 2, paquetes originales y exports existentes están disponibles localmente. La configuración activa de FModel y el mapping compatible con cada build no se verificaron en este host.
-- Lectura directa: parcialmente preparada; POC bloqueada hasta recuperar/verificar perfiles y mappings de Maine y Augusta. No se usan candidatos por inferencia.
-- Issue #10 y localización oficial pt-BR siguen bloqueados por procedencia y controles de cultura/build.
+- Entorno: JDK Temurin 21 recuperado desde la instalación existente en la configuración privada del DevKit; preflight Linux sin bloqueos. .NET SDK 10.0.404 aislado por usuario.
+- CUE4Parse `1.2.2.202612` funciona en lectura directa con `net10.0`. El proyecto POC fija solo CUE4Parse core; la ruta de conversión gráfica está excluida hasta resolver advisories de su dependencia ImageSharp.
+- Grounded 1 y Grounded 2 originales y exports están disponibles. Se verificó un mapping Maine y dos mappings Augusta en formato `.usmap`; `fmodel-cue4parse.md` detalla la asociación y el desajuste de build de Grounded 2.
+- Lectura directa: verificada en muestras de Maine y Augusta instalados. La paridad G1 es exacta en tres paquetes de entidades y tres texturas; G2 solo en algunas muestras por diferencia entre el build instalado 0.5.0.1 y los exports FModel 0.6.0.0.
+- FModel se conserva como respaldo y referencia. Su configuración UI/perfil activo sigue sin recuperarse, por lo que no se puede certificar que el mapping de `Ordenar` fuera el perfil activo de FModel.
+- Gráficos: CUE4Parse identifica texturas y la serialización de metadatos coincide con FModel en tres muestras; no se decodificaron píxeles ni se verificaron dimensiones, transparencia o composición.
+- Issue #10 y oficialidad de localizaciones pt-BR siguen bloqueados por procedencia y evidencia del build/cultura.

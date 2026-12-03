@@ -41,7 +41,7 @@ Las cifras de export son inventarios actuales; no equivalen a tamaño de instala
 
 ## Configuración local y reservas
 
-`device.local.json` contiene solamente rutas de dispositivo y estados de localización de herramientas. No contiene AES keys, contenido de mappings ni valores privados de FModel. Los perfiles de FModel, su configuración funcional y la procedencia/compatibilidad del mapping activo para cada build no se pudieron confirmar desde este Linux sin iniciar la aplicación Windows; se registran como desconocidos, no se infieren de nombres de carpetas. El campo local de observación de mapping no basta para verificar perfil activo ni compatibilidad. Los TSV de UE4SS no incluyen identificador de build/plataforma.
+`device.local.json` contiene solamente rutas de dispositivo, perfiles privados del lector y observaciones locales de mappings. No contiene AES keys ni el binario mapping. Los perfiles UI de FModel y su mapping activo siguen desconocidos; los `.usmap` se inspeccionaron y probaron directamente por separado. Los TSV de UE4SS no incluyen identificador de build/plataforma.
 
 ## Fase 1R: toolchain y bloqueo del lector
 
@@ -49,4 +49,7 @@ Las cifras de export son inventarios actuales; no equivalen a tamaño de instala
 - .NET SDK 10.0.404 (runtime 10.0.15) instalado aisladamente bajo el toolchain local ya existente. Procedencia: Microsoft builds oficial; SHA-512 de release metadata validado antes de extraer; tamaño descargado 243,138,887 bytes; tamaño instalado medido localmente. No requiere paquetes globales ni sudo.
 - NuGet CUE4Parse y CUE4Parse-Conversion `1.2.2.202612` apuntan a `net10.0`. El lector recomendado continúa siendo un CLI Aphidex pequeño sobre NuGet oficial.
 - Los perfiles deben permanecer separados: `grounded1` = Maine y `grounded2` = Augusta, cada uno con directorio de paquetes, build, plataforma, Unreal version, mapping validado, cache y temp propios. Sus valores concretos van solo en `device.local.json`; faltan build/plataforma, versión Unreal y mapping activo verificados.
-- POC `doctor` posible; `list`, `inspect`, `export`, `references`, `texture` no probados porque no se implementó un lector y falta validar mappings/configuración crítica. No desarrollar adaptadores a ciegas.
+- POC de lectura acotada implementada en `tool/game-reader-poc/`: `doctor`, `list`, `inspect`, `export`, `references`, `texture`. Se validaron ambos providers y muestras semánticas contra exports FModel. La textura detecta y exporta metadatos JSON, pero no decodifica imagen.
+- G1 Maine `.usmap` en `Ordenar` verificado con tres paquetes y paridad completa. G2 mapping 5.6.1/build 3052596 verificado para montaje del Augusta instalado 0.5.0.1; el archivo 5.7.4/build 3178075 se conserva como candidato de 0.6, sin paquetes coincidentes para probar.
+- G2 FModel export parece pertenecer a 0.6 (probable) mientras que la instalación local está en 0.5 (verificado). La paridad G2 entre muestras que no son Acorn Armor queda inconclusa hasta alinear builds. No se repitieron exports ni se regeneraron mappings.
+- Issue #10 permanece abierto; el dumper UE4SS de mapping está disponible pero no existe evidencia de una generación automática configurada.
