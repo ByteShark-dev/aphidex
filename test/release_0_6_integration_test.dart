@@ -50,6 +50,7 @@ void main() {
           detail['availabilityStatus'],
           const {
                 'g2_centipede',
+                'g2_ogre_diving_bell_spider',
                 'g2_ogre_termite_king',
                 'g2_termite_nymph',
                 'g2_termite_queen',
@@ -70,12 +71,14 @@ void main() {
         expect(detail['locations'], hasRecoveredSpawn ? isNotEmpty : isEmpty);
         expect(
           detail['underConstruction'] == true,
-          isNot(hasRecoveredSpawn),
+          isNot(hasRecoveredSpawn || id == 'g2_ogre_diving_bell_spider'),
           reason: '$id only receives a difficulty after a confirmed encounter',
         );
         expect(
           detail['danger'],
-          hasRecoveredSpawn ? isNot('proximamente') : 'proximamente',
+          hasRecoveredSpawn || id == 'g2_ogre_diving_bell_spider'
+              ? isNot('proximamente')
+              : 'proximamente',
           reason: '$id uses the under-construction difficulty fallback',
         );
         if (id == 'g2_termite_queen') {
@@ -221,21 +224,32 @@ void main() {
   });
 
   test(
-    'O.G.R.E. diving bell spider exposes its confirmed encounter and shared combat pattern',
+    'O.G.R.R. diving bell spider exposes its confirmed encounter and shared combat pattern',
     () {
       for (final language in const ['en', 'es', 'ru']) {
         final spider = _json(
           'assets/data/creatures/$language/details/g2_ogre_diving_bell_spider.json',
         );
-        expect(spider['availabilityStatus'], 'implemented_unconfirmed');
-        expect(spider['underConstruction'], isTrue);
+        expect(spider['availabilityStatus'], 'confirmed');
+        expect(spider['underConstruction'], isFalse);
         expect(spider['locations'], isEmpty);
         expect(
           spider['sourceProvenance']['spawn'],
-          'extractor_actor_reference_pending_runtime_confirmation',
+          'user_confirmed_editorial_no_coordinates',
         );
         expect(spider['behavior'], isNotEmpty);
-        expect(spider['interactionWithCreatures'], contains('322'));
+        final nearby = {
+          'en': 'Three Spiny Water Fleas',
+          'es': 'tres pulgas de agua espinosas',
+          'ru': 'три колючие водяные блохи',
+        };
+        final tactics = {
+          'en': 'Take out the three Spiny Water Fleas',
+          'es': 'Elimina primero a las tres pulgas de agua espinosas',
+          'ru': 'Сначала устраните трёх колючих водяных блох',
+        };
+        expect(spider['interactionWithCreatures'], contains(nearby[language]!));
+        expect(spider['strategy'], startsWith(tactics[language]!));
         final attacks = spider['attacks'] as List;
         expect(attacks, hasLength(3));
         for (final attack in attacks) {

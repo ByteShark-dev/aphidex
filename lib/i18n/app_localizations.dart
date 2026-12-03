@@ -1,10 +1,9 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../controllers/locale_controller.dart';
 import '../data/creature_card_state.dart';
+import 'legacy_text_repair.dart';
 
 class AppLocalizations {
   AppLocalizations(this.locale);
@@ -32,35 +31,10 @@ class AppLocalizations {
   String get languageCode =>
       LocaleController.resolveSupportedLocale(locale).languageCode;
 
-  static final RegExp _mojibakePattern = RegExp(r'[ÃÂÐÑâ€¢œž€™“”\uFFFD]');
-
   String _t(String key) =>
       _normalizeText(_localizedValues[languageCode]![key]!);
 
-  String _normalizeText(String value) {
-    var repaired = value.replaceAll('\u00A0', ' ');
-
-    for (var pass = 0; pass < 3; pass++) {
-      if (!_mojibakePattern.hasMatch(repaired)) {
-        break;
-      }
-
-      try {
-        final decoded = utf8.decode(
-          latin1.encode(repaired),
-          allowMalformed: true,
-        );
-        if (decoded == repaired) {
-          break;
-        }
-        repaired = decoded;
-      } catch (_) {
-        break;
-      }
-    }
-
-    return repaired;
-  }
+  String _normalizeText(String value) => repairLegacyLocalizedText(value);
 
   String get appTitle => _t('appTitle');
   String get settingsTitle => _t('settingsTitle');
@@ -139,7 +113,7 @@ class AppLocalizations {
             'Explore creatures, weaknesses, and your progress with Aphidex:\n$website',
       'ru' =>
         '${hasName ? '\u041f\u0440\u043e\u0444\u0438\u043b\u044c $displayName \u0432 Aphidex' : '\u041c\u043e\u0439 \u043f\u0440\u043e\u0444\u0438\u043b\u044c Aphidex'} \u0434\u043b\u044f $game:\n'
-            '$creatureCards Creature Cards\n$goldCards \u0437\u043e\u043b\u043e\u0442\u044b\u0445 \u043a\u0430\u0440\u0442\u043e\u0447\u0435\u043a\n$kills \u0443\u043d\u0438\u0447\u0442\u043e\u0436\u0435\u043d\u0438\u0439\n\n'
+            '$creatureCards \u043A\u0430\u0440\u0442\u043E\u0447\u0435\u043A \u0441\u0443\u0449\u0435\u0441\u0442\u0432\n$goldCards \u0437\u043e\u043b\u043e\u0442\u044b\u0445 \u043a\u0430\u0440\u0442\u043e\u0447\u0435\u043a\n$kills \u0443\u043d\u0438\u0447\u0442\u043e\u0436\u0435\u043d\u0438\u0439\n\n'
             '\u0418\u0437\u0443\u0447\u0430\u0439\u0442\u0435 \u0441\u0443\u0449\u0435\u0441\u0442\u0432, \u0438\u0445 \u0441\u043b\u0430\u0431\u043e\u0441\u0442\u0438 \u0438 \u0441\u0432\u043e\u0439 \u043f\u0440\u043e\u0433\u0440\u0435\u0441\u0441 \u0441 Aphidex:\n$website',
       _ =>
         '${hasName ? 'Perfil de $displayName en Aphidex' : 'Mi perfil de Aphidex'} para $game:\n'

@@ -6,8 +6,8 @@
   "name": "O.G.R.R. Diving Bell Spider",
   "game": "g2",
   "tier": 2,
-  "danger": "proximamente",
-  "underConstruction": true,
+  "danger": "muy_alta",
+  "underConstruction": false,
   "isBoss": false,
   "order": 0,
   "defaultGold": false,
@@ -218,13 +218,13 @@
   "eventAppearances": [],
   "appearanceType": "unknown",
   "encounterVariants": [],
-  "availabilityStatus": "implemented_unconfirmed",
+  "availabilityStatus": "confirmed",
   "sourceProvenance": {
     "extractorTechnicalId": "SpiderDivingBellOGRE",
     "extractorStatus": "resolved_release_0_6_completion",
     "localization": "resolved_runtime_en_es_MX",
     "locationStatus": "not_resolved",
-    "spawn": "extractor_actor_reference_pending_runtime_confirmation"
+    "spawn": "user_confirmed_editorial_no_coordinates"
   },
   "dataRevision": "extractor_release_0_6_completion",
   "description": "A diving bell spider with something seriously wrong going on. They are resistant to the flavor of their mutation.",
@@ -236,8 +236,8 @@
   },
   "behavior": "A mutated diving bell spider encountered underwater. Its resolved move set matches the ordinary diving bell spider's bite, lunge, and aquatic dodge pattern.",
   "interactionWithPlayer": "Treat it as a close-range underwater threat: both damaging moves apply VenomSmall, while its aquatic dodge can reset its position.",
-  "interactionWithCreatures": "A normal Diving Bell Spider encounter is recorded about 322 world units from this encounter. Water Fleas and Spiny Water Fleas also have recorded spawns in the surrounding water; proximity confirms a shared area, not cooperation.",
-  "strategy": "Bring the equipment needed for underwater travel, keep enough stamina to move sideways after its lunge, and do not rely on stabbing damage because the mutation resists it. Slashing is the verified weakness.",
+  "interactionWithCreatures": "Three Spiny Water Fleas surround the spider in the observed encounter.",
+  "strategy": "Take out the three Spiny Water Fleas before engaging the spider. Then use the same timing as for a regular Diving Bell Spider: save stamina to dodge its lunge sideways and favor slashing over stabbing.",
   "infusions": [
     {
       "id": "fresh",

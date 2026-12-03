@@ -207,11 +207,11 @@ void main() {
       website: AphidexLinks.publicWebsite,
     );
 
-    for (final message in [englishMessage, russianMessage]) {
+    for (final message in [englishMessage, spanishMessage, russianMessage]) {
       expect(message, contains(AphidexLinks.publicWebsite));
-      expect(message, contains('Creature Cards'));
     }
-    expect(spanishMessage, contains(AphidexLinks.publicWebsite));
+    expect(englishMessage, contains('1/91 Creature Cards'));
+    expect(russianMessage, isNot(contains('Creature Cards')));
     expect(englishMessage, allOf(contains('Gam3r1Shark'), contains('1/91')));
     expect(
       spanishMessage,
@@ -221,7 +221,14 @@ void main() {
         contains('12 eliminaciones'),
       ),
     );
-    expect(russianMessage, allOf(contains('Игрок'), contains('3/91')));
+    expect(
+      russianMessage,
+      allOf(
+        contains('Игрок'),
+        contains('Grounded 2'),
+        contains('3/91 карточек существ\n2/91 золотых карточек\n8 уничтожений'),
+      ),
+    );
   });
 
   test('profile game resolver uses the last concrete game for Both', () {

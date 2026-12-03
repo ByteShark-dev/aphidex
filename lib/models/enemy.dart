@@ -1,4 +1,4 @@
-import 'dart:convert';
+import '../i18n/legacy_text_repair.dart';
 
 import 'creature_card_support.dart';
 import 'catalog_entry_kind.dart';
@@ -576,19 +576,6 @@ class LocalizedText {
     return _repairLocalizedText(resolved);
   }
 
-  // ignore: unused_element
-  static String _repairMojibake(String value) {
-    if (!value.contains(RegExp(r'[ÃÐÑÂ]'))) {
-      return value;
-    }
-
-    try {
-      return utf8.decode(latin1.encode(value), allowMalformed: true);
-    } catch (_) {
-      return value;
-    }
-  }
-
   static String? _normalize(dynamic value) {
     final text = value?.toString().trim();
     if (text == null || text.isEmpty) {
@@ -597,31 +584,8 @@ class LocalizedText {
     return _repairLocalizedText(text);
   }
 
-  static String _repairLocalizedText(String value) {
-    final mojibakePattern = RegExp(r'[ÃÂÐÑâ€¢œž€™“”\uFFFD]');
-    var repaired = value.replaceAll('\u00A0', ' ');
-
-    for (var pass = 0; pass < 3; pass++) {
-      if (!mojibakePattern.hasMatch(repaired)) {
-        break;
-      }
-
-      try {
-        final decoded = utf8.decode(
-          latin1.encode(repaired),
-          allowMalformed: true,
-        );
-        if (decoded == repaired) {
-          break;
-        }
-        repaired = decoded;
-      } catch (_) {
-        break;
-      }
-    }
-
-    return repaired;
-  }
+  static String _repairLocalizedText(String value) =>
+      repairLegacyLocalizedText(value);
 }
 
 class HealthInfo {

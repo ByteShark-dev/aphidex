@@ -20,7 +20,7 @@ const _release06Ids = {
 
 const _sourceMissingDanger = {
   'g2_centipede': 'imposible',
-  'g2_ogre_diving_bell_spider': 'proximamente',
+  'g2_ogre_diving_bell_spider': 'muy_alta',
   'g2_termite_king': 'proximamente',
   'g2_ogre_termite_king': 'imposible',
   'g2_termite_nymph': 'baja',

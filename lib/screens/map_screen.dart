@@ -110,7 +110,11 @@ class _MapScreenState extends State<MapScreen>
       appBar: AppBar(
         automaticallyImplyLeading: !widget.embedded,
         title: Text(
-          _t('Grounded 2 Map', 'Mapa de Grounded 2', 'Карта Grounded 2'),
+          _t(
+            /* l10n:map.title */ 'Grounded 2 Map',
+            'Mapa de Grounded 2',
+            'Карта Grounded 2',
+          ),
         ),
       ),
       body: FutureBuilder<MapCatalog>(
@@ -119,7 +123,7 @@ class _MapScreenState extends State<MapScreen>
           if (snapshot.hasError) {
             return Center(
               child: Text(
-                '${_t('Could not load map', 'No se pudo cargar el mapa', 'Не удалось загрузить карту')}: ${snapshot.error}',
+                '${_t(/* l10n:map.loadError */ 'Could not load map', 'No se pudo cargar el mapa', 'Не удалось загрузить карту')}: ${snapshot.error}',
               ),
             );
           }
@@ -200,7 +204,9 @@ class _MapScreenState extends State<MapScreen>
       icon: Icon(layer == MapLayer.surface ? Icons.landscape : Icons.water),
       label: Text(
         widget.request == null
-            ? (layer == MapLayer.surface ? 'Surface' : 'Abyss')
+            ? (layer == MapLayer.surface
+                  ? /* l10n:map.surface */ 'Surface'
+                  : /* l10n:map.abyss */ 'Abyss')
             : '${layer == MapLayer.surface ? 'Surface' : 'Abyss'} ($count)',
       ),
       style: OutlinedButton.styleFrom(
@@ -232,7 +238,7 @@ class _MapScreenState extends State<MapScreen>
             Expanded(
               child: Text(
                 _t(
-                  'The general map is marker-free for better performance. Open a creature and use View on map to see only its locations.',
+                  /* l10n:map.generalNotice */ 'The general map is marker-free for better performance. Open a creature and use View on map to see only its locations.',
                   'El mapa general no muestra marcadores para mejorar el rendimiento. Abre una criatura y usa Ver en mapa para consultar solo sus ubicaciones.',
                   'На общей карте нет маркеров для лучшей производительности. Откройте существо и нажмите «Показать на карте», чтобы увидеть только его места.',
                 ),
@@ -272,14 +278,14 @@ class _MapScreenState extends State<MapScreen>
         icon: const Icon(Icons.map_outlined),
         title: Text(
           _t(
-            'The map is now available',
+            /* l10n:map.availableTitle */ 'The map is now available',
             'El mapa ya está disponible',
             'Карта теперь доступна',
           ),
         ),
         content: Text(
           _t(
-            'Explore Surface and Abyss here. To keep the app fast, locations appear separately when you open a creature and choose View on map.',
+            /* l10n:map.availableBody */ 'Explore Surface and Abyss here. To keep the app fast, locations appear separately when you open a creature and choose View on map.',
             'Explora Surface y Abyss desde esta ventana. Para mantener la app fluida, las ubicaciones aparecen por separado al abrir una criatura y elegir Ver en mapa.',
             'Здесь можно исследовать Поверхность и Бездну. Для быстрой работы приложения места показываются отдельно: откройте существо и выберите «Показать на карте».',
           ),
@@ -290,7 +296,9 @@ class _MapScreenState extends State<MapScreen>
               await LocalStorage.setBool(_mapAvailableDismissedKey, true);
               if (dialogContext.mounted) Navigator.pop(dialogContext);
             },
-            child: Text(_t('Got it', 'Entendido', 'Понятно')),
+            child: Text(
+              _t(/* l10n:map.dismiss */ 'Got it', 'Entendido', 'Понятно'),
+            ),
           ),
         ],
       ),
@@ -313,7 +321,7 @@ class _MapScreenState extends State<MapScreen>
             const Expanded(child: Text('Traje de buceo requerido')),
             IconButton(
               tooltip: _t(
-                'Do not show again',
+                /* l10n:map.suppress */ 'Do not show again',
                 'No volver a mostrar',
                 'Больше не показывать',
               ),
@@ -329,7 +337,7 @@ class _MapScreenState extends State<MapScreen>
         ),
         content: Text(
           _t(
-            'The Abyss requires diving equipment.',
+            /* l10n:map.divingWarning */ 'The Abyss requires diving equipment.',
             'El Abyss requiere equipo de buceo.',
             'Для Бездны требуется водолазное снаряжение.',
           ),
@@ -348,7 +356,7 @@ class _MapScreenState extends State<MapScreen>
             },
             child: Text(
               _t(
-                'View diving suit',
+                /* l10n:map.viewDivingSuit */ 'View diving suit',
                 'Ver traje de buceo',
                 'Показать водолазный костюм',
               ),
@@ -373,14 +381,20 @@ class _MapScreenState extends State<MapScreen>
           (item) => item?.id == marker.targetId,
           orElse: () => null,
         );
-        title = entry?.name ?? _t('Creature', 'Criatura', 'Существо');
+        title =
+            entry?.name ??
+            _t(/* l10n:map.creature */ 'Creature', 'Criatura', 'Существо');
         image = entry == null
             ? EntityAssetResolver.creatureCardFallback
             : EntityAssetResolver.resolveEnemyIndex(
                 entry,
                 EntityAssetUsage.card,
               ).asset;
-        actionLabel = _t('View creature', 'Ver criatura', 'Открыть существо');
+        actionLabel = _t(
+          /* l10n:map.viewCreature */ 'View creature',
+          'Ver criatura',
+          'Открыть существо',
+        );
         if (entry != null) {
           action = () => Navigator.of(context).push(
             MaterialPageRoute<void>(
@@ -397,11 +411,15 @@ class _MapScreenState extends State<MapScreen>
         );
         title =
             item?.name.resolve(language) ??
-            _t('Equipment', 'Equipo', 'Снаряжение');
+            _t(/* l10n:map.equipment */ 'Equipment', 'Equipo', 'Снаряжение');
         image = item == null
             ? EntityAssetResolver.equipmentFallback
             : EntityAssetResolver.resolveEquipment(item).asset;
-        actionLabel = _t('View equipment', 'Ver equipo', 'Открыть снаряжение');
+        actionLabel = _t(
+          /* l10n:map.viewEquipment */ 'View equipment',
+          'Ver equipo',
+          'Открыть снаряжение',
+        );
         if (item != null) {
           action = () => Navigator.of(context).push(
             MaterialPageRoute<void>(
@@ -424,13 +442,17 @@ class _MapScreenState extends State<MapScreen>
         );
         title =
             event?.name.resolve(language) ??
-            _t('Defense', 'Defensa', 'Оборона');
+            _t(/* l10n:map.defense */ 'Defense', 'Defensa', 'Оборона');
         image = event == null
             ? ''
             : event.markerAsset.isNotEmpty
             ? event.markerAsset
             : event.image;
-        actionLabel = _t('View defense', 'Ver defensa', 'Открыть оборону');
+        actionLabel = _t(
+          /* l10n:map.viewDefense */ 'View defense',
+          'Ver defensa',
+          'Открыть оборону',
+        );
         if (defense != null) {
           action = () => Navigator.of(context).push(
             MaterialPageRoute<void>(
@@ -475,15 +497,15 @@ class _MapScreenState extends State<MapScreen>
               ),
               const SizedBox(height: 8),
               Text(
-                '${_t('Appearance', 'Aparición', 'Появление')}: ${_appearanceLabel(marker.type)}',
+                '${_t(/* l10n:map.appearance */ 'Appearance', 'Aparición', 'Появление')}: ${_appearanceLabel(marker.type)}',
               ),
               Text(
-                '${_t('Layer', 'Capa', 'Слой')}: ${marker.layer == MapLayer.surface ? 'Surface' : 'Abyss'}',
+                '${_t(/* l10n:map.layer */ 'Layer', 'Capa', 'Слой')}: ${marker.layer == MapLayer.surface ? 'Surface' : 'Abyss'}',
               ),
               if (marker.conditional)
                 Text(
                   _t(
-                    'Locked by story progress',
+                    /* l10n:map.storyLocked */ 'Locked by story progress',
                     'Bloqueado por progreso de historia',
                     'Заблокировано прогрессом сюжета',
                   ),
@@ -507,17 +529,17 @@ class _MapScreenState extends State<MapScreen>
 
   String _appearanceLabel(String type) => switch (type) {
     'story_locked' => _t(
-      'Story-related',
+      /* l10n:map.storyRelated */ 'Story-related',
       'Relacionado con historia',
       'Сюжетное',
     ),
     'physical_pickup' => _t(
-      'Fixed pickup',
+      /* l10n:map.fixedPickup */ 'Fixed pickup',
       'Recogida fija',
       'Фиксированный предмет',
     ),
     'mixr' || 'defense' => 'MIX.R',
-    _ => _t('Natural', 'Natural', 'Естественное'),
+    _ => _t(/* l10n:map.natural */ 'Natural', 'Natural', 'Естественное'),
   };
 
   Future<Map<String, _MarkerPresentation>> _loadPresentations(
@@ -853,7 +875,7 @@ class _MapClusterMarker extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: '$count markers',
+    label: /* l10n:map.clusterA11y */ '$count markers',
     child: GestureDetector(
       key: const ValueKey('map-cluster-marker'),
       behavior: HitTestBehavior.opaque,
@@ -890,7 +912,7 @@ class _MapPointerMarker extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: 'Map marker',
+    label: /* l10n:map.markerA11y */ 'Map marker',
     child: GestureDetector(
       key: const ValueKey('map-pointer-marker'),
       behavior: HitTestBehavior.opaque,

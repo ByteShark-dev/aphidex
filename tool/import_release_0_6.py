@@ -236,8 +236,8 @@ SPIDER_DIVING_BELL_OGRE_GUIDANCE = {
     "en": {
         "behavior": "A mutated diving bell spider encountered underwater. Its resolved move set matches the ordinary diving bell spider's bite, lunge, and aquatic dodge pattern.",
         "interactionWithPlayer": "Treat it as a close-range underwater threat: both damaging moves apply VenomSmall, while its aquatic dodge can reset its position.",
-        "interactionWithCreatures": "A normal Diving Bell Spider encounter is recorded about 322 world units from this encounter. Water Fleas and Spiny Water Fleas also have recorded spawns in the surrounding water; proximity confirms a shared area, not cooperation.",
-        "strategy": "Bring the equipment needed for underwater travel, keep enough stamina to move sideways after its lunge, and do not rely on stabbing damage because the mutation resists it. Slashing is the verified weakness.",
+        "interactionWithCreatures": "Three Spiny Water Fleas surround the spider in the observed encounter.",
+        "strategy": "Take out the three Spiny Water Fleas before engaging the spider. Then use the same timing as for a regular Diving Bell Spider: save stamina to dodge its lunge sideways and favor slashing over stabbing.",
         "temperament": "aggressive",
         "collectionGroup": "ogrr",
         "environments": ["Augusta Main — underwater encounter"],
@@ -245,8 +245,8 @@ SPIDER_DIVING_BELL_OGRE_GUIDANCE = {
     "es": {
         "behavior": "Araña campana mutada que se encuentra bajo el agua. Su repertorio resuelto coincide con el de la araña campana común: mordida, embestida y esquiva acuática.",
         "interactionWithPlayer": "Trátala como una amenaza submarina de corto alcance: sus dos ataques de daño aplican Veneno pequeño y su esquiva acuática puede reposicionarla.",
-        "interactionWithCreatures": "Hay un encuentro de Araña campana de buceo común registrado a unas 322 unidades del mundo. También hay Pulgas de agua y Pulgas de agua espinosas en el agua circundante; la cercanía confirma zona compartida, no cooperación.",
-        "strategy": "Lleva el equipo necesario para moverte bajo el agua, reserva resistencia para desplazarte de lado tras su embestida y no dependas del daño perforante: la mutación lo resiste. El corte es su debilidad verificada.",
+        "interactionWithCreatures": "En el encuentro observado, tres pulgas de agua espinosas rodean a la araña.",
+        "strategy": "Elimina primero a las tres pulgas de agua espinosas. Después, pelea como contra la araña campana común: guarda resistencia para esquivar la embestida hacia un lado y usa daño cortante en lugar de perforante.",
         "temperament": "aggressive",
         "collectionGroup": "ogrr",
         "environments": ["Augusta Main — encuentro submarino"],
@@ -254,8 +254,8 @@ SPIDER_DIVING_BELL_OGRE_GUIDANCE = {
     "ru": {
         "behavior": "Мутировавший водолазный паук, встречающийся под водой. Его подтверждённый набор приёмов совпадает с обычным водолазным пауком: укус, рывок и водное уклонение.",
         "interactionWithPlayer": "Считайте его подводной угрозой ближнего боя: оба наносящих урон приёма накладывают VenomSmall, а водное уклонение позволяет ему сменить позицию.",
-        "interactionWithCreatures": "Примерно в 322 игровых единицах зарегистрирована обычная особь водолазного паука. В окружающей воде также есть водяные блохи и колючие водяные блохи; близость подтверждает общую зону, но не сотрудничество.",
-        "strategy": "Возьмите снаряжение для передвижения под водой, сохраняйте выносливость для ухода в сторону после рывка и не полагайтесь на колющий урон: мутация ему сопротивляется. Подтверждённая слабость — рубящий урон.",
+        "interactionWithCreatures": "В наблюдавшейся встрече паука окружают три колючие водяные блохи.",
+        "strategy": "Сначала устраните трёх колючих водяных блох, затем сражайтесь с пауком так же, как с обычным водолазным пауком: берегите выносливость для уклонения от рывка в сторону и отдавайте предпочтение рубящему урону, а не колющему.",
         "temperament": "aggressive",
         "collectionGroup": "ogrr",
         "environments": ["Augusta Main — подводная встреча"],
@@ -730,7 +730,7 @@ def apply_spider_diving_bell_ogre_guidance(detail: dict, language: str):
 
     Mechanical values remain exclusively from the completion export.  These
     entries document that the moves are shared with the common spider and that
-    nearby records are spatial evidence, not an inferred faction relation.
+    the observed nearby fleas are not an inferred faction relation.
     """
     detail.update(copy.deepcopy(SPIDER_DIVING_BELL_OGRE_GUIDANCE[language]))
     for attack in detail["attacks"]:
@@ -1036,6 +1036,10 @@ def completion_detail(technical_id: str, source: dict, completed: dict, language
         detail["sourceProvenance"]["spawn"] = (
             "extractor_actor_reference_pending_runtime_confirmation"
         )
+    if technical_id == "SpiderDivingBellOGRE":
+        # Owner observed the encounter in-game. Exact coordinates remain unverified.
+        detail["availabilityStatus"] = "confirmed"
+        detail["sourceProvenance"]["spawn"] = "user_confirmed_editorial_no_coordinates"
     # Combat data may exist before an encounter is actually available. Reuse the
     # app's under-construction fallback rather than presenting a speculative
     # difficulty. Confirmed coordinates or a confirmed interaction restore it.
