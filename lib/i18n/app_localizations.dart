@@ -1,10 +1,9 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../controllers/locale_controller.dart';
 import '../data/creature_card_state.dart';
+import 'legacy_text_repair.dart';
 
 class AppLocalizations {
   AppLocalizations(this.locale);
@@ -32,35 +31,10 @@ class AppLocalizations {
   String get languageCode =>
       LocaleController.resolveSupportedLocale(locale).languageCode;
 
-  static final RegExp _mojibakePattern = RegExp(r'[ÃÂÐÑâ€¢œž€™“”\uFFFD]');
-
   String _t(String key) =>
       _normalizeText(_localizedValues[languageCode]![key]!);
 
-  String _normalizeText(String value) {
-    var repaired = value.replaceAll('\u00A0', ' ');
-
-    for (var pass = 0; pass < 3; pass++) {
-      if (!_mojibakePattern.hasMatch(repaired)) {
-        break;
-      }
-
-      try {
-        final decoded = utf8.decode(
-          latin1.encode(repaired),
-          allowMalformed: true,
-        );
-        if (decoded == repaired) {
-          break;
-        }
-        repaired = decoded;
-      } catch (_) {
-        break;
-      }
-    }
-
-    return repaired;
-  }
+  String _normalizeText(String value) => repairLegacyLocalizedText(value);
 
   String get appTitle => _t('appTitle');
   String get settingsTitle => _t('settingsTitle');
