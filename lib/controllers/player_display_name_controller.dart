@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show StringCharacters;
 
 import '../data/local_storage.dart';
 
@@ -30,9 +31,6 @@ class PlayerDisplayNameController {
   }
 
   static String normalize(String value) {
-    final trimmed = value.trim();
-    return trimmed.length <= maxLength
-        ? trimmed
-        : trimmed.substring(0, maxLength);
+    return value.trim().characters.take(maxLength).toString();
   }
 }
