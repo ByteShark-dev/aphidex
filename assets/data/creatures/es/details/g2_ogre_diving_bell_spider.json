@@ -6,8 +6,8 @@
   "name": "Araña campana buceadora I.R.G.O.",
   "game": "g2",
   "tier": 2,
-  "danger": "proximamente",
-  "underConstruction": true,
+  "danger": "muy_alta",
+  "underConstruction": false,
   "isBoss": false,
   "order": 0,
   "defaultGold": false,
@@ -218,13 +218,13 @@
   "eventAppearances": [],
   "appearanceType": "unknown",
   "encounterVariants": [],
-  "availabilityStatus": "implemented_unconfirmed",
+  "availabilityStatus": "confirmed",
   "sourceProvenance": {
     "extractorTechnicalId": "SpiderDivingBellOGRE",
     "extractorStatus": "resolved_release_0_6_completion",
     "localization": "resolved_runtime_en_es_MX",
     "locationStatus": "not_resolved",
-    "spawn": "extractor_actor_reference_pending_runtime_confirmation"
+    "spawn": "user_confirmed_editorial_no_coordinates"
   },
   "dataRevision": "extractor_release_0_6_completion",
   "description": "A diving bell spider with something seriously wrong going on. They are resistant to the flavor of their mutation.",
@@ -236,8 +236,8 @@
   },
   "behavior": "Araña campana mutada que se encuentra bajo el agua. Su repertorio resuelto coincide con el de la araña campana común: mordida, embestida y esquiva acuática.",
   "interactionWithPlayer": "Trátala como una amenaza submarina de corto alcance: sus dos ataques de daño aplican Veneno pequeño y su esquiva acuática puede reposicionarla.",
-  "interactionWithCreatures": "Hay un encuentro de Araña campana de buceo común registrado a unas 322 unidades del mundo. También hay Pulgas de agua y Pulgas de agua espinosas en el agua circundante; la cercanía confirma zona compartida, no cooperación.",
-  "strategy": "Lleva el equipo necesario para moverte bajo el agua, reserva resistencia para desplazarte de lado tras su embestida y no dependas del daño perforante: la mutación lo resiste. El corte es su debilidad verificada.",
+  "interactionWithCreatures": "En el encuentro observado, tres pulgas de agua espinosas rodean a la araña.",
+  "strategy": "Elimina primero a las tres pulgas de agua espinosas. Después, pelea como contra la araña campana común: guarda resistencia para esquivar la embestida hacia un lado y usa daño cortante en lugar de perforante.",
   "infusions": [
     {
       "id": "fresh",
