@@ -27,13 +27,15 @@ Contra FModel, Acorn Armor G2 del build local coincide exactamente (7 exports); 
 
 ### Fase 2: instalación Steam activa
 
-La búsqueda dirigida de los Steam roots locales detectó el AppID Grounded 2 [2661300](https://store.steampowered.com/app/2661300/Grounded_2/). El manifiesto instalado registra branch `public_test_build` y build Steam `26399478`; el layout de paquetes es `Augusta/Content/Paks`. Esta instalación no coincide con la copia local 0.5 descrita arriba. La rama Stable/default no está instalada mediante Steam en este host.
+La búsqueda dirigida de los Steam roots locales detectó el AppID Grounded 2 [2661300](https://store.steampowered.com/app/2661300/Grounded_2/). El manifiesto instalado registra branch `public_test_build` y build Steam `26399478`; el layout de paquetes es `Augusta/Content/Paks`. Esta instalación no coincide con la copia local 0.5 descrita arriba. Branch, Steam Build ID, release interno, mapping y huellas de contenido se almacenan por separado. No se exige instalar otra rama para comparar builds históricos.
 
 La única mapping de la instalación activa tiene etiqueta Unreal `5.7.4`, changelist `3178075` y release `0.6.0.0`. CUE4Parse `GAME_UE5_7` montó 2 contenedores IoStore, indexó 115,443 entradas de provider (74,888 `.uasset/.umap`) y leyó cuatro sondas: `BP_Termite_King_Bestiary` (17 exports), una `DT_StatusEffects` (1), un Blueprint de equipamiento (10) y el paquete identificado como `Release_0_8` (1). El export directo del Bestiario del Rey Termita coincide campo por campo con el JSON FModel del mismo asset (17/17 exports, cero rutas distintas). La selección queda **verificada para la instalación public_test_build observada y esas estructuras**, no demuestra cobertura para cada paquete o para Stable.
 
-La detección considera `UserConfig.BetaKey` del manifiesto local y `buildid`; vacío/`public` se considera Stable y `public_test_build` se mantiene como identidad separada. Valve documenta la rama predeterminada `public` y la enumeración de betas en [ISteamApps](https://partner.steamgames.com/doc/API/iSteamApps). La rama activa solo se acepta si hay una única instalación; varios manifiestos requieren una selección privada explícita. Una branch no reconocida se rechaza en vez de convertirse a Stable.
+La detección considera `UserConfig.BetaKey` del manifiesto local y `buildid`; vacío/`public` se clasifica como Stable y `public_test_build` se conserva como metadata. Valve documenta la rama predeterminada `public` y la enumeración de betas en [ISteamApps](https://partner.steamgames.com/doc/API/iSteamApps). La rama activa solo se acepta si hay una única instalación; varios manifiestos requieren una selección privada explícita. Una branch no reconocida se rechaza en vez de convertirse a Stable.
 
-Se guardó un snapshot de `public_test_build` en SQLite local. Snapshot inicial: 5 contenedores, 18,760,804,285 bytes, 441.88 s. Repetición con las cuatro sondas finales: 60.35 s, 5 hashes reutilizados y package index reutilizado. La prueba ejecutada compara pertenencia de paquetes y hashes por contenedor; todavía no calcula hash de cada asset ni diffs de propiedades. No se fabricó snapshot Stable desde la copia 0.5 porque no hay evidencia de que fuera la branch Stable de Steam.
+Se guardó un snapshot de `public_test_build` en SQLite local. Snapshot inicial: 5 contenedores, 18,760,804,285 bytes, 441.88 s. Repetición con las cuatro sondas finales: 60.35 s, 5 hashes reutilizados y package index reutilizado. `compare` consulta rutas y SHA-256 de contenedores; `diff` añade semántica de objetos, propiedades, filas y relaciones para paquetes escaneados en los dos snapshots. Los paquetes restantes se marcan desconocidos y la igualdad de rutas no equivale a igualdad de contenido. CUE4Parse no expone aquí hashes de bytes para cada package IoStore; binario y semántica se informan separadamente.
+
+El Asset Graph técnico consulta bajo demanda: Maine Spider Bestiary produjo 7 paquetes/34 nodos; Augusta Termite King Bestiary, 8 paquetes/40 nodos límite; y `DT_StatusEffects` expuso 64 filas. El subgrafo de criatura alcanzó animación, mallas, materiales y texturas; todavía no se comprobaron desde esta muestra edges a stats, ataques, loot o StringTables. Ver [asset-graph.md](asset-graph.md) para el detalle y límites.
 
 ## Archivos y conversión
 
@@ -71,7 +73,7 @@ La CLI propia es preferible a adaptar MCP/CLI externos: menos dependencias, lím
 
 ### Bloqueos concretos que siguen
 
-- Para comparar ramas de Steam: falta instalar/seleccionar Stable y generar su snapshot independiente; `public_test_build` ya tiene uno.
+- Para comprobar cambios internos reales: guardar dos snapshots de builds consecutivos y escanear los mismos packages; los cambios semánticos actuales se validaron con fixtures sintéticos.
 - Para afirmar qué mapping/perfil estaba activo en FModel: recuperar el archivo de configuración/perfil de la estación Windows funcional; no se halló en este host y no se inventó.
 - Para entregar PNG: resolver una dependencia de conversión sin advisories y validarla contra formatos/dimensiones/píxeles; por ahora solo está demostrada la lectura y paridad de JSON de textura.
 - La automatización de mapping UE4SS no está configurada. El dumper se puede invocar desde Lua, pero automatizarlo necesita decidir/controlar una operación runtime en el juego y validar el build producido.

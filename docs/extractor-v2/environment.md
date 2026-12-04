@@ -57,5 +57,12 @@ Las cifras de export son inventarios actuales; no equivalen a tamaño de instala
 ## Fase 2: snapshots de ramas
 
 - El detector consume manifiestos Steam y `libraryfolders.vdf`; no confunde la copia Augusta 0.5 con la instalación Steam activa.
-- SQLite local mantiene snapshots independientes por rama/build/source fingerprint/mapping. El primer snapshot `public_test_build` indexó 74,888 assets; la segunda ejecución reutilizó cinco SHA-256 y el inventario de paquetes.
-- Stable no está instalada en Steam en este host; faltan su snapshot real y el diff entre ramas. El comparador actual usa rutas de paquetes y hashes de contenedores, sin diffs de propiedades.
+- SQLite local mantiene snapshots independientes por rama, Steam Build ID, releases internos, huella de contenedores y mapping. El primer snapshot `public_test_build` indexó 74,888 assets; la segunda ejecución reutilizó cinco SHA-256 y el inventario de paquetes.
+- La rama queda como metadata y comparación no se limita a la rama; la identidad de contenido/mapping permite reusar el índice entre snapshots verificables que coincidan. No se necesita una instalación Stable separada para continuar.
+
+## Fase 2B: grafo técnico
+
+- Maine: la consulta del Bestiary Spider recorrió 7 packages, 34 nodos, 115 propiedades y 68 edges. Tras la primera verificación de SHA de los containers, una repetición usó las caches y tardó cerca de 6 s.
+- Augusta: Termite King Bestiary recorrió 8 packages al límite de 40 nodos y persistió 127 propiedades/156 edges. Se observaron recursos de animación, malla, material y textura; no se certificaron referencias a gameplay o StringTables desde esa muestra.
+- DataTable `DT_StatusEffects`: CUE4Parse RowMap permitió persistir 64 filas por key/hash. Las filas contienen objetos runtime serializados y se comparan por digest; no se exporta cada valor.
+- Fase 2B mantiene `device.local.json` para datos privados y no modifica archivos de juego. El esquema/versionado del grafo invalida solo esa cache derivada, dejando intactos snapshots y hashes de containers.

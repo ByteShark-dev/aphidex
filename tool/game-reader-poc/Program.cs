@@ -35,6 +35,7 @@ static int Run(string[] args)
             "inspect" => Inspect(reader, options),
             "export" => Export(reader, options),
             "references" => References(reader, options),
+            "graph-scan" => GraphScan(reader, options),
             "texture" => Texture(reader, options),
             _ => throw new ArgumentException($"Unknown command: {command}")
         };
@@ -56,6 +57,7 @@ static void PrintUsage()
     Console.WriteLine("  inspect supports --field PropertyName for one property value.");
     Console.WriteLine("  export --profile g1|g2 --asset package/path [--object ExportName] --out scratch/file.json");
     Console.WriteLine("  references --profile g1|g2 --asset package/path");
+    Console.WriteLine("  graph-scan --profile g1|g2 --asset package/path [--depth 2] [--limit 100]");
     Console.WriteLine("  texture --profile g1|g2 --asset package/path [--object TextureExport]");
     Console.WriteLine("Paths and mappings are read from ignored docs/extractor-v2/device.local.json.");
 }
@@ -195,9 +197,19 @@ static int Inspect(GameReader reader, Dictionary<string, string> options)
     {
         var json = JObject.Parse(JsonConvert.SerializeObject(export, Formatting.None));
         var props = json["Properties"] as JObject;
-        var requestedField = options.TryGetValue("field", out var field)
-            ? props?[field] ?? throw new KeyNotFoundException($"Property '{field}' is absent from export '{export.Name}'.")
-            : null;
+        var requestedFields = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+        if (options.TryGetValue("fields", out var requested))
+        {
+            var fields = requested.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            if (fields.Length > 20) throw new ArgumentOutOfRangeException("fields", "At most 20 property fields may be requested.");
+            foreach (var field in fields)
+            {
+                var value = props?[field] ?? throw new KeyNotFoundException($"Property '{field}' is absent from export '{export.Name}'.");
+                var fieldJson = value.ToString(Formatting.None);
+                var bytes = System.Text.Encoding.UTF8.GetByteCount(fieldJson);
+                requestedFields[field] = bytes <= 65536 ? value : new { truncated = true, jsonBytes = bytes, semanticSha256 = SemanticHash(value) };
+            }
+        }
         return new
         {
             name = export.Name,
@@ -206,7 +218,7 @@ static int Inspect(GameReader reader, Dictionary<string, string> options)
             superPath = (json["Super"] ?? json["SuperStruct"])?.ToString(Formatting.None),
             propertyCount = props?.Properties().Count() ?? 0,
             properties = props?.Properties().Select(property => property.Name).ToArray() ?? [],
-            requestedField
+            requestedFields
         };
     });
     Console.WriteLine(JsonConvert.SerializeObject(summaries, Formatting.Indented));
@@ -264,6 +276,270 @@ static int References(GameReader reader, Dictionary<string, string> options)
         exports = exportRows
     }, Formatting.Indented));
     return 0;
+}
+
+static int GraphScan(GameReader reader, Dictionary<string, string> options)
+{
+    reader.Initialize();
+    var depthLimit = ParseBoundedInt(options.GetValueOrDefault("depth"), 1, 0, 5);
+    var nodeLimit = ParsePositiveInt(options.GetValueOrDefault("limit"), 50, 250);
+    var root = NormalizeAssetPath(Require(options, "asset"));
+    var checkpointDirectory = options.GetValueOrDefault("checkpoint-dir");
+    var queue = new Queue<(string Path, int Depth)>();
+    var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    var nodes = new List<object>();
+    var edges = new List<object>();
+    var pending = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    var checkpoints = new List<(string Path, int Depth, JArray Edges)>();
+    var checkpointFilesFound = 0;
+    if (!string.IsNullOrWhiteSpace(checkpointDirectory))
+    {
+        Directory.CreateDirectory(checkpointDirectory);
+        foreach (var checkpointPath in Directory.EnumerateFiles(checkpointDirectory, "*.json"))
+        {
+            checkpointFilesFound++;
+            try
+            {
+                var checkpoint = JObject.Parse(File.ReadAllText(checkpointPath));
+                var packagePath = checkpoint["packagePath"]?.ToString();
+                var checkpointNodes = checkpoint["nodes"] as JArray;
+                var checkpointEdges = checkpoint["edges"] as JArray;
+                if (string.IsNullOrWhiteSpace(packagePath) || checkpointNodes is null || checkpointEdges is null || checkpoint["success"]?.Value<bool>() != true)
+                {
+                    File.Delete(checkpointPath);
+                    continue;
+                }
+                packagePath = NormalizeAssetPath(packagePath);
+                if (!seen.Add(packagePath)) continue;
+                foreach (var node in checkpointNodes) nodes.Add(node.DeepClone());
+                foreach (var edge in checkpointEdges) edges.Add(edge.DeepClone());
+                checkpoints.Add((packagePath, checkpoint["depth"]?.Value<int>() ?? 0, checkpointEdges));
+            }
+            catch (Exception)
+            {
+                File.Delete(checkpointPath);
+            }
+        }
+    }
+    queue.Enqueue((root, 0));
+    foreach (var checkpoint in checkpoints)
+    {
+        if (checkpoint.Depth >= depthLimit) continue;
+        foreach (var edge in checkpoint.Edges)
+        {
+            var target = edge["target"]?.ToString();
+            if (!string.IsNullOrWhiteSpace(target)) queue.Enqueue((target, checkpoint.Depth + 1));
+        }
+    }
+
+    while (queue.Count > 0 && nodes.Count < nodeLimit)
+    {
+        var (assetPath, depth) = queue.Dequeue();
+        assetPath = NormalizeAssetPath(assetPath);
+        if (!seen.Add(assetPath)) continue;
+        var nodeStart = nodes.Count;
+        var edgeStart = edges.Count;
+        var failed = false;
+        try
+        {
+            var package = reader.Provider.LoadPackage(assetPath);
+            var imports = package.GetType().GetProperty("ImportMap")?.GetValue(package) as IEnumerable;
+            if (imports is not null)
+            {
+                foreach (var import in imports.Cast<object>())
+                {
+                    var name = ReadMember(import, "ObjectName")?.ToString();
+                    var className = ReadMember(import, "ClassName")?.ToString();
+                    var classPackage = ReadMember(import, "ClassPackage")?.ToString();
+                    edges.Add(new { source = assetPath, sourceObject = (string?)null, field = (string?)null, target = (string?)null, targetObject = name, relation = "package_import", resolution = "unresolved", details = new { className, classPackage } });
+                }
+            }
+
+            var exports = package.GetExports().ToArray();
+            foreach (var export in exports)
+            {
+                var json = JObject.Parse(JsonConvert.SerializeObject(export, Formatting.None));
+                var classPath = json["Class"]?.ToString(Formatting.None);
+                var superPath = (json["Super"] ?? json["SuperStruct"])?.ToString(Formatting.None);
+                var properties = json["Properties"] as JObject ?? new JObject();
+                var propertyRows = properties.Properties().Select(property => new
+                {
+                    name = property.Name,
+                    jsonType = property.Value.Type.ToString(),
+                    semanticSha256 = SemanticHash(property.Value)
+                }).ToArray();
+                var objectPath = assetPath + "." + export.Name;
+                var tableRows = ReadDataTableRows(export, properties);
+                var semanticObject = new JObject
+                {
+                    ["className"] = export.ExportType,
+                    ["classPath"] = json["Class"]?.DeepClone(),
+                    ["superPath"] = (json["Super"] ?? json["SuperStruct"])?.DeepClone(),
+                    ["properties"] = properties.DeepClone()
+                };
+                nodes.Add(new
+                {
+                    kind = "object", path = objectPath, package = assetPath, name = export.Name,
+                    className = export.ExportType, classPath, superPath,
+                    semanticSha256 = SemanticHash(semanticObject), properties = propertyRows,
+                    rows = tableRows
+                });
+                if (!string.IsNullOrWhiteSpace(superPath))
+                {
+                    var parentPath = ParseObjectReference(superPath);
+                    var parentPackage = ReferencePackagePath(parentPath);
+                    var external = parentPath.StartsWith("/Script/", StringComparison.OrdinalIgnoreCase);
+                    edges.Add(new { source = objectPath, sourceObject = export.Name, field = "Super", target = parentPackage, targetObject = parentPath, relation = "class_inheritance", resolution = external ? "external_reference" : parentPackage is null ? "unresolved" : "package_path_candidate", details = (object?)null });
+                    if (parentPackage is not null && depth < depthLimit && seen.Count + queue.Count < nodeLimit) queue.Enqueue((parentPackage, depth + 1));
+                }
+
+                foreach (var reference in CollectReferencePaths(properties))
+                {
+                    var targetPackage = ReferencePackagePath(reference.Value);
+                    var candidate = targetPackage is not null;
+                    edges.Add(new { source = objectPath, sourceObject = export.Name, field = reference.Field, target = candidate ? targetPackage : null, targetObject = reference.Value, relation = "serialized_object_reference_unclassified", resolution = candidate ? "package_path_candidate" : "unresolved", details = (object?)null });
+                    if (candidate && depth < depthLimit && seen.Count + queue.Count < nodeLimit && targetPackage is not null)
+                        queue.Enqueue((targetPackage, depth + 1));
+                    else if (!candidate)
+                        pending.Add(reference.Value);
+                }
+            }
+            nodes.Add(new { kind = "package", path = assetPath, package = assetPath, name = Path.GetFileName(assetPath), className = "Package", classPath = (string?)null, superPath = (string?)null, semanticSha256 = SemanticHash(JArray.FromObject(exports.Select(e => JsonConvert.SerializeObject(e, Formatting.None)))), properties = Array.Empty<object>(), rows = Array.Empty<object>() });
+        }
+        catch (Exception exception)
+        {
+            failed = true;
+            nodes.Add(new { kind = "package", path = assetPath, package = assetPath, name = Path.GetFileName(assetPath), className = "Package", classPath = (string?)null, superPath = (string?)null, semanticSha256 = (string?)null, properties = Array.Empty<object>(), rows = Array.Empty<object>(), error = exception.GetBaseException().GetType().Name });
+        }
+        if (!string.IsNullOrWhiteSpace(checkpointDirectory))
+        {
+            var payload = new JObject
+            {
+                ["packagePath"] = assetPath,
+                ["depth"] = depth,
+                ["success"] = !failed,
+                ["nodes"] = JArray.FromObject(nodes.Skip(nodeStart)),
+                ["edges"] = JArray.FromObject(edges.Skip(edgeStart))
+            };
+            var targetPath = Path.Combine(checkpointDirectory, Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(assetPath))).ToLowerInvariant() + ".json");
+            var temporaryPath = targetPath + ".tmp";
+            using (var stream = new FileStream(temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            using (var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false)))
+            {
+                writer.Write(payload.ToString(Formatting.None));
+                writer.Flush();
+                stream.Flush(true);
+            }
+            File.Move(temporaryPath, targetPath, true);
+            if (!OperatingSystem.IsWindows())
+                File.SetUnixFileMode(targetPath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+        }
+    }
+    var emittedEdges = edges.Select(edge =>
+    {
+        var row = JObject.FromObject(edge);
+        var target = row["target"]?.ToString();
+        if (row["resolution"]?.ToString() == "package_path_candidate" && target is not null && seen.Contains(target))
+            row["resolution"] = "package_loaded_object_unverified";
+        return row;
+    }).ToArray();
+    Console.WriteLine(JsonConvert.SerializeObject(new
+    {
+        root, maxDepth = depthLimit, nodeLimit, checkpointFilesFound, resumedPackages = checkpoints.Count, nodes, edges = emittedEdges,
+        unresolvedCount = emittedEdges.Count(edge => (string?)edge["resolution"] == "unresolved"),
+        truncated = queue.Count > 0,
+        pendingReferenceCount = pending.Count
+    }, Formatting.None));
+    return 0;
+}
+
+static string SemanticHash(JToken token)
+{
+    var canonical = Canonicalize(token);
+    return Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(canonical.ToString(Formatting.None)))).ToLowerInvariant();
+}
+
+static JToken Canonicalize(JToken token) => token switch
+{
+    JObject obj => new JObject(obj.Properties().OrderBy(property => property.Name, StringComparer.Ordinal).Select(property => new JProperty(property.Name, Canonicalize(property.Value)))),
+    JArray array => new JArray(array.Select(Canonicalize)),
+    _ => token.DeepClone()
+};
+
+static string CleanObjectPath(string value) => value.Trim('"', '\'');
+
+static string ParseObjectReference(string value)
+{
+    try
+    {
+        var parsed = JObject.Parse(value);
+        var package = parsed["ObjectPath"]?.ToString();
+        var name = parsed["ObjectName"]?.ToString();
+        if (!string.IsNullOrWhiteSpace(package) && !string.IsNullOrWhiteSpace(name))
+        {
+            name = System.Text.RegularExpressions.Regex.Replace(name, "^[^']*'|'$", "");
+            return package + "." + name;
+        }
+    }
+    catch (JsonException) { }
+    return CleanObjectPath(value);
+}
+
+static string? ReferencePackagePath(string value)
+{
+    var cleaned = CleanObjectPath(value).Replace('\\', '/');
+    var dot = cleaned.IndexOf('.', StringComparison.Ordinal);
+    if (dot >= 0) cleaned = cleaned[..dot];
+    if (!cleaned.StartsWith("/Game/", StringComparison.OrdinalIgnoreCase)) return null;
+    return cleaned;
+}
+
+static List<(string Field, string Value)> CollectReferencePaths(JToken? root)
+{
+    var results = new List<(string, string)>();
+    void Visit(JToken? token, string path)
+    {
+        switch (token)
+        {
+            case JObject obj:
+                foreach (var property in obj.Properties()) Visit(property.Value, path.Length == 0 ? property.Name : path + "." + property.Name);
+                break;
+            case JArray array:
+                for (var i = 0; i < array.Count; i++) Visit(array[i], path + "[" + i + "]");
+                break;
+            case JValue { Type: JTokenType.String } value:
+                var text = (string?)value;
+                if (text?.StartsWith("/Game/", StringComparison.OrdinalIgnoreCase) == true) results.Add((path, text));
+                break;
+        }
+    }
+    Visit(root, string.Empty);
+    return results;
+}
+
+static object[] ReadDataTableRows(UObject export, JObject properties)
+{
+    var jsonRows = properties.Properties().FirstOrDefault(property => property.Name.Equals("RowMap", StringComparison.OrdinalIgnoreCase) || property.Name.Equals("Rows", StringComparison.OrdinalIgnoreCase))?.Value;
+    if (jsonRows is JObject objectRows)
+        return objectRows.Properties().Select(row => (object)new { name = row.Name, semanticSha256 = SemanticHash(row.Value), valueType = "semantic_json" }).ToArray();
+    if (export.ExportType.Equals("DataTable", StringComparison.OrdinalIgnoreCase))
+    {
+        var rowMap = ReadMember(export, "RowMap") ?? ReadMember(export, "TableData");
+        if (rowMap is IDictionary dictionary)
+        {
+            var result = new List<object>();
+            foreach (DictionaryEntry entry in dictionary)
+            {
+                if (entry.Key is null || entry.Value is null) continue;
+                if (entry.Value is byte[] bytes)
+                    result.Add(new { name = entry.Key.ToString(), semanticSha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(), valueType = "serialized_row_bytes" });
+                else
+                    result.Add(new { name = entry.Key.ToString(), semanticSha256 = SemanticHash(JToken.FromObject(entry.Value)), valueType = "semantic_runtime_object" });
+            }
+            return result.ToArray();
+        }
+    }
+    return [];
 }
 
 static int Texture(GameReader reader, Dictionary<string, string> options)
@@ -343,6 +619,15 @@ static int ParsePositiveInt(string? value, int fallback, int maximum)
         return fallback;
     if (parsed < 1 || parsed > maximum)
         throw new ArgumentOutOfRangeException(nameof(value), $"Value must be between 1 and {maximum}.");
+    return parsed;
+}
+
+static int ParseBoundedInt(string? value, int fallback, int minimum, int maximum)
+{
+    if (!int.TryParse(value, out var parsed))
+        return fallback;
+    if (parsed < minimum || parsed > maximum)
+        throw new ArgumentOutOfRangeException(nameof(value), $"Value must be between {minimum} and {maximum}.");
     return parsed;
 }
 

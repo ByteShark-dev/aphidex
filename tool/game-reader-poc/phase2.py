@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -21,6 +22,27 @@ from typing import Any, Iterable
 
 APP_ID_GROUNDED_2 = "2661300"
 ARCHIVE_EXTENSIONS = {".pak", ".utoc", ".ucas"}
+GRAPH_SCHEMA = "aphidex-graph-4"
+
+
+def _canonical_graph_package(path: str) -> str:
+    normalized = path.replace("\\", "/")
+    if "/Content/" in normalized:
+        normalized = normalized.split("/Content/", 1)[1]
+    elif normalized.startswith("Content/"):
+        normalized = normalized[len("Content/"):]
+    if normalized.casefold().endswith((".uasset", ".umap")):
+        normalized = normalized.rsplit(".", 1)[0]
+    return normalized if normalized.startswith("/Game/") else "/Game/" + normalized.lstrip("/")
+
+
+def _canonical_query_root(path: str) -> str:
+    normalized = path.replace("\\", "/").rstrip("/")
+    if not normalized.casefold().startswith("/game/"):
+        normalized = "/Game/" + normalized.lstrip("/")
+    if normalized.casefold().endswith((".uasset", ".umap")):
+        normalized = normalized.rsplit(".", 1)[0]
+    return normalized
 KNOWN_STEAM_ROOTS = (
     Path.home() / ".local/share/Steam",
     Path.home() / ".steam/steam",
@@ -562,11 +584,64 @@ def init_db(db_path: Path) -> sqlite3.Connection:
             PRIMARY KEY(snapshot_id, asset_path)
         );
         CREATE INDEX IF NOT EXISTS snapshots_by_branch ON snapshots(game, branch, created_at);
+        CREATE TABLE IF NOT EXISTS graph_scan_state (
+            snapshot_id TEXT NOT NULL, package_path TEXT NOT NULL,
+            status TEXT NOT NULL, semantic_sha256 TEXT, reader_schema TEXT NOT NULL,
+            scanned_at TEXT NOT NULL, error_type TEXT,
+            PRIMARY KEY(snapshot_id, package_path, reader_schema)
+        );
+        CREATE TABLE IF NOT EXISTS graph_nodes (
+            snapshot_id TEXT NOT NULL, node_id TEXT NOT NULL, package_path TEXT NOT NULL,
+            object_name TEXT NOT NULL, kind TEXT NOT NULL, class_name TEXT,
+            class_path TEXT, super_path TEXT, semantic_sha256 TEXT,
+            PRIMARY KEY(snapshot_id, node_id)
+        );
+        CREATE INDEX IF NOT EXISTS graph_nodes_by_package ON graph_nodes(snapshot_id, package_path);
+        CREATE TABLE IF NOT EXISTS graph_properties (
+            snapshot_id TEXT NOT NULL, node_id TEXT NOT NULL, property_name TEXT NOT NULL,
+            json_type TEXT NOT NULL, semantic_sha256 TEXT NOT NULL,
+            PRIMARY KEY(snapshot_id, node_id, property_name)
+        );
+        CREATE TABLE IF NOT EXISTS graph_rows (
+            snapshot_id TEXT NOT NULL, node_id TEXT NOT NULL, row_name TEXT NOT NULL,
+            value_type TEXT NOT NULL, semantic_sha256 TEXT NOT NULL,
+            PRIMARY KEY(snapshot_id, node_id, row_name)
+        );
+        CREATE TABLE IF NOT EXISTS graph_edges (
+            snapshot_id TEXT NOT NULL, edge_id TEXT NOT NULL, source_node TEXT NOT NULL,
+            source_package TEXT NOT NULL, target_path TEXT, target_object TEXT,
+            field_path TEXT, relation TEXT NOT NULL, resolution TEXT NOT NULL,
+            PRIMARY KEY(snapshot_id, edge_id)
+        );
+        CREATE INDEX IF NOT EXISTS graph_edges_target ON graph_edges(snapshot_id, target_path);
+        CREATE TABLE IF NOT EXISTS graph_query_cache (
+            snapshot_id TEXT NOT NULL, root TEXT NOT NULL, depth INTEGER NOT NULL,
+            node_limit INTEGER NOT NULL, reader_schema TEXT NOT NULL, result_json TEXT NOT NULL,
+            PRIMARY KEY(snapshot_id, root, depth, node_limit, reader_schema)
+        );
+        CREATE TABLE IF NOT EXISTS graph_schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
         """
     )
     snapshot_columns = {row["name"] for row in connection.execute("PRAGMA table_info(snapshots)")}
     if "mapping_validation" not in snapshot_columns:
         connection.execute("ALTER TABLE snapshots ADD COLUMN mapping_validation TEXT NOT NULL DEFAULT '{}'")
+    previous_graph_schema = connection.execute("SELECT value FROM graph_schema_meta WHERE key='schema' ").fetchone()
+    if previous_graph_schema is None or previous_graph_schema["value"] != GRAPH_SCHEMA:
+        for table in ("graph_scan_state", "graph_nodes", "graph_properties", "graph_rows", "graph_edges", "graph_query_cache"):
+            connection.execute(f"DELETE FROM {table}")
+        connection.execute("INSERT OR REPLACE INTO graph_schema_meta(key,value) VALUES('schema',?)", (GRAPH_SCHEMA,))
+        connection.commit()
+    # Older builds stored full graph payloads in this memo table, duplicating
+    # graph_nodes/properties/edges. Keep only a compact successful-scan summary.
+    for row in connection.execute("SELECT snapshot_id,root,depth,node_limit,reader_schema,result_json FROM graph_query_cache").fetchall():
+        try:
+            cached = json.loads(row["result_json"])
+            if "nodes" in cached or "edges" in cached:
+                summary = {"root": cached.get("root", row["root"]), "node_count": len(cached.get("nodes", [])), "edge_count": len(cached.get("edges", [])), "package_count": len({node.get("package") for node in cached.get("nodes", []) if node.get("kind") == "package"}), "truncated": cached.get("truncated", False), "unresolved_count": cached.get("unresolvedCount", 0)}
+                connection.execute("UPDATE graph_query_cache SET result_json=? WHERE snapshot_id=? AND root=? AND depth=? AND node_limit=? AND reader_schema=?", (json.dumps(summary, separators=(",", ":")), row["snapshot_id"], row["root"], row["depth"], row["node_limit"], row["reader_schema"]))
+        except (TypeError, json.JSONDecodeError):
+            connection.execute("DELETE FROM graph_query_cache WHERE snapshot_id=? AND root=? AND depth=? AND node_limit=? AND reader_schema=?", (row["snapshot_id"], row["root"], row["depth"], row["node_limit"], row["reader_schema"]))
+    connection.commit()
     for suffix in ("-wal", "-shm"):
         sidecar = Path(str(db_path) + suffix)
         if sidecar.exists():
@@ -731,10 +806,302 @@ def compare_snapshots(db_path: Path, left: str, right: str) -> dict[str, Any]:
                 "unique_hashes_left": len(left_hashes),
                 "unique_hashes_right": len(right_hashes),
             },
-            "comparison_level": "package path membership and container SHA-256; not object-property semantics",
+            "comparison_level": "package path membership and container SHA-256; semantic object changes are available for graph-scanned packages",
         }
     finally:
         db.close()
+
+
+def reuse_graph_cache(db: sqlite3.Connection, source_snapshot: str, target_snapshot: str) -> None:
+    source = db.execute("SELECT game,engine,source_fingerprint,mapping_sha256 FROM snapshots WHERE snapshot_id=?", (source_snapshot,)).fetchone()
+    target = db.execute("SELECT game,engine,source_fingerprint,mapping_sha256 FROM snapshots WHERE snapshot_id=?", (target_snapshot,)).fetchone()
+    if source is None or target is None or tuple(source) != tuple(target):
+        return
+    tables = (
+        ("graph_scan_state", "package_path,status,semantic_sha256,reader_schema,scanned_at,error_type"),
+        ("graph_nodes", "node_id,package_path,object_name,kind,class_name,class_path,super_path,semantic_sha256"),
+        ("graph_properties", "node_id,property_name,json_type,semantic_sha256"),
+        ("graph_rows", "node_id,row_name,value_type,semantic_sha256"),
+        ("graph_edges", "edge_id,source_node,source_package,target_path,target_object,field_path,relation,resolution"),
+        ("graph_query_cache", "root,depth,node_limit,reader_schema,result_json"),
+    )
+    for table, columns in tables:
+        db.execute(f"INSERT OR IGNORE INTO {table}(snapshot_id,{columns}) SELECT ?,{columns} FROM {table} WHERE snapshot_id=?", (target_snapshot, source_snapshot))
+
+
+def _active_reader_profile(config: dict[str, Any], db: sqlite3.Connection, game: str = "grounded2") -> tuple[dict[str, Any], sqlite3.Row]:
+    if game == "grounded1":
+        definition = config.get("readerProfiles", {}).get("g1")
+        if not isinstance(definition, dict): raise Phase2Error("The configured Maine reader profile is unavailable.")
+        paths = config.get("paths", {})
+        install = Path(str(paths.get(definition.get("installationPathKey", ""), ""))).expanduser()
+        archive_relative = str(definition.get("archiveRelativePath", ""))
+        mapping = Path(str(definition.get("mappingPath", ""))).expanduser()
+        engine = str(definition.get("engine", ""))
+        archive = install / archive_relative
+        if not install.is_dir() or not archive.is_dir() or not mapping.is_file() or not engine:
+            raise Phase2Error("The configured Maine install, package directory, mapping, or engine is unavailable.")
+        entries, source_hash, _ = _hash_containers(db, archive)
+        db.commit()
+        mapping_hash = _sha256_file(mapping)
+        profile_digest = hashlib.sha256(json.dumps(definition, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        build = str(definition.get("buildId", "configured"))
+        identity = "\0".join(("grounded1", build, engine, source_hash, mapping_hash, profile_digest, GRAPH_SCHEMA))
+        snapshot_id = hashlib.sha256(identity.encode()).hexdigest()[:24]
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        db.execute("INSERT INTO snapshots(snapshot_id,game,branch,build_id,content_releases,engine,mapping_sha256,manifest_sha256,source_fingerprint,created_at,last_seen,reused_hashes,reused_index) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(snapshot_id) DO UPDATE SET last_seen=excluded.last_seen", (snapshot_id, "grounded1", "local", build, "[]", engine, mapping_hash, profile_digest, source_hash, now, now, 0, 0))
+        db.executemany("INSERT OR REPLACE INTO snapshot_files(snapshot_id,relative_path,suffix,size,sha256) VALUES(?,?,?,?,?)", ((snapshot_id, row["relative_path"], row["suffix"], row["size"], row["sha256"]) for row in entries))
+        db.commit()
+        return config, db.execute("SELECT * FROM snapshots WHERE snapshot_id=?", (snapshot_id,)).fetchone()
+    snapshot = db.execute("SELECT * FROM snapshots WHERE game='grounded2' ORDER BY last_seen DESC LIMIT 1").fetchone()
+    if snapshot is None:
+        raise Phase2Error("Create a Grounded 2 snapshot before graph queries.")
+    steam = discover_steam_install(config)
+    if steam.manifest_hash != snapshot["manifest_sha256"] or steam.build_id != snapshot["build_id"] or steam.branch != snapshot["branch"]:
+        raise Phase2Error("The active Steam build differs from the selected snapshot; snapshot it before graph queries.")
+    candidates = _mapping_candidates(config, steam.install)
+    mapping, metadata = _choose_mapping(candidates, steam.install, json.loads(snapshot["content_releases"]))
+    if metadata["sha256"] != snapshot["mapping_sha256"]:
+        raise Phase2Error("The active mapping differs from the selected snapshot; rebuild its snapshot before graph queries.")
+    return _make_profile_config(config, steam.install, steam.archive_relative, mapping, snapshot["engine"]), snapshot
+
+
+def _store_graph_result(db: sqlite3.Connection, snapshot_id: str, result: dict[str, Any]) -> dict[str, int]:
+    counts = {"nodes": 0, "properties": 0, "rows": 0, "edges": 0, "packages": 0}
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    # Replace only packages included in this bounded graph scan.
+    package_paths = {node["package"] for node in result.get("nodes", []) if node.get("package")}
+    failed_packages = {node["package"] for node in result.get("nodes", []) if node.get("kind") == "package" and node.get("error")}
+    for package in package_paths:
+        db.execute("DELETE FROM graph_nodes WHERE snapshot_id=? AND package_path=?", (snapshot_id, package))
+        db.execute("DELETE FROM graph_edges WHERE snapshot_id=? AND source_package=?", (snapshot_id, package))
+        db.execute("DELETE FROM graph_scan_state WHERE snapshot_id=? AND package_path=? AND reader_schema=?", (snapshot_id, package, GRAPH_SCHEMA))
+    for node in result.get("nodes", []):
+        if node["package"] in failed_packages and node.get("kind") != "package": continue
+        node_id = str(node.get("path") or (node["package"] + "." + node.get("name", "")))
+        db.execute("INSERT OR REPLACE INTO graph_nodes VALUES(?,?,?,?,?,?,?,?,?)", (
+            snapshot_id, node_id, node["package"], node.get("name", ""), node.get("kind", "object"),
+            node.get("className"), str(node.get("classPath") or ""), str(node.get("superPath") or ""), node.get("semanticSha256"),
+        ))
+        counts["nodes"] += 1
+        for prop in node.get("properties", []):
+            db.execute("INSERT OR REPLACE INTO graph_properties VALUES(?,?,?,?,?)", (snapshot_id, node_id, prop["name"], prop.get("jsonType", "unknown"), prop["semanticSha256"]))
+            counts["properties"] += 1
+        for row in node.get("rows", []):
+            db.execute("INSERT OR REPLACE INTO graph_rows VALUES(?,?,?,?,?)", (snapshot_id, node_id, row["name"], row.get("valueType", "unknown"), row["semanticSha256"]))
+            counts["rows"] += 1
+    for edge in result.get("edges", []):
+        source = str(edge.get("source") or result["root"])
+        if str(source).split(".", 1)[0] in failed_packages: continue
+        edge_id = hashlib.sha256("\0".join((source, str(edge.get("field") or ""), str(edge.get("target") or ""), str(edge.get("targetObject") or ""), edge.get("relation", "unknown"))).encode()).hexdigest()
+        db.execute("INSERT OR REPLACE INTO graph_edges VALUES(?,?,?,?,?,?,?,?,?)", (
+            snapshot_id, edge_id, source, str(source).split(".", 1)[0], edge.get("target"), edge.get("targetObject"),
+            edge.get("field"), edge.get("relation", "unknown"), edge.get("resolution", "unresolved"),
+        ))
+        counts["edges"] += 1
+    for package in package_paths:
+        node = next((x for x in result["nodes"] if x.get("package") == package and x.get("kind") == "package"), None)
+        state = "failed" if node and node.get("error") else "scanned"
+        db.execute("INSERT OR REPLACE INTO graph_scan_state VALUES(?,?,?,?,?,?,?)", (snapshot_id, package, state, None if node is None else node.get("semanticSha256"), GRAPH_SCHEMA, now, None if node is None else node.get("error")))
+        counts["packages"] += 1
+    return counts
+
+
+def scan_graph(config: dict[str, Any], db_path: Path, asset: str, depth: int, limit: int, game: str = "grounded2") -> dict[str, Any]:
+    db = init_db(db_path)
+    try:
+        profile, snapshot = _active_reader_profile(config, db, game)
+        # Carry parsed graph slices across branch/build snapshots only when the
+        # complete package source fingerprint and mapping digest are identical.
+        prior = db.execute("SELECT snapshot_id FROM snapshots WHERE game=? AND engine=? AND source_fingerprint=? AND mapping_sha256=? AND snapshot_id<>? ORDER BY last_seen DESC LIMIT 1", (snapshot["game"], snapshot["engine"], snapshot["source_fingerprint"], snapshot["mapping_sha256"], snapshot["snapshot_id"])).fetchone()
+        if prior:
+            reuse_graph_cache(db, prior["snapshot_id"], snapshot["snapshot_id"])
+            db.commit()
+        normalized_root = _canonical_query_root(asset)
+        cached_query = db.execute("SELECT result_json FROM graph_query_cache WHERE snapshot_id=? AND root=? AND depth=? AND node_limit=? AND reader_schema=?", (snapshot["snapshot_id"], normalized_root, depth, limit, GRAPH_SCHEMA)).fetchone()
+        if cached_query:
+            cached = json.loads(cached_query["result_json"])
+            return {"snapshot_id": snapshot["snapshot_id"], "branch": snapshot["branch"], "build_id": snapshot["build_id"], "root": cached.get("root"), "scan": {"cache_hit": True, "nodes": cached.get("node_count", 0), "edges": cached.get("edge_count", 0), "packages": cached.get("package_count", 0)}, "truncated": cached.get("truncated", False), "graph_schema": GRAPH_SCHEMA}
+        before = db.execute("SELECT COUNT(*) FROM graph_scan_state WHERE snapshot_id=? AND reader_schema=?", (snapshot["snapshot_id"], GRAPH_SCHEMA)).fetchone()[0]
+        profile_name = "g1" if game == "grounded1" else "g2"
+        checkpoint_key = hashlib.sha256("\0".join((normalized_root, str(depth), str(limit), GRAPH_SCHEMA)).encode()).hexdigest()
+        scratch_root = Path(str(profile["readerProfiles"][profile_name]["scratchRoot"])).expanduser()
+        checkpoint_root = scratch_root / "graph-resume"
+        checkpoint_snapshot_dir = checkpoint_root / snapshot["snapshot_id"]
+        checkpoint_dir = checkpoint_snapshot_dir / checkpoint_key
+        for private_dir in (checkpoint_root, checkpoint_snapshot_dir, checkpoint_dir):
+            private_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+            os.chmod(private_dir, 0o700)
+        output = _run_reader(profile, ["graph-scan", "--profile", profile_name, "--asset", asset, "--depth", str(depth), "--limit", str(limit), "--checkpoint-dir", str(checkpoint_dir)])
+        if output.returncode != 0:
+            raise Phase2Error("CUE4Parse graph scan failed; no graph rows were committed.")
+        try:
+            value = json.loads(output.stdout)
+        except json.JSONDecodeError as exc:
+            raise Phase2Error("CUE4Parse graph scan returned invalid JSON.") from exc
+        db.execute("BEGIN IMMEDIATE")
+        counts = _store_graph_result(db, snapshot["snapshot_id"], value)
+        summary = {"root": value["root"], "node_count": counts["nodes"], "edge_count": counts["edges"], "package_count": counts["packages"], "truncated": value.get("truncated", False), "unresolved_count": value.get("unresolvedCount", 0)}
+        db.execute("INSERT OR REPLACE INTO graph_query_cache VALUES(?,?,?,?,?,?)", (snapshot["snapshot_id"], value["root"], depth, limit, GRAPH_SCHEMA, json.dumps(summary, separators=(",", ":"))))
+        db.commit()
+        shutil.rmtree(checkpoint_dir, ignore_errors=True)
+        after = db.execute("SELECT COUNT(*) FROM graph_scan_state WHERE snapshot_id=? AND reader_schema=?", (snapshot["snapshot_id"], GRAPH_SCHEMA)).fetchone()[0]
+        return {"snapshot_id": snapshot["snapshot_id"], "branch": snapshot["branch"], "build_id": snapshot["build_id"], "root": value.get("root"), "scan": counts, "checkpoint_files_found": value.get("checkpointFilesFound", 0), "resumed_packages": value.get("resumedPackages", 0), "scanned_packages_total": after, "cached_package_count_before": before, "truncated": value.get("truncated", False), "unresolved_count": value.get("unresolvedCount", 0), "graph_schema": GRAPH_SCHEMA}
+    finally:
+        db.close()
+
+
+def inspect_live(config: dict[str, Any], db_path: Path, object_path: str, fields: str, game: str) -> Any:
+    normalized = object_path.replace("\\", "/").strip()
+    if not normalized.startswith("/Game/") or "." not in normalized:
+        raise Phase2Error("inspect requires a full object path like /Game/Package.ExportName.")
+    package, object_name = normalized.rsplit(".", 1)
+    selected_fields = [value.strip() for value in fields.split(",") if value.strip()]
+    if len(selected_fields) > 20: raise Phase2Error("inspect accepts at most 20 selected fields.")
+    db = init_db(db_path)
+    try:
+        profile, snapshot = _active_reader_profile(config, db, game)
+        profile_name = "g1" if game == "grounded1" else "g2"
+        command = ["inspect", "--profile", profile_name, "--asset", package, "--object", object_name]
+        if selected_fields: command.extend(("--fields", ",".join(selected_fields)))
+        result = _run_reader(profile, command)
+        if result.returncode != 0: raise Phase2Error("CUE4Parse could not inspect the selected object or field.")
+        return {"snapshot_id": snapshot["snapshot_id"], "branch": snapshot["branch"], "build_id": snapshot["build_id"], "object": json.loads(result.stdout), "field_limit": 20, "per_field_json_limit_bytes": 65536}
+    finally:
+        db.close()
+
+
+def graph_query(db_path: Path, command: str, query: str = "", limit: int = 50, depth: int = 2, reverse: bool = False, output_format: str = "json", game: str = "grounded2") -> dict[str, Any] | str:
+    db = init_db(db_path)
+    try:
+        snapshot = db.execute("SELECT * FROM snapshots WHERE game=? ORDER BY last_seen DESC LIMIT 1", (game,)).fetchone()
+        if snapshot is None: raise Phase2Error("No Grounded 2 snapshot is available.")
+        sid = snapshot["snapshot_id"]
+        if command == "status":
+            return {"snapshot": {"id": sid, "branch": snapshot["branch"], "build_id": snapshot["build_id"]}, "assets_indexed": db.execute("SELECT COUNT(*) FROM snapshot_assets WHERE snapshot_id=?", (sid,)).fetchone()[0], "packages_scanned": db.execute("SELECT COUNT(*) FROM graph_scan_state WHERE snapshot_id=? AND reader_schema=? AND status='scanned'", (sid, GRAPH_SCHEMA)).fetchone()[0], "packages_failed": db.execute("SELECT COUNT(*) FROM graph_scan_state WHERE snapshot_id=? AND reader_schema=? AND status='failed'", (sid, GRAPH_SCHEMA)).fetchone()[0], "nodes": db.execute("SELECT COUNT(*) FROM graph_nodes WHERE snapshot_id=?", (sid,)).fetchone()[0], "edges": db.execute("SELECT COUNT(*) FROM graph_edges WHERE snapshot_id=?", (sid,)).fetchone()[0], "unresolved": db.execute("SELECT COUNT(*) FROM graph_edges WHERE snapshot_id=? AND resolution='unresolved'", (sid,)).fetchone()[0], "candidate_or_unverified_references": db.execute("SELECT COUNT(*) FROM graph_edges WHERE snapshot_id=? AND resolution IN ('package_path_candidate','package_loaded_object_unverified')", (sid,)).fetchone()[0], "graph_schema": GRAPH_SCHEMA}
+        if command == "search":
+            term = f"%{query.casefold()}%"
+            rows = db.execute("SELECT DISTINCT kind,node_id AS path,package_path AS package,class_name FROM graph_nodes WHERE snapshot_id=? AND (lower(node_id) LIKE ? OR lower(class_name) LIKE ?) ORDER BY node_id LIMIT ?", (sid, term, term, limit)).fetchall()
+            if len(rows) < limit:
+                remain = limit - len(rows)
+                rows += db.execute("SELECT 'package' AS kind, asset_path AS path, asset_path AS package, NULL AS class_name FROM snapshot_assets WHERE snapshot_id=? AND lower(asset_path) LIKE ? AND asset_path NOT IN (SELECT package_path FROM graph_scan_state WHERE snapshot_id=?) ORDER BY asset_path LIMIT ?", (sid, term, sid, remain)).fetchall()
+            return {"results": [dict(row) for row in rows[:limit]], "limit": limit, "truncated": len(rows) >= limit}
+        if command == "unresolved":
+            rows = db.execute("SELECT source_node,source_package,target_path,target_object,field_path,relation,resolution FROM graph_edges WHERE snapshot_id=? AND resolution IN ('unresolved','package_path_candidate','package_loaded_object_unverified') ORDER BY source_package,source_node LIMIT ?", (sid, limit)).fetchall()
+            return {"items": [dict(r) for r in rows], "pending_or_unresolved": db.execute("SELECT COUNT(*) FROM graph_edges WHERE snapshot_id=? AND resolution IN ('unresolved','package_path_candidate','package_loaded_object_unverified')", (sid,)).fetchone()[0], "limit": limit, "truncated": len(rows) == limit}
+        if command == "inspect":
+            query, _, requested_fields = query.partition(":")
+            rows = db.execute("SELECT * FROM graph_nodes WHERE snapshot_id=? AND (node_id=? OR node_id LIKE ?) LIMIT 1", (sid, query, query + ".%")).fetchone()
+            if rows is None: raise Phase2Error("Object not found in the scanned graph; scan its package first.")
+            node = dict(rows)
+            node["properties"] = [dict(r) for r in db.execute("SELECT property_name,json_type,semantic_sha256 FROM graph_properties WHERE snapshot_id=? AND node_id=? ORDER BY property_name", (sid, node["node_id"]))]
+            node["rows"] = [dict(r) for r in db.execute("SELECT row_name,value_type,semantic_sha256 FROM graph_rows WHERE snapshot_id=? AND node_id=? ORDER BY row_name", (sid, node["node_id"]))]
+            if requested_fields:
+                fields = set(requested_fields.split(",")); node["properties"] = [p for p in node["properties"] if p["property_name"] in fields]
+            return node
+        if command in ("graph", "impact"):
+            target = query
+            edges = db.execute("SELECT * FROM graph_edges WHERE snapshot_id=?", (sid,)).fetchall()
+            adjacency: dict[str, set[str]] = {}
+            reverse_map: dict[str, set[str]] = {}
+            for e in edges:
+                source, package = e["source_node"], e["source_package"]
+                dest_object, dest_package = e["target_object"] or "", e["target_path"] or ""
+                dest = dest_object or dest_package
+                adjacency.setdefault(source, set()).add(dest)
+                adjacency.setdefault(package, set()).add(dest)
+                reverse_map.setdefault(dest, set()).add(source)
+                if dest_package: reverse_map.setdefault(dest_package, set()).add(source)
+            relation = reverse_map if reverse or command == "impact" else adjacency
+            matching_nodes = {r["node_id"] for r in db.execute("SELECT node_id FROM graph_nodes WHERE snapshot_id=? AND package_path=?", (sid, target))} if target.startswith("/Game/") and "." not in target.rsplit("/",1)[-1] else set()
+            seeds = {target, *matching_nodes}
+            seen, frontier = set(seeds), set(seeds)
+            for _ in range(min(depth, 5)):
+                next_frontier = set()
+                for item in frontier:
+                    next_frontier.update(relation.get(item, set()) - seen)
+                if len(seen) + len(next_frontier) > limit:
+                    next_frontier = set(sorted(next_frontier)[:max(0, limit - len(seen))])
+                seen.update(next_frontier); frontier = next_frontier
+                if not frontier: break
+            result_paths = sorted(seen - seeds)[:limit]
+            selected = {target, *seeds, *result_paths}
+            selected_edges = [dict(e) for e in edges if (e["target_path"] or e["target_object"] or "") in selected or e["source_node"] in selected]
+            selected_nodes = [dict(r) for r in db.execute("SELECT * FROM graph_nodes WHERE snapshot_id=? ORDER BY node_id LIMIT ?", (sid, limit)).fetchall() if r["node_id"] in selected or r["package_path"] in selected]
+            payload = {"root": target, "direction": "reverse" if reverse or command == "impact" else "forward", "depth": depth, "results": result_paths, "nodes": selected_nodes, "edges": selected_edges[:limit], "truncated": bool(frontier) and len(seen) >= limit, "coverage": "only scanned package relationships; unresolved targets remain explicit"}
+            if output_format == "graphml":
+                from xml.sax.saxutils import escape
+                selected_edges = selected_edges[:limit]
+                paths = sorted({n["node_id"] for n in selected_nodes} | {e["source_node"] for e in selected_edges} | {e["target_path"] or e["target_object"] or "" for e in selected_edges if e["target_path"] or e["target_object"]})
+                ids = {path: f"n{i}" for i, path in enumerate(paths)}
+                body = "".join(f'<node id="{ids[path]}"><data key="path">{escape(path)}</data></node>' for path in paths)
+                body += "".join('<edge id="e{}" source="{}" target="{}"><data key="relation">{}</data><data key="field">{}</data></edge>'.format(i, ids[e["source_node"]], ids[e["target_path"] or e["target_object"]], escape(e["relation"]), escape(e["field_path"] or "")) for i, e in enumerate(selected_edges) if e["source_node"] in ids and (e["target_path"] or e["target_object"]) in ids)
+                return f'<?xml version="1.0" encoding="UTF-8"?><graphml xmlns="http://graphml.graphdrawing.org/xmlns"><key id="path" for="node" attr.name="path" attr.type="string"/><key id="relation" for="edge" attr.name="relation" attr.type="string"/><key id="field" for="edge" attr.name="field" attr.type="string"/><graph id="aphidex" edgedefault="directed">{body}</graph></graphml>'
+            return payload
+        raise Phase2Error("Unsupported graph query.")
+    finally:
+        db.close()
+
+
+def semantic_diff(db_path: Path, left: str, right: str, limit: int = 100) -> dict[str, Any]:
+    db = init_db(db_path)
+    try:
+        snapshots = []
+        for value in (left, right):
+            row = _latest_snapshot(db, value) if value in ("stable", "public_test_build") else db.execute("SELECT * FROM snapshots WHERE snapshot_id=?", (value,)).fetchone()
+            if row is None: raise Phase2Error("No saved snapshot exists for: " + value)
+            snapshots.append(row)
+        a, b = snapshots
+        left_packages = {r["package_path"] for r in db.execute("SELECT package_path FROM graph_scan_state WHERE snapshot_id=? AND reader_schema=? AND status='scanned'", (a["snapshot_id"], GRAPH_SCHEMA))}
+        right_packages = {r["package_path"] for r in db.execute("SELECT package_path FROM graph_scan_state WHERE snapshot_id=? AND reader_schema=? AND status='scanned'", (b["snapshot_id"], GRAPH_SCHEMA))}
+        compared_packages = left_packages & right_packages
+        left_nodes = {r["node_id"]: r for r in db.execute("SELECT * FROM graph_nodes WHERE snapshot_id=? AND kind='object'", (a["snapshot_id"],)) if r["package_path"] in compared_packages}
+        right_nodes = {r["node_id"]: r for r in db.execute("SELECT * FROM graph_nodes WHERE snapshot_id=? AND kind='object'", (b["snapshot_id"],)) if r["package_path"] in compared_packages}
+        common = set(left_nodes) & set(right_nodes)
+        modified = sorted(path for path in common if left_nodes[path]["semantic_sha256"] != right_nodes[path]["semantic_sha256"])
+        added, removed = sorted(set(right_nodes) - set(left_nodes)), sorted(set(left_nodes) - set(right_nodes))
+        common_packages = {_canonical_graph_package(r["asset_path"]) for r in db.execute("SELECT asset_path FROM snapshot_assets WHERE snapshot_id=?", (a["snapshot_id"],))} & {_canonical_graph_package(r["asset_path"]) for r in db.execute("SELECT asset_path FROM snapshot_assets WHERE snapshot_id=?", (b["snapshot_id"],))}
+        unverified = common_packages - compared_packages
+        row_nodes = _nodes_with_rows(db, a["snapshot_id"], b["snapshot_id"], compared_packages)
+        return {"left": {"id": a["snapshot_id"], "branch": a["branch"], "build_id": a["build_id"]}, "right": {"id": b["snapshot_id"], "branch": b["branch"], "build_id": b["build_id"]}, "objects": {"added": added[:limit], "removed": removed[:limit], "modified": modified[:limit], "counts": {"added": len(added), "removed": len(removed), "modified": len(modified)}}, "properties": _diff_property_rows(db, a["snapshot_id"], b["snapshot_id"], modified, limit), "data_table_rows": _diff_data_rows(db, a["snapshot_id"], b["snapshot_id"], row_nodes, limit), "references": _diff_edge_rows(db, a["snapshot_id"], b["snapshot_id"], limit, compared_packages), "packages": {"common_unscanned_or_uncompared": len(unverified), "compared_packages": len(compared_packages)}, "binary_container_changes": {"changed_same_path": compare_snapshots(db_path, a["snapshot_id"], b["snapshot_id"])["containers"]["changed_same_path"]}, "truncated_limit": limit, "note": "Object/property deltas are semantic JSON hashes only for packages scanned on both sides; DataTable RowMap is compared independently. Package binary hashes are not independently available from CUE4Parse IoStore. Unscanned paths are unknown, not unchanged."}
+    finally:
+        db.close()
+
+
+def _diff_property_rows(db: sqlite3.Connection, left: str, right: str, nodes: list[str], limit: int) -> dict[str, Any]:
+    added, removed, modified = [], [], []
+    for node in nodes[:limit]:
+        before = {r["property_name"]: r["semantic_sha256"] for r in db.execute("SELECT property_name,semantic_sha256 FROM graph_properties WHERE snapshot_id=? AND node_id=?", (left, node))}
+        after = {r["property_name"]: r["semantic_sha256"] for r in db.execute("SELECT property_name,semantic_sha256 FROM graph_properties WHERE snapshot_id=? AND node_id=?", (right, node))}
+        added.extend((node, k) for k in after.keys() - before.keys()); removed.extend((node, k) for k in before.keys() - after.keys()); modified.extend((node, k) for k in before.keys() & after.keys() if before[k] != after[k])
+    return {"added": added[:limit], "removed": removed[:limit], "modified": modified[:limit], "counts": {"added": len(added), "removed": len(removed), "modified": len(modified)}}
+
+
+def _nodes_with_rows(db: sqlite3.Connection, left: str, right: str, packages: set[str]) -> list[str]:
+    result: set[str] = set()
+    for snapshot_id in (left, right):
+        for package in packages:
+            result.update(row["node_id"] for row in db.execute("SELECT DISTINCT r.node_id FROM graph_rows r JOIN graph_nodes n ON n.snapshot_id=r.snapshot_id AND n.node_id=r.node_id WHERE r.snapshot_id=? AND n.package_path=?", (snapshot_id, package)))
+    return sorted(result)
+
+
+def _diff_data_rows(db: sqlite3.Connection, left: str, right: str, nodes: list[str], limit: int) -> dict[str, Any]:
+    added, removed, modified = [], [], []
+    for node in nodes[:limit]:
+        before = {r["row_name"]: r["semantic_sha256"] for r in db.execute("SELECT row_name,semantic_sha256 FROM graph_rows WHERE snapshot_id=? AND node_id=?", (left, node))}
+        after = {r["row_name"]: r["semantic_sha256"] for r in db.execute("SELECT row_name,semantic_sha256 FROM graph_rows WHERE snapshot_id=? AND node_id=?", (right, node))}
+        added.extend((node, k) for k in after.keys() - before.keys()); removed.extend((node, k) for k in before.keys() - after.keys()); modified.extend((node, k) for k in before.keys() & after.keys() if before[k] != after[k])
+    return {"added": added[:limit], "removed": removed[:limit], "modified": modified[:limit], "counts": {"added": len(added), "removed": len(removed), "modified": len(modified)}}
+
+
+def _diff_edge_rows(db: sqlite3.Connection, left: str, right: str, limit: int, packages: set[str]) -> dict[str, Any]:
+    if not packages: return {"added": [], "removed": [], "counts": {"added": 0, "removed": 0}}
+    columns = "source_node,target_path,target_object,field_path,relation,resolution"
+    marks = ",".join("?" for _ in packages)
+    before = {tuple(row) for row in db.execute(f"SELECT {columns} FROM graph_edges WHERE snapshot_id=? AND source_package IN ({marks})", (left, *packages))}
+    after = {tuple(row) for row in db.execute(f"SELECT {columns} FROM graph_edges WHERE snapshot_id=? AND source_package IN ({marks})", (right, *packages))}
+    added, removed = sorted(after - before), sorted(before - after)
+    return {"added": added[:limit], "removed": removed[:limit], "counts": {"added": len(added), "removed": len(removed)}}
 
 
 def public_result(value: Any) -> Any:
@@ -756,6 +1123,45 @@ def main(argv: list[str] | None = None) -> int:
     compare = sub.add_parser("compare", help="Compare latest branch snapshots or two snapshot IDs.")
     compare.add_argument("left", help="stable, public_test_build, or snapshot ID")
     compare.add_argument("right", help="stable, public_test_build, or snapshot ID")
+    graph = sub.add_parser("graph", help="Scan a bounded object dependency neighborhood into SQLite.")
+    graph.add_argument("asset")
+    graph.add_argument("--game", choices=("grounded1", "grounded2"), default="grounded2")
+    graph.add_argument("--depth", type=int, default=1)
+    graph.add_argument("--limit", type=int, default=50)
+    graph.add_argument("--reverse", action="store_true", help="Also include cached dependents.")
+    graph.add_argument("--format", choices=("json", "graphml"), default="json")
+    query = sub.add_parser("search", help="Search indexed packages and graph objects.")
+    query.add_argument("term")
+    query.add_argument("--game", choices=("grounded1", "grounded2"), default="grounded2")
+    query.add_argument("--limit", type=int, default=50)
+    inspect = sub.add_parser("inspect", help="Inspect a graph-scanned object and selected properties.")
+    inspect.add_argument("object")
+    inspect.add_argument("--game", choices=("grounded1", "grounded2"), default="grounded2")
+    inspect.add_argument("--limit", type=int, default=50)
+    inspect.add_argument("--fields", default="")
+    inspect.add_argument("--cached", action="store_true", help="Read hashes and properties from the persisted graph instead of opening the source package.")
+    graph_query_parser = sub.add_parser("walk", help="Walk the cached graph; use --reverse for dependents.")
+    graph_query_parser.add_argument("object")
+    graph_query_parser.add_argument("--game", choices=("grounded1", "grounded2"), default="grounded2")
+    graph_query_parser.add_argument("--reverse", action="store_true")
+    graph_query_parser.add_argument("--depth", type=int, default=2)
+    graph_query_parser.add_argument("--limit", type=int, default=50)
+    graph_query_parser.add_argument("--format", choices=("json", "graphml"), default="json")
+    impact = sub.add_parser("impact", help="Find cached dependents of a changed object/package.")
+    impact.add_argument("object")
+    impact.add_argument("--game", choices=("grounded1", "grounded2"), default="grounded2")
+    impact.add_argument("--depth", type=int, default=2)
+    impact.add_argument("--limit", type=int, default=50)
+    unresolved = sub.add_parser("unresolved", help="List unresolved references from scanned packages.")
+    unresolved.add_argument("--game", choices=("grounded1", "grounded2"), default="grounded2")
+    unresolved.add_argument("--limit", type=int, default=50)
+    status = sub.add_parser("status", help="Show snapshot and graph coverage.")
+    status.add_argument("--game", choices=("grounded1", "grounded2"), default="grounded2")
+    status.add_argument("--limit", type=int, default=50)
+    diff = sub.add_parser("diff", help="Compare snapshots and known semantic deltas.")
+    diff.add_argument("left")
+    diff.add_argument("right")
+    diff.add_argument("--limit", type=int, default=100)
     args = parser.parse_args(argv)
     try:
         config, _ = load_local_config(args.config)
@@ -768,10 +1174,30 @@ def main(argv: list[str] | None = None) -> int:
             if db_path is None:
                 raise Phase2Error("Set phase2.databasePath in the ignored local device configuration.")
             result = create_snapshot(config, db_path)
-        else:
-            if not db_path.is_file():
+        elif args.command == "compare":
+            if db_path is None or not db_path.is_file():
                 raise Phase2Error("No local snapshot database exists yet.")
             result = compare_snapshots(db_path, args.left, args.right)
+        elif args.command == "graph":
+            if db_path is None or not 0 <= args.depth <= 5 or not 1 <= args.limit <= 250: raise Phase2Error("Graph depth must be 0..5 and limit 1..250; configure phase2.databasePath.")
+            result = scan_graph(config, db_path, args.asset, args.depth, args.limit, args.game)
+            if args.reverse:
+                dependents = graph_query(db_path, "graph", result.get("root", args.asset), args.limit, args.depth, True, "json", args.game)
+                result["cached_dependents"] = {"count": len(dependents.get("results", [])), "items": dependents.get("results", [])[:args.limit]}
+        elif args.command == "diff":
+            if db_path is None or not 1 <= args.limit <= 1000: raise Phase2Error("Diff limit must be 1..1000 and phase2.databasePath must be configured.")
+            result = semantic_diff(db_path, args.left, args.right, args.limit)
+        else:
+            if db_path is None or not db_path.is_file(): raise Phase2Error("No local snapshot database exists yet.")
+            query = getattr(args, "term", getattr(args, "object", ""))
+            limit = getattr(args, "limit", 50)
+            if not 1 <= limit <= 250: raise Phase2Error("Query limit must be 1..250.")
+            if args.command == "inspect" and not args.cached:
+                result = inspect_live(config, db_path, args.object, args.fields, args.game)
+            else:
+                if args.command == "inspect" and getattr(args, "fields", ""):
+                    query = query + ":" + args.fields
+                result = graph_query(db_path, args.command if args.command in ("search", "inspect", "unresolved", "status", "impact") else "graph", query, limit, getattr(args, "depth", 2), getattr(args, "reverse", False), getattr(args, "format", "json"), getattr(args, "game", "grounded2"))
         print(json.dumps(public_result(result), ensure_ascii=False, separators=(",", ":")))
         return 0
     except Phase2Error as exc:
