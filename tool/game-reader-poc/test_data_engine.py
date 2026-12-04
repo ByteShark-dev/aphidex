@@ -3,6 +3,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -23,6 +24,36 @@ class DataEngineTests(unittest.TestCase):
     def test_unreal_reference_scanner_normalizes_object_paths_and_ignores_scripts(self):
         refs = data_engine._record_references({"path": "/Game/Creatures/BP_A.BP_A_C", "external": "/Script/Engine.Actor", "other": "/Engine/Transient"})
         self.assertEqual(refs, {"/Game/Creatures/BP_A"})
+
+    def test_snapshot_asset_index_separates_references_absent_from_container_index(self):
+        known, not_in_snapshot = data_engine._known_reference_partition(
+            {"/Game/Creatures/BP_A", "/Game/Blueprints", "/Game/R"},
+            {"/Game/Creatures/BP_A"},
+        )
+        self.assertEqual(known, {"/Game/Creatures/BP_A"})
+        self.assertEqual(not_in_snapshot, {"/Game/Blueprints", "/Game/R"})
+
+    def test_changes_output_contains_field_values_and_entity_output_contains_semantic_values(self):
+        self.assertEqual(data_engine._value_diff({"stats": {"health": 10}}, {"stats": {"health": 12}}), [{"field": "stats.health", "change": "modified", "before": 10, "after": 12}])
+        entity = {"entityId": "Spider", "data": {"stats": {"health": 12}}, "fieldProvenance": {}, "status": "partial"}
+        source = {"entities": [entity], "changes": {"new": 0, "changed": 1, "unchanged": 0, "entity_ids": ["Spider"], "items": [{"id": "Spider", "change": "modified", "fields": [{"field": "stats.health", "before": 10, "after": 12}]}]}}
+        self.assertEqual(data_engine._format_extraction_output(source, "entity", None)["entity"]["data"]["stats"]["health"], 12)
+        self.assertEqual(data_engine._format_extraction_output(source, "changes", None)["changes"]["items"][0]["fields"][0]["after"], 12)
+
+    def test_maine_blueprint_defaults_extract_only_explicit_health_and_immunity(self):
+        evidence = data_engine._maine_blueprint_evidence([
+            {"Name": "BP_C_C", "Type": "BlueprintGeneratedClass", "SuperStruct": {"ObjectName": "Class'SurvivalCreature'"}},
+            {"Name": "Default__BP_C_C", "Properties": {"CharacterData": {"RowName": "Aphid"}}},
+            {"Name": "HealthComponent", "Properties": {"MaxHealth": 12}},
+            {"Name": "StatusEffectComponent", "Properties": {"ImmunityTags": ["StatusEffect.Flying"]}},
+        ])
+        self.assertEqual(evidence["parentClass"], "Class'SurvivalCreature'")
+        self.assertEqual(evidence["stats"], {"health": 12})
+        self.assertEqual(evidence["immunities"], ["StatusEffect.Flying"])
+        self.assertEqual(evidence["provenance"]["health"], "Blueprint.DefaultObject.HealthComponent.MaxHealth")
+        missing = data_engine._maine_blueprint_evidence([{"Name": "Default__NoComponents", "Properties": {}}])
+        self.assertNotIn("stats", missing)
+        self.assertNotIn("immunities", missing)
 
     def test_fmodel_provider_is_read_only_and_resolves_case_insensitively(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -53,6 +84,50 @@ class DataEngineTests(unittest.TestCase):
             finally:
                 db.close()
 
+    def test_g2_profile_cache_isolated_and_dynamic_profile_passed_to_reader(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dotnet = root / "dotnet"
+            dotnet.touch()
+            cli = data_engine.ROOT / "tool/game-reader-poc/bin/Debug/net10.0/GameReaderPoc.dll"
+            self.assertTrue(cli.is_file())
+            db = sqlite3.connect(":memory:")
+            db.row_factory = sqlite3.Row
+            try:
+                snapshot = db.execute("select 'snapshot-a' as snapshot_id, 'map-hash' as mapping_sha256").fetchone()
+                config = {"paths": {"dotnetSdk": str(dotnet)}, "readerProfiles": {"g2": {"scratchRoot": tmp, "mappingPath": "/active/0.6.usmap", "engine": "GAME_UE5_7"}}}
+                provider = data_engine.Cue4ParseProvider(config, "grounded2", snapshot, "signature")
+                self.assertIn("cue4parse-profile-v2-map-hash", str(provider.cache_root))
+                captured = {}
+                def fake_run(args, **kwargs):
+                    captured["args"] = args
+                    config_path = Path(args[args.index("--config") + 1])
+                    self.assertEqual(config_path.stat().st_mode & 0o777, 0o600)
+                    captured["config"] = json.loads(config_path.read_text())
+                    return type("Proc", (), {"stdout": json.dumps({"exported": 0, "reused": 0, "packages": []}), "returncode": 0})()
+                with mock.patch.object(data_engine.subprocess, "run", side_effect=fake_run):
+                    provider.ensure_packages({"/Game/Test"})
+                self.assertEqual(captured["config"]["readerProfiles"]["g2"]["mappingPath"], "/active/0.6.usmap")
+                self.assertEqual(captured["config"]["readerProfiles"]["g2"]["engine"], "GAME_UE5_7")
+                self.assertIn("--config", captured["args"])
+            finally:
+                db.close()
+
+    def test_output_modes_keep_summary_compact_and_details_local(self):
+        entity = {"entityId": "Spider", "status": "partial", "semanticSha256": "abc", "fieldProvenance": {"stats": {"status": "present"}, "immunities": {"status": "unresolved"}}, "source": {"packages": ["a"]}}
+        source = {"game": "grounded2", "status": "partial", "summary": {"entities_processed": 1}, "metrics": {"elapsed_ms": 10}, "errors": [{"reason": "KeyNotFoundException"}], "entities": [entity], "changes": {"new": 1, "changed": 0, "unchanged": 0, "entity_ids": ["Spider"], "items": [{"id": "Spider", "change": "new", "after": {"stats": {"health": 120}}}]}}
+        summary = data_engine._format_extraction_output(source, "summary", None)
+        self.assertNotIn("entity", summary)
+        self.assertIn("KeyNotFoundException", json.dumps(summary))
+        self.assertLess(len(json.dumps(summary).encode()), 8000)
+        entity_output = data_engine._format_extraction_output(source, "entity", None)
+        self.assertEqual(entity_output["entity"]["entityId"], "Spider")
+        changes = data_engine._format_extraction_output(source, "changes", None)
+        self.assertEqual([item["id"] for item in changes["changes"]["items"]], ["Spider"])
+        full = data_engine._format_extraction_output(source, "full", "details/run.json")
+        self.assertEqual(full["detail_path"], "details/run.json")
+        self.assertNotIn("entities", full)
+
     def test_field_provenance_never_coerces_missing_values_to_zero(self):
         registry = data_engine.load_registry()
         result = data_engine._field_provenance({
@@ -65,6 +140,17 @@ class DataEngineTests(unittest.TestCase):
         self.assertEqual(result["stats"]["fields"]["health"]["kind"], "direct_from_game")
         self.assertEqual(result["stats"]["fields"]["stun"]["status"], "unresolved")
         self.assertEqual(result["immunities"]["kind"], "unknown")
+
+    def test_maine_field_provenance_is_direct_and_not_attributed_to_g2_rules(self):
+        result = data_engine._field_provenance({
+            "id": "Aphid", "bestiaryRow": "Aphid", "characterRow": "Aphid", "blueprint": "/Game/Creatures/BP_Aphid",
+            "stats": {"health": 12.0}, "immunities": ["StatusEffect.Flying"], "characterTags": ["Stats.Creatures.Aphid"],
+            "provenance": {"health": "Blueprint.DefaultObject.HealthComponent.MaxHealth", "immunities": "Blueprint.DefaultObject.StatusEffectComponent.ImmunityTags", "characterTags": "CharacterData.Aphid.CharacterTags"},
+        }, data_engine.load_registry())
+        self.assertEqual(result["stats"]["kind"], "direct_from_game")
+        self.assertEqual(result["immunities"]["kind"], "direct_from_game")
+        self.assertEqual(result["characterTags"]["kind"], "direct_from_game")
+        self.assertNotIn("G2Extractor", result["stats"]["rule"])
 
     def test_inspection_compacts_arrays_and_never_includes_raw_values_by_default(self):
         compact = data_engine._compact_value([{"damage": 10}, {"damage": 20}])
@@ -158,7 +244,7 @@ class DataEngineTests(unittest.TestCase):
             self.assertEqual(results[0]["data"]["maineBestiarySource"]["Creature"]["AssetPathName"], "/Game/Maine/BlackOx")
             self.assertEqual(results[0]["status"], "partial")
             self.assertEqual(results[1]["reason"], "entity_row_not_found_in_maine_tables")
-            self.assertEqual(len(packages), 2)
+            self.assertEqual(len(packages), 3)
             self.assertEqual(unresolved, [])
 
 
