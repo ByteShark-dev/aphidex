@@ -43,13 +43,19 @@ Las cifras de export son inventarios actuales; no equivalen a tamaño de instala
 
 `device.local.json` contiene solamente rutas de dispositivo, perfiles privados del lector y observaciones locales de mappings. No contiene AES keys ni el binario mapping. Los perfiles UI de FModel y su mapping activo siguen desconocidos; los `.usmap` se inspeccionaron y probaron directamente por separado. Los TSV de UE4SS no incluyen identificador de build/plataforma.
 
-## Fase 1R: toolchain y bloqueo del lector
+## Fase 1R/1C: toolchain y lector directo
 
 - Se recuperó un JDK Temurin 21 existente usado por Gradle 8.14 y se corrigió únicamente la ruta privada de DevKit, que apuntaba a un directorio temporal de QA ya no estable. Java y `javac` ejecutables; preflight posterior sin bloqueos. No se instaló otro JDK ni se cambió Minty Goals.
 - .NET SDK 10.0.404 (runtime 10.0.15) instalado aisladamente bajo el toolchain local ya existente. Procedencia: Microsoft builds oficial; SHA-512 de release metadata validado antes de extraer; tamaño descargado 243,138,887 bytes; tamaño instalado medido localmente. No requiere paquetes globales ni sudo.
 - NuGet CUE4Parse y CUE4Parse-Conversion `1.2.2.202612` apuntan a `net10.0`. El lector recomendado continúa siendo un CLI Aphidex pequeño sobre NuGet oficial.
-- Los perfiles deben permanecer separados: `grounded1` = Maine y `grounded2` = Augusta, cada uno con directorio de paquetes, build, plataforma, Unreal version, mapping validado, cache y temp propios. Sus valores concretos van solo en `device.local.json`; faltan build/plataforma, versión Unreal y mapping activo verificados.
+- Los perfiles permanecen separados: `grounded1` = Maine y `grounded2` = Augusta; sus valores locales van en `device.local.json`. Fase 1 validó la copia Augusta 0.5 con mapping 5.6.1. Fase 2 detectó aparte la instalación Steam `public_test_build`, build `26399478`, Unreal 5.7 y mapping 5.7.4/build 3178075.
 - POC de lectura acotada implementada en `tool/game-reader-poc/`: `doctor`, `list`, `inspect`, `export`, `references`, `texture`. Se validaron ambos providers y muestras semánticas contra exports FModel. La textura detecta y exporta metadatos JSON, pero no decodifica imagen.
-- G1 Maine `.usmap` en `Ordenar` verificado con tres paquetes y paridad completa. G2 mapping 5.6.1/build 3052596 verificado para montaje del Augusta instalado 0.5.0.1; el archivo 5.7.4/build 3178075 se conserva como candidato de 0.6, sin paquetes coincidentes para probar.
+- G1 Maine `.usmap` en `Ordenar` verificado con tres paquetes y paridad completa. G2 mapping 5.6.1/build 3052596 monta la copia Augusta 0.5; la instalación Steam public_test_build monta con mapping 5.7.4/build 3178075 y pasa cuatro sondas estructurales.
 - G2 FModel export parece pertenecer a 0.6 (probable) mientras que la instalación local está en 0.5 (verificado). La paridad G2 entre muestras que no son Acorn Armor queda inconclusa hasta alinear builds. No se repitieron exports ni se regeneraron mappings.
 - Issue #10 permanece abierto; el dumper UE4SS de mapping está disponible pero no existe evidencia de una generación automática configurada.
+
+## Fase 2: snapshots de ramas
+
+- El detector consume manifiestos Steam y `libraryfolders.vdf`; no confunde la copia Augusta 0.5 con la instalación Steam activa.
+- SQLite local mantiene snapshots independientes por rama/build/source fingerprint/mapping. El primer snapshot `public_test_build` indexó 74,888 assets; la segunda ejecución reutilizó cinco SHA-256 y el inventario de paquetes.
+- Stable no está instalada en Steam en este host; faltan su snapshot real y el diff entre ramas. El comparador actual usa rutas de paquetes y hashes de contenedores, sin diffs de propiedades.

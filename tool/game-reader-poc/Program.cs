@@ -31,6 +31,7 @@ static int Run(string[] args)
         {
             "doctor" => Doctor(reader),
             "list" => ListPackages(reader, options),
+            "inventory" => Inventory(reader, options),
             "inspect" => Inspect(reader, options),
             "export" => Export(reader, options),
             "references" => References(reader, options),
@@ -50,6 +51,7 @@ static void PrintUsage()
     Console.WriteLine("Aphidex Game Reader POC (read-only)");
     Console.WriteLine("  doctor --profile g1|g2");
     Console.WriteLine("  list --profile g1|g2 [--contains text] [--limit 25]");
+    Console.WriteLine("  inventory --profile g1|g2 --out scratch/assets.txt");
     Console.WriteLine("  inspect --profile g1|g2 --asset package/path [--object ExportName]");
     Console.WriteLine("  inspect supports --field PropertyName for one property value.");
     Console.WriteLine("  export --profile g1|g2 --asset package/path [--object ExportName] --out scratch/file.json");
@@ -156,6 +158,32 @@ static int ListPackages(GameReader reader, Dictionary<string, string> options)
     foreach (var path in matches)
         Console.WriteLine(path);
     Console.WriteLine($"listed={matches.Length} indexed={reader.Provider.Files.Count}");
+    return 0;
+}
+
+static int Inventory(GameReader reader, Dictionary<string, string> options)
+{
+    reader.Initialize();
+    var outputPath = Path.GetFullPath(Path.Combine(reader.Profile.ScratchRoot, Require(options, "out")));
+    var relativeOutput = Path.GetRelativePath(reader.Profile.ScratchRoot, outputPath);
+    if (relativeOutput == "." || relativeOutput == ".." || relativeOutput.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Path.IsPathRooted(relativeOutput))
+        throw new InvalidDataException("Inventory output must remain inside the configured scratch directory.");
+    Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
+
+    var assetPaths = reader.Provider.Files.Keys
+        .Where(path => path.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".umap", StringComparison.OrdinalIgnoreCase))
+        .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
+        .ToArray();
+    using (var stream = new FileStream(outputPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+    using (var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false)))
+    {
+        foreach (var path in assetPaths)
+            writer.WriteLine(path);
+    }
+    var bytes = new FileInfo(outputPath).Length;
+    using var input = File.OpenRead(outputPath);
+    var hash = Convert.ToHexString(SHA256.HashData(input)).ToLowerInvariant();
+    Console.WriteLine(JsonConvert.SerializeObject(new { indexedAssets = assetPaths.Length, bytes, sha256 = hash }, Formatting.None));
     return 0;
 }
 
