@@ -25,7 +25,7 @@ El extractor v1 vigente es un pipeline Python local, fuera del repo Flutter. Su 
 | FModel export masivo como fuente única | Sustituir gradualmente por lecturas selectivas CUE4Parse; mantener fallback FModel |
 | Reglas que dependen de runtime, visual QA o comportamiento en mundo | Investigar/usar UE4SS; no inventar desde datos estáticos |
 
-**Conclusión de compatibilidad:** es viable entregar al v1 objetos normalizados bajo demanda si el proveedor reproduce el subconjunto de JSON, referencias, paths y errores que consumen los módulos. No se ha probado ese contrato; Fase 1 debe hacer equivalencia en una muestra antes de migrar dominios.
+**Conclusión de compatibilidad (Fase 3):** se comprobó un vertical G2 de criaturas/combate que entrega la forma normalizada de `G2Extractor` usando provider FModel histórico o CUE4Parse selectivo. El adaptador importa el normalizador v1 existente; no reimplementa reglas. La compatibilidad está verificada para la muestra parcial Termite King, no para todos los módulos/dominios. El materializado acotado limita los escaneos por patrón del `ExportIndex`; los faltantes se reportan como desconocidos y no como paridad. G1 continúa sin un normalizador v1 adaptado. Detalle y mediciones: `data-engine.md`.
 
 ## Importadores y consumidores
 

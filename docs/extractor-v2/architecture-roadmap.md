@@ -68,3 +68,9 @@ Medidas verificadas en esta estación: snapshot inicial G2 (5 contenedores, 18,7
 ## Métricas de recursos
 
 Escribir un `run-metrics.json` por ejecución con duración total/por etapa, bytes de source/output, packages solicitados/parseados, objetos/archivos emitidos, errores/retries, items y bytes reutilizados de caché, fingerprint/build, minutos de intervención humana anotados, bytes enviados a Codex y tokens solo si la plataforma los reporta. Mantener baseline v1 con la misma muestra/build. No inferir ahorro de tokens a partir de tamaño de archivo; reportar cada medida observada sin extrapolar.
+
+## Fase 3 — Data Engine
+
+`tool/game-reader-poc/data_engine.py` mantiene providers de FModel histórico y CUE4Parse por lotes, materializa paquetes bajo demanda y conecta el slice de criaturas/combate de Grounded 2 al normalizador existente v5.1.1. `game_knowledge_registry.json` registra reglas, clases, tablas y evidencia mediante referencias; no duplica reglas de negocio. Los comandos `coverage`, `extract`, `inspect` y `unresolved` producen resúmenes compactos. La baseline semántica y las métricas quedan en staging SQLite local, separadas del catálogo.
+
+La muestra Termite King procesó 17 paquetes (~37.1 MB, ~47.7 s); su repetición reutilizó los 17 paquetes (~5.1 s). Fue extracción parcial. Las exportaciones históricas FModel no corresponden al mismo conjunto de filas/build, así que no se reclama paridad semántica completa. Grounded 1 carece de normalizador v1 identificado y sigue bloqueado para adaptación semántica. Los demás dominios G2 están registrados, aún no conectados. Véase [data-engine.md](data-engine.md).

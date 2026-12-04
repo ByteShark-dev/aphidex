@@ -1,0 +1,102 @@
+{
+  "schema": "aphidex-game-knowledge-registry-v1",
+  "version": "1.0.1",
+  "language": "en",
+  "description": "Machine-readable pointers to verified package structures and existing normalizers. Business rules stay in their source modules.",
+  "games": {
+    "grounded1": {
+      "unrealProject": "Maine",
+      "engineProfile": "GAME_UE4_27",
+      "normalizer": null,
+      "categories": {
+        "creature": {
+          "status": "partial",
+          "identification": "Existing G1 runtime catalog IDs; no G1 extractor-v1 normalizer is present in the audited source.",
+          "samplePackages": [],
+          "normalizerSources": [],
+          "coverageNote": "Spider normal/infected and Koi Armor direct-reader parity were verified in the earlier POC; semantic v1 adaptation is not yet available."
+        },
+        "equipment": {
+          "status": "partial",
+          "identification": "Existing G1 runtime catalog IDs; no G1 extractor-v1 equipment normalizer is present in the audited source.",
+          "samplePackages": [],
+          "normalizerSources": [],
+          "coverageNote": "Koi Armor direct-reader parity is prior evidence, not a full equipment-domain extraction."
+        }
+      }
+    },
+    "grounded2": {
+      "unrealProject": "Augusta",
+      "engineProfile": "GAME_UE5_7",
+      "sampleEntityIds": ["TermiteKing", "TermiteKingOGRE", "TermiteWorker", "SpiderDivingBellOGRE"],
+      "normalizer": {
+        "module": "modules/phase1/modules/core/extract_g2_v5_1_1.py",
+        "versionSymbol": "VERSION",
+        "version": "5.1.1",
+        "entityResolver": [
+          "G2Extractor._resolve_characters_from_bestiary",
+          "G2Extractor._select_primary_character"
+        ],
+        "entityExtractor": "G2Extractor.extract_character"
+      },
+      "categories": {
+        "creature": {
+          "status": "partial",
+          "identification": {
+            "bestiaryTable": "/Game/Blueprints/DataTables/Table_Bestiary",
+            "characterTable": "/Game/Blueprints/DataTables/Table_CharacterData",
+            "itemFallbackTable": "/Game/Blueprints/Items/Table_AllItems",
+            "entityId": "Bestiary row key; the existing resolver selects the primary CharacterData row."
+          },
+          "classes": ["DataTable", "BlueprintGeneratedClass"],
+          "normalizerSources": [
+            "G2Extractor._merge_bestiary_rows",
+            "G2Extractor._resolve_characters_from_bestiary",
+            "G2Extractor.extract_character"
+          ],
+          "coverageNote": "Normalizer is run on selected rows and their discovered package references. Static outputs preserve unresolved states; no whole-game fallback export is performed."
+        },
+        "combat": {
+          "status": "partial",
+          "sourceFields": ["stats", "abilities", "weaknesses", "resistances", "immunities", "statusEffects"],
+          "normalizerSources": [
+            "G2Extractor._health_with_fallback",
+            "G2Extractor.resolve_attack",
+            "G2Extractor._resolve_status_refs",
+            "CombatDomainExtractor"
+          ],
+          "coverageNote": "These output fields are produced by the existing G2 normalizer; completeness depends on referenced packages available in the active snapshot."
+        },
+        "loot": {
+          "status": "registered_not_adapted",
+          "normalizerSources": [
+            "modules/phase1/modules/loot/loot_domain_probe_v1_fast.py",
+            "modules/phase1/modules/loot/loot_finalize_v1_2.py",
+            "modules/phase1/modules/phase1_assemble.py"
+          ],
+          "coverageNote": "The v1 policy and finalizer require selected Map, Availability and policy inputs; the direct per-creature bridge is not yet connected."
+        },
+        "equipment": {
+          "status": "registered_not_adapted",
+          "normalizerSources": ["modules/equipment/weapon/weapon_domain_current_v2.py", "modules/equipment/effects/equipment_effect_resolver_v1_fast.py"],
+          "coverageNote": "Equipment-specific adapters are outside the first creature/combat vertical slice."
+        },
+        "spawns_events_buggies": {
+          "status": "registered_not_adapted",
+          "normalizerSources": ["G2Extractor.extract_buggies", "modules/phase1/modules/phase1_assemble.py"],
+          "coverageNote": "Map, runtime availability and event composition have additional closed baselines and rules not invoked by the first vertical slice."
+        }
+      }
+    }
+  },
+  "fieldGroups": {
+    "combat": ["stats", "abilities", "weaknesses", "resistances", "immunities", "statusEffects"],
+    "identity": ["id", "bestiaryRow", "characterRow", "blueprint", "tier", "characterTags"],
+    "provenance": ["provenance", "blueprintInheritance", "warnings"]
+  },
+  "evidence": {
+    "directReader": "Fase 1C and Fase 2B CUE4Parse package probes; see docs/extractor-v2/fmodel-cue4parse.md and docs/extractor-v2/asset-graph.md.",
+    "v1Audit": "docs/extractor-v2/extractor-v1-catalog.md",
+    "dataHandling": "Technical records remain in the local extraction database or scratch. This registry does not write runtime catalogues."
+  }
+}

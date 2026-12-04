@@ -34,6 +34,7 @@ static int Run(string[] args)
             "inventory" => Inventory(reader, options),
             "inspect" => Inspect(reader, options),
             "export" => Export(reader, options),
+            "export-batch" => ExportBatch(reader, options),
             "references" => References(reader, options),
             "graph-scan" => GraphScan(reader, options),
             "texture" => Texture(reader, options),
@@ -56,6 +57,7 @@ static void PrintUsage()
     Console.WriteLine("  inspect --profile g1|g2 --asset package/path [--object ExportName]");
     Console.WriteLine("  inspect supports --field PropertyName for one property value.");
     Console.WriteLine("  export --profile g1|g2 --asset package/path [--object ExportName] --out scratch/file.json");
+    Console.WriteLine("  export-batch --profile g1|g2 --assets-file scratch/packages.txt --out-dir scratch/content [--limit 250]");
     Console.WriteLine("  references --profile g1|g2 --asset package/path");
     Console.WriteLine("  graph-scan --profile g1|g2 --asset package/path [--depth 2] [--limit 100]");
     Console.WriteLine("  texture --profile g1|g2 --asset package/path [--object TextureExport]");
@@ -240,6 +242,107 @@ static int Export(GameReader reader, Dictionary<string, string> options)
     var hash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(outputPath))).ToLowerInvariant();
     Console.WriteLine($"exported bytes={new FileInfo(outputPath).Length} sha256={hash}");
     return 0;
+}
+
+static int ExportBatch(GameReader reader, Dictionary<string, string> options)
+{
+    var scratchRoot = Path.GetFullPath(reader.Profile.ScratchRoot);
+    var inputPath = ResolveScratchPath(scratchRoot, Require(options, "assets-file"));
+    var outputRoot = ResolveScratchPath(scratchRoot, Require(options, "out-dir"));
+    var limit = ParsePositiveInt(options.GetValueOrDefault("limit"), 100, 250);
+    var packages = File.ReadLines(inputPath)
+        .Select(line => line.Trim())
+        .Where(line => line.Length > 0 && !line.StartsWith('#'))
+        .Select(NormalizeAssetPath)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .Take(limit + 1)
+        .ToArray();
+    if (packages.Length > limit)
+        throw new ArgumentOutOfRangeException("assets-file", $"Batch exceeds the {limit} package limit.");
+
+    reader.Initialize();
+    Directory.CreateDirectory(outputRoot);
+    var rows = new List<object>();
+    long totalBytes = 0;
+    const long totalLimit = 256L * 1024 * 1024;
+    const int packageLimit = 32 * 1024 * 1024;
+    foreach (var packagePath in packages)
+    {
+        var relative = packagePath["/Game/".Length..];
+        if (relative.Split('/').Any(segment => segment is "" or "." or "..") || Path.IsPathRooted(relative))
+        {
+            rows.Add(new { package = packagePath, status = "failed", error = "invalid_package_path" });
+            continue;
+        }
+        var outputPath = Path.GetFullPath(Path.Combine(outputRoot, "Content", relative + ".json"));
+        var relCheck = Path.GetRelativePath(outputRoot, outputPath);
+        if (relCheck == ".." || relCheck.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Path.IsPathRooted(relCheck))
+        {
+            rows.Add(new { package = packagePath, status = "failed", error = "invalid_output_path" });
+            continue;
+        }
+        if (File.Exists(outputPath))
+        {
+            var cachedBytes = new FileInfo(outputPath).Length;
+            if (cachedBytes <= packageLimit && totalBytes + cachedBytes <= totalLimit)
+            {
+                try
+                {
+                    _ = JArray.Parse(File.ReadAllText(outputPath));
+                    totalBytes += cachedBytes;
+                    rows.Add(new { package = packagePath, status = "reused", relativePath = Path.GetRelativePath(outputRoot, outputPath), bytes = cachedBytes });
+                }
+                catch (JsonException)
+                {
+                    rows.Add(new { package = packagePath, status = "failed", error = "cached_package_invalid_json" });
+                }
+                continue;
+            }
+            rows.Add(new { package = packagePath, status = "failed", error = "cached_package_exceeds_batch_limit" });
+            continue;
+        }
+        try
+        {
+            var exports = LoadExports(reader, packagePath);
+            var json = JsonConvert.SerializeObject(exports, Formatting.Indented);
+            var bytes = System.Text.Encoding.UTF8.GetByteCount(json);
+            if (bytes > packageLimit || totalBytes + bytes > totalLimit)
+            {
+                rows.Add(new { package = packagePath, status = "failed", error = "batch_size_limit_exceeded" });
+                continue;
+            }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
+            using (var stream = new FileStream(outputPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            using (var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false)))
+            {
+                writer.Write(json);
+                writer.Flush();
+                stream.Flush(true);
+            }
+            totalBytes += bytes;
+            rows.Add(new { package = packagePath, status = "exported", relativePath = Path.GetRelativePath(outputRoot, outputPath), bytes, sha256 = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(json))).ToLowerInvariant() });
+        }
+        catch (Exception exception)
+        {
+            rows.Add(new { package = packagePath, status = "failed", error = exception.GetBaseException().GetType().Name });
+        }
+    }
+    var exported = rows.Count(row => (string?)JObject.FromObject(row)["status"] == "exported");
+    var reused = rows.Count(row => (string?)JObject.FromObject(row)["status"] == "reused");
+    var failed = rows.Count - exported - reused;
+    Console.WriteLine(JsonConvert.SerializeObject(new { profile = reader.Profile.Name, requested = packages.Length, exported, reused, failed, totalBytes, packages = rows }, Formatting.None));
+    return failed == 0 ? 0 : 5;
+}
+
+static string ResolveScratchPath(string scratchRoot, string relativePath)
+{
+    if (Path.IsPathRooted(relativePath))
+        throw new InvalidDataException("Batch input/output paths must be relative to scratch.");
+    var fullPath = Path.GetFullPath(Path.Combine(scratchRoot, relativePath));
+    var relative = Path.GetRelativePath(scratchRoot, fullPath);
+    if (relative is "." or ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Path.IsPathRooted(relative))
+        throw new InvalidDataException("Batch input/output paths must remain inside scratch.");
+    return fullPath;
 }
 
 static int References(GameReader reader, Dictionary<string, string> options)

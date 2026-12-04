@@ -848,6 +848,15 @@ def _active_reader_profile(config: dict[str, Any], db: sqlite3.Connection, game:
         build = str(definition.get("buildId", "configured"))
         identity = "\0".join(("grounded1", build, engine, source_hash, mapping_hash, profile_digest, GRAPH_SCHEMA))
         snapshot_id = hashlib.sha256(identity.encode()).hexdigest()[:24]
+        # Snapshot identity is constrained by content/build/mapping, while the
+        # graph schema is versioned separately. Reuse the existing source row
+        # when only GRAPH_SCHEMA changed instead of colliding with the unique key.
+        existing = db.execute(
+            "SELECT snapshot_id FROM snapshots WHERE game=? AND branch=? AND build_id=? AND source_fingerprint=? AND mapping_sha256=?",
+            ("grounded1", "local", build, source_hash, mapping_hash),
+        ).fetchone()
+        if existing is not None:
+            snapshot_id = str(existing["snapshot_id"])
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         db.execute("INSERT INTO snapshots(snapshot_id,game,branch,build_id,content_releases,engine,mapping_sha256,manifest_sha256,source_fingerprint,created_at,last_seen,reused_hashes,reused_index) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(snapshot_id) DO UPDATE SET last_seen=excluded.last_seen", (snapshot_id, "grounded1", "local", build, "[]", engine, mapping_hash, profile_digest, source_hash, now, now, 0, 0))
         db.executemany("INSERT OR REPLACE INTO snapshot_files(snapshot_id,relative_path,suffix,size,sha256) VALUES(?,?,?,?,?)", ((snapshot_id, row["relative_path"], row["suffix"], row["size"], row["sha256"]) for row in entries))

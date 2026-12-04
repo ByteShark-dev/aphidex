@@ -1,0 +1,100 @@
+import json
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import data_engine
+
+
+class DataEngineTests(unittest.TestCase):
+    def test_registry_points_to_existing_g2_rules_without_copying_them(self):
+        registry = data_engine.load_registry()
+        creature = registry["games"]["grounded2"]["categories"]["creature"]
+        self.assertEqual(creature["identification"]["bestiaryTable"], "/Game/Blueprints/DataTables/Table_Bestiary")
+        self.assertIn("G2Extractor.extract_character", creature["normalizerSources"])
+        self.assertIn("SpiderDivingBellOGRE", registry["games"]["grounded2"]["sampleEntityIds"])
+        self.assertEqual(registry["games"]["grounded1"]["normalizer"], None)
+
+    def test_unreal_reference_scanner_normalizes_object_paths_and_ignores_scripts(self):
+        refs = data_engine._record_references({"path": "/Game/Creatures/BP_A.BP_A_C", "external": "/Script/Engine.Actor", "other": "/Engine/Transient"})
+        self.assertEqual(refs, {"/Game/Creatures/BP_A"})
+
+    def test_fmodel_provider_is_read_only_and_resolves_case_insensitively(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "Exports"
+            content = root / "Augusta" / "Content"
+            package = content / "Blueprints" / "Creatures" / "BP_Test.json"
+            package.parent.mkdir(parents=True)
+            (content / "Blueprints").mkdir(exist_ok=True)
+            package.write_text("[]", encoding="utf-8")
+            provider = data_engine.FModelProvider(root)
+            found = provider.package_file("/Game/blueprints/creatures/bp_test")
+            self.assertEqual(found.read_text(encoding="utf-8"), "[]")
+            self.assertEqual(provider.ensure_packages({"/Game/Blueprints/Creatures/BP_Test"})["reused"], 1)
+            self.assertEqual(list(content.rglob("*.json")), [package])
+
+    def test_cue_cache_is_scoped_by_source_metadata_signature(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = sqlite3.connect(":memory:")
+            db.row_factory = sqlite3.Row
+            snapshot = db.execute("select 'snapshot-a' as snapshot_id").fetchone()
+            config = {"readerProfiles": {"g2": {"scratchRoot": tmp}}}
+            first = data_engine.Cue4ParseProvider(config, "grounded2", snapshot, "signature-a")
+            second = data_engine.Cue4ParseProvider(config, "grounded2", snapshot, "signature-b")
+            self.assertNotEqual(first.cache_root, second.cache_root)
+            self.assertIn("signature-a", str(first.cache_root))
+            self.assertIn("signature-b", str(second.cache_root))
+
+    def test_field_provenance_never_coerces_missing_values_to_zero(self):
+        registry = data_engine.load_registry()
+        result = data_engine._field_provenance({
+            "id": "TermiteKing", "bestiaryRow": "TermiteKing", "characterRow": "Termite_King",
+            "blueprint": "/Game/Creatures/BP_TermiteKing", "stats": {"health": 123.0, "stun": None},
+            "abilities": {"attacks": []}, "weaknesses": [], "resistances": [], "immunities": [], "statusEffects": [],
+            "provenance": {"health": "CharacterData.MaxHealth"},
+        }, registry)
+        self.assertEqual(result["id"]["kind"], "direct_from_game")
+        self.assertEqual(result["stats"]["fields"]["health"]["kind"], "direct_from_game")
+        self.assertEqual(result["stats"]["fields"]["stun"]["status"], "unresolved")
+        self.assertEqual(result["immunities"]["kind"], "unknown")
+
+    def test_inspection_compacts_arrays_and_never_includes_raw_values_by_default(self):
+        compact = data_engine._compact_value([{"damage": 10}, {"damage": 20}])
+        self.assertEqual(compact["count"], 2)
+        self.assertEqual(compact["item_types"], {"dict": 2})
+        self.assertIn("semantic_sha256", compact)
+        self.assertNotIn("value", compact)
+
+    def test_detail_output_is_confined_to_private_scratch_and_never_overwrites(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config = {"readerProfiles": {"g2": {"scratchRoot": str(root)}}}
+            data_engine._write_detail(config, "proof/detail.json", {"schema": data_engine.DATA_SCHEMA, "game": "grounded2"})
+            out = root / "proof" / "detail.json"
+            self.assertEqual(json.loads(out.read_text())['schema'], data_engine.DATA_SCHEMA)
+            self.assertEqual(out.stat().st_mode & 0o777, 0o600)
+            with self.assertRaises(FileExistsError):
+                data_engine._write_detail(config, "proof/detail.json", {"game": "grounded2"})
+            with self.assertRaises(RuntimeError):
+                data_engine._write_detail(config, "../outside.json", {"game": "grounded2"})
+
+    def test_baseline_schema_isolated_from_catalogue_and_append_is_snapshot_scoped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = sqlite3.connect(Path(tmp) / "baseline.sqlite")
+            data_engine._create_engine_tables(db)
+            tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            self.assertIn("data_engine_baselines", tables)
+            self.assertNotIn("catalog", tables)
+            self.assertNotIn("creatures", tables)
+            db.execute("INSERT INTO data_engine_baselines VALUES(?,?,?,?,?,?,?,?,?,?,?)", ("snap-a", "grounded2", "SpiderDivingBellOGRE", "creature", data_engine.REGISTRY_VERSION, "5.1.1+fixture", "hash-a", "partial", '{"editorial":{"status":"not_loaded_not_modified"}}', "{}", "now"))
+            db.execute("INSERT INTO data_engine_baselines VALUES(?,?,?,?,?,?,?,?,?,?,?)", ("snap-b", "grounded2", "SpiderDivingBellOGRE", "creature", data_engine.REGISTRY_VERSION, "5.1.1+fixture", "hash-b", "partial", '{"editorial":{"status":"not_loaded_not_modified"}}', "{}", "now"))
+            rows = db.execute("SELECT COUNT(*) FROM data_engine_baselines WHERE entity_id='SpiderDivingBellOGRE'").fetchone()[0]
+            self.assertEqual(rows, 2)
+            db.close()
+
+
+if __name__ == "__main__":
+    unittest.main()
