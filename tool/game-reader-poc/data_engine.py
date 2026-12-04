@@ -549,6 +549,11 @@ def _maine_table_outputs(provider: AssetProvider, entity_ids: list[str]) -> tupl
         if isinstance(row, dict) and isinstance(row.get("BestiaryItem"), dict)
         and row["BestiaryItem"].get("RowName")
     }
+    # Maine CharacterData rows commonly point at the item row `Bestiary<id>`,
+    # while the creature's Bestiary row itself has no BestiaryItem property.
+    requested_bestiary_items.update(
+        item_key for entity_id in entity_ids for item_key in (entity_id, f"Bestiary{entity_id}")
+    )
     blueprint_packages = {path for row in requested_rows.values() if isinstance(row, dict) and (path := asset_path(row.get("Creature")))}
     # Include every CharacterData actor linked through BestiaryItem, not only
     # the actor referenced by Bestiary.Creature. This is required for shared
