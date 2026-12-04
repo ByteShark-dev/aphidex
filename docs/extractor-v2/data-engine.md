@@ -118,6 +118,26 @@ Esta corrida es baseline de v1, no prueba paridad v2. El v2 todavía solo garant
 
 La salida de extracción acepta `--output summary|changes|entity|full`. `summary` es el default compacto y mantiene errores explícitos; `changes` compara hashes con la baseline semántica anterior; `entity` limita el detalle de respuesta a una entidad; `full` requiere `--out` y escribe el documento completo dentro del scratch local con permisos privados, sin enviarlo por stdout. `--out` no sobrescribe archivos existentes.
 
+### Ejecución completa del normalizador v1 mediante Data Engine
+
+El comando `python3 tool/game-reader-poc/data_engine.py extract-v1-full [--provider cue4parse|fmodel] [--out RUTA_PRIVADA]` llama directamente `G2Extractor.extract_bestiary` v5.1.1. Los paquetes de DataTables se seleccionan del Asset Index; después de cada pasada, referencias `/Game/` del resultado se intersectan con el inventario del snapshot, se materializan en lotes CUE4Parse de hasta 250 y se repite hasta estabilizar o alcanzar siete rondas/1,800 dependencias. La interfaz original del v1 permanece sin modificar. Full se escribe en scratch privado y stdout devuelve solo resumen.
+
+| Comprobación | FModel histórico | CUE4Parse instalado | Estado |
+|---|---:|---:|---|
+| Filas Bestiary / criaturas | 158 / 152 | 158 / 152 | Conservado; el FModel usado es histórico y su build no está certificado contra el snapshot activo |
+| Encounter/named | 20 | 20 | Conteo conservado |
+| Context/wave/raid | 56 | 56 | Conteo conservado |
+| Summoned / technical | 1 / 17 | 1 / 17 | Conteos conservados |
+| Bosses con fases estructuradas | 11 | 11 | Conteo conservado |
+| Ataques base resueltos | 641/641 | 641/641 | Conteo conservado |
+| Ataques de variantes resueltos | 389/389 | 389/389 | Conteo conservado |
+| Referencias spawn | 13,635 | 12,823 | 812 menos en snapshot CUE; no se atribuye a regresión entre builds |
+| Dependencias técnicas pendientes | 0 reportadas por FModel | 31 referencias ausentes del índice activo; 0 errores de exportación | Parcial |
+
+La nueva interfaz FModel coincide exactamente con la baseline histórica por resumen e igualdad profunda de los 152 registros normalizados (0 cambiados; mismos IDs). CUE4Parse usó snapshot `public_test_build`, Steam Build ID `26399478`: primera corrida 394.3 s, pidió 754 paquetes, exportó 683 (50,529,198 bytes), reusó 71 y dejó 31 referencias fuera del Asset Index sin errores de exportación. Con caché caliente, corrida de control 71.0 s, 363 paquetes reutilizados (77,534,758 bytes), 0 exportados. Las variantes, fases y ataques anteriores quedaron presentes; `spawn_references` difiere entre fuentes/builds y no es comparable como regresión sin referencia FModel del mismo build.
+
+Los resultados completos permanecen en scratch privado (`phase3e/v1-fmodel-adapter.json` y `phase3e/v1-full-<snapshot>.json`); no se versionan. Las referencias pendientes incluyen assets de TazT/SubjectV, algunas rutas de audio/FX y referencias faltantes o truncadas como `/Game/Blueprints` y `/Game/R`. Por tanto, el normalizador completo sí se ejecutó mediante CUE4Parse, pero el grafo de dependencias del snapshot queda **parcial**, y referencias spawn no se declaran plenamente equivalentes.
+
 ### QA y limitaciones
 
 41 pruebas de `test_data_engine.py`, `test_shared_extraction_core.py` y `test_phase2.py` pasan con `ResourceWarning` tratado como error; `py_compile` y `git diff --check` pasan. Se añadieron regresiones para el perfil dinámico privado, aislamiento de mapping/caché, referencias ausentes del índice, extracción Maine explícita, procedencia propia de Maine y formatos de salida. Los estados sin evidencia se mantienen desconocidos, no `not_applicable`. El mod UE4SS de generación de mappings no se ejecutó porque el 0.6 activo ya supera las sondas estructurales y de paridad, y regenerar mappings está expresamente fuera del alcance autorizado.

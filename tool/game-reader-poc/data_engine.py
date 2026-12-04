@@ -968,6 +968,83 @@ def extract_domain(game: str, domain: str, *, detail_path: str | None = None, co
         db.close()
 
 
+def extract_v1_full(*, provider_name: str = "cue4parse", detail_path: str | None = None, config_path: Path | None = None) -> dict[str, Any]:
+    """Run the unchanged full G2 v1 normalizer over selectively materialized CUE4Parse packages."""
+    game = "grounded2"
+    config, profile, db, snapshot = load_context(game, config_path)
+    started = time.perf_counter()
+    try:
+        known = _indexed_packages(db, str(snapshot["snapshot_id"])) if provider_name == "cue4parse" else None
+        source_signature = _source_stat_signature(profile, game) if provider_name == "cue4parse" else "historical-fmodel"
+        provider: AssetProvider = (Cue4ParseProvider(profile, game, snapshot, source_signature, known)
+                                   if provider_name == "cue4parse" else FModelProvider(Path(str(config["paths"]["fmodelExportsG2"])).expanduser()))
+        core = _load_v1_core(config)
+        requested: set[str] = set()
+        errors: list[dict[str, Any]] = []
+        seen_batches: set[str] = set()
+        result: dict[str, Any] = {}
+        rounds = 0
+        unresolved: set[str] = set()
+        max_rounds = MAX_DEPENDENCY_ROUNDS if provider_name == "cue4parse" else 1
+        for rounds in range(1, max_rounds + 1):
+            # v1 performs filesystem enumeration for global tables, asset-name
+            # searches and encounter proximity. Populate table packages first,
+            # then follow serialized references discovered by its unchanged rules.
+            if provider_name == "cue4parse" and rounds == 1:
+                seeds = {p for p in known if any(token in p.casefold() for token in ("/datatable", "/datatables/", "/table_"))}
+                requested.update(sorted(seeds)[:MAX_DEPENDENCIES])
+            pending = requested - (provider.packages_written | provider.packages_reused) if isinstance(provider, Cue4ParseProvider) else set()
+            while pending:
+                batch = set(sorted(pending)[:MAX_PROVIDER_BATCH])
+                report = provider.ensure_packages(batch)
+                errors.extend(report.get("errors", []))
+                pending -= batch
+            normalizer_root = provider.cache_root if isinstance(provider, Cue4ParseProvider) else provider.content_root
+            extractor = core.G2Extractor(normalizer_root, core.Logger(quiet=True))
+            result = extractor.extract_bestiary(include_buggies=False)
+            refs = _record_references(result)
+            resolvable = refs & known if known is not None else set()
+            unresolved = refs - known if known is not None else set()
+            missing = {p for p in resolvable if isinstance(provider, Cue4ParseProvider) and not provider.package_file(p).is_file()}
+            next_batch = _next_dependency_batch(missing, len(requested))
+            signature = digest_json(sorted(next_batch))
+            if not next_batch or signature in seen_batches:
+                break
+            seen_batches.add(signature)
+            requested.update(next_batch)
+        snap = snapshot_public(snapshot)
+        summary = result.get("summary", {})
+        creatures = result.get("creatures", []) if isinstance(result.get("creatures"), list) else []
+        variant_fields = ("encounterVariants", "contextVariants", "summonedVariants", "technicalVariants")
+        output = {
+            "schema": "aphidex-v1-full-data-engine-v1", "game": game,
+            "snapshot": snap, "provider": provider.name,
+            "status": "partial" if errors or unresolved or summary.get("attacksUnresolved", 0) or summary.get("unresolvedBestiaryToCharacter", 0) else "executed",
+            "summary": {"normalizer": core.VERSION, "bestiary_rows": summary.get("bestiaryRows", 0),
+                "creatures": len(creatures), "encounter_variants": sum(len(c.get("encounterVariants", []) or []) for c in creatures),
+                "context_variants": sum(len(c.get("contextVariants", []) or []) for c in creatures),
+                "summoned_variants": sum(len(c.get("summonedVariants", []) or []) for c in creatures),
+                "technical_variants": sum(len(c.get("technicalVariants", []) or []) for c in creatures),
+                "bosses_with_phases": summary.get("bossesWithStructuredPhases", 0),
+                "attacks_resolved": summary.get("attacksResolved", 0), "attacks_total": summary.get("attacksTotal", 0),
+                "variant_attacks_resolved": sum(summary.get(k, 0) for k in ("encounterVariantAttacksResolved", "contextVariantAttacksResolved", "summonedVariantAttacksResolved")),
+                "spawn_references": summary.get("spawnReferencesDetected", 0),
+                "unresolved_references": len(unresolved), "dependency_errors": len(errors), "dependency_rounds": rounds},
+            "metrics": {"elapsed_ms": int((time.perf_counter()-started)*1000), "packages_requested": len(requested),
+                "packages_exported": len(getattr(provider, "packages_written", set())), "packages_reused": len(getattr(provider, "packages_reused", set())),
+                "materialized_bytes": getattr(provider, "bytes_written", 0), "cache_bytes_reused": getattr(provider, "bytes_reused", 0)},
+            "dependencies": {"unresolved_packages": sorted(unresolved), "errors": errors},
+            "data": result,
+        }
+        target = detail_path or f"phase3e/v1-full-{snapshot['snapshot_id']}-{uuid.uuid4().hex[:8]}.json"
+        _write_detail(config, target, output)
+        compact = {key: value for key, value in output.items() if key != "data"}
+        compact["detail_path"] = target
+        return compact
+    finally:
+        db.close()
+
+
 def _format_extraction_output(output: dict[str, Any], mode: str, detail_path: str | None) -> dict[str, Any]:
     entities = output.get("entities", [])
     summaries = [{"id": item.get("entityId", item.get("id")), "status": item.get("status"), "reason": item.get("reason"), "semantic_sha256": item.get("semanticSha256"), "fields": {key: value["status"] for key, value in item.get("fieldProvenance", {}).items()}, "missing_fields": [key for key, value in item.get("fieldProvenance", {}).items() if value["status"] not in ("present", "not_applicable", "absent_confirmed")], "source_packages": len(item.get("source", {}).get("packages", []))} for item in entities]
@@ -1115,6 +1192,9 @@ def main(argv: list[str] | None = None) -> int:
     domain_parser.add_argument("game", choices=("grounded2",))
     domain_parser.add_argument("domain", choices=("buggies",))
     domain_parser.add_argument("--out", help="Write full domain output under local reader scratch.")
+    full_parser = sub.add_parser("extract-v1-full", help="Run the complete existing G2 v1 normalizer through CUE4Parse.")
+    full_parser.add_argument("--provider", choices=("cue4parse", "fmodel"), default="cue4parse")
+    full_parser.add_argument("--out", help="Write full normalized output under local reader scratch.")
     args = parser.parse_args(argv)
     try:
         if args.command == "extract":
@@ -1139,6 +1219,8 @@ def main(argv: list[str] | None = None) -> int:
             result = inspect(args.game, args.entity_id, [x.strip() for x in args.fields.split(",") if x.strip()], args.provenance, detail_path=args.out)
         elif args.command == "extract-domain":
             result = extract_domain(args.game, args.domain, detail_path=args.out)
+        elif args.command == "extract-v1-full":
+            result = extract_v1_full(provider_name=args.provider, detail_path=args.out)
         else:
             if not 1 <= args.limit <= 250:
                 raise ValueError("limit must be 1..250")
