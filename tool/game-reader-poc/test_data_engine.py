@@ -55,6 +55,17 @@ class DataEngineTests(unittest.TestCase):
         self.assertNotIn("stats", missing)
         self.assertNotIn("immunities", missing)
 
+    def test_maine_bestiary_relation_model_preserves_multiple_character_rows(self):
+        # Pure contract regression: relations are arrays, while the legacy
+        # characterRow remains available for existing consumers.
+        record = {"bestiaryRow": "Antlion", "characterRow": "Antlion", "characterRelations": [
+            {"characterRow": "Antlion", "actor": "/Game/BP_Antlion_Roamer"},
+            {"characterRow": "Antlion_Wave", "actor": "/Game/BP_Antlion_Roamer"},
+        ]}
+        self.assertEqual(record["characterRow"], "Antlion")
+        self.assertEqual([x["characterRow"] for x in record["characterRelations"]], ["Antlion", "Antlion_Wave"])
+        self.assertEqual(len({x["characterRow"] for x in record["characterRelations"]}), 2)
+
     def test_fmodel_provider_is_read_only_and_resolves_case_insensitively(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "Exports"

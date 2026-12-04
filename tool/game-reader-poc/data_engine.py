@@ -583,6 +583,24 @@ def _maine_table_outputs(provider: AssetProvider, entity_ids: list[str]) -> tupl
         if bestiary_row is not None:
             record["bestiaryRow"] = entity_id
             record["maineBestiarySource"] = bestiary_row
+        # Keep all independently evidenced CharacterData links. A Bestiary row
+        # may describe multiple actors/variants; the legacy scalar field remains
+        # the selected primary for compatibility with existing consumers.
+        linked_rows = list(linked_candidates)
+        if direct_character and direct_character in character:
+            direct_pair = (direct_character, character[direct_character])
+            if direct_pair not in linked_rows:
+                linked_rows.insert(0, direct_pair)
+        if char_key and char_row and all(key != char_key for key, _ in linked_rows):
+            linked_rows.insert(0, (char_key, char_row))
+        if linked_rows:
+            record["characterRelations"] = [
+                {"characterRow": key, "actor": asset_path(value.get("PlacementData", {}).get("Actor")),
+                 "stats": {"health": blueprints.get(asset_path(value.get("PlacementData", {}).get("Actor")) or "", {}).get("stats", {}).get("health")}
+                 if blueprints.get(asset_path(value.get("PlacementData", {}).get("Actor")) or "", {}).get("stats") else None}
+                for key, value in linked_rows
+            ]
+            record.setdefault("provenance", {})["characterRelations"] = "CharacterData.BestiaryItem and PlacementData.Actor; Blueprint default CharacterData where present"
         if char_row is not None and char_key is not None:
             record["characterRow"] = char_key
             record["maineCharacterDataSource"] = char_row
