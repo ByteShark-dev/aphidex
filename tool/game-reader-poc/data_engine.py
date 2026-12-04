@@ -23,17 +23,19 @@ from shared_extraction_core import canonical_json, digest_json, staging_envelope
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = Path(__file__).with_name("game_knowledge_registry.json")
-REGISTRY_VERSION = "1.1.0"
+REGISTRY_VERSION = "1.2.0"
 DATA_SCHEMA = "aphidex-data-engine-v1"
 NORMALIZER_VERSION = "5.1.1"
+MAINE_ADAPTER_VERSION = "maine-table-evidence-1"
 SEED_PACKAGES = (
     "/Game/Blueprints/DataTables/Table_Bestiary",
     "/Game/Blueprints/DataTables/Table_CharacterData",
     "/Game/Blueprints/Items/Table_AllItems",
 )
-MAX_ENTITIES = 20
-MAX_DEPENDENCIES = 100
-MAX_DEPENDENCY_ROUNDS = 4
+MAX_ENTITIES = 500
+MAX_DEPENDENCIES = 1800
+MAX_PROVIDER_BATCH = 250
+MAX_DEPENDENCY_ROUNDS = 7
 UNREAL_REFERENCE = re.compile(r"(/Game/[A-Za-z0-9_./-]+)")
 
 
@@ -250,13 +252,26 @@ def _load_v1_core(config: dict[str, Any]):
 def _normalizer_fingerprint(config: dict[str, Any]) -> str:
     core_dir = Path(str(config.get("paths", {}).get("extractorV1", ""))).expanduser() / "modules/phase1/modules/core"
     digest = hashlib.sha256()
-    for name in ("extract_g2_v5_1_1.py", "combat_domains_v5_1_1.py"):
-        path = core_dir / name
+    for path, name in (
+        (core_dir / "extract_g2_v5_1_1.py", "v1/extract_g2_v5_1_1.py"),
+        (core_dir / "combat_domains_v5_1_1.py", "v1/combat_domains_v5_1_1.py"),
+        (Path(__file__), "v2/data_engine.py"),
+        (Path(__file__).with_name("shared_extraction_core.py"), "v2/shared_extraction_core.py"),
+        (REGISTRY_PATH, "v2/game_knowledge_registry.json"),
+    ):
         if not path.is_file():
-            raise RuntimeError(f"A required v1 normalizer source is missing: {name}")
+            raise RuntimeError(f"A required semantic extraction source is missing: {name}")
         digest.update(name.encode())
         digest.update(path.read_bytes())
     return f"{NORMALIZER_VERSION}+{digest.hexdigest()[:16]}"
+
+
+def _maine_adapter_fingerprint() -> str:
+    digest = hashlib.sha256()
+    for path, name in ((Path(__file__), "v2/data_engine.py"), (Path(__file__).with_name("shared_extraction_core.py"), "v2/shared_extraction_core.py"), (REGISTRY_PATH, "v2/game_knowledge_registry.json")):
+        digest.update(name.encode())
+        digest.update(path.read_bytes())
+    return f"{MAINE_ADAPTER_VERSION}+{digest.hexdigest()[:16]}"
 
 
 def _invalidate_missing_caches(extractor: Any) -> None:
@@ -287,6 +302,11 @@ def _entity_candidates(extractor: Any, entity_id: str) -> list[tuple[str, str | 
     return []
 
 
+def _next_dependency_batch(unresolved: set[str], requested_count: int) -> set[str]:
+    room = max(0, MAX_DEPENDENCIES - requested_count)
+    return set(sorted(unresolved)[:min(room, MAX_PROVIDER_BATCH)])
+
+
 def _record_references(value: Any) -> set[str]:
     text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
     packages = set()
@@ -301,7 +321,6 @@ def _normalizer_outputs(config: dict[str, Any], provider: AssetProvider, entity_
     core = _load_v1_core(config)
     results: list[dict[str, Any]] = []
     requested_packages = set(SEED_PACKAGES)
-    unresolved_all: set[str] = set()
     failed_packages: set[str] = set()
     extractor = None
     for round_number in range(MAX_DEPENDENCY_ROUNDS + 1):
@@ -333,15 +352,99 @@ def _normalizer_outputs(config: dict[str, Any], provider: AssetProvider, entity_
         unresolved = references - materialized - failed_packages
         unresolved = {package for package in unresolved if package not in requested_packages}
         if not unresolved or round_number == MAX_DEPENDENCY_ROUNDS:
-            unresolved_all.update(unresolved)
+            unresolved_all = unresolved
             break
-        room = max(0, MAX_DEPENDENCIES - len(requested_packages))
-        to_fetch = set(sorted(unresolved)[:room])
-        unresolved_all.update(unresolved - to_fetch)
+        to_fetch = _next_dependency_batch(unresolved, len(requested_packages))
         if not to_fetch:
+            unresolved_all = unresolved
             break
         requested_packages.update(to_fetch)
     return results, requested_packages, sorted(unresolved_all)
+
+
+def discover_creature_ids(game: str, config_path: Path | None = None) -> dict[str, Any]:
+    """Discover technical creature keys from the active game's own tables."""
+    config, profile, db, snapshot = load_context(game, config_path)
+    try:
+        source_signature = _source_stat_signature(profile, game)
+        provider = Cue4ParseProvider(config, game, snapshot, source_signature)
+        tables = {SEED_PACKAGES[0], SEED_PACKAGES[1]}
+        if game == "grounded2":
+            tables.add(SEED_PACKAGES[2])
+        report = provider.ensure_packages(tables)
+        discovered: set[str] = set()
+        table_counts: dict[str, int] = {}
+        for package in sorted(tables):
+            path = provider.package_file(package)
+            if not path.is_file():
+                table_counts[package.rsplit("/", 1)[-1]] = 0
+                continue
+            exports = json.loads(path.read_text(encoding="utf-8-sig"))
+            table = next((item for item in exports if item.get("Class") == "UScriptClass'DataTable'"), None)
+            rows = table.get("Rows", {}) if isinstance(table, dict) else {}
+            names = list(rows) if isinstance(rows, dict) else [str(row.get("Name") or row.get("Key")) for row in rows if isinstance(row, dict)]
+            table_counts[package.rsplit("/", 1)[-1]] = len(names)
+            if package.endswith("Table_Bestiary"):
+                discovered.update(_creature_ids_from_bestiary(rows))
+        if game == "grounded1":
+            # Maine has no v1 semantic resolver. Keep its own Bestiary identities
+            # for direct source-record extraction; do not apply Augusta rules.
+            ids = sorted(discovered, key=str.casefold)
+        else:
+            ids = sorted(discovered, key=str.casefold)
+        return {"game": game, "snapshot": snapshot_public(snapshot), "entity_type": "creature", "ids": ids, "count": len(ids), "table_rows": table_counts, "package_metrics": report}
+    finally:
+        db.close()
+
+
+def _creature_ids_from_bestiary(rows: Any) -> set[str]:
+    if isinstance(rows, dict):
+        items = rows.items()
+    elif isinstance(rows, list):
+        items = ((str(row.get("Name") or row.get("Key") or ""), row) for row in rows if isinstance(row, dict))
+    else:
+        return set()
+    result = set()
+    for name, value in items:
+        creature = value.get("Creature") if isinstance(value, dict) else None
+        asset_path = creature.get("AssetPathName") if isinstance(creature, dict) else None
+        if name and isinstance(asset_path, str) and asset_path.startswith("/Game/"):
+            result.add(str(name))
+    return result
+
+
+def _maine_table_outputs(provider: AssetProvider, entity_ids: list[str]) -> tuple[list[dict[str, Any]], set[str], list[str]]:
+    """Capture direct Maine table evidence without assigning Augusta semantics."""
+    requested = {SEED_PACKAGES[0], SEED_PACKAGES[1]}
+    errors = provider.ensure_packages(requested).get("errors", [])
+    by_package: dict[str, dict[str, Any]] = {}
+    for package in requested:
+        path = provider.package_file(package)
+        if path.is_file():
+            exports = json.loads(path.read_text(encoding="utf-8-sig"))
+            table = next((item for item in exports if item.get("Class") == "UScriptClass'DataTable'"), None)
+            rows = table.get("Rows", {}) if isinstance(table, dict) else {}
+            by_package[package] = rows if isinstance(rows, dict) else {}
+        else:
+            by_package[package] = {}
+    bestiary = by_package.get(SEED_PACKAGES[0], {})
+    character = by_package.get(SEED_PACKAGES[1], {})
+    output = []
+    for entity_id in entity_ids:
+        bestiary_row = bestiary.get(entity_id)
+        char_row = character.get(entity_id)
+        if bestiary_row is None and char_row is None:
+            output.append({"requested_id": entity_id, "status": "failed", "reason": "entity_row_not_found_in_maine_tables"})
+            continue
+        record = {"id": entity_id}
+        if bestiary_row is not None:
+            record["bestiaryRow"] = entity_id
+            record["maineBestiarySource"] = bestiary_row
+        if char_row is not None:
+            record["characterRow"] = entity_id
+            record["maineCharacterDataSource"] = char_row
+        output.append({"requested_id": entity_id, "status": "partial", "data": record})
+    return output, requested, []
 
 
 def _status_counts(value: Any, counts: dict[str, int]) -> None:
@@ -423,19 +526,24 @@ def _upsert_baseline(db: sqlite3.Connection, values: tuple[Any, ...]) -> None:
 def _entity_summary(entities: list[dict[str, Any]], discovered: int) -> dict[str, Any]:
     statuses = Counter(str(entity.get("status", "unknown")) for entity in entities)
     unresolved = Counter()
+    recovered = Counter()
     failures = Counter()
     for entity in entities:
         if entity.get("status") == "failed":
             failures[str(entity.get("reason", "normalizer_failed"))] += 1
         for field, provenance in entity.get("fieldProvenance", {}).items():
-            if provenance.get("status") != "present":
+            if provenance.get("status") == "present":
+                recovered[field] += 1
+            else:
                 unresolved[field] += 1
     return {
         "entities_discovered": discovered,
         "entities_processed": len(entities) - statuses.get("failed", 0),
+        "complete": statuses.get("verified_sample", 0),
         "partial": statuses.get("partial", 0),
         "failed": statuses.get("failed", 0),
         "failure_reasons": dict(sorted(failures.items())),
+        "fields_recovered": dict(sorted(recovered.items())),
         "unresolved_fields": dict(sorted(unresolved.items())),
     }
 
@@ -481,20 +589,20 @@ def extract(game: str, entity_ids: list[str], *, provider_name: str = "cue4parse
         snap = snapshot_public(snapshot)
         game_registry = registry["games"][game]
         creature_rule = game_registry.get("categories", {}).get("creature", {})
-        if game != "grounded2" or not game_registry.get("normalizer"):
-            return {"schema": DATA_SCHEMA, "game": game, "snapshot": {"id": snap["id"], "branch": snap["branch"], "build_id": snap["build_id"], "engine": snap["engine"]}, "status": "blocked", "reason": "Grounded 1 has no v1 normalizer; Maine structural comparison is available through structure_matrix.py and does not emit G2 gameplay values.", "registry_status": creature_rule.get("status", "unknown"), "entities": []}
+        if game == "grounded2" and not game_registry.get("normalizer"):
+            return {"schema": DATA_SCHEMA, "game": game, "snapshot": {"id": snap["id"], "branch": snap["branch"], "build_id": snap["build_id"], "engine": snap["engine"]}, "status": "blocked", "reason": "Grounded 2 semantic normalizer is not registered.", "registry_status": creature_rule.get("status", "unknown"), "entities": []}
         if provider_name not in ("cue4parse", "fmodel"):
             raise ValueError("provider must be cue4parse or fmodel")
-        normalizer_version = _normalizer_fingerprint(config)
+        normalizer_version = _normalizer_fingerprint(config) if game == "grounded2" else _maine_adapter_fingerprint()
         source_signature_before = _source_stat_signature(active_profile, game) if provider_name == "cue4parse" else None
         if provider_name == "cue4parse" and not force:
             cached = _cached_records(db, snap["id"], game, entity_ids, normalizer_version)
             if cached and all(item.get("source", {}).get("sourceStatSignature") == source_signature_before for item in cached):
-                cached_output = {"schema": DATA_SCHEMA, "game": game, "snapshot": {"id": snap["id"], "branch": snap["branch"], "build_id": snap["build_id"]}, "provider": "cue4parse", "status": "partial" if any(item["status"] == "partial" for item in cached) else "verified_sample", "cache_hit": True, "entities": cached}
-                cached_summary = _entity_summary([{"status": item["status"], "fieldProvenance": item["fieldProvenance"]} for item in cached], len(entity_ids))
+                cached_output = {"schema": DATA_SCHEMA, "game": game, "snapshot": {"id": snap["id"], "branch": snap["branch"], "build_id": snap["build_id"]}, "provider": "cue4parse", "status": "partial" if any(item["status"] != "verified_sample" for item in cached) else "verified_sample", "cache_hit": True, "entities": cached}
+                cached_summary = _entity_summary([{"status": item["status"], "reason": item.get("reason"), "fieldProvenance": item.get("fieldProvenance", {})} for item in cached], len(entity_ids))
                 if detail_path:
                     _write_detail(config, detail_path, cached_output)
-                return {"schema": DATA_SCHEMA, "game": game, "snapshot": cached_output["snapshot"], "provider": "cue4parse", "status": cached_output["status"], "cache_hit": True, "summary": cached_summary, "entities": [{"id": item["entityId"], "status": item["status"], "semantic_sha256": item["semanticSha256"], "fields": {key: value["status"] for key, value in item["fieldProvenance"].items()}} for item in cached]}
+                return {"schema": DATA_SCHEMA, "game": game, "snapshot": cached_output["snapshot"], "provider": "cue4parse", "status": cached_output["status"], "cache_hit": True, "summary": cached_summary, "entities": [{"id": item["entityId"], "status": item["status"], "reason": item.get("reason"), "semantic_sha256": item["semanticSha256"], "fields": {key: value["status"] for key, value in item.get("fieldProvenance", {}).items()}} for item in cached]}
         if provider_name == "cue4parse":
             provider: AssetProvider = Cue4ParseProvider(config, game, snapshot, source_signature_before or "")
         else:
@@ -502,7 +610,10 @@ def extract(game: str, entity_ids: list[str], *, provider_name: str = "cue4parse
             provider = FModelProvider(export_root)
         provider_errors: list[dict[str, Any]] = []
         normalizer_started = time.perf_counter()
-        raw_results, packages, unresolved_packages = _normalizer_outputs(config, provider, entity_ids, provider_errors)
+        if game == "grounded1":
+            raw_results, packages, unresolved_packages = _maine_table_outputs(provider, entity_ids)
+        else:
+            raw_results, packages, unresolved_packages = _normalizer_outputs(config, provider, entity_ids, provider_errors)
         normalizer_ms = int((time.perf_counter() - normalizer_started) * 1000)
         if provider_name == "cue4parse":
             _, active_profile_after, check_db, snapshot_after = load_context(game, config_path)
@@ -516,7 +627,12 @@ def extract(game: str, entity_ids: list[str], *, provider_name: str = "cue4parse
         for item in raw_results:
             record = item.get("data")
             if not isinstance(record, dict):
-                entities.append({"id": item["requested_id"], "status": "failed", "reason": item.get("reason", "normalizer_failed")})
+                reason = item.get("reason", "normalizer_failed")
+                failed = {"entityId": item["requested_id"], "category": "creature", "status": "failed", "reason": reason, "fieldProvenance": {}, "availability": {"status": "unknown", "reason": "technical extraction failure does not establish in-game availability"}, "source": {"provider": provider.name, "snapshotId": snap["id"], "sourceStatSignature": source_signature_before, "packages": []}}
+                failed["semanticSha256"] = digest_json({"id": item["requested_id"], "status": "failed", "reason": reason, "snapshot": snap["id"], "normalizer": normalizer_version})
+                entities.append(failed)
+                if provider_name == "cue4parse":
+                    _upsert_baseline(db, (snap["id"], game, item["requested_id"], "creature", REGISTRY_VERSION, normalizer_version, failed["semanticSha256"], "failed", canonical_json(failed), "{}", datetime.now(timezone.utc).isoformat(timespec="seconds")))
                 continue
             field_provenance = _field_provenance(record, registry)
             status_counts: dict[str, int] = {}
@@ -527,6 +643,7 @@ def extract(game: str, entity_ids: list[str], *, provider_name: str = "cue4parse
             entity.update({
                 "category": "creature",
                 "status": coverage_status,
+                "availability": {"status": "present_in_files", "runtime_status": "unknown", "evidence": "referenced_by_active_bestiary_or_character_data", "reason": "file presence does not establish survival, conditional, or Playgrounds availability"},
                 "source": {"provider": provider.name, "snapshotId": snap["id"], "sourceStatSignature": source_signature_before, "packages": sorted(packages), "unknownPackages": unresolved_packages, "dependencyErrors": provider_errors},
                 "statusCounts": status_counts,
             })
@@ -544,6 +661,7 @@ def extract(game: str, entity_ids: list[str], *, provider_name: str = "cue4parse
         summary = _entity_summary(entities, len(entity_ids))
         summary["unknown_dependency_packages"] = len(unresolved_packages)
         summary["dependency_errors"] = len(provider_errors)
+        summary["dependency_error_reasons"] = dict(sorted(Counter(str(item.get("reason") or item.get("error") or "unknown") for item in provider_errors).items()))
         entity_errors = [{"type": "entity_resolution", "entity_id": item["requested_id"], "reason": item.get("reason", "normalizer_failed")} for item in raw_results if item.get("status") == "failed"]
         all_errors = [*provider_errors, *entity_errors]
         output = {"schema": DATA_SCHEMA, "game": game, "snapshot": {"id": snap["id"], "branch": snap["branch"], "build_id": snap["build_id"], "engine": snap["engine"]}, "provider": provider.name, "normalizer": normalizer_version, "status": "partial" if all_errors or unresolved_packages or any(item.get("status") != "verified_sample" for item in entities) else "verified_sample", "cache_hit": False, "summary": summary, "metrics": {"elapsed_ms": elapsed_ms, "normalizer_ms": normalizer_ms, "entities_processed": summary["entities_processed"], "packages_requested": len(packages), "packages_exported": exported, "packages_reused": reused, "materialized_bytes": materialized_bytes, "cache_bytes_reused": reused_bytes, "cache_bytes_total": cache_bytes_total, "cli_output_bytes": 0}, "entities": entities, "errors": all_errors}
@@ -669,6 +787,7 @@ def main(argv: list[str] | None = None) -> int:
     extract_parser.add_argument("--type", dest="entity_type", choices=("creature",))
     extract_parser.add_argument("--provider", choices=("cue4parse", "fmodel"), default="cue4parse")
     extract_parser.add_argument("--limit", type=int, default=5)
+    extract_parser.add_argument("--all", action="store_true", help="Discover all creatures in this game's active Bestiary snapshot.")
     extract_parser.add_argument("--refresh", action="store_true")
     extract_parser.add_argument("--out", help="Write full normalized output under local reader scratch.")
     coverage_parser = sub.add_parser("coverage")
@@ -687,10 +806,16 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "extract":
             if not 1 <= args.limit <= MAX_ENTITIES:
                 raise ValueError(f"limit must be 1..{MAX_ENTITIES}")
-            if bool(args.entity_id) == bool(args.entity_type):
+            if args.all and (args.entity_id or args.entity_type != "creature"):
+                raise ValueError("Use --type creature --all together, without ENTITY_ID.")
+            if not args.all and bool(args.entity_id) == bool(args.entity_type):
                 raise ValueError("Specify either ENTITY_ID or --type creature.")
             if args.entity_id:
                 ids = [args.entity_id]
+            elif args.all:
+                ids = discover_creature_ids(args.game).get("ids", [])
+                if not ids:
+                    raise RuntimeError("No creature rows with direct Creature package references were found in the active Bestiary.")
             else:
                 ids = load_registry()["games"][args.game].get("sampleEntityIds", ["TermiteKing"])[:args.limit]
             result = extract(args.game, ids, provider_name=args.provider, force=args.refresh, detail_path=args.out)

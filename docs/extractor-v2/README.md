@@ -52,5 +52,6 @@ Los nombres de proyectos Unreal y las referencias de código se documentan como 
 
 - Data Engine y CLI de consulta implementados para el slice de criaturas/combate G2, reutilizando el normalizador v1 y con providers CUE4Parse/FModel.
 - La baseline es local, por snapshot, y no muta catálogos. Fase 3 y sus límites están descritos en [data-engine.md](data-engine.md).
-- G1 semántico y dominios G2 de loot, equipo, spawns, eventos y buggies permanecen parciales o no adaptados.
+- Fase 3C ejecuta `extract <game> --type creature --all`: 69 filas Maine se preservan como evidencia fuente parcial; Augusta procesa 146 claves (145 parciales, una fallida). Baselines SQLite quedan locales y repetibles por cache hit. Maine no recibe valores G2.
+- G1 gameplay semántico y dominios G2 de loot, equipo, spawns, eventos y buggies permanecen parciales o no adaptados; véanse cobertura y bloqueos en [data-engine.md](data-engine.md).
 - Fase 3B compara las formas de todas las filas Bestiary/CharacterData y sigue claves Bestiary compartidas a paquetes de criaturas en Maine/Augusta. La matriz es por snapshot y no copia valores de gameplay ni infiere disponibilidad runtime; véase [structural-compatibility.md](structural-compatibility.md).

@@ -1,6 +1,6 @@
 {
   "schema": "aphidex-game-knowledge-registry-v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "language": "en",
   "description": "Machine-readable pointers to verified package structures and existing normalizers. Business rules stay in their source modules.",
   "games": {
@@ -20,7 +20,7 @@
           ],
           "normalizerSources": [],
           "structuralAdapter": "tool/game-reader-poc/structure_matrix.py:MaineAdapter",
-          "coverageNote": "The Black Ox structure slice is compared directly with Augusta through the shared extraction core. Gameplay values are read only from Maine sources; the matrix does not normalize a complete Maine catalog or assert spawn availability."
+          "coverageNote": "A bounded mass pass preserves 69 Bestiary rows with direct Creature references and their Maine table source values as partial technical evidence. No G1 gameplay normalizer exists; combat semantics remain unresolved. Availability is recorded independently as present_in_files or unknown, never inferred from package presence."
         },
         "equipment": {
           "status": "partial",
@@ -60,7 +60,7 @@
             "G2Extractor._resolve_characters_from_bestiary",
             "G2Extractor.extract_character"
           ],
-          "coverageNote": "Normalizer is run on selected rows and their discovered package references. Static outputs preserve unresolved states; no whole-game fallback export is performed."
+          "coverageNote": "The active snapshot batch discovers Bestiary keys with direct Creature references, runs the existing normalizer once over the batch, and preserves unresolved states. File presence is separated from runtime availability."
         },
         "combat": {
           "status": "partial",
@@ -119,6 +119,13 @@
     "combat": ["stats", "abilities", "weaknesses", "resistances", "immunities", "statusEffects"],
     "identity": ["id", "bestiaryRow", "characterRow", "blueprint", "tier", "characterTags"],
     "provenance": ["provenance", "blueprintInheritance", "warnings"]
+  },
+  "availabilityStates": {
+    "available": "runtime evidence confirms the entity can be encountered in the relevant mode",
+    "conditional": "official or runtime evidence restricts appearance to a stated area, event, condition, or mode",
+    "playgrounds_only": "evidence confirms presence only in Playgrounds",
+    "present_in_files": "a package or direct table reference exists; runtime availability remains unknown",
+    "unknown": "available evidence does not support a stronger classification"
   },
   "evidence": {
     "directReader": "Fase 1C and Fase 2B CUE4Parse package probes; see docs/extractor-v2/fmodel-cue4parse.md and docs/extractor-v2/asset-graph.md.",

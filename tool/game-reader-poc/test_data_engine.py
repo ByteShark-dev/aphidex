@@ -122,7 +122,44 @@ class DataEngineTests(unittest.TestCase):
         self.assertEqual(result["entities_processed"], 1)
         self.assertEqual(result["partial"], 1)
         self.assertEqual(result["failed"], 1)
+        self.assertEqual(result["complete"], 0)
         self.assertEqual(result["unresolved_fields"], {"immunities": 1})
+
+    def test_creature_discovery_requires_a_direct_bestiary_creature_reference(self):
+        rows = {
+            "AvailableCandidate": {"Creature": {"AssetPathName": "/Game/Creatures/BP_Test.BP_Test_C"}},
+            "FileOnly": {"Creature": {"AssetPathName": "None"}},
+            "Malformed": {"Creature": "/Game/Creatures/BP_Other"},
+        }
+        self.assertEqual(data_engine._creature_ids_from_bestiary(rows), {"AvailableCandidate"})
+
+    def test_dependency_batches_respect_reader_limit_and_total_budget(self):
+        refs = {f"/Game/Dependency/{i:04d}" for i in range(900)}
+        self.assertEqual(len(data_engine._next_dependency_batch(refs, 20)), 250)
+        self.assertEqual(len(data_engine._next_dependency_batch(refs, 1790)), 10)
+        self.assertEqual(data_engine._next_dependency_batch(refs, 1800), set())
+
+    def test_maine_extraction_preserves_only_its_own_table_evidence(self):
+        class Provider:
+            def __init__(self, root):
+                self.content_root = root
+            def package_file(self, package):
+                return self.content_root / (package.removeprefix("/Game/") + ".json")
+            def ensure_packages(self, packages):
+                return {"errors": []}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for package, rows in ((data_engine.SEED_PACKAGES[0], {"BlackOx": {"Creature": {"AssetPathName": "/Game/Maine/BlackOx"}}}), (data_engine.SEED_PACKAGES[1], {"BlackOxBeetle": {"MaxHealth": 120.0}})):
+                path = root / (package.removeprefix("/Game/") + ".json")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps([{"Class": "UScriptClass'DataTable'", "Rows": rows}]), encoding="utf-8")
+            results, packages, unresolved = data_engine._maine_table_outputs(Provider(root), ["BlackOx", "Missing"])
+            self.assertEqual(results[0]["data"]["maineBestiarySource"]["Creature"]["AssetPathName"], "/Game/Maine/BlackOx")
+            self.assertEqual(results[0]["status"], "partial")
+            self.assertEqual(results[1]["reason"], "entity_row_not_found_in_maine_tables")
+            self.assertEqual(len(packages), 2)
+            self.assertEqual(unresolved, [])
 
 
 if __name__ == "__main__":
