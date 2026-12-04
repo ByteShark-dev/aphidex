@@ -42,13 +42,16 @@ class DataEngineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             db = sqlite3.connect(":memory:")
             db.row_factory = sqlite3.Row
-            snapshot = db.execute("select 'snapshot-a' as snapshot_id").fetchone()
-            config = {"readerProfiles": {"g2": {"scratchRoot": tmp}}}
-            first = data_engine.Cue4ParseProvider(config, "grounded2", snapshot, "signature-a")
-            second = data_engine.Cue4ParseProvider(config, "grounded2", snapshot, "signature-b")
-            self.assertNotEqual(first.cache_root, second.cache_root)
-            self.assertIn("signature-a", str(first.cache_root))
-            self.assertIn("signature-b", str(second.cache_root))
+            try:
+                snapshot = db.execute("select 'snapshot-a' as snapshot_id").fetchone()
+                config = {"readerProfiles": {"g2": {"scratchRoot": tmp}}}
+                first = data_engine.Cue4ParseProvider(config, "grounded2", snapshot, "signature-a")
+                second = data_engine.Cue4ParseProvider(config, "grounded2", snapshot, "signature-b")
+                self.assertNotEqual(first.cache_root, second.cache_root)
+                self.assertIn("signature-a", str(first.cache_root))
+                self.assertIn("signature-b", str(second.cache_root))
+            finally:
+                db.close()
 
     def test_field_provenance_never_coerces_missing_values_to_zero(self):
         registry = data_engine.load_registry()
