@@ -543,7 +543,21 @@ def _maine_table_outputs(provider: AssetProvider, entity_ids: list[str]) -> tupl
         if isinstance(item_row, str) and item_row:
             characters_by_bestiary_item.setdefault(item_row, []).append((key, value))
     requested_rows = {key: bestiary.get(key) for key in entity_ids}
+    requested_bestiary_items = {
+        str(row.get("BestiaryItem", {}).get("RowName"))
+        for row in requested_rows.values()
+        if isinstance(row, dict) and isinstance(row.get("BestiaryItem"), dict)
+        and row["BestiaryItem"].get("RowName")
+    }
     blueprint_packages = {path for row in requested_rows.values() if isinstance(row, dict) and (path := asset_path(row.get("Creature")))}
+    # Include every CharacterData actor linked through BestiaryItem, not only
+    # the actor referenced by Bestiary.Creature. This is required for shared
+    # Bestiary entries whose variants carry independent default stats.
+    for item_key in requested_bestiary_items:
+        for _, linked_row in characters_by_bestiary_item.get(item_key, []):
+            actor = asset_path(linked_row.get("PlacementData", {}).get("Actor"))
+            if actor:
+                blueprint_packages.add(actor)
     blueprint_errors = provider.ensure_packages(blueprint_packages).get("errors", []) if blueprint_packages else []
     def blueprint_evidence(package: str) -> dict[str, Any]:
         path = provider.package_file(package)
@@ -596,8 +610,8 @@ def _maine_table_outputs(provider: AssetProvider, entity_ids: list[str]) -> tupl
         if linked_rows:
             record["characterRelations"] = [
                 {"characterRow": key, "actor": asset_path(value.get("PlacementData", {}).get("Actor")),
-                 "stats": {"health": blueprints.get(asset_path(value.get("PlacementData", {}).get("Actor")) or "", {}).get("stats", {}).get("health")}
-                 if blueprints.get(asset_path(value.get("PlacementData", {}).get("Actor")) or "", {}).get("stats") else None}
+                 "stats": blueprints.get(asset_path(value.get("PlacementData", {}).get("Actor")) or "", {}).get("stats"),
+                 "blueprint": blueprints.get(asset_path(value.get("PlacementData", {}).get("Actor")) or "", {}).get("parentClass")}
                 for key, value in linked_rows
             ]
             record.setdefault("provenance", {})["characterRelations"] = "CharacterData.BestiaryItem and PlacementData.Actor; Blueprint default CharacterData where present"
