@@ -19,6 +19,7 @@ Reconocimiento técnico realizado el 2026-12-02 y actualizado con la POC acotada
 - [localization-graphics.md](localization-graphics.md): idiomas, dumper, FText, recursos y capturas.
 - [asset-graph.md](asset-graph.md): esquema SQLite y cobertura observada del grafo técnico Fase 2B.
 - [data-engine.md](data-engine.md): adaptador de entrada v1, Game Knowledge Registry, baseline semántica y cobertura funcional de Fase 3.
+- [structural-compatibility.md](structural-compatibility.md): matriz automatizada Maine/Augusta, comparación de filas y paquetes de criaturas compartidos, más hallazgos de Fase 3B.
 - [onix-prs.md](onix-prs.md): estado observado de PR #3/#4/#7/#8/#9 e Issue #10.
 - [architecture-roadmap.md](architecture-roadmap.md): contratos, comandos, snapshots históricos y límites de Fase 2B.
 
@@ -52,3 +53,4 @@ Los nombres de proyectos Unreal y las referencias de código se documentan como 
 - Data Engine y CLI de consulta implementados para el slice de criaturas/combate G2, reutilizando el normalizador v1 y con providers CUE4Parse/FModel.
 - La baseline es local, por snapshot, y no muta catálogos. Fase 3 y sus límites están descritos en [data-engine.md](data-engine.md).
 - G1 semántico y dominios G2 de loot, equipo, spawns, eventos y buggies permanecen parciales o no adaptados.
+- Fase 3B compara las formas de todas las filas Bestiary/CharacterData y sigue claves Bestiary compartidas a paquetes de criaturas en Maine/Augusta. La matriz es por snapshot y no copia valores de gameplay ni infiere disponibilidad runtime; véase [structural-compatibility.md](structural-compatibility.md).

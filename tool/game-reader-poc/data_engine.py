@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import hashlib
 import importlib
 import json
@@ -18,10 +19,11 @@ from pathlib import Path
 from typing import Any, Protocol
 
 import phase2
+from shared_extraction_core import canonical_json, digest_json, staging_envelope
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = Path(__file__).with_name("game_knowledge_registry.json")
-REGISTRY_VERSION = "1.0.1"
+REGISTRY_VERSION = "1.1.0"
 DATA_SCHEMA = "aphidex-data-engine-v1"
 NORMALIZER_VERSION = "5.1.1"
 SEED_PACKAGES = (
@@ -33,14 +35,6 @@ MAX_ENTITIES = 20
 MAX_DEPENDENCIES = 100
 MAX_DEPENDENCY_ROUNDS = 4
 UNREAL_REFERENCE = re.compile(r"(/Game/[A-Za-z0-9_./-]+)")
-
-
-def canonical_json(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-
-
-def digest_json(value: Any) -> str:
-    return hashlib.sha256(canonical_json(value).encode("utf-8")).hexdigest()
 
 
 def load_registry() -> dict[str, Any]:
@@ -411,6 +405,41 @@ def _create_engine_tables(db: sqlite3.Connection) -> None:
     db.commit()
 
 
+def _upsert_baseline(db: sqlite3.Connection, values: tuple[Any, ...]) -> None:
+    db.execute(
+        """INSERT INTO data_engine_baselines VALUES(?,?,?,?,?,?,?,?,?,?,?)
+           ON CONFLICT(snapshot_id,game,entity_id,category,registry_version,normalizer_version)
+           DO UPDATE SET semantic_sha256=excluded.semantic_sha256,
+                         coverage_status=excluded.coverage_status,
+                         record_json=excluded.record_json,
+                         provenance_json=excluded.provenance_json,
+                         created_at=excluded.created_at
+           WHERE data_engine_baselines.coverage_status<>'verified_sample'
+              OR excluded.coverage_status='verified_sample'""",
+        values,
+    )
+
+
+def _entity_summary(entities: list[dict[str, Any]], discovered: int) -> dict[str, Any]:
+    statuses = Counter(str(entity.get("status", "unknown")) for entity in entities)
+    unresolved = Counter()
+    failures = Counter()
+    for entity in entities:
+        if entity.get("status") == "failed":
+            failures[str(entity.get("reason", "normalizer_failed"))] += 1
+        for field, provenance in entity.get("fieldProvenance", {}).items():
+            if provenance.get("status") != "present":
+                unresolved[field] += 1
+    return {
+        "entities_discovered": discovered,
+        "entities_processed": len(entities) - statuses.get("failed", 0),
+        "partial": statuses.get("partial", 0),
+        "failed": statuses.get("failed", 0),
+        "failure_reasons": dict(sorted(failures.items())),
+        "unresolved_fields": dict(sorted(unresolved.items())),
+    }
+
+
 def _cached_records(db: sqlite3.Connection, snapshot_id: str, game: str, ids: list[str], normalizer_version: str) -> list[dict[str, Any]]:
     rows = []
     for entity_id in ids:
@@ -453,7 +482,7 @@ def extract(game: str, entity_ids: list[str], *, provider_name: str = "cue4parse
         game_registry = registry["games"][game]
         creature_rule = game_registry.get("categories", {}).get("creature", {})
         if game != "grounded2" or not game_registry.get("normalizer"):
-            return {"schema": DATA_SCHEMA, "game": game, "snapshot": {"id": snap["id"], "branch": snap["branch"], "build_id": snap["build_id"], "engine": snap["engine"]}, "status": "blocked", "reason": "No v1 creature normalizer is registered for this game; direct raw package parity exists only as prior POC evidence.", "registry_status": creature_rule.get("status", "unknown"), "entities": []}
+            return {"schema": DATA_SCHEMA, "game": game, "snapshot": {"id": snap["id"], "branch": snap["branch"], "build_id": snap["build_id"], "engine": snap["engine"]}, "status": "blocked", "reason": "Grounded 1 has no v1 normalizer; Maine structural comparison is available through structure_matrix.py and does not emit G2 gameplay values.", "registry_status": creature_rule.get("status", "unknown"), "entities": []}
         if provider_name not in ("cue4parse", "fmodel"):
             raise ValueError("provider must be cue4parse or fmodel")
         normalizer_version = _normalizer_fingerprint(config)
@@ -462,9 +491,10 @@ def extract(game: str, entity_ids: list[str], *, provider_name: str = "cue4parse
             cached = _cached_records(db, snap["id"], game, entity_ids, normalizer_version)
             if cached and all(item.get("source", {}).get("sourceStatSignature") == source_signature_before for item in cached):
                 cached_output = {"schema": DATA_SCHEMA, "game": game, "snapshot": {"id": snap["id"], "branch": snap["branch"], "build_id": snap["build_id"]}, "provider": "cue4parse", "status": "partial" if any(item["status"] == "partial" for item in cached) else "verified_sample", "cache_hit": True, "entities": cached}
+                cached_summary = _entity_summary([{"status": item["status"], "fieldProvenance": item["fieldProvenance"]} for item in cached], len(entity_ids))
                 if detail_path:
                     _write_detail(config, detail_path, cached_output)
-                return {"schema": DATA_SCHEMA, "game": game, "snapshot": cached_output["snapshot"], "provider": "cue4parse", "status": cached_output["status"], "cache_hit": True, "entities": [{"id": item["entityId"], "status": item["status"], "semantic_sha256": item["semanticSha256"], "fields": {key: value["status"] for key, value in item["fieldProvenance"].items()}} for item in cached]}
+                return {"schema": DATA_SCHEMA, "game": game, "snapshot": cached_output["snapshot"], "provider": "cue4parse", "status": cached_output["status"], "cache_hit": True, "summary": cached_summary, "entities": [{"id": item["entityId"], "status": item["status"], "semantic_sha256": item["semanticSha256"], "fields": {key: value["status"] for key, value in item["fieldProvenance"].items()}} for item in cached]}
         if provider_name == "cue4parse":
             provider: AssetProvider = Cue4ParseProvider(config, game, snapshot, source_signature_before or "")
         else:
@@ -493,35 +523,37 @@ def extract(game: str, entity_ids: list[str], *, provider_name: str = "cue4parse
             _status_counts(record, status_counts)
             unknown_fields = sorted(key for key, value in field_provenance.items() if value["status"] != "present")
             coverage_status = "partial" if unknown_fields or provider_errors or unresolved_packages else "verified_sample"
-            entity = {
-                "entityId": item["requested_id"],
+            entity = staging_envelope(item["requested_id"], record, field_provenance)
+            entity.update({
                 "category": "creature",
                 "status": coverage_status,
-                "fieldProvenance": field_provenance,
-                "data": record,
                 "source": {"provider": provider.name, "snapshotId": snap["id"], "sourceStatSignature": source_signature_before, "packages": sorted(packages), "unknownPackages": unresolved_packages, "dependencyErrors": provider_errors},
-                "editorial": {"status": "not_loaded_not_modified"},
                 "statusCounts": status_counts,
-            }
+            })
             semantic_hash = digest_json({"data": record, "fieldProvenance": field_provenance, "snapshot": snap["id"], "registry": registry_hash, "normalizer": normalizer_version})
             entity["semanticSha256"] = semantic_hash
             entities.append(entity)
             if provider_name == "cue4parse":
-                db.execute("INSERT OR REPLACE INTO data_engine_baselines VALUES(?,?,?,?,?,?,?,?,?,?,?)", (snap["id"], game, item["requested_id"], "creature", REGISTRY_VERSION, normalizer_version, semantic_hash, coverage_status, canonical_json(entity), canonical_json(field_provenance), datetime.now(timezone.utc).isoformat(timespec="seconds")))
+                _upsert_baseline(db, (snap["id"], game, item["requested_id"], "creature", REGISTRY_VERSION, normalizer_version, semantic_hash, coverage_status, canonical_json(entity), canonical_json(field_provenance), datetime.now(timezone.utc).isoformat(timespec="seconds")))
         elapsed_ms = int((time.perf_counter() - started) * 1000)
         exported = len(getattr(provider, "packages_written", set()))
         reused = len(getattr(provider, "packages_reused", set()))
         materialized_bytes = getattr(provider, "bytes_written", 0)
         cache_bytes_total = sum(provider.package_file(package).stat().st_size for package in packages if provider.package_file(package).is_file()) if isinstance(provider, Cue4ParseProvider) else 0
         reused_bytes = getattr(provider, "bytes_reused", 0)
-        output = {"schema": DATA_SCHEMA, "game": game, "snapshot": {"id": snap["id"], "branch": snap["branch"], "build_id": snap["build_id"], "engine": snap["engine"]}, "provider": provider.name, "normalizer": normalizer_version, "status": "partial" if provider_errors or unresolved_packages or any(item.get("status") != "verified_sample" for item in entities) else "verified_sample", "cache_hit": False, "metrics": {"elapsed_ms": elapsed_ms, "normalizer_ms": normalizer_ms, "entities_processed": sum(item.get("status") != "failed" for item in entities), "packages_requested": len(packages), "packages_exported": exported, "packages_reused": reused, "materialized_bytes": materialized_bytes, "cache_bytes_reused": reused_bytes, "cache_bytes_total": cache_bytes_total, "cli_output_bytes": 0}, "entities": entities, "errors": provider_errors}
+        summary = _entity_summary(entities, len(entity_ids))
+        summary["unknown_dependency_packages"] = len(unresolved_packages)
+        summary["dependency_errors"] = len(provider_errors)
+        entity_errors = [{"type": "entity_resolution", "entity_id": item["requested_id"], "reason": item.get("reason", "normalizer_failed")} for item in raw_results if item.get("status") == "failed"]
+        all_errors = [*provider_errors, *entity_errors]
+        output = {"schema": DATA_SCHEMA, "game": game, "snapshot": {"id": snap["id"], "branch": snap["branch"], "build_id": snap["build_id"], "engine": snap["engine"]}, "provider": provider.name, "normalizer": normalizer_version, "status": "partial" if all_errors or unresolved_packages or any(item.get("status") != "verified_sample" for item in entities) else "verified_sample", "cache_hit": False, "summary": summary, "metrics": {"elapsed_ms": elapsed_ms, "normalizer_ms": normalizer_ms, "entities_processed": summary["entities_processed"], "packages_requested": len(packages), "packages_exported": exported, "packages_reused": reused, "materialized_bytes": materialized_bytes, "cache_bytes_reused": reused_bytes, "cache_bytes_total": cache_bytes_total, "cli_output_bytes": 0}, "entities": entities, "errors": all_errors}
         if provider_name == "cue4parse":
             output_bytes = len(canonical_json(output).encode())
-            db.execute("INSERT INTO data_engine_runs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (uuid.uuid4().hex, snap["id"], game, provider.name, output["status"], elapsed_ms, output["metrics"]["entities_processed"], output["metrics"]["packages_requested"], exported, reused, materialized_bytes, output_bytes, registry_hash, canonical_json(provider_errors), datetime.now(timezone.utc).isoformat(timespec="seconds")))
+            db.execute("INSERT INTO data_engine_runs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (uuid.uuid4().hex, snap["id"], game, provider.name, output["status"], elapsed_ms, output["metrics"]["entities_processed"], output["metrics"]["packages_requested"], exported, reused, materialized_bytes, output_bytes, registry_hash, canonical_json(all_errors), datetime.now(timezone.utc).isoformat(timespec="seconds")))
             db.commit()
         if detail_path:
             _write_detail(config, detail_path, output)
-        compact_entities = [{"id": item.get("entityId", item.get("id")), "status": item.get("status"), "semantic_sha256": item.get("semanticSha256"), "fields": {key: value["status"] for key, value in item.get("fieldProvenance", {}).items()}, "missing_fields": [key for key, value in item.get("fieldProvenance", {}).items() if value["status"] != "present"], "source_packages": len(item.get("source", {}).get("packages", []))} for item in entities]
+        compact_entities = [{"id": item.get("entityId", item.get("id")), "status": item.get("status"), "reason": item.get("reason"), "semantic_sha256": item.get("semanticSha256"), "fields": {key: value["status"] for key, value in item.get("fieldProvenance", {}).items()}, "missing_fields": [key for key, value in item.get("fieldProvenance", {}).items() if value["status"] != "present"], "source_packages": len(item.get("source", {}).get("packages", []))} for item in entities]
         compact = {**{key: value for key, value in output.items() if key != "entities"}, "entities": compact_entities}
         for _ in range(3):
             compact["metrics"]["cli_output_bytes"] = len(json.dumps(compact, ensure_ascii=False, separators=(",", ":")).encode()) + 1
@@ -615,10 +647,15 @@ def unresolved(game: str, limit: int = 25, config_path: Path | None = None) -> d
     try:
         rows = db.execute("SELECT entity_id,coverage_status,record_json FROM data_engine_baselines WHERE game=? AND snapshot_id=? AND coverage_status<>'verified_sample' ORDER BY entity_id LIMIT ?", (game, snapshot["snapshot_id"], limit)).fetchall()
         items = []
+        field_counts: Counter[str] = Counter()
+        package_counts: Counter[str] = Counter()
         for row in rows:
             record = json.loads(row["record_json"])
-            items.append({"entity_id": row["entity_id"], "coverage_status": row["coverage_status"], "unknown_fields": [key for key, value in record.get("fieldProvenance", {}).items() if value.get("status") != "present"], "dependency_errors": len(record.get("source", {}).get("dependencyErrors", [])), "unresolved_packages": len(record.get("source", {}).get("unknownPackages", []))})
-        return {"game": game, "snapshot_id": snapshot["snapshot_id"], "count_returned": len(items), "items": items}
+            unknown = [key for key, value in record.get("fieldProvenance", {}).items() if value.get("status") != "present"]
+            field_counts.update(unknown)
+            package_counts.update(record.get("source", {}).get("unknownPackages", []))
+            items.append({"entity_id": row["entity_id"], "coverage_status": row["coverage_status"], "unknown_fields": unknown, "dependency_errors": len(record.get("source", {}).get("dependencyErrors", [])), "unresolved_packages": len(record.get("source", {}).get("unknownPackages", []))})
+        return {"game": game, "snapshot_id": snapshot["snapshot_id"], "count_returned": len(items), "unresolved_fields_by_frequency": dict(sorted(field_counts.items())), "unresolved_packages_by_frequency": dict(sorted(package_counts.items())), "items": items}
     finally:
         db.close()
 

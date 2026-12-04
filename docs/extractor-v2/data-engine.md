@@ -47,6 +47,8 @@ La información editorial se marca `not_loaded_not_modified`. El caso de regresi
 
 ## Verificación y bloqueos
 
-Pruebas focalizadas: `test_data_engine.py` (8) y `test_phase2.py` (17); ambos grupos pasan. Se ejecutó `py_compile`. La compilación de C# se volvió a ejecutar con el SDK privado: 0 errores y la advertencia MSB3246 de metadatos de dependencia ya observada en la POC. La extracción agrupada pidió dos criaturas: Termite King produjo el baseline parcial; TermiteKingOGRE falló la resolución del normalizador v1 y no generó baseline ficticio. La repetición de Termite King confirmó `cache_hit: true`.
+Pruebas focalizadas: `test_data_engine.py` (10), `test_shared_extraction_core.py` (5) y `test_phase2.py` (17); los tres grupos pasan. Se ejecutó `py_compile`. La compilación de C# se volvió a ejecutar con el SDK privado: 0 errores y la advertencia MSB3246 de metadatos de dependencia ya observada en la POC. En el lote G2 de dos IDs, Termite King produjo un baseline parcial; TermiteKingOGRE falló con `entity_or_primary_character_not_found` porque no existe su fila primaria en las tablas activas. No se sustituyó por Termite King. La repetición de Termite King confirmó `cache_hit: true`. La baseline verificada se conserva ante resultados parciales posteriores.
+
+Fase 3B añade `shared_extraction_core.py` y la comparación de estructuras Maine/Augusta descrita en [structural-compatibility.md](structural-compatibility.md). Maine sigue sin normalización completa de gameplay; la matriz no utiliza valores de Augusta como sustitutos.
 
 Pendiente para una fase posterior: normalizadores G1; conectar dominios de loot/equipo/spawns/eventos; resolver errores de dependencia reportados por el v1; paridad semántica con exports del mismo build; segundo snapshot real para deltas de gameplay. No exportar masivamente ni cambiar el catálogo para sortear estos límites.

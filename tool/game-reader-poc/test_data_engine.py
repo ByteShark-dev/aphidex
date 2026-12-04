@@ -17,6 +17,8 @@ class DataEngineTests(unittest.TestCase):
         self.assertIn("G2Extractor.extract_character", creature["normalizerSources"])
         self.assertIn("SpiderDivingBellOGRE", registry["games"]["grounded2"]["sampleEntityIds"])
         self.assertEqual(registry["games"]["grounded1"]["normalizer"], None)
+        self.assertEqual(registry["version"], data_engine.REGISTRY_VERSION)
+        self.assertEqual(registry["games"]["grounded1"]["categories"]["creature"]["structuralAdapter"], "tool/game-reader-poc/structure_matrix.py:MaineAdapter")
 
     def test_unreal_reference_scanner_normalizes_object_paths_and_ignores_scripts(self):
         refs = data_engine._record_references({"path": "/Game/Creatures/BP_A.BP_A_C", "external": "/Script/Engine.Actor", "other": "/Engine/Transient"})
@@ -94,6 +96,30 @@ class DataEngineTests(unittest.TestCase):
             rows = db.execute("SELECT COUNT(*) FROM data_engine_baselines WHERE entity_id='SpiderDivingBellOGRE'").fetchone()[0]
             self.assertEqual(rows, 2)
             db.close()
+
+    def test_incomplete_result_cannot_replace_verified_semantic_baseline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = sqlite3.connect(Path(tmp) / "baseline.sqlite")
+            data_engine._create_engine_tables(db)
+            key = ("snap", "grounded2", "SpiderDivingBellOGRE", "creature", data_engine.REGISTRY_VERSION, "normalizer")
+            verified = (*key, "hash-good", "verified_sample", '{"technical":{"stable":true}}', "{}", "now")
+            partial = (*key, "hash-partial", "partial", '{"technical":{"stable":false}}', "{}", "later")
+            data_engine._upsert_baseline(db, verified)
+            data_engine._upsert_baseline(db, partial)
+            row = db.execute("SELECT semantic_sha256,coverage_status,record_json FROM data_engine_baselines WHERE snapshot_id='snap'").fetchone()
+            self.assertEqual(tuple(row), ("hash-good", "verified_sample", '{"technical":{"stable":true}}'))
+            db.close()
+
+    def test_batch_summary_counts_failed_partial_and_unresolved_without_values(self):
+        result = data_engine._entity_summary([
+            {"status": "partial", "fieldProvenance": {"stats": {"status": "present"}, "immunities": {"status": "unresolved"}}},
+            {"status": "failed", "reason": "entity_or_primary_character_not_found"},
+        ], 3)
+        self.assertEqual(result["entities_discovered"], 3)
+        self.assertEqual(result["entities_processed"], 1)
+        self.assertEqual(result["partial"], 1)
+        self.assertEqual(result["failed"], 1)
+        self.assertEqual(result["unresolved_fields"], {"immunities": 1})
 
 
 if __name__ == "__main__":
