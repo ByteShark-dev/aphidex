@@ -17,6 +17,7 @@ Reconocimiento técnico realizado el 2026-12-02 y actualizado con la POC acotada
 - [fmodel-cue4parse.md](fmodel-cue4parse.md): perfiles, formatos, mappings y compatibilidad del lector.
 - [extractor-v1-catalog.md](extractor-v1-catalog.md): pipeline v1, entradas/salidas, caché, consumidores y riesgos del catálogo.
 - [localization-graphics.md](localization-graphics.md): idiomas, dumper, FText, recursos y capturas.
+- [graphics-engine.md](graphics-engine.md): motor gráfico, extracción por lotes, validación PNG y almacenamiento híbrido de Fase 5.
 - [asset-graph.md](asset-graph.md): esquema SQLite y cobertura observada del grafo técnico Fase 2B.
 - [data-engine.md](data-engine.md): adaptador de entrada v1, Game Knowledge Registry, baseline semántica y cobertura funcional de Fase 3.
 - [structural-compatibility.md](structural-compatibility.md): matriz automatizada Maine/Augusta, comparación de filas y paquetes de criaturas compartidos, más hallazgos de Fase 3B.
@@ -45,7 +46,8 @@ Los nombres de proyectos Unreal y las referencias de código se documentan como 
 - El diff real entre dos builds está implementado; para reportar resultados de gameplay hacen falta snapshots de builds diferentes y escanear los mismos paquetes en ambos. Las pruebas semánticas actuales usan fixtures sintéticos.
 - QA focalizada de Fase 2B: 17 pruebas unitarias locales pasan; `py_compile`, integridad SQLite y consulta exacta desde la caché verificados. El CLI C# construyó previamente con 0 errores y una advertencia de metadatos de una dependencia.
 - Consolidación de Fase 2: commit `9e8c831`.
-- Gráficos: CUE4Parse identifica texturas y la serialización de metadatos coincide con FModel en tres muestras; no se decodificaron píxeles ni se verificaron dimensiones, transparencia o composición.
+- Fase 5 Graphics Engine: CUE4Parse-Conversion decodifica PNG para snapshots Maine/Augusta; 22 tarjetas normales y 21 doradas por juego, hasta ocho iconos y seis/ dos recursos de mapa indexados en los lotes verticales acotados. Dimensiones, alfa y PNG se validan; el diff, caché, archivo y restauración están disponibles. La comparación de píxeles con FModel del mismo build sigue sin referencia equivalente. Detalles en [graphics-engine.md](graphics-engine.md).
+- El SQLite activo continúa en SSD; se hizo respaldo consistente por API SQLite en Toshiba y se mantuvieron los originales. Uso asignado medido: 3,051,581,440 bytes dentro del presupuesto inicial de 5 GB.
 - Issue #10 y oficialidad de localizaciones pt-BR siguen bloqueados por procedencia y evidencia del build/cultura.
 
 ## Fase 4 — Localization Resolver

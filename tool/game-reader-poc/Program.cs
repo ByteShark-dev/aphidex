@@ -8,10 +8,14 @@ using CUE4Parse.FileProvider.Objects;
 using CUE4Parse.MappingsProvider.Usmap;
 using CUE4Parse.UE4.Assets;
 using CUE4Parse.UE4.Assets.Exports;
+using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.UE4.Localization;
 using CUE4Parse.UE4.Versions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using CUE4Parse_Conversion.Options;
+using CUE4Parse_Conversion.Textures;
+using StbImageWriteSharp;
 
 return Run(args);
 
@@ -43,6 +47,7 @@ static int Run(string[] args)
             "references" => References(reader, options),
             "graph-scan" => GraphScan(reader, options),
             "texture" => Texture(reader, options),
+            "texture-batch" => TextureBatch(reader, options),
             _ => throw new ArgumentException($"Unknown command: {command}")
         };
     }
@@ -67,7 +72,8 @@ static void PrintUsage()
     Console.WriteLine("  export-batch --profile g1|g2 --assets-file scratch/packages.txt --out-dir scratch/content [--limit 250]");
     Console.WriteLine("  references --profile g1|g2 --asset package/path");
     Console.WriteLine("  graph-scan --profile g1|g2 --asset package/path [--depth 2] [--limit 100]");
-    Console.WriteLine("  texture --profile g1|g2 --asset package/path [--object TextureExport]");
+    Console.WriteLine("  texture --profile g1|g2 --asset package/path [--object TextureExport] --out scratch/file.png");
+    Console.WriteLine("  texture-batch --profile g1|g2 --requests-file scratch/requests.json");
     Console.WriteLine("Paths and mappings are read from ignored docs/extractor-v2/device.local.json.");
 }
 
@@ -887,12 +893,152 @@ static int Texture(GameReader reader, Dictionary<string, string> options)
 {
     var exports = LoadExports(reader, Require(options, "asset"));
     var selected = SelectExports(exports, options.GetValueOrDefault("object"));
-    var texture = selected.FirstOrDefault(export => export.ExportType.Contains("Texture", StringComparison.OrdinalIgnoreCase));
+    var texture = selected.OfType<UTexture2D>().FirstOrDefault();
     if (texture is null)
-        throw new InvalidDataException("Selected package has no texture export.");
-    Console.Error.WriteLine($"texture export identified: {texture.Name} ({texture.ExportType}); no image written.");
-    Console.Error.WriteLine("CUE4Parse-Conversion is not enabled: its pinned ImageSharp dependency has active security advisories.");
-    return 4;
+        throw new InvalidDataException("Selected package has no UTexture2D export.");
+    var outputPath = ResolveScratchPath(reader.Profile.ScratchRoot, Require(options, "out"));
+    var metadataPath = outputPath + ".json";
+    Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
+    var decoded = texture.Decode(new ExportOptions())
+        ?? throw new InvalidDataException("CUE4Parse returned no decoded mip for the selected texture.");
+    var rgba = ToRgba(decoded);
+    if (decoded.Width <= 0 || decoded.Height <= 0 || rgba.Length != checked(decoded.Width * decoded.Height * 4))
+        throw new InvalidDataException("Decoded texture dimensions or pixel buffer length are invalid.");
+    var alphaPixels = 0;
+    for (var i = 3; i < rgba.Length; i += 4)
+        if (rgba[i] != byte.MaxValue) alphaPixels++;
+    var writer = new ImageWriter();
+    using (var stream = new FileStream(outputPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+    {
+        writer.WritePng(rgba, decoded.Width, decoded.Height, ColorComponents.RedGreenBlueAlpha, stream);
+        stream.Flush(true);
+    }
+    var mips = texture.PlatformData.Mips.Select(mip => new { width = mip.SizeX, height = mip.SizeY, depth = mip.SizeZ }).ToArray();
+    var sourceMip = texture.PlatformData.Mips.FirstOrDefault(mip => mip.BulkData?.Data is { Length: > 0 });
+    var metadata = new
+    {
+        schema = "aphidex-texture-export-v1",
+        profile = reader.Profile.Name,
+        package = Require(options, "asset"),
+        objectName = texture.Name,
+        exportType = texture.ExportType,
+        sourcePixelFormat = texture.Format.ToString(),
+        decodedPixelFormat = decoded.PixelFormat.ToString(),
+        width = decoded.Width,
+        height = decoded.Height,
+        mipCount = mips.Length,
+        mips,
+        alphaPixels,
+        alphaPresent = alphaPixels > 0,
+        sourceMipSha256 = sourceMip?.BulkData?.Data is { Length: > 0 } mipBytes
+            ? Convert.ToHexString(SHA256.HashData(mipBytes)).ToLowerInvariant() : null,
+        decodedRgbaSha256 = Convert.ToHexString(SHA256.HashData(rgba)).ToLowerInvariant(),
+        pngSha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(outputPath))).ToLowerInvariant(),
+        decoder = "CUE4Parse-Conversion 1.2.2.202612",
+        encoder = "StbImageWriteSharp 1.16.7",
+        texturePlatform = "DesktopMobile"
+    };
+    using (var stream = new FileStream(metadataPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+    using (var textWriter = new StreamWriter(stream, new System.Text.UTF8Encoding(false)))
+        textWriter.Write(JsonConvert.SerializeObject(metadata, Formatting.None));
+    Console.WriteLine(JsonConvert.SerializeObject(metadata, Formatting.None));
+    return 0;
+}
+
+static int TextureBatch(GameReader reader, Dictionary<string, string> options)
+{
+    var requestPath = ResolveScratchPath(reader.Profile.ScratchRoot, Require(options, "requests-file"));
+    var requests = JArray.Parse(File.ReadAllText(requestPath));
+    var stdout = Console.Out;
+    var succeeded = 0;
+    foreach (var request in requests.OfType<JObject>())
+    {
+        var asset = (string?)request["asset"] ?? "";
+        var output = (string?)request["out"] ?? "";
+        var textureOptions = new Dictionary<string, string>(options, StringComparer.OrdinalIgnoreCase)
+        {
+            ["asset"] = asset,
+            ["out"] = output
+        };
+        if ((string?)request["object"] is { Length: > 0 } objectName)
+            textureOptions["object"] = objectName;
+        else
+            textureOptions.Remove("object");
+        using var capture = new StringWriter(CultureInfo.InvariantCulture);
+        try
+        {
+            Console.SetOut(capture);
+            Texture(reader, textureOptions);
+            Console.SetOut(stdout);
+            var result = JObject.Parse(capture.ToString().Trim());
+            Console.WriteLine(JsonConvert.SerializeObject(new { status = "ok", asset, output, result }, Formatting.None));
+            succeeded++;
+        }
+        catch (Exception exception)
+        {
+            Console.SetOut(stdout);
+            Console.WriteLine(JsonConvert.SerializeObject(new
+            {
+                status = "error", asset, output,
+                errorType = exception.GetBaseException().GetType().Name,
+                error = exception.GetBaseException().Message
+            }, Formatting.None));
+        }
+        finally
+        {
+            Console.SetOut(stdout);
+        }
+    }
+    Console.Error.WriteLine($"texture-batch: {succeeded}/{requests.Count} decoded");
+    return 0;
+}
+
+static byte[] ToRgba(CTexture texture)
+{
+    if (texture.PixelFormat == EPixelFormat.PF_R8G8B8A8)
+    {
+        if (texture.Data.Length != checked(texture.Width * texture.Height * 4))
+            throw new InvalidDataException("RGBA texture byte count does not match dimensions.");
+        return texture.Data;
+    }
+    if (texture.PixelFormat == EPixelFormat.PF_B8G8R8A8)
+    {
+        if (texture.Data.Length != checked(texture.Width * texture.Height * 4))
+            throw new InvalidDataException("BGRA texture byte count does not match dimensions.");
+        var result = texture.Data.ToArray();
+        for (var i = 0; i < result.Length; i += 4)
+            (result[i], result[i + 2]) = (result[i + 2], result[i]);
+        return result;
+    }
+    if (texture.PixelFormat == EPixelFormat.PF_R8G8B8)
+    {
+        var pixels = checked(texture.Width * texture.Height);
+        if (texture.Data.Length != checked(pixels * 3))
+            throw new InvalidDataException("RGB texture byte count does not match dimensions.");
+        var result = new byte[checked(pixels * 4)];
+        for (int src = 0, dst = 0; src < texture.Data.Length; src += 3, dst += 4)
+        {
+            result[dst] = texture.Data[src];
+            result[dst + 1] = texture.Data[src + 1];
+            result[dst + 2] = texture.Data[src + 2];
+            result[dst + 3] = byte.MaxValue;
+        }
+        return result;
+    }
+    if (texture.PixelFormat == EPixelFormat.PF_G8)
+    {
+        var pixels = checked(texture.Width * texture.Height);
+        if (texture.Data.Length != pixels)
+            throw new InvalidDataException("Grayscale texture byte count does not match dimensions.");
+        var result = new byte[checked(pixels * 4)];
+        for (int src = 0, dst = 0; src < pixels; src++, dst += 4)
+        {
+            result[dst] = result[dst + 1] = result[dst + 2] = texture.Data[src];
+            result[dst + 3] = byte.MaxValue;
+        }
+        return result;
+    }
+    throw new NotSupportedException($"PNG RGBA normalization does not support decoded format {texture.PixelFormat}.");
 }
 
 static string[] ReadSerializedReferences(UObject export)
