@@ -64,7 +64,7 @@ Los nombres de proyectos Unreal y las referencias de código se documentan como 
 
 - `tool/game-reader-poc/update_engine.py` coordina los motores existentes y ofrece `update --dry-run`, `update`, `update --resume`, `update --force`, `status`, `changes` y `unresolved`. Detecta metadata y fingerprints de Maine/Augusta, decide reutilización o invalidación conservadora, conserva desconocidos como pendientes y escribe candidatos privados sin aplicar cambios editoriales.
 - Las corridas reales `dry-run` del 5 dic 2026 confirmaron no-op de ambos juegos, 5/5 hashes de contenedores reutilizados, 0 bytes de contenedores leídos, 0 exports y 0 escrituras. G2 activo fue `public_test_build` Build ID 26399478 con mapping UE5.7 / 3178075, Release 0.6; ambas pasadas reconciliaron los archivos gráficos archivados y restaurados (219/219). Detalles, límites y QA: [update-engine.md](update-engine.md).
-- Las ejecuciones `update` reales terminaron `no_change` en Maine y Augusta y reutilizaron el snapshot sin reindexación. Suite Python completa: 91 pruebas; SQLite `quick_check(1)` devolvió `ok`; consumo del SSD 3.06 GB dentro del presupuesto inicial de 5 GB. Las salidas de `status`, `changes` y `unresolved` muestreadas fueron menores a 8 KB.
+- Las ejecuciones `update` reales terminaron `no_change` en Maine y Augusta y reutilizaron el snapshot sin reindexación. Suite Python completa: 95 pruebas; SQLite `quick_check(1)` devolvió `ok`; consumo del SSD 3.06 GB dentro del presupuesto inicial de 5 GB. Las salidas de `status`, `changes` y `unresolved` muestreadas fueron menores a 8 KB.
 
 ## Fase 3 — estado
 

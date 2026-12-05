@@ -264,7 +264,11 @@ def impact_plan(detection: dict[str, Any], tool_changes: dict[str, Any] | None =
         invalidation = "package_and_known_dependents"
         graph_coverage = "partial_graph; unknown references remain domain-sensitive"
     tools_changed = bool(tool_changes and tool_changes.get("changed"))
-    mapping_changed = detection.get("mapping_unchanged") is False
+    mapping_changed = bool(detection.get("previous_snapshot_id") is not None
+                          and detection.get("mapping_unchanged") is False)
+    mapping_validation = detection.get("mapping_compatibility") or {}
+    mapping_status = str(mapping_validation.get("status", "")) if isinstance(mapping_validation, dict) else ""
+    mapping_incompatible = mapping_changed and mapping_status not in {"verified", "validated"}
     baseline_missing = detection.get("previous_snapshot_id") is None
     if mapping_changed:
         invalidation = "mapping_and_domain_wide"
@@ -274,16 +278,21 @@ def impact_plan(detection: dict[str, Any], tool_changes: dict[str, Any] | None =
     domains = {"data": "run" if domains_need_run else "reuse",
                "localization": "run" if domains_need_run else "reuse",
                "graphics": "run" if domains_need_run else "reuse"}
+    if mapping_incompatible:
+        domains = {name: "blocked" for name in domains}
     build_changed = detection.get("build_unchanged") is False and detection.get("previous_build_id") is not None
     return {"game_content_changed": game_changed, "package_inventory_changed": package_changed,
             "baseline_missing": baseline_missing,
             "build_changed": build_changed, "mapping_changed": mapping_changed,
+            "mapping_compatible": not mapping_incompatible,
             "tools_changed": tools_changed, "tool_changes": tool_changes or {"changed": False},
             "invalidation": invalidation, "graph_coverage": graph_coverage,
             "changed_container_count": sum(len(changed_containers.get(key, [])) for key in ("added", "removed", "changed")),
             "added_package_count": len(detection["package_changes"]["added"]),
             "removed_package_count": len(detection["package_changes"]["removed"]),
-            "domains": domains, "no_op": not (game_changed or package_changed or build_changed or mapping_changed or tools_changed or baseline_missing)}
+            "domains": domains, "no_op": not (game_changed or package_changed or build_changed or mapping_changed or tools_changed or baseline_missing),
+            "blocked": mapping_incompatible,
+            "block_reason": "mapping compatibility must be verified before extraction" if mapping_incompatible else None}
 
 
 def semantic_record_diff(previous: dict[str, dict[str, Any]], current: dict[str, dict[str, Any]],
@@ -767,6 +776,12 @@ def _run_update(game: str, config_path: Path, force: bool = False,
                 "container_bytes": int(db.execute("SELECT COALESCE(SUM(size),0) FROM snapshot_files WHERE snapshot_id=?", (snapshot_id,)).fetchone()[0]),
                 "mapping_compatibility": json.loads(snapshot["mapping_validation"] or "{}")}, previous_id, tool_fp, tool_hashes,
                 "forced" if force else "incremental", force)
+            if plan.get("blocked"):
+                db.execute("UPDATE update_runs SET status='blocked',error=?,completed_at=? WHERE run_id=?",
+                           (plan.get("block_reason"), _iso_now(), run_id))
+                db.commit()
+                return {"status": "blocked", "game": game, "branch": branch, "build_id": build_id,
+                        "snapshot_id": snapshot_id, "plan": plan}
         current_pending = _run_started_stages(db, run_id)
         stages: dict[str, Any] = {}
 
@@ -916,7 +931,7 @@ def dry_run(game: str, config_path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
         archive = _archive_reconciliation(config, db)
         budget = storage_budget.build_report(config_path)
         elapsed = int((time.monotonic() - started) * 1000)
-        return {"status": "no_changes" if plan["no_op"] else "changes_detected",
+        return {"status": "blocked" if plan.get("blocked") else "no_changes" if plan["no_op"] else "changes_detected",
                 "dry_run": True,
                 "build": {"previous": _snapshot_build(db, latest_id), "current": {
                     "branch": detected["branch"], "build_id": detected["build_id"],
