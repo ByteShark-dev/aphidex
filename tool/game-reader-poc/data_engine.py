@@ -23,7 +23,7 @@ from shared_extraction_core import canonical_json, digest_json, staging_envelope
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = Path(__file__).with_name("game_knowledge_registry.json")
-REGISTRY_VERSION = "1.2.0"
+REGISTRY_VERSION = "1.3.0"
 DATA_SCHEMA = "aphidex-data-engine-v1"
 NORMALIZER_VERSION = "5.1.1"
 MAINE_ADAPTER_VERSION = "maine-table-evidence-1"
@@ -327,6 +327,20 @@ def _next_dependency_batch(unresolved: set[str], requested_count: int) -> set[st
     return set(sorted(unresolved)[:min(room, MAX_PROVIDER_BATCH)])
 
 
+def _dependency_closure_status(known: set[str], materialized: set[str], references: set[str],
+                               scheduled: set[str], *, rounds: int, max_rounds: int,
+                               max_dependencies: int) -> dict[str, Any]:
+    """Make out-of-index and budget-limited references explicit, never silently complete."""
+    unavailable = references - known
+    pending_known = (references & known) - materialized
+    over_budget = pending_known - scheduled if len(scheduled) >= max_dependencies else set()
+    exhausted_rounds = pending_known if rounds >= max_rounds else set()
+    pending = pending_known | unavailable
+    return {"complete": not pending, "unavailable": sorted(unavailable),
+            "pending": sorted(pending_known), "budget_limited": sorted(over_budget),
+            "round_limited": sorted(exhausted_rounds)}
+
+
 def _record_references(value: Any) -> set[str]:
     text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
     packages = set()
@@ -384,7 +398,7 @@ def _maine_blueprint_evidence(exports: list[dict[str, Any]]) -> dict[str, Any]:
     parent = class_export.get("SuperStruct") if isinstance(class_export, dict) else None
     result: dict[str, Any] = {"parentClass": parent.get("ObjectName") if isinstance(parent, dict) else None}
     if isinstance(props, dict):
-        result["defaultProperties"] = {key: props[key] for key in ("CharacterData", "CharacterName", "CharacterTags", "LiteData") if key in props}
+        result["defaultProperties"] = {key: props[key] for key in ("CharacterData", "CharacterName", "CharacterTags", "LiteData", "AbilityDataList", "DefaultAttackComboData") if key in props}
         components = {}
         for item in exports:
             name = str(item.get("Name", ""))
@@ -401,6 +415,18 @@ def _maine_blueprint_evidence(exports: list[dict[str, Any]]) -> dict[str, Any]:
             if isinstance(immunity_tags, list):
                 result["immunities"] = immunity_tags
                 result.setdefault("provenance", {})["immunities"] = "Blueprint.DefaultObject.StatusEffectComponent.ImmunityTags"
+            default_effects = components.get("StatusEffectComponent", {}).get("DefaultStatusEffects")
+            if isinstance(default_effects, list):
+                result["statusEffectRefs"] = default_effects
+                result.setdefault("provenance", {})["statusEffectRefs"] = "Blueprint.DefaultObject.StatusEffectComponent.DefaultStatusEffects"
+        abilities = props.get("AbilityDataList")
+        if isinstance(abilities, list):
+            combo = props.get("DefaultAttackComboData", {})
+            attacks = combo.get("Attacks", []) if isinstance(combo, dict) else []
+            result["abilityRefs"] = abilities
+            result["attackRefs"] = attacks if isinstance(attacks, list) else []
+            result.setdefault("provenance", {})["abilityRefs"] = "Blueprint.DefaultObject.AbilityDataList"
+            result["provenance"]["attackRefs"] = "Blueprint.DefaultObject.DefaultAttackComboData.Attacks"
     return result
 
 
@@ -574,6 +600,38 @@ def _maine_table_outputs(provider: AssetProvider, entity_ids: list[str]) -> tupl
             return {}
         return _maine_blueprint_evidence(exports)
     blueprints = {package: blueprint_evidence(package) for package in blueprint_packages}
+    combat_refs: set[str] = set()
+    for evidence in blueprints.values():
+        combat_refs.update(_record_references({key: evidence.get(key) for key in ("abilityRefs", "attackRefs", "statusEffectRefs")}))
+    combat_packages = {p for p in combat_refs if any(token in p.casefold() for token in ("table_abilities", "creatureattacks", "table_status"))}
+    combat_errors = provider.ensure_packages(combat_packages).get("errors", []) if combat_packages else []
+    errors.extend(combat_errors)
+    combat_tables: dict[str, dict[str, Any]] = {}
+    for package in combat_packages:
+        path = provider.package_file(package)
+        if not path.is_file():
+            continue
+        try:
+            exports = json.loads(path.read_text(encoding="utf-8-sig"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        table = next((item for item in exports if isinstance(item, dict) and isinstance(item.get("Rows"), dict)), None)
+        if table:
+            combat_tables[package] = table["Rows"]
+    def resolve_refs(refs: Any) -> list[dict[str, Any]]:
+        resolved = []
+        for ref in refs if isinstance(refs, list) else []:
+            name = ref.get("RowName") if isinstance(ref, dict) else None
+            table_ref = ref.get("DataTable", {}) if isinstance(ref, dict) else {}
+            table_path = table_ref.get("ObjectPath") if isinstance(table_ref, dict) else None
+            package = str(table_path).split(".", 1)[0] if isinstance(table_path, str) else ""
+            row = combat_tables.get(package, {}).get(name) if name else None
+            resolved.append({"row": name, "table": package or None, "status": "resolved" if isinstance(row, dict) else "unresolved", "data": row})
+        return resolved
+    for package, evidence in blueprints.items():
+        evidence["abilities"] = resolve_refs(evidence.get("abilityRefs"))
+        evidence["attacks"] = resolve_refs(evidence.get("attackRefs"))
+        evidence["statusEffects"] = resolve_refs(evidence.get("statusEffectRefs"))
     output = []
     for entity_id in entity_ids:
         bestiary_row = bestiary.get(entity_id)
@@ -634,11 +692,16 @@ def _maine_table_outputs(provider: AssetProvider, entity_ids: list[str]) -> tupl
                 record["stats"] = record["maineBlueprintSource"]["stats"]
             if "immunities" in record["maineBlueprintSource"]:
                 record["immunities"] = record["maineBlueprintSource"]["immunities"]
-        entity_packages = set(SEED_PACKAGES[:2])
+            for field in ("abilities", "attacks", "statusEffects"):
+                values = record["maineBlueprintSource"].get(field)
+                if isinstance(values, list):
+                    record[field] = values
+                    record.setdefault("provenance", {})[field] = f"Blueprint.DefaultObject -> referenced Maine DataTable ({field})"
+        entity_packages = set(SEED_PACKAGES[:2]) | blueprint_packages | combat_packages
         if creature_path:
             entity_packages.add(creature_path)
         output.append({"requested_id": entity_id, "status": "partial", "data": record, "source_packages": sorted(entity_packages)})
-    return output, requested | blueprint_packages, [*blueprint_errors]
+    return output, requested | blueprint_packages | combat_packages, errors
 
 
 def _status_counts(value: Any, counts: dict[str, int]) -> None:
@@ -985,6 +1048,7 @@ def extract_v1_full(*, provider_name: str = "cue4parse", detail_path: str | None
         result: dict[str, Any] = {}
         rounds = 0
         unresolved: set[str] = set()
+        deferred: set[str] = set()
         max_rounds = MAX_DEPENDENCY_ROUNDS if provider_name == "cue4parse" else 1
         for rounds in range(1, max_rounds + 1):
             # v1 performs filesystem enumeration for global tables, asset-name
@@ -1009,9 +1073,19 @@ def extract_v1_full(*, provider_name: str = "cue4parse", detail_path: str | None
             next_batch = _next_dependency_batch(missing, len(requested))
             signature = digest_json(sorted(next_batch))
             if not next_batch or signature in seen_batches:
+                deferred.update(missing - next_batch)
                 break
             seen_batches.add(signature)
             requested.update(next_batch)
+            if rounds == max_rounds:
+                deferred.update(missing)
+        refs = _record_references(result)
+        materialized = {p for p in known or set() if provider.package_file(p).is_file()} if isinstance(provider, Cue4ParseProvider) else set()
+        closure = _dependency_closure_status(known or set(), materialized, refs, requested,
+                                             rounds=rounds, max_rounds=max_rounds,
+                                             max_dependencies=MAX_DEPENDENCIES)
+        unresolved = set(closure["unavailable"])
+        deferred.update(closure["pending"])
         snap = snapshot_public(snapshot)
         summary = result.get("summary", {})
         creatures = result.get("creatures", []) if isinstance(result.get("creatures"), list) else []
@@ -1019,7 +1093,7 @@ def extract_v1_full(*, provider_name: str = "cue4parse", detail_path: str | None
         output = {
             "schema": "aphidex-v1-full-data-engine-v1", "game": game,
             "snapshot": snap, "provider": provider.name,
-            "status": "partial" if errors or unresolved or summary.get("attacksUnresolved", 0) or summary.get("unresolvedBestiaryToCharacter", 0) else "executed",
+            "status": "partial" if errors or unresolved or deferred or summary.get("attacksUnresolved", 0) or summary.get("unresolvedBestiaryToCharacter", 0) else "executed",
             "summary": {"normalizer": core.VERSION, "bestiary_rows": summary.get("bestiaryRows", 0),
                 "creatures": len(creatures), "encounter_variants": sum(len(c.get("encounterVariants", []) or []) for c in creatures),
                 "context_variants": sum(len(c.get("contextVariants", []) or []) for c in creatures),
@@ -1029,11 +1103,13 @@ def extract_v1_full(*, provider_name: str = "cue4parse", detail_path: str | None
                 "attacks_resolved": summary.get("attacksResolved", 0), "attacks_total": summary.get("attacksTotal", 0),
                 "variant_attacks_resolved": sum(summary.get(k, 0) for k in ("encounterVariantAttacksResolved", "contextVariantAttacksResolved", "summonedVariantAttacksResolved")),
                 "spawn_references": summary.get("spawnReferencesDetected", 0),
-                "unresolved_references": len(unresolved), "dependency_errors": len(errors), "dependency_rounds": rounds},
+                "unresolved_references": len(unresolved), "deferred_dependencies": len(deferred),
+                "dependency_errors": len(errors), "dependency_rounds": rounds},
             "metrics": {"elapsed_ms": int((time.perf_counter()-started)*1000), "packages_requested": len(requested),
                 "packages_exported": len(getattr(provider, "packages_written", set())), "packages_reused": len(getattr(provider, "packages_reused", set())),
                 "materialized_bytes": getattr(provider, "bytes_written", 0), "cache_bytes_reused": getattr(provider, "bytes_reused", 0)},
-            "dependencies": {"unresolved_packages": sorted(unresolved), "errors": errors},
+            "dependencies": {"unavailable_packages": sorted(unresolved), "deferred_packages": sorted(deferred),
+                             "closure": closure, "errors": errors},
             "data": result,
         }
         target = detail_path or f"phase3e/v1-full-{snapshot['snapshot_id']}-{uuid.uuid4().hex[:8]}.json"

@@ -33,6 +33,17 @@ class DataEngineTests(unittest.TestCase):
         self.assertEqual(known, {"/Game/Creatures/BP_A"})
         self.assertEqual(not_in_snapshot, {"/Game/Blueprints", "/Game/R"})
 
+    def test_dependency_budget_and_round_limits_are_reported_as_incomplete(self):
+        state = data_engine._dependency_closure_status(
+            {"/Game/Have", "/Game/Pending"}, {"/Game/Have"},
+            {"/Game/Have", "/Game/Pending", "/Game/Absent"}, {"/Game/Seed"},
+            rounds=7, max_rounds=7, max_dependencies=10,
+        )
+        self.assertFalse(state["complete"])
+        self.assertEqual(state["unavailable"], ["/Game/Absent"])
+        self.assertEqual(state["round_limited"], ["/Game/Pending"])
+        self.assertEqual(state["pending"], ["/Game/Pending"])
+
     def test_changes_output_contains_field_values_and_entity_output_contains_semantic_values(self):
         self.assertEqual(data_engine._value_diff({"stats": {"health": 10}}, {"stats": {"health": 12}}), [{"field": "stats.health", "change": "modified", "before": 10, "after": 12}])
         entity = {"entityId": "Spider", "data": {"stats": {"health": 12}}, "fieldProvenance": {}, "status": "partial"}
@@ -65,6 +76,19 @@ class DataEngineTests(unittest.TestCase):
         self.assertEqual(record["characterRow"], "Antlion")
         self.assertEqual([x["characterRow"] for x in record["characterRelations"]], ["Antlion", "Antlion_Wave"])
         self.assertEqual(len({x["characterRow"] for x in record["characterRelations"]}), 2)
+
+    def test_maine_blueprint_evidence_keeps_combat_table_references(self):
+        ability = {"DataTable": {"ObjectPath": "/Game/Blueprints/Attacks/Table_Abilities.0"}, "RowName": "AphidBite"}
+        status = {"DataTable": {"ObjectPath": "/Game/Blueprints/Attacks/Table_StatusEffects.0"}, "RowName": "DamageResistTiny"}
+        evidence = data_engine._maine_blueprint_evidence([
+            {"Name": "BP_Aphid_C", "Type": "BlueprintGeneratedClass"},
+            {"Name": "Default__BP_Aphid_C", "Properties": {"AbilityDataList": [ability], "DefaultAttackComboData": {"Attacks": [ability]}}},
+            {"Name": "StatusEffectComponent", "Properties": {"DefaultStatusEffects": [status], "ImmunityTags": ["StatusEffect.Flying"]}},
+        ])
+        self.assertEqual(evidence["abilityRefs"], [ability])
+        self.assertEqual(evidence["attackRefs"], [ability])
+        self.assertEqual(evidence["statusEffectRefs"], [status])
+        self.assertEqual(evidence["immunities"], ["StatusEffect.Flying"])
 
     def test_fmodel_provider_is_read_only_and_resolves_case_insensitively(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,6 +1,6 @@
 {
   "schema": "aphidex-game-knowledge-registry-v1",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "language": "en",
   "description": "Machine-readable pointers to verified package structures and existing normalizers. Business rules stay in their source modules.",
   "games": {
@@ -28,13 +28,27 @@
           "samplePackages": [],
           "normalizerSources": [],
           "coverageNote": "Koi Armor direct-reader parity is prior evidence, not a full equipment-domain extraction."
+        },
+        "combat": {
+          "status": "partial",
+          "identification": "Bestiary Creature -> Blueprint CDO ability/status component references -> Maine-owned DataTables",
+          "normalizerSources": [
+            "tool/game-reader-poc/data_engine.py:_maine_blueprint_evidence",
+            "tool/game-reader-poc/data_engine.py:_maine_table_outputs"
+          ],
+          "coverageNote": "Mass extraction resolved Blueprint ability, attack, and status-effect row references for 69 entities; damage interpretation, weakness/resistance classification, and runtime encounter composition remain unresolved. No Augusta numeric gameplay values are reused."
         }
       }
     },
     "grounded2": {
       "unrealProject": "Augusta",
       "engineProfile": "GAME_UE5_7",
-      "sampleEntityIds": ["TermiteKing", "TermiteKingOGRE", "TermiteWorker", "SpiderDivingBellOGRE"],
+      "sampleEntityIds": [
+        "TermiteKing",
+        "TermiteKingOGRE",
+        "TermiteWorker",
+        "SpiderDivingBellOGRE"
+      ],
       "normalizer": {
         "module": "modules/phase1/modules/core/extract_g2_v5_1_1.py",
         "versionSymbol": "VERSION",
@@ -54,7 +68,10 @@
             "itemFallbackTable": "/Game/Blueprints/Items/Table_AllItems",
             "entityId": "Bestiary row key; the existing resolver selects the primary CharacterData row."
           },
-          "classes": ["DataTable", "BlueprintGeneratedClass"],
+          "classes": [
+            "DataTable",
+            "BlueprintGeneratedClass"
+          ],
           "normalizerSources": [
             "G2Extractor._merge_bestiary_rows",
             "G2Extractor._resolve_characters_from_bestiary",
@@ -64,7 +81,14 @@
         },
         "combat": {
           "status": "partial",
-          "sourceFields": ["stats", "abilities", "weaknesses", "resistances", "immunities", "statusEffects"],
+          "sourceFields": [
+            "stats",
+            "abilities",
+            "weaknesses",
+            "resistances",
+            "immunities",
+            "statusEffects"
+          ],
           "normalizerSources": [
             "G2Extractor._health_with_fallback",
             "G2Extractor.resolve_attack",
@@ -74,23 +98,29 @@
           "coverageNote": "These output fields are produced by the existing G2 normalizer; completeness depends on referenced packages available in the active snapshot."
         },
         "loot": {
-          "status": "registered_not_adapted",
+          "status": "partial_executed_through_cue4parse_cache",
           "normalizerSources": [
             "modules/phase1/modules/loot/loot_domain_probe_v1_fast.py",
             "modules/phase1/modules/loot/loot_finalize_v1_2.py",
             "modules/phase1/modules/phase1_assemble.py"
           ],
-          "coverageNote": "The v1 policy and finalizer require selected Map, Availability and policy inputs; the direct per-creature bridge is not yet connected."
+          "coverageNote": "The existing v1 loot probe ran against CUE4Parse-materialized v1 creature output: 152 creatures, 246 profiles, 241 resolved; 2 Blueprint missing and 3 without a loot component property. Historical map/scope inputs are not certified for the active build."
         },
         "equipment": {
-          "status": "registered_not_adapted",
-          "normalizerSources": ["modules/equipment/weapon/weapon_domain_current_v2.py", "modules/equipment/effects/equipment_effect_resolver_v1_fast.py"],
-          "coverageNote": "Equipment-specific adapters are outside the first creature/combat vertical slice."
+          "status": "partial_weapons_executed_through_cue4parse",
+          "normalizerSources": [
+            "modules/equipment/weapon/weapon_domain_current_v2.py",
+            "modules/equipment/effects/equipment_effect_resolver_v1_fast.py"
+          ],
+          "coverageNote": "Existing weapon normalizer ran with active Table_AllItems and CUE4Parse packages: 58 weapons, 9 shields, 67 roster rows, 403 attack references, and 158 enhancement routes. Armor, amulets, materials, consumables, and recipes were not executed by Data Engine."
         },
         "spawns_events_buggies": {
-          "status": "registered_not_adapted",
-          "normalizerSources": ["G2Extractor.extract_buggies", "modules/phase1/modules/phase1_assemble.py"],
-          "coverageNote": "Map, runtime availability and event composition have additional closed baselines and rules not invoked by the first vertical slice."
+          "status": "partial_buggies_executed",
+          "normalizerSources": [
+            "G2Extractor.extract_buggies",
+            "modules/phase1/modules/phase1_assemble.py"
+          ],
+          "coverageNote": "extract-domain grounded2 buggies ran: 6 definitions, 6 base actors, 4 race variants; hatchery/incubation remain unresolved. Static event, MIX.R, map, and coordinate domains were not executed by Data Engine."
         }
       }
     }
@@ -102,23 +132,58 @@
       "identity": {
         "maineBestiaryRow": "BlackOx",
         "augustaBestiaryRow": "BlackOx",
-        "maineCharacterRows": ["BlackOxBeetle", "BlackOxBeetle_ORC"],
-        "augustaCharacterRows": ["BlackOxBeetle", "BlackOxBeetle_ORC"],
+        "maineCharacterRows": [
+          "BlackOxBeetle",
+          "BlackOxBeetle_ORC"
+        ],
+        "augustaCharacterRows": [
+          "BlackOxBeetle",
+          "BlackOxBeetle_ORC"
+        ],
         "blueprintPackages": [
           "/Game/Blueprints/Creatures/BlackOxBeetle/Base/BP_BlackOxBeetle",
           "/Game/Blueprints/Creatures/Ominent/BlackOx/BP_BlackOxBeetle_ORC"
         ]
       },
-      "structuresCompared": ["BlueprintGeneratedClass", "default object properties", "parent class", "DataTable rows", "serialized object references"],
+      "structuresCompared": [
+        "BlueprintGeneratedClass",
+        "default object properties",
+        "parent class",
+        "DataTable rows",
+        "serialized object references"
+      ],
       "reusableRule": "Share schema mapping only for fields whose extracted shape matches; read each value from its own game's package.",
-      "doNotInfer": ["numeric gameplay parity", "spawn presence", "runtime availability", "official catalog presence"],
+      "doNotInfer": [
+        "numeric gameplay parity",
+        "spawn presence",
+        "runtime availability",
+        "official catalog presence"
+      ],
       "evidence": "docs/extractor-v2/structural-compatibility.md generated by tool/game-reader-poc/structure_matrix.py for the active Maine and Augusta snapshots."
     }
   ],
   "fieldGroups": {
-    "combat": ["stats", "abilities", "weaknesses", "resistances", "immunities", "statusEffects"],
-    "identity": ["id", "bestiaryRow", "characterRow", "blueprint", "tier", "characterTags"],
-    "provenance": ["provenance", "blueprintInheritance", "warnings"]
+    "combat": [
+      "stats",
+      "abilities",
+      "weaknesses",
+      "resistances",
+      "immunities",
+      "statusEffects"
+    ],
+    "identity": [
+      "id",
+      "bestiaryRow",
+      "characterRow",
+      "blueprint",
+      "tier",
+      "characterTags"
+    ],
+    "provenance": [
+      "provenance",
+      "blueprintInheritance",
+      "warnings"
+    ]
   },
   "availabilityStates": {
     "available": "runtime evidence confirms the entity can be encountered in the relevant mode",
