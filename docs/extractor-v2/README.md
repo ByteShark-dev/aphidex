@@ -1,4 +1,4 @@
-# Aphidex Extractor v2 — continuidad hasta Fase 2B
+# Aphidex Extractor v2 — continuidad y estado de Fase 4
 
 Reconocimiento técnico realizado el 2026-12-02 y actualizado con la POC acotada de Fase 1C. La POC vive en `tool/game-reader-poc/`; esta documentación no contiene paquetes del juego, mappings, claves, rutas del dispositivo ni dumps.
 
@@ -47,6 +47,14 @@ Los nombres de proyectos Unreal y las referencias de código se documentan como 
 - Consolidación de Fase 2: commit `9e8c831`.
 - Gráficos: CUE4Parse identifica texturas y la serialización de metadatos coincide con FModel en tres muestras; no se decodificaron píxeles ni se verificaron dimensiones, transparencia o composición.
 - Issue #10 y oficialidad de localizaciones pt-BR siguen bloqueados por procedencia y evidencia del build/cultura.
+
+## Fase 4 — Localization Resolver
+
+- El CLI de localización está en `tool/game-reader-poc/localization_engine.py` y el acceso CUE4Parse a `.locmeta`/`.locres` en `Program.cs`. Usa Asset Index como lista acotada de tablas fuente y persiste identidades, resultados, cobertura y ejecuciones en SQLite por snapshot.
+- Fase 4 reconoce culturas compiladas desde el `.locmeta` del proyecto y distingue los `.locres` propios del juego de los recursos de Unreal Engine. La carga del recurso local funciona en ambos títulos, pero las muestras actuales contienen solo una entrada por cultura del juego; no se detectaron textos de gameplay resolubles mediante pares directos Namespace/Key.
+- Se descubrieron 10,111 referencias de texto para 2,405 entidades en Maine y 14,349 para 3,841 entidades en Augusta. CUE4Parse serializa los `StringTableID`/`StringID` de estas filas como identificadores numéricos; el resolver conserva esa identidad y la marca no resuelta hasta asociarla a un `UStringTable` o namespace/key probado. No usa los IDs como namespace/key por suposición.
+- Extracción estática actual: cobertura parcial; no acredita traducciones oficiales ni sustituye todavía UE4SS para el nombre visible del juego. `pt-BR` y `ru` no están disponibles en los `.locres` del snapshot Augusta consultado. Los 13 TSV históricos siguen siendo evidencia de otra ejecución/cultura sin build certificado; no se usaron como fuente de texto ni se cerró el Issue #10.
+- Comandos permanentes, perfiles/culturas detectadas, cobertura y excepciones se detallan en [localization-graphics.md](localization-graphics.md). No cambian catálogos ni recursos editoriales.
 
 ## Fase 3 — estado
 

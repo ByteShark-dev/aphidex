@@ -1,0 +1,683 @@
+#!/usr/bin/env python3
+"""Direct, snapshot-scoped Unreal localization extraction through CUE4Parse."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import subprocess
+import sys
+import time
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import data_engine
+import phase2
+from shared_extraction_core import canonical_json, digest_json
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMA_VERSION = "aphidex-localization-v2"
+MAX_PACKAGES = 250
+MAX_RESOLVE_REQUESTS = 100_000
+SUPPORTED_SOURCE_TERMS = re.compile(
+    r"bestiary|characterdata|allitems|globalitemdata|status|abilit|creature|item|weapon|armor|armour|amulet|trinket|recipe|craft|consum|material|buggy|event|reward|spawn|wave|raid|location|map|quest|research|mutat|resource|keyitem|workbench|upgrade|hatch|incubat|playground|stringtable",
+    re.IGNORECASE,
+)
+EXCLUDED_SOURCE_TERMS = re.compile(r"oneshots?|(?:^|_)audio(?:_|\.)|table_ui_audio", re.IGNORECASE)
+SEED_PACKAGE_TAILS = (
+    "Table_Bestiary",
+    "Table_CharacterData",
+    "Table_AllItems",
+    "GlobalItemData",
+    "Table_StatusEffects",
+)
+PRIORITY_LOCALES = ("en", "es", "es-MX", "es-ES", "ru", "pt-BR")
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _local_root(profile: dict[str, Any], snapshot: sqlite3.Row, signature: str) -> Path:
+    root = Path(str(profile["readerProfiles"]["g1" if snapshot["game"] == "grounded1" else "g2"]["scratchRoot"])).expanduser().resolve()
+    target = root / "data-engine" / "localization" / str(snapshot["snapshot_id"]) / signature[:20]
+    target.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if not os.name == "nt":
+        target.chmod(0o700)
+    return target
+
+
+def _private_write(path: Path, value: str | bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if not os.name == "nt":
+        path.parent.chmod(0o700)
+    data = value.encode("utf-8") if isinstance(value, str) else value
+    with path.open("xb") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    if not os.name == "nt":
+        path.chmod(0o600)
+
+
+def _source_signature(config: dict[str, Any], snapshot: sqlite3.Row) -> str:
+    return digest_json({
+        "schema": SCHEMA_VERSION,
+        "snapshot": snapshot["snapshot_id"],
+        "sourceFingerprint": snapshot["source_fingerprint"],
+        "containerAndMappingStat": data_engine._source_stat_signature(config, str(snapshot["game"])),
+        "readerAssemblySha256": _file_hash(ROOT / "tool/game-reader-poc/bin/Debug/net10.0/GameReaderPoc.dll"),
+    })
+
+
+def _file_hash(path: Path) -> str | None:
+    if not path.is_file():
+        return None
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _profile_name(game: str) -> str:
+    return "g1" if game == "grounded1" else "g2"
+
+
+def _run_reader(profile: dict[str, Any], command: list[str], capture_path: Path | None = None) -> subprocess.CompletedProcess[str]:
+    result = phase2._run_reader(profile, command, capture_path)
+    if result.returncode != 0:
+        detail = result.stderr.strip().splitlines()[-1] if result.stderr.strip() else "reader returned a nonzero exit code"
+        raise RuntimeError(f"CUE4Parse localization command failed ({result.returncode}): {detail}")
+    return result
+
+
+def _create_tables(db: sqlite3.Connection) -> None:
+    db.executescript("""
+        CREATE TABLE IF NOT EXISTS localization_resources (
+            snapshot_id TEXT NOT NULL, game TEXT NOT NULL, resource_path TEXT NOT NULL,
+            culture TEXT, resource_kind TEXT NOT NULL, size_bytes INTEGER NOT NULL,
+            sha256 TEXT NOT NULL, recorded_at TEXT NOT NULL,
+            PRIMARY KEY(snapshot_id, resource_path, sha256)
+        );
+        CREATE INDEX IF NOT EXISTS localization_resources_snapshot
+            ON localization_resources(snapshot_id, culture, resource_kind);
+        CREATE TABLE IF NOT EXISTS localization_texts (
+            snapshot_id TEXT NOT NULL, game TEXT NOT NULL, branch TEXT NOT NULL,
+            build_id TEXT NOT NULL, entity_id TEXT NOT NULL, entity_kind TEXT NOT NULL,
+            source_package TEXT NOT NULL, source_row TEXT NOT NULL, field_path TEXT NOT NULL,
+            identity_kind TEXT NOT NULL, identity_sha256 TEXT NOT NULL,
+            namespace TEXT, text_key TEXT, table_id TEXT, table_name TEXT,
+            source_text TEXT, requested_culture TEXT NOT NULL, resolved_culture TEXT,
+            resolved_text TEXT, origin TEXT, resolution_status TEXT NOT NULL,
+            extraction_signature TEXT NOT NULL, created_at TEXT NOT NULL,
+            PRIMARY KEY(snapshot_id, source_package, source_row, field_path,
+                        identity_sha256, requested_culture)
+        );
+        CREATE INDEX IF NOT EXISTS localization_texts_entity
+            ON localization_texts(game, snapshot_id, entity_id, requested_culture);
+        CREATE INDEX IF NOT EXISTS localization_texts_identity
+            ON localization_texts(game, snapshot_id, identity_sha256, requested_culture);
+        CREATE TABLE IF NOT EXISTS localization_runs (
+            run_id TEXT PRIMARY KEY, snapshot_id TEXT NOT NULL, game TEXT NOT NULL,
+            branch TEXT NOT NULL, build_id TEXT NOT NULL, scope_sha256 TEXT NOT NULL,
+            cultures_json TEXT NOT NULL, status TEXT NOT NULL, complete INTEGER NOT NULL,
+            packages_discovered INTEGER NOT NULL, packages_processed INTEGER NOT NULL,
+            entities_discovered INTEGER NOT NULL, identities_discovered INTEGER NOT NULL,
+            strings_resolved INTEGER NOT NULL, fallback_count INTEGER NOT NULL,
+            unresolved_count INTEGER NOT NULL, ambiguous_count INTEGER NOT NULL,
+            packages_reused INTEGER NOT NULL, cache_bytes_reused INTEGER NOT NULL,
+            output_bytes INTEGER NOT NULL, elapsed_ms INTEGER NOT NULL, created_at TEXT NOT NULL
+        );
+    """)
+    db.commit()
+
+
+def _candidate_packages(db: sqlite3.Connection, snapshot: sqlite3.Row) -> list[str]:
+    rows = db.execute(
+        "SELECT asset_path FROM snapshot_assets WHERE snapshot_id=? AND lower(asset_path) LIKE '%.uasset'",
+        (snapshot["snapshot_id"],),
+    ).fetchall()
+    candidates: set[str] = set()
+    seeds = tuple(seed.casefold() for seed in SEED_PACKAGE_TAILS)
+    for row in rows:
+        path = str(row[0]).replace("\\", "/")
+        base = path.rsplit("/", 1)[-1].removesuffix(".uasset")
+        if EXCLUDED_SOURCE_TERMS.search(base):
+            continue
+        if base.casefold().startswith("table_") and SUPPORTED_SOURCE_TERMS.search(base):
+            candidates.add(_indexed_to_virtual(path))
+        elif SUPPORTED_SOURCE_TERMS.search(base) and ("stringtable" in base.casefold() or base.casefold() in {"globalitemdata"}):
+            candidates.add(_indexed_to_virtual(path))
+        elif any(base.casefold() == seed for seed in seeds):
+            candidates.add(_indexed_to_virtual(path))
+    priorities = sorted(
+        (path for path in candidates if any(path.casefold().endswith("/" + seed) for seed in seeds)),
+        key=str.casefold,
+    )
+    remainder = sorted(candidates - set(priorities), key=str.casefold)
+    return (priorities + remainder)[:MAX_PACKAGES]
+
+
+def _indexed_to_virtual(path: str) -> str:
+    normalized = path.replace("\\", "/")
+    if "/Content/" in normalized:
+        normalized = normalized.split("/Content/", 1)[1]
+    normalized = normalized.removesuffix(".uasset")
+    return "/Game/" + normalized.lstrip("/")
+
+
+def _text_identity(identity_kind: str, namespace: str | None, key: str | None, table_id: str | None, table_name: str | None, source_text: str | None) -> str:
+    return digest_json({"kind": identity_kind, "namespace": namespace, "key": key, "tableId": table_id, "tableName": table_name, "sourceText": source_text})
+
+
+def _discover_text_references(exports: Any, package: str) -> list[dict[str, Any]]:
+    found: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    if not isinstance(exports, list):
+        return []
+    for export in exports:
+        if not isinstance(export, dict):
+            continue
+        rows = export.get("Rows")
+        if isinstance(rows, dict):
+            for row_name, row in rows.items():
+                _walk_text_nodes(row, str(row_name), str(export.get("Type") or "DataTable"), "Rows." + str(row_name), package, found)
+        properties = export.get("Properties")
+        if isinstance(properties, dict):
+            _walk_text_nodes(properties, str(export.get("Name") or ""), str(export.get("Type") or "Object"), "Properties", package, found)
+    return list(found.values())
+
+
+def _walk_text_nodes(value: Any, entity_id: str, entity_type: str, field_path: str, package: str, found: dict[tuple[str, str, str, str], dict[str, Any]]) -> None:
+    if isinstance(value, dict):
+        lower = {str(key).casefold(): item for key, item in value.items()}
+        namespace = _string(lower.get("namespace"))
+        key = _string(lower.get("key")) or _string(lower.get("textkey"))
+        table_id = _identity_token(lower.get("stringtableid")) or _identity_token(lower.get("tableid"))
+        string_id = _identity_token(lower.get("stringid"))
+        table_name = _string(lower.get("stringtablename"))
+        history = str(lower.get("historytype") or "").casefold()
+        source_text = _string(lower.get("sourcestring")) or _string(lower.get("cultureinvariantstring")) or _string(lower.get("source_text"))
+        identity_kind = None
+        if namespace and key and (history in {"base", "none", "rawtext", "0", "-1"} or source_text is not None):
+            identity_kind = "ftext_namespace_key"
+        elif table_id and string_id:
+            identity_kind = "string_table_reference"
+            # Keep Unreal's table identity intact. A StringTable reference is not
+            # a locres namespace/key pair unless a concrete asset proves that mapping.
+            key = string_id
+        if identity_kind and ((namespace and key) or identity_kind == "string_table_reference"):
+            path_key = (package, entity_id, field_path, identity_kind)
+            found[path_key] = {
+                "entity_id": entity_id,
+                "entity_kind": _entity_kind(package, entity_type),
+                "source_package": package,
+                "source_row": entity_id,
+                "field_path": field_path,
+                "identity_kind": identity_kind,
+                "namespace": namespace,
+                "key": key,
+                "table_id": table_id,
+                "table_name": table_name,
+                "source_text": source_text,
+            }
+        for name, child in value.items():
+            _walk_text_nodes(child, entity_id, entity_type, field_path + "." + str(name), package, found)
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            _walk_text_nodes(child, entity_id, entity_type, f"{field_path}[{index}]", package, found)
+
+
+def _string(value: Any) -> str | None:
+    if isinstance(value, str) and value.strip():
+        cleaned = value.strip()
+        return None if cleaned.casefold() in {"none", "null"} else cleaned
+    return None
+
+
+def _resolution_status(complete_scan: bool, tallies: dict[str, int], has_references: bool) -> str:
+    if not has_references:
+        return "failed"
+    unresolved = sum(count for status_name, count in tallies.items() if status_name not in {"resolved", "resolved_same_as_source"})
+    return "complete" if complete_scan and unresolved == 0 else "partial"
+
+
+def _identity_token(value: Any) -> str | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (str, int)):
+        return _string(str(value))
+    return None
+
+
+def _entity_kind(package: str, table_type: str) -> str:
+    name = package.rsplit("/", 1)[-1].casefold()
+    if "bestiary" in name or "characterdata" in name or "creature" in name:
+        return "creature_or_variant"
+    if "status" in name or "effect" in name:
+        return "status_effect"
+    if any(term in name for term in ("item", "weapon", "armor", "amulet", "trinket", "recipe", "craft", "resource")):
+        return "item_or_recipe"
+    if any(term in name for term in ("event", "spawn", "wave", "raid", "location", "map", "buggy", "hatch")):
+        return "event_or_location"
+    return "table_row"
+
+
+def _load_package_exports(out_dir: Path, package: str) -> Any | None:
+    relative = package.removeprefix("/Game/") + ".json"
+    path = out_dir / "Content" / relative
+    if not path.is_file():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def _make_requests(references: list[dict[str, Any]], locales: list[str]) -> tuple[list[dict[str, Any]], dict[tuple[str, str], str]]:
+    unique: dict[str, dict[str, Any]] = {}
+    link_map: dict[tuple[str, str], str] = {}
+    for ref in references:
+        identity = _text_identity(ref["identity_kind"], ref.get("namespace"), ref.get("key"), ref.get("table_id"), ref.get("table_name"), ref.get("source_text"))
+        ref["identity_sha256"] = identity
+        for locale in locales:
+            link_map[(identity, locale)] = identity
+        unique.setdefault(identity, {
+            "requestId": identity,
+            "identityKind": ref["identity_kind"],
+            "namespace": ref.get("namespace"),
+            "key": ref.get("key"),
+            "tableId": ref.get("table_id"),
+            "tableName": ref.get("table_name"),
+            "sourceText": ref.get("source_text"),
+        })
+    return list(unique.values()), link_map
+
+
+def _resolve_batch(profile: dict[str, Any], snapshot: sqlite3.Row, signature: str, requests: list[dict[str, Any]], locales: list[str]) -> tuple[dict[tuple[str, str], dict[str, Any]], bool, int]:
+    if not requests or not locales:
+        return {}, True, 0
+    profile_name = _profile_name(str(snapshot["game"]))
+    cache_root = _local_root(profile, snapshot, signature)
+    key = digest_json({"requests": requests, "locales": locales})[:20]
+    request_file = cache_root / f"requests-{key}.json"
+    result_file = cache_root / f"resolved-{key}.json"
+    meta_file = cache_root / f"resolved-{key}.sha256"
+    if result_file.is_file() and meta_file.is_file() and _file_hash(result_file) == meta_file.read_text(encoding="ascii").strip():
+        rows = json.loads(result_file.read_text(encoding="utf-8"))
+        return {(row["requestId"], row["requestedCulture"]): row for row in rows}, True, result_file.stat().st_size
+    if not request_file.exists():
+        _private_write(request_file, canonical_json(requests))
+    relative_requests = str(request_file.relative_to(Path(str(profile["readerProfiles"][profile_name]["scratchRoot"])).expanduser().resolve()))
+    relative_result = str(result_file.relative_to(Path(str(profile["readerProfiles"][profile_name]["scratchRoot"])).expanduser().resolve()))
+    locale_arg = ",".join(locales)
+    _run_reader(profile, ["localization", "--profile", profile_name, "--action", "resolve", "--requests-file", relative_requests, "--locales", locale_arg, "--out", relative_result])
+    payload = result_file.read_bytes()
+    _private_write(meta_file, hashlib.sha256(payload).hexdigest())
+    rows = json.loads(payload)
+    return {(row["requestId"], row["requestedCulture"]): row for row in rows}, False, len(payload)
+
+
+def _persist_results(db: sqlite3.Connection, snapshot: sqlite3.Row, references: list[dict[str, Any]], locales: list[str], resolved: dict[tuple[str, str], dict[str, Any]], signature: str) -> dict[str, int]:
+    expected = len(references) * len(locales)
+    existing = int(db.execute(
+        "SELECT COUNT(*) FROM localization_texts WHERE snapshot_id=? AND extraction_signature=?",
+        (snapshot["snapshot_id"], signature),
+    ).fetchone()[0])
+    if expected and existing == expected:
+        return {str(row["resolution_status"]): int(row["count"]) for row in db.execute(
+            "SELECT resolution_status,COUNT(*) AS count FROM localization_texts WHERE snapshot_id=? AND extraction_signature=? GROUP BY resolution_status",
+            (snapshot["snapshot_id"], signature),
+        )}
+
+    tallies = Counter()
+    now = _now()
+    def records():
+        for ref in references:
+            identity = ref["identity_sha256"]
+            for locale in locales:
+                row = resolved.get((identity, locale))
+                if row is None:
+                    tallies["unresolved"] += 1
+                    continue
+                status = str(row.get("status") or "unresolved")
+                tallies[status] += 1
+                yield (
+                    snapshot["snapshot_id"], snapshot["game"], snapshot["branch"], snapshot["build_id"],
+                    ref["entity_id"], ref["entity_kind"], ref["source_package"], ref["source_row"], ref["field_path"],
+                    ref["identity_kind"], identity, ref.get("namespace"), ref.get("key"), ref.get("table_id"),
+                    ref.get("table_name"), ref.get("source_text"), locale, row.get("resolvedCulture"), row.get("value"),
+                    row.get("origin"), status, signature, now,
+                )
+
+    db.executemany(
+        """INSERT INTO localization_texts VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+           ON CONFLICT(snapshot_id,source_package,source_row,field_path,identity_sha256,requested_culture)
+           DO UPDATE SET resolved_culture=excluded.resolved_culture,
+             resolved_text=excluded.resolved_text,origin=excluded.origin,
+             resolution_status=excluded.resolution_status,
+             extraction_signature=excluded.extraction_signature,created_at=excluded.created_at""",
+        records(),
+    )
+    db.commit()
+    return dict(tallies)
+
+
+def _latest_snapshot_id(db: sqlite3.Connection, game: str, branch: str, exclude: str | None = None) -> str | None:
+    sql = "SELECT snapshot_id FROM snapshots WHERE game=? AND branch=?"
+    args: list[Any] = [game, branch]
+    if exclude:
+        sql += " AND snapshot_id<>?"
+        args.append(exclude)
+    row = db.execute(sql + " ORDER BY created_at DESC LIMIT 1", args).fetchone()
+    return str(row[0]) if row else None
+
+
+def extract(game: str, locales: list[str], *, output_mode: str = "summary", detail_path: str | None = None) -> dict[str, Any]:
+    if output_mode not in {"summary", "changes", "full"}:
+        raise ValueError("output must be summary, changes, or full")
+    start = time.monotonic()
+    config, profile, db, snapshot = data_engine.load_context(game)
+    try:
+        _create_tables(db)
+        signature = _source_signature(config, snapshot)
+        cache_root = _local_root(profile, snapshot, signature)
+        manifest_path = cache_root / "resources.manifest.json"
+        if manifest_path.is_file():
+            manifest_bytes = manifest_path.read_bytes()
+            resource_manifest = json.loads(manifest_bytes)
+            manifest_cached = True
+            manifest_bytes_reused = len(manifest_bytes)
+            for item in resource_manifest.get("resources", []):
+                db.execute("INSERT OR IGNORE INTO localization_resources VALUES(?,?,?,?,?,?,?,?)", (snapshot["snapshot_id"], game, item["path"], item.get("culture"), item["kind"], int(item["bytes"]), item["sha256"], _now()))
+            db.commit()
+        else:
+            profile_name = _profile_name(game)
+            relative_out = str(manifest_path.relative_to(Path(str(profile["readerProfiles"][profile_name]["scratchRoot"])).expanduser().resolve()))
+            proc = _run_reader(profile, ["localization", "--profile", profile_name, "--action", "cultures", "--out", relative_out])
+            resource_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            resource_manifest["summary"] = json.loads(proc.stdout) if proc.stdout.strip() else {}
+            manifest_cached = False
+            manifest_bytes_reused = 0
+            for item in resource_manifest.get("resources", []):
+                db.execute("INSERT OR IGNORE INTO localization_resources VALUES(?,?,?,?,?,?,?,?)", (snapshot["snapshot_id"], game, item["path"], item.get("culture"), item["kind"], int(item["bytes"]), item["sha256"], _now()))
+            db.commit()
+
+        available_locales = [row["culture"] for row in resource_manifest.get("cultures", []) if row.get("culture") and row.get("locresFiles", 0)]
+        missing_locales = [locale for locale in locales if locale not in available_locales]
+        packages = _candidate_packages(db, snapshot)
+        if not packages:
+            raise RuntimeError("Asset Index returned no supported localization source tables.")
+        scope_digest = digest_json({"packages": packages, "locales": locales, "schema": SCHEMA_VERSION})
+        package_dir = cache_root / f"packages-{scope_digest[:16]}"
+        manifest_run = package_dir / "export-batch.json"
+        out_dir = package_dir / "exports"
+        package_list = package_dir / "packages.txt"
+        cache_root.mkdir(parents=True, exist_ok=True, mode=0o700)
+        package_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        out_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if not package_list.exists():
+            _private_write(package_list, "\n".join(packages) + "\n")
+        if manifest_run.is_file():
+            package_report = json.loads(manifest_run.read_text(encoding="utf-8"))
+            packages_cache_hit = True
+        else:
+            profile_name = _profile_name(game)
+            scratch = Path(str(profile["readerProfiles"][profile_name]["scratchRoot"])).expanduser().resolve()
+            assets_arg = str(package_list.relative_to(scratch))
+            output_arg = str(out_dir.relative_to(scratch))
+            _run_reader(profile, ["export-batch", "--profile", profile_name, "--assets-file", assets_arg, "--out-dir", output_arg, "--limit", str(MAX_PACKAGES)], manifest_run)
+            if not manifest_run.is_file():
+                raise RuntimeError("CUE4Parse did not produce a package export manifest.")
+            package_report = json.loads(manifest_run.read_text(encoding="utf-8"))
+            manifest_run.chmod(0o600)
+            packages_cache_hit = False
+
+        package_rows = package_report.get("packages", [])
+        processed_packages = [row.get("package") for row in package_rows if row.get("status") in {"exported", "reused"} and row.get("package")]
+        failures = Counter(str(row.get("error") or row.get("status") or "unknown") for row in package_rows if row.get("status") not in {"exported", "reused"})
+        references: list[dict[str, Any]] = []
+        failed_reads = 0
+        for package in processed_packages:
+            exports = _load_package_exports(out_dir, str(package))
+            if exports is None:
+                failed_reads += 1
+                failures["cached_json_unreadable"] += 1
+                continue
+            references.extend(_discover_text_references(exports, str(package)))
+        references.sort(key=lambda row: (row["source_package"].casefold(), row["entity_id"].casefold(), row["field_path"].casefold(), row["identity_kind"]))
+        unique_requests, _ = _make_requests(references, locales)
+        if len(unique_requests) > MAX_RESOLVE_REQUESTS:
+            raise RuntimeError(f"Localization batch has {len(unique_requests)} identities; the bounded limit is {MAX_RESOLVE_REQUESTS}.")
+        resolve_key = digest_json({"scope": scope_digest, "identities": unique_requests, "locales": locales})[:16]
+        resolved_path = cache_root / f"direct-resolution-{resolve_key}.json"
+        resolved_hash_path = cache_root / f"direct-resolution-{resolve_key}.sha256"
+        if resolved_path.is_file() and resolved_hash_path.is_file() and _file_hash(resolved_path) == resolved_hash_path.read_text(encoding="ascii").strip():
+            rows = json.loads(resolved_path.read_text(encoding="utf-8"))
+            resolved = {(row["requestId"], row["requestedCulture"]): row for row in rows}
+            resolve_cache_hit = True
+            resolution_bytes = resolved_path.stat().st_size
+        else:
+            request_file = cache_root / f"direct-requests-{resolve_key}.json"
+            if not request_file.exists():
+                _private_write(request_file, canonical_json(unique_requests))
+            profile_name = _profile_name(game)
+            scratch = Path(str(profile["readerProfiles"][profile_name]["scratchRoot"])).expanduser().resolve()
+            requests_arg = str(request_file.relative_to(scratch))
+            output_arg = str(resolved_path.relative_to(scratch))
+            _run_reader(profile, ["localization", "--profile", profile_name, "--action", "resolve", "--requests-file", requests_arg, "--locales", ",".join(locales), "--out", output_arg])
+            data = resolved_path.read_bytes()
+            _private_write(resolved_hash_path, hashlib.sha256(data).hexdigest())
+            rows = json.loads(data)
+            resolved = {(row["requestId"], row["requestedCulture"]): row for row in rows}
+            resolve_cache_hit = False
+            resolution_bytes = len(data)
+        tallies = _persist_results(db, snapshot, references, locales, resolved, signature)
+
+        elapsed_ms = int((time.monotonic() - start) * 1000)
+        failed_cultures = [row.get("culture") for row in resource_manifest.get("cultures", []) if row.get("culture") in locales and not row.get("loaded")]
+        unresolved_count = sum(count for status_name, count in tallies.items() if status_name not in {"resolved", "resolved_same_as_source"})
+        complete = (
+            not failures and not missing_locales and not failed_cultures and failed_reads == 0
+            and len(processed_packages) == len(packages) and not package_report.get("truncated")
+            and bool(references)
+        )
+        status = _resolution_status(complete, tallies, bool(references))
+        run_id = digest_json({"snapshot": snapshot["snapshot_id"], "scope": scope_digest, "signature": signature, "at": _now()})[:32]
+        previous_id = _latest_snapshot_id(db, game, str(snapshot["branch"]), str(snapshot["snapshot_id"]))
+        previous_count = int(db.execute("SELECT COUNT(*) FROM localization_texts WHERE snapshot_id=?", (previous_id,)).fetchone()[0]) if previous_id else 0
+        db.execute(
+            "INSERT OR REPLACE INTO localization_runs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (run_id, snapshot["snapshot_id"], game, snapshot["branch"], snapshot["build_id"], scope_digest,
+             json.dumps(locales, separators=(",", ":")), status, int(complete), len(packages), len(processed_packages),
+             len({row["entity_id"] for row in references}), len(references), tallies.get("resolved", 0),
+             tallies.get("fallback_source", 0), unresolved_count,
+             tallies.get("ambiguous", 0), int(package_report.get("reused", 0)) + int(packages_cache_hit) * len(processed_packages),
+             manifest_bytes_reused + (int(package_report.get("totalBytes", 0)) if packages_cache_hit else 0),
+             resolution_bytes, elapsed_ms, _now()),
+        )
+        db.commit()
+        result = {
+            "schema": SCHEMA_VERSION, "game": game,
+            "snapshot": {"id": snapshot["snapshot_id"], "branch": snapshot["branch"], "build_id": snapshot["build_id"]},
+            "status": status, "cultures_requested": locales, "cultures_available": available_locales,
+            "cultures_not_available": missing_locales, "packages_discovered": len(packages),
+            "culture_load_failures": failed_cultures,
+            "packages_processed": len(processed_packages), "package_failures_by_type": dict(sorted(failures.items())),
+            "entities_associated": len({row["entity_id"] for row in references}),
+            "text_references_discovered": len(references), "unique_text_identities": len(unique_requests),
+            "resolved_by_status": tallies,
+            "unresolved_records": unresolved_count,
+            "identity_association": "one-to-many rows retained; association coverage is separate from resource extraction",
+            "previous_snapshot_id": previous_id, "previous_snapshot_rows": previous_count,
+            "cache": {"resource_manifest_hit": manifest_cached, "package_exports_hit": packages_cache_hit,
+                      "direct_resolution_hit": resolve_cache_hit, "cache_bytes_reused": manifest_bytes_reused + (int(package_report.get("totalBytes", 0)) if packages_cache_hit else 0)},
+            "metrics": {"elapsed_ms": elapsed_ms, "resource_count": resource_manifest.get("resourceCount", 0),
+                        "resource_bytes": sum(int(item.get("bytes", 0)) for item in resource_manifest.get("resources", [])),
+                        "resolution_output_bytes": resolution_bytes, "staged_package_output_bytes": int(package_report.get("totalBytes", 0))},
+            "uncertainty": {"source_strings_absent_from_reference_rows": sum(row.get("source_text") is None for row in references),
+                            "culture_fallback_is_never_crossed": True,
+                            "string_table_references": "identity retained; unresolved until a matching StringTable asset or locres namespace/key mapping is verified",
+                            "game_locres_entry_counts": {row["culture"]: row.get("gameEntries", 0) for row in resource_manifest.get("cultures", [])}},
+        }
+        if output_mode == "changes":
+            result["changes"] = _changes(db, snapshot, references, locales, resolved, signature, previous_id)
+            result.pop("resolved_by_status", None)
+        if output_mode == "full":
+            result["records"] = [dict(row) for row in db.execute("SELECT * FROM localization_texts WHERE snapshot_id=? AND extraction_signature=? ORDER BY entity_id,source_package,field_path,requested_culture", (snapshot["snapshot_id"], signature))]
+            target = _detail_path(profile, snapshot, detail_path)
+            _private_write(target, json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+            result["detail_path"] = str(target.relative_to(Path(str(profile["readerProfiles"][_profile_name(game)]["scratchRoot"])).expanduser().resolve()))
+        return result
+    finally:
+        db.close()
+
+
+def _detail_path(profile: dict[str, Any], snapshot: sqlite3.Row, detail_path: str | None) -> Path:
+    if not detail_path:
+        raise ValueError("full output requires --out under the local reader scratch")
+    root = Path(str(profile["readerProfiles"][_profile_name(str(snapshot["game"]))]["scratchRoot"])).expanduser().resolve()
+    target = (root / detail_path).resolve()
+    if not target.is_relative_to(root) or target == root:
+        raise ValueError("full output must remain inside local reader scratch")
+    return target
+
+
+def _changes(db: sqlite3.Connection, snapshot: sqlite3.Row, references: list[dict[str, Any]], locales: list[str], resolved: dict[tuple[str, str], dict[str, Any]], signature: str, previous_id: str | None) -> dict[str, Any]:
+    if not previous_id:
+        return {"status": "no_previous_snapshot", "added": 0, "modified": 0, "removed": 0, "removals_authoritative": False}
+    previous = {
+        (row["source_package"], row["source_row"], row["field_path"], row["identity_sha256"], row["requested_culture"]): row
+        for row in db.execute("SELECT * FROM localization_texts WHERE snapshot_id=?", (previous_id,))
+    }
+    current_keys = set()
+    added = modified = 0
+    for ref in references:
+        for locale in locales:
+            key = (ref["source_package"], ref["source_row"], ref["field_path"], ref["identity_sha256"], locale)
+            current_keys.add(key)
+            old = previous.get(key)
+            current = resolved.get((ref["identity_sha256"], locale), {})
+            if old is None:
+                added += 1
+            elif old["resolved_text"] != current.get("value") or old["resolution_status"] != current.get("status"):
+                modified += 1
+    removed_keys = set(previous) - current_keys
+    previous_run = db.execute("SELECT complete FROM localization_runs WHERE snapshot_id=? ORDER BY created_at DESC LIMIT 1", (previous_id,)).fetchone()
+    current_run = db.execute("SELECT complete FROM localization_runs WHERE snapshot_id=? ORDER BY created_at DESC LIMIT 1", (snapshot["snapshot_id"],)).fetchone()
+    current_run_complete = bool(current_run and current_run[0])
+    removals_authoritative = bool(previous_run and previous_run[0] and current_run_complete)
+    return {"status": "compared", "added": added, "modified": modified,
+            "removed": len(removed_keys) if removals_authoritative else 0,
+            "candidate_removed": len(removed_keys), "removals_authoritative": removals_authoritative}
+
+
+def query(game: str, action: str, entity_id: str | None = None, locale: str | None = None, limit: int = 100) -> dict[str, Any]:
+    config, profile, db, snapshot = data_engine.load_context(game)
+    try:
+        _create_tables(db)
+        if action == "cultures":
+            manifest, cached, byte_count = _get_manifest(config, profile, db, snapshot)
+            public_cultures = [{key: value for key, value in item.items() if key != "loadError"} | ({"loadErrorType": str(item.get("loadError", "")).split(":", 1)[0]} if item.get("loadError") else {}) for item in manifest.get("cultures", [])]
+            return {"game": game, "snapshot_id": snapshot["snapshot_id"], "cultures": public_cultures, "resource_count": manifest.get("resourceCount", 0), "resource_manifest_cache_hit": cached, "manifest_bytes": byte_count}
+        if action == "coverage":
+            groups = db.execute("""SELECT requested_culture,resolution_status,COUNT(*) AS count,
+                       COUNT(DISTINCT entity_id) AS entities,COUNT(DISTINCT identity_sha256) AS identities
+                       FROM localization_texts WHERE snapshot_id=? GROUP BY requested_culture,resolution_status
+                       ORDER BY requested_culture,resolution_status""", (snapshot["snapshot_id"],)).fetchall()
+            runs = db.execute("SELECT * FROM localization_runs WHERE snapshot_id=? ORDER BY created_at DESC LIMIT 1", (snapshot["snapshot_id"],)).fetchone()
+            return {"game": game, "snapshot_id": snapshot["snapshot_id"], "coverage": [dict(row) for row in groups], "latest_run": dict(runs) if runs else None}
+        if action == "unresolved":
+            rows = db.execute("""SELECT requested_culture,resolution_status,identity_kind,COUNT(*) AS count,
+                       COUNT(DISTINCT entity_id) AS entities
+                       FROM localization_texts WHERE snapshot_id=? AND resolution_status NOT IN ('resolved','resolved_same_as_source')
+                       GROUP BY requested_culture,resolution_status,identity_kind
+                       ORDER BY count DESC,requested_culture LIMIT ?""", (snapshot["snapshot_id"], limit)).fetchall()
+            return {"game": game, "snapshot_id": snapshot["snapshot_id"], "unresolved_groups": [dict(row) for row in rows]}
+        if action == "resolve":
+            if not entity_id:
+                raise ValueError("resolve requires ENTITY_ID")
+            sql = "SELECT entity_id,entity_kind,source_package,source_row,field_path,identity_kind,namespace,text_key,table_id,table_name,source_text,requested_culture,resolved_culture,resolved_text,origin,resolution_status FROM localization_texts WHERE snapshot_id=? AND entity_id=?"
+            args: list[Any] = [snapshot["snapshot_id"], entity_id]
+            if locale:
+                sql += " AND requested_culture=?"
+                args.append(locale)
+            rows = db.execute(sql + " ORDER BY source_package,field_path,requested_culture LIMIT ?", [*args, limit]).fetchall()
+            return {"game": game, "snapshot_id": snapshot["snapshot_id"], "entity_id": entity_id, "count": len(rows), "texts": [dict(row) for row in rows]}
+        if action == "diff":
+            previous_id = _latest_snapshot_id(db, game, str(snapshot["branch"]), str(snapshot["snapshot_id"]))
+            return {"game": game, "snapshot_id": snapshot["snapshot_id"], "previous_snapshot_id": previous_id,
+                    "status": "no_previous_snapshot" if not previous_id else "requires extraction on both snapshots",
+                    "removals_are_only_authoritative_for_complete_runs": True}
+        raise ValueError("unsupported localization query")
+    finally:
+        db.close()
+
+
+def _get_manifest(config: dict[str, Any], profile: dict[str, Any], db: sqlite3.Connection, snapshot: sqlite3.Row) -> tuple[dict[str, Any], bool, int]:
+    signature = _source_signature(config, snapshot)
+    cache_root = _local_root(profile, snapshot, signature)
+    path = cache_root / "resources.manifest.json"
+    if path.is_file():
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        return payload, True, path.stat().st_size
+    profile_name = _profile_name(str(snapshot["game"]))
+    relative = str(path.relative_to(Path(str(profile["readerProfiles"][profile_name]["scratchRoot"])).expanduser().resolve()))
+    proc = _run_reader(profile, ["localization", "--profile", profile_name, "--action", "cultures", "--out", relative])
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["summary"] = json.loads(proc.stdout) if proc.stdout.strip() else {}
+    for item in payload.get("resources", []):
+        db.execute("INSERT OR IGNORE INTO localization_resources VALUES(?,?,?,?,?,?,?,?)", (snapshot["snapshot_id"], snapshot["game"], item["path"], item.get("culture"), item["kind"], int(item["bytes"]), item["sha256"], _now()))
+    db.commit()
+    return payload, False, path.stat().st_size
+
+
+def _parser() -> Any:
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("cultures", "extract", "resolve", "coverage", "unresolved", "diff"))
+    parser.add_argument("game", choices=("grounded1", "grounded2"))
+    parser.add_argument("entity_id", nargs="?")
+    parser.add_argument("--locale")
+    parser.add_argument("--all-locales", action="store_true")
+    parser.add_argument("--output", choices=("summary", "changes", "full"), default="summary")
+    parser.add_argument("--out")
+    parser.add_argument("--limit", type=int, default=100)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parser().parse_args(argv)
+    try:
+        if not 1 <= args.limit <= 500:
+            raise ValueError("limit must be 1..500")
+        if args.action == "extract":
+            if bool(args.locale) == bool(args.all_locales):
+                raise ValueError("extract requires exactly one of --locale or --all-locales")
+            if args.all_locales:
+                culture_result = query(args.game, "cultures")
+                priority = [locale for locale in PRIORITY_LOCALES if any(item["culture"].casefold() == locale.casefold() and item.get("locresFiles", 0) for item in culture_result["cultures"])]
+                other = sorted({item["culture"] for item in culture_result["cultures"] if item.get("locresFiles", 0)} - set(priority), key=str.casefold)
+                locales = priority + other
+            else:
+                locales = [args.locale]
+            result = extract(args.game, locales, output_mode=args.output, detail_path=args.out)
+        elif args.action == "resolve":
+            result = query(args.game, "resolve", args.entity_id, args.locale, args.limit)
+        elif args.action == "cultures":
+            result = query(args.game, "cultures")
+        else:
+            result = query(args.game, args.action, args.entity_id, args.locale, args.limit)
+        print(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+        return 0 if result.get("status") not in {"failed", "blocked"} else 3
+    except (OSError, RuntimeError, ValueError, phase2.Phase2Error, sqlite3.Error) as exc:
+        print(json.dumps({"status": "blocked", "reason": str(exc)}, ensure_ascii=False, separators=(",", ":")), file=sys.stderr)
+        return 3
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

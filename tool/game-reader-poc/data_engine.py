@@ -1591,8 +1591,13 @@ def main(argv: list[str] | None = None) -> int:
     full_parser = sub.add_parser("extract-v1-full", help="Run the complete existing G2 v1 normalizer through CUE4Parse.")
     full_parser.add_argument("--provider", choices=("cue4parse", "fmodel"), default="cue4parse")
     full_parser.add_argument("--out", help="Write full normalized output under local reader scratch.")
+    localization_parser = sub.add_parser("localization", help="Discover and resolve localized text by technical identity.")
+    localization_parser.add_argument("localization_args", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     try:
+        if args.command == "localization":
+            import localization_engine
+            return localization_engine.main(args.localization_args)
         if args.command == "extract":
             if not 1 <= args.limit <= MAX_ENTITIES:
                 raise ValueError(f"limit must be 1..{MAX_ENTITIES}")

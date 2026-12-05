@@ -1,10 +1,14 @@
 using System.Collections;
+using System.Globalization;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using CUE4Parse.FileProvider;
+using CUE4Parse.FileProvider.Objects;
 using CUE4Parse.MappingsProvider.Usmap;
 using CUE4Parse.UE4.Assets;
 using CUE4Parse.UE4.Assets.Exports;
+using CUE4Parse.UE4.Localization;
 using CUE4Parse.UE4.Versions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -30,6 +34,7 @@ static int Run(string[] args)
         return command switch
         {
             "doctor" => Doctor(reader),
+            "localization" => Localization(reader, options),
             "list" => ListPackages(reader, options),
             "inventory" => Inventory(reader, options),
             "inspect" => Inspect(reader, options),
@@ -52,6 +57,8 @@ static void PrintUsage()
 {
     Console.WriteLine("Aphidex Game Reader POC (read-only)");
     Console.WriteLine("  doctor --profile g1|g2");
+    Console.WriteLine("  localization --profile g1|g2 --action cultures [--out scratch/file.json]");
+    Console.WriteLine("  localization --profile g1|g2 --action resolve --requests-file scratch/requests.json --locales en,es");
     Console.WriteLine("  list --profile g1|g2 [--contains text] [--limit 25]");
     Console.WriteLine("  inventory --profile g1|g2 --out scratch/assets.txt");
     Console.WriteLine("  inspect --profile g1|g2 --asset package/path [--object ExportName]");
@@ -62,6 +69,237 @@ static void PrintUsage()
     Console.WriteLine("  graph-scan --profile g1|g2 --asset package/path [--depth 2] [--limit 100]");
     Console.WriteLine("  texture --profile g1|g2 --asset package/path [--object TextureExport]");
     Console.WriteLine("Paths and mappings are read from ignored docs/extractor-v2/device.local.json.");
+}
+
+static int Localization(GameReader reader, Dictionary<string, string> options)
+{
+    reader.Initialize();
+    return Require(options, "action").ToLowerInvariant() switch
+    {
+        "cultures" => LocalizationCultures(reader, options),
+        "resolve" => LocalizationResolve(reader, options),
+        _ => throw new ArgumentException("Localization action must be cultures or resolve.")
+    };
+}
+
+static int LocalizationCultures(GameReader reader, Dictionary<string, string> options)
+{
+    var files = reader.Provider.Files.Values
+        .Where(file => Path.GetExtension(file.Path).Equals(".locres", StringComparison.OrdinalIgnoreCase)
+            || Path.GetExtension(file.Path).Equals(".locmeta", StringComparison.OrdinalIgnoreCase))
+        .Select(file => new
+        {
+            file,
+            extension = Path.GetExtension(file.Path).ToLowerInvariant(),
+            culture = LocalizationCultureFromPath(file.Path),
+            gameResource = file.Path.StartsWith(reader.Provider.ProjectName + "/", StringComparison.OrdinalIgnoreCase)
+        })
+        .ToArray();
+    var gameMetadata = files.Where(item => item.extension == ".locmeta" && item.gameResource).Select(item => item.file).ToArray();
+    RegisterLocalizationCultures(reader, gameMetadata);
+    var compiledCultures = gameMetadata.Select(file =>
+    {
+        using var archive = file.CreateReader();
+        return new FTextLocalizationMetaDataResource(archive).CompiledCultures ?? [];
+    }).SelectMany(values => values).Distinct(StringComparer.OrdinalIgnoreCase).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    var gameLocresEntries = files.Where(item => item.extension == ".locres" && item.gameResource).ToDictionary(item => item.file.Path, item =>
+    {
+        using var archive = item.file.CreateReader();
+        return new FTextLocalizationResource(archive).Entries.Sum(ns => ns.Value.Count);
+    }, StringComparer.OrdinalIgnoreCase);
+    var cultures = files.Where(item => item.extension == ".locres" && item.gameResource && item.culture is not null)
+        .GroupBy(item => item.culture!, StringComparer.OrdinalIgnoreCase)
+        .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
+        .Select(group =>
+        {
+            string? loadError = null;
+            var loaded = false;
+            try
+            {
+                reader.Provider.ChangeCulture(group.Key);
+                loaded = true;
+            }
+            catch (Exception exception)
+            {
+                loadError = exception.GetBaseException().GetType().Name + ": " + exception.GetBaseException().Message;
+            }
+            return new
+            {
+                culture = group.Key,
+                locresFiles = group.Count(),
+                locmetaFiles = compiledCultures.Contains(group.Key) ? gameMetadata.Length : 0,
+                loaded,
+                entriesLoaded = loaded ? reader.Provider.Internationalization.Count : 0,
+                gameEntries = group.Sum(item => gameLocresEntries[item.file.Path]),
+                loadError
+            };
+        })
+        .ToArray();
+
+    var resources = files.Select(item =>
+    {
+        string? metadataJson = null;
+        if (item.extension == ".locmeta")
+        {
+            using var archive = item.file.CreateReader();
+            var metadata = new FTextLocalizationMetaDataResource(archive);
+            metadataJson = JsonConvert.SerializeObject(metadata, Formatting.None);
+        }
+        var bytes = reader.Provider.SaveAsset(item.file);
+        return new
+        {
+            path = item.file.Path,
+            culture = item.culture,
+            gameResource = item.gameResource,
+            kind = item.extension == ".locres" ? "localized_resource" : "localization_metadata",
+            bytes = item.file.Size,
+            sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),
+            metadata = metadataJson is null ? null : JObject.Parse(metadataJson)
+        };
+    }).OrderBy(item => item.path, StringComparer.OrdinalIgnoreCase).ToArray();
+    var manifest = new { profile = reader.Profile.Name, cultures, resourceCount = resources.Length, resources };
+    if (options.TryGetValue("out", out var relativeOutput))
+    {
+        var outputPath = ResolveScratchPath(reader.Profile.ScratchRoot, relativeOutput);
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
+        using var stream = new FileStream(outputPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false));
+        writer.Write(JsonConvert.SerializeObject(manifest, Formatting.None));
+    }
+    Console.WriteLine(JsonConvert.SerializeObject(new
+    {
+        profile = reader.Profile.Name,
+        cultures = cultures.Select(culture => new { culture.culture, culture.locresFiles, culture.locmetaFiles, culture.loaded, culture.entriesLoaded }),
+        resourceCount = resources.Length,
+        manifestWritten = options.ContainsKey("out")
+    }, Formatting.None));
+    return 0;
+}
+
+static int LocalizationResolve(GameReader reader, Dictionary<string, string> options)
+{
+    var requestPath = ResolveScratchPath(reader.Profile.ScratchRoot, Require(options, "requests-file"));
+    var requests = JArray.Parse(File.ReadAllText(requestPath));
+    if (requests.Count > 100000)
+        throw new ArgumentOutOfRangeException("requests-file", "A localization batch may contain at most 100000 identities.");
+
+    var resources = reader.Provider.Files.Values
+        .Where(file => Path.GetExtension(file.Path).Equals(".locres", StringComparison.OrdinalIgnoreCase)
+            && file.Path.StartsWith(reader.Provider.ProjectName + "/", StringComparison.OrdinalIgnoreCase))
+        .Select(file => LocalizationCultureFromPath(file.Path))
+        .Where(culture => culture is not null)
+        .Select(culture => culture!)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+    RegisterLocalizationCultures(reader, reader.Provider.Files.Values.Where(file =>
+        Path.GetExtension(file.Path).Equals(".locmeta", StringComparison.OrdinalIgnoreCase)
+        && file.Path.StartsWith(reader.Provider.ProjectName + "/", StringComparison.OrdinalIgnoreCase)));
+    var locales = options.TryGetValue("locales", out var localeArgument)
+        && !localeArgument.Equals("all", StringComparison.OrdinalIgnoreCase)
+        ? localeArgument.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToArray()
+        : resources.OrderBy(locale => locale, StringComparer.OrdinalIgnoreCase).ToArray();
+    if (locales.Length > 30)
+        throw new ArgumentOutOfRangeException("locales", "At most 30 cultures may be resolved in one pass.");
+
+    var results = new JArray();
+    foreach (var locale in locales)
+    {
+        var isAvailable = resources.Contains(locale);
+        string? loadError = null;
+        var loaded = false;
+        if (isAvailable)
+        {
+            try
+            {
+                reader.Provider.ChangeCulture(locale);
+                loaded = true;
+            }
+            catch (Exception exception)
+            {
+                loadError = exception.GetBaseException().GetType().Name + ": " + exception.GetBaseException().Message;
+            }
+        }
+        var marker = "__APHIDEX_UNRESOLVED_" + Guid.NewGuid().ToString("N") + "__";
+        foreach (var request in requests.OfType<JObject>())
+        {
+            var ns = request.Value<string>("namespace");
+            var key = request.Value<string>("key");
+            var source = request.Value<string>("sourceText");
+            var identityKind = request.Value<string>("identityKind") ?? "namespace_key";
+            var isStringTableReference = identityKind.Equals("string_table_reference", StringComparison.OrdinalIgnoreCase);
+            var value = isAvailable && loaded && !isStringTableReference && !string.IsNullOrWhiteSpace(ns) && !string.IsNullOrWhiteSpace(key)
+                ? reader.Provider.Internationalization.SafeGet(ns, key, marker)
+                : marker;
+            var found = !string.Equals(value, marker, StringComparison.Ordinal);
+            results.Add(new JObject
+            {
+                ["requestId"] = request.Value<string>("requestId"),
+                ["identityKind"] = identityKind,
+                ["namespace"] = ns,
+                ["key"] = key,
+                ["tableId"] = request.Value<string>("tableId"),
+                ["sourceText"] = source,
+                ["requestedCulture"] = locale,
+                ["resolvedCulture"] = found ? locale : null,
+                ["cultureLoadError"] = loadError,
+                ["value"] = found ? value : source,
+                ["origin"] = isStringTableReference ? null : found ? "locres_namespace_key" : source is null ? null : "source_text_fallback",
+                ["status"] = !isAvailable ? "culture_unavailable" : !loaded ? "culture_load_failed" : isStringTableReference ? "string_table_reference_unresolved" : found ? source is not null && string.Equals(source, value, StringComparison.Ordinal) ? "resolved_same_as_source" : "resolved" : source is null ? "unresolved" : "fallback_source"
+            });
+        }
+    }
+
+    if (options.TryGetValue("out", out var relativeOutput))
+    {
+        var outputPath = ResolveScratchPath(reader.Profile.ScratchRoot, relativeOutput);
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
+        using var stream = new FileStream(outputPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false));
+        writer.Write(results.ToString(Formatting.None));
+    }
+    var summary = results.OfType<JObject>().GroupBy(row => row.Value<string>("status") ?? "unknown")
+        .OrderBy(group => group.Key, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.Count());
+    Console.WriteLine(JsonConvert.SerializeObject(new { profile = reader.Profile.Name, requests = requests.Count, cultures = locales, results = results.Count, status = summary, outputWritten = options.ContainsKey("out") }, Formatting.None));
+    return 0;
+}
+
+static void RegisterLocalizationCultures(GameReader reader, IEnumerable<GameFile> metadataFiles)
+{
+    // CUE4Parse validates ChangeCulture against cultures registered from locmeta or INI.
+    // These games ship locmeta but no relevant CulturesToStage config in the mounted provider.
+    var register = reader.Provider.Internationalization.GetType().GetMethod(
+        "InitFromMeta", BindingFlags.Instance | BindingFlags.NonPublic, [typeof(FTextLocalizationMetaDataResource)]);
+    if (register is null)
+        throw new InvalidOperationException("Installed CUE4Parse does not expose its locmeta culture initializer.");
+
+    foreach (var file in metadataFiles)
+    {
+        using var archive = file.CreateReader();
+        var metadata = new FTextLocalizationMetaDataResource(archive);
+        register.Invoke(reader.Provider.Internationalization, [metadata]);
+    }
+}
+
+static string? LocalizationCultureFromPath(string path)
+{
+    var parts = path.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+    for (var index = 0; index + 1 < parts.Length; index++)
+    {
+        if (!parts[index].Equals("Localization", StringComparison.OrdinalIgnoreCase)) continue;
+        for (var cultureIndex = index + 1; cultureIndex < parts.Length - 1; cultureIndex++)
+        {
+            if (!Regex.IsMatch(parts[cultureIndex], "^[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8}){0,2}$", RegexOptions.CultureInvariant))
+                continue;
+            try
+            {
+                var culture = CultureInfo.GetCultureInfo(parts[cultureIndex]);
+                if (culture.Name.Length is >= 2 and <= 16)
+                    return culture.Name;
+            }
+            catch (CultureNotFoundException) { }
+        }
+    }
+    return null;
 }
 
 static Dictionary<string, string> ParseOptions(string[] args)
