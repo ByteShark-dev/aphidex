@@ -332,11 +332,12 @@ def _choose_mapping(candidates: list[Path], install: Path, releases: list[str]) 
     return path, metadata
 
 
-def _reader_profile(config: dict[str, Any], install: Path, archive_relative: str, mapping: Path, engine: str) -> dict[str, Any]:
+def _reader_profile(config: dict[str, Any], install: Path, archive_relative: str, mapping: Path, engine: str, profile_name: str = "g2") -> dict[str, Any]:
     profile = json.loads(json.dumps(config))
-    profile.setdefault("paths", {})["grounded2SteamInstall"] = str(install)
-    reader = profile["readerProfiles"]["g2"]
-    reader["installationPathKey"] = "grounded2SteamInstall"
+    reader = profile["readerProfiles"][profile_name]
+    install_key = str(reader.get("installationPathKey") or f"{profile_name}Install")
+    profile.setdefault("paths", {})[install_key] = str(install)
+    reader["installationPathKey"] = install_key
     reader["archiveRelativePath"] = archive_relative
     reader["mappingPath"] = str(mapping)
     reader["engine"] = engine
@@ -366,8 +367,8 @@ def _run_reader(config: dict[str, Any], command: list[str], inventory_file: Path
         config_path.unlink(missing_ok=True)
 
 
-def _make_profile_config(config: dict[str, Any], install: Path, archive_relative: str, mapping: Path, engine: str) -> dict[str, Any]:
-    return _reader_profile(config, install, archive_relative, mapping, engine)
+def _make_profile_config(config: dict[str, Any], install: Path, archive_relative: str, mapping: Path, engine: str, profile_name: str = "g2") -> dict[str, Any]:
+    return _reader_profile(config, install, archive_relative, mapping, engine, profile_name)
 
 
 def _extract_package_path(asset_path: str, archive_relative: str) -> str:
@@ -475,13 +476,13 @@ def _probe_category(path: str) -> str:
     return "package_fallback"
 
 
-def _inventory(config: dict[str, Any], install: Path, archive_relative: str, provisional_mapping: Path) -> list[str]:
-    profile = _make_profile_config(config, install, archive_relative, provisional_mapping, mapping_metadata(provisional_mapping)["engine"] or "GAME_UE5_6")
-    scratch_root = Path(str(profile["readerProfiles"]["g2"]["scratchRoot"]))
+def _inventory(config: dict[str, Any], install: Path, archive_relative: str, provisional_mapping: Path, profile_name: str = "g2", engine: str | None = None) -> list[str]:
+    profile = _make_profile_config(config, install, archive_relative, provisional_mapping, engine or mapping_metadata(provisional_mapping)["engine"] or "GAME_UE5_6", profile_name)
+    scratch_root = Path(str(profile["readerProfiles"][profile_name]["scratchRoot"]))
     scratch_root.mkdir(parents=True, exist_ok=True)
     output_name = f"phase2-inventory-{uuid.uuid4().hex}.txt"
     output_path = scratch_root / output_name
-    result = _run_reader(profile, ["inventory", "--profile", "g2", "--out", output_name])
+    result = _run_reader(profile, ["inventory", "--profile", profile_name, "--out", output_name])
     try:
         if result.returncode != 0:
             raise Phase2Error("CUE4Parse failed to inventory the active installation.")
@@ -689,9 +690,15 @@ def _hash_containers(db: sqlite3.Connection, archive_root: Path) -> tuple[list[d
     return entries, fingerprint, reused
 
 
-def create_snapshot(config: dict[str, Any], db_path: Path) -> dict[str, Any]:
+def create_snapshot(config: dict[str, Any], db_path: Path, game: str = "grounded2") -> dict[str, Any]:
     db = init_db(db_path)
     try:
+        if game == "grounded1":
+            profile, snapshot = _active_reader_profile(config, db, "grounded1")
+            asset_count = db.execute("SELECT COUNT(*) FROM snapshot_assets WHERE snapshot_id=?", (snapshot["snapshot_id"],)).fetchone()[0]
+            return {"game": "grounded1", "snapshot_id": snapshot["snapshot_id"], "build_id": snapshot["build_id"], "engine": snapshot["engine"], "assets_indexed": asset_count, "source_fingerprint": snapshot["source_fingerprint"], "reused_hashes": snapshot["reused_hashes"], "reused_index": bool(snapshot["reused_index"])}
+        if game != "grounded2":
+            raise Phase2Error("game must be grounded1 or grounded2")
         db.execute("BEGIN IMMEDIATE")
         # Discover the installation first, then reuse cached inventory if the exact
         # multiset of archive contents has already been indexed on either branch.
@@ -841,7 +848,7 @@ def _active_reader_profile(config: dict[str, Any], db: sqlite3.Connection, game:
         archive = install / archive_relative
         if not install.is_dir() or not archive.is_dir() or not mapping.is_file() or not engine:
             raise Phase2Error("The configured Maine install, package directory, mapping, or engine is unavailable.")
-        entries, source_hash, _ = _hash_containers(db, archive)
+        entries, source_hash, reused_hashes = _hash_containers(db, archive)
         db.commit()
         mapping_hash = _sha256_file(mapping)
         profile_digest = hashlib.sha256(json.dumps(definition, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
@@ -857,9 +864,19 @@ def _active_reader_profile(config: dict[str, Any], db: sqlite3.Connection, game:
         ).fetchone()
         if existing is not None:
             snapshot_id = str(existing["snapshot_id"])
+        cached_assets = db.execute("SELECT package_path FROM package_index_cache WHERE source_fingerprint=? ORDER BY package_path", (source_hash,)).fetchall()
+        reused_index = bool(cached_assets)
+        assets = [str(row[0]) for row in cached_assets]
+        if not assets:
+            assets = _inventory(config, install, archive_relative, mapping, "g1", engine)
+            if not assets:
+                raise Phase2Error("Maine package inventory returned no assets; snapshot was not indexed.")
+            db.executemany("INSERT OR IGNORE INTO package_index_cache(source_fingerprint,package_path) VALUES(?,?)", ((source_hash, path) for path in assets))
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        db.execute("INSERT INTO snapshots(snapshot_id,game,branch,build_id,content_releases,engine,mapping_sha256,manifest_sha256,source_fingerprint,created_at,last_seen,reused_hashes,reused_index) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(snapshot_id) DO UPDATE SET last_seen=excluded.last_seen", (snapshot_id, "grounded1", "local", build, "[]", engine, mapping_hash, profile_digest, source_hash, now, now, 0, 0))
+        db.execute("INSERT INTO snapshots(snapshot_id,game,branch,build_id,content_releases,engine,mapping_sha256,manifest_sha256,source_fingerprint,created_at,last_seen,reused_hashes,reused_index) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(snapshot_id) DO UPDATE SET last_seen=excluded.last_seen,reused_hashes=excluded.reused_hashes,reused_index=excluded.reused_index", (snapshot_id, "grounded1", "local", build, "[]", engine, mapping_hash, profile_digest, source_hash, now, now, reused_hashes, int(reused_index)))
         db.executemany("INSERT OR REPLACE INTO snapshot_files(snapshot_id,relative_path,suffix,size,sha256) VALUES(?,?,?,?,?)", ((snapshot_id, row["relative_path"], row["suffix"], row["size"], row["sha256"]) for row in entries))
+        db.execute("DELETE FROM snapshot_assets WHERE snapshot_id=?", (snapshot_id,))
+        db.executemany("INSERT INTO snapshot_assets(snapshot_id,asset_path) VALUES(?,?)", ((snapshot_id, path) for path in assets))
         db.commit()
         return config, db.execute("SELECT * FROM snapshots WHERE snapshot_id=?", (snapshot_id,)).fetchone()
     snapshot = db.execute("SELECT * FROM snapshots WHERE game='grounded2' ORDER BY last_seen DESC LIMIT 1").fetchone()
@@ -1128,7 +1145,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", type=Path, help="Ignored, device-local config. Defaults to docs/extractor-v2/device.local.json.")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("detect", help="Detect Steam branch/build and verify its mapping with representative packages.")
-    sub.add_parser("snapshot", help="Index the active branch into the local content-addressed SQLite store.")
+    snapshot_parser = sub.add_parser("snapshot", help="Index the active game installation into the local content-addressed SQLite store.")
+    snapshot_parser.add_argument("--game", choices=("grounded1", "grounded2"), default="grounded2")
     compare = sub.add_parser("compare", help="Compare latest branch snapshots or two snapshot IDs.")
     compare.add_argument("left", help="stable, public_test_build, or snapshot ID")
     compare.add_argument("right", help="stable, public_test_build, or snapshot ID")
@@ -1182,7 +1200,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "snapshot":
             if db_path is None:
                 raise Phase2Error("Set phase2.databasePath in the ignored local device configuration.")
-            result = create_snapshot(config, db_path)
+            result = create_snapshot(config, db_path, args.game)
         elif args.command == "compare":
             if db_path is None or not db_path.is_file():
                 raise Phase2Error("No local snapshot database exists yet.")

@@ -2,6 +2,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import phase2
@@ -47,6 +48,33 @@ class SteamMetadataTests(unittest.TestCase):
 
 
 class ContentCacheTests(unittest.TestCase):
+    def test_reader_inventory_uses_requested_game_profile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            install = root / "Maine"
+            scratch = root / "scratch"
+            install.mkdir()
+            scratch.mkdir()
+            mapping = root / "maine.usmap"
+            mapping.write_bytes(b"map")
+            config = {
+                "paths": {"grounded1Install": str(install)},
+                "readerProfiles": {
+                    "g1": {"installationPathKey": "grounded1Install", "archiveRelativePath": "Content/Paks", "mappingPath": str(mapping), "engine": "GAME_UE4_27", "scratchRoot": str(scratch)},
+                    "g2": {"installationPathKey": "grounded2Install", "archiveRelativePath": "Content/Paks", "mappingPath": str(mapping), "engine": "GAME_UE5_7", "scratchRoot": str(scratch)},
+                },
+            }
+            seen = {}
+            def fake_run(profile, command):
+                seen["profile"] = command[command.index("--profile") + 1]
+                output = scratch / command[command.index("--out") + 1]
+                output.write_text("Maine/Content/Blueprints/BP_Test.uasset\n", encoding="utf-8")
+                return type("Result", (), {"returncode": 0})()
+            with mock.patch.object(phase2, "_run_reader", side_effect=fake_run):
+                paths = phase2._inventory(config, install, "Content/Paks", mapping, "g1", "GAME_UE4_27")
+            self.assertEqual(seen["profile"], "g1")
+            self.assertEqual(paths, ["Maine/Content/Blueprints/BP_Test.uasset"])
+
     def test_container_hash_is_reused_for_unchanged_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
