@@ -41,6 +41,72 @@ class LocalizationEngineTests(unittest.TestCase):
         self.assertEqual(localization_engine._resolution_status(True, {"string_table_reference_unresolved": 12}, True), "partial")
         self.assertEqual(localization_engine._resolution_status(True, {"resolved": 12}, True), "complete")
 
+    def test_string_table_bundle_indexes_one_based_table_and_entry_ids(self):
+        exports = [{
+            "Type": "StringTableBundleSet",
+            "Properties": {"StringTables": [
+                {"Key": "game/gui", "Value": {"Entries": [{"Key": "8", "Value": {"ID": 8, "DefaultText": "Settings"}}]}},
+                {"Key": "game/items", "Value": {"Entries": [{"Key": "1065", "Value": {"ID": 1065, "DefaultText": "Black Ox Beetle"}}]}},
+            ]},
+        }]
+        lookup = localization_engine._index_string_bundle(exports)
+        self.assertEqual(lookup[("2", "1065")], "Black Ox Beetle")
+        self.assertNotIn(("1", "1065"), lookup)
+
+    def test_string_bundle_assets_keep_spanish_cultures_separate_and_choose_latest_release(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.row_factory = sqlite3.Row
+        db.execute("CREATE TABLE snapshot_assets(snapshot_id TEXT,asset_path TEXT)")
+        db.executemany("INSERT INTO snapshot_assets VALUES('snap',?)", [
+            ("Augusta/Content/Exported/Release_0_5/Localized/enus/Text/Text_enus.uasset",),
+            ("Augusta/Content/Exported/Release_0_6/Localized/enus/Text/Text_enus.uasset",),
+            ("Augusta/Content/Exported/Release_0_6/Localized/esmx/Text/Text_esmx.uasset",),
+            ("Augusta/Content/Exported/Release_0_6/Localized/eses/Text/Text_eses.uasset",),
+            ("Augusta/Content/Exported/Release_0_6/Localized/ptbr/Text/Text_ptbr.uasset",),
+        ])
+        snapshot = {"snapshot_id": "snap", "game": "grounded2"}
+        assets = localization_engine._string_bundle_assets(db, snapshot)
+        self.assertEqual(assets["en"], "/Game/Exported/Release_0_6/Localized/enus/Text/Text_enus")
+        self.assertIn("es-MX", assets)
+        self.assertIn("es-ES", assets)
+        self.assertIn("pt-BR", assets)
+        self.assertNotIn("es", assets)
+
+    def test_static_text_is_stored_once_and_entity_rows_link_to_it(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.row_factory = sqlite3.Row
+        localization_engine._create_tables(db)
+        db.execute("CREATE TABLE snapshots(snapshot_id TEXT,game TEXT,branch TEXT,build_id TEXT)")
+        db.execute("INSERT INTO snapshots VALUES('snap','grounded1','local','build')")
+        snapshot = db.execute("SELECT * FROM snapshots").fetchone()
+        references = [{
+            "entity_id": entity, "entity_kind": "item", "source_package": "/Game/Table",
+            "source_row": entity, "field_path": "DisplayName", "identity_kind": "string_table_reference",
+            "identity_sha256": "shared-id", "namespace": None, "key": "1065", "table_id": "2",
+            "table_name": None, "source_text": None,
+        } for entity in ("ItemA", "ItemB")]
+        resolved = {("shared-id", "en"): {
+            "requestId": "shared-id", "requestedCulture": "en", "resolvedCulture": "en",
+            "value": "Black Ox Beetle", "origin": "obsidian_string_table_bundle", "status": "resolved",
+            "resourcePath": "/Game/Exported/BaseGame/Localized/enus/Text/Text_enus",
+            "resourceSha256": "bundle-hash",
+        }}
+        counts = localization_engine._persist_results(db, snapshot, references, ["en"], resolved, "sig")
+        self.assertEqual(counts, {"resolved": 2})
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM localization_string_values").fetchone()[0], 1)
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM localization_texts WHERE resolved_text IS NULL").fetchone()[0], 2)
+        linked = db.execute("""SELECT t.entity_id,v.resolved_text,v.resource_path,v.resource_sha256
+            FROM localization_texts t JOIN localization_string_values v
+              ON v.snapshot_id=t.snapshot_id AND v.identity_sha256=t.identity_sha256
+             AND v.requested_culture=t.requested_culture AND v.extraction_signature=t.extraction_signature
+            ORDER BY t.entity_id""").fetchall()
+        self.assertEqual([tuple(row) for row in linked], [
+            ("ItemA", "Black Ox Beetle", "/Game/Exported/BaseGame/Localized/enus/Text/Text_enus", "bundle-hash"),
+            ("ItemB", "Black Ox Beetle", "/Game/Exported/BaseGame/Localized/enus/Text/Text_enus", "bundle-hash"),
+        ])
+
     def test_persist_reuses_complete_snapshot_rows_without_rewriting_them(self):
         db = sqlite3.connect(":memory:")
         db.row_factory = sqlite3.Row

@@ -21,6 +21,7 @@ from shared_extraction_core import canonical_json, digest_json
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_VERSION = "aphidex-localization-v2"
+STRING_BUNDLE_RESOLVER_VERSION = "obsidian-string-table-bundle-v1"
 MAX_PACKAGES = 250
 MAX_RESOLVE_REQUESTS = 100_000
 SUPPORTED_SOURCE_TERMS = re.compile(
@@ -36,6 +37,7 @@ SEED_PACKAGE_TAILS = (
     "Table_StatusEffects",
 )
 PRIORITY_LOCALES = ("en", "es", "es-MX", "es-ES", "ru", "pt-BR")
+STRING_BUNDLE_CULTURES = {"en": "enus", "es-MX": "esmx", "es-ES": "eses", "pt-BR": "ptbr"}
 
 
 def _now() -> str:
@@ -122,6 +124,16 @@ def _create_tables(db: sqlite3.Connection) -> None:
             ON localization_texts(game, snapshot_id, entity_id, requested_culture);
         CREATE INDEX IF NOT EXISTS localization_texts_identity
             ON localization_texts(game, snapshot_id, identity_sha256, requested_culture);
+        CREATE TABLE IF NOT EXISTS localization_string_values (
+            snapshot_id TEXT NOT NULL, game TEXT NOT NULL, identity_sha256 TEXT NOT NULL,
+            requested_culture TEXT NOT NULL, resolved_culture TEXT NOT NULL,
+            resource_path TEXT NOT NULL, resource_sha256 TEXT NOT NULL,
+            resolved_text TEXT NOT NULL, origin TEXT NOT NULL, extraction_signature TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY(snapshot_id, identity_sha256, requested_culture)
+        );
+        CREATE INDEX IF NOT EXISTS localization_string_values_resource
+            ON localization_string_values(snapshot_id, resource_path, requested_culture);
         CREATE TABLE IF NOT EXISTS localization_runs (
             run_id TEXT PRIMARY KEY, snapshot_id TEXT NOT NULL, game TEXT NOT NULL,
             branch TEXT NOT NULL, build_id TEXT NOT NULL, scope_sha256 TEXT NOT NULL,
@@ -163,12 +175,176 @@ def _candidate_packages(db: sqlite3.Connection, snapshot: sqlite3.Row) -> list[s
     return (priorities + remainder)[:MAX_PACKAGES]
 
 
+def _cached_references(db: sqlite3.Connection, snapshot: sqlite3.Row, package_count: int) -> list[dict[str, Any]]:
+    complete_run = db.execute(
+        """SELECT 1 FROM localization_runs WHERE snapshot_id=? AND complete=1
+           AND packages_discovered=? AND packages_processed=? ORDER BY created_at DESC LIMIT 1""",
+        (snapshot["snapshot_id"], package_count, package_count),
+    ).fetchone()
+    if not complete_run:
+        return []
+    rows = db.execute(
+        """SELECT DISTINCT entity_id,entity_kind,source_package,source_row,field_path,
+                  identity_kind,namespace,text_key,table_id,table_name,source_text,identity_sha256
+           FROM localization_texts WHERE snapshot_id=?
+           ORDER BY source_package,source_row,field_path""",
+        (snapshot["snapshot_id"],),
+    ).fetchall()
+    return [{
+        "entity_id": row["entity_id"], "entity_kind": row["entity_kind"],
+        "source_package": row["source_package"], "source_row": row["source_row"],
+        "field_path": row["field_path"], "identity_kind": row["identity_kind"],
+        "namespace": row["namespace"], "key": row["text_key"], "table_id": row["table_id"],
+        "table_name": row["table_name"], "source_text": row["source_text"],
+        "identity_sha256": row["identity_sha256"],
+    } for row in rows]
+
+
 def _indexed_to_virtual(path: str) -> str:
     normalized = path.replace("\\", "/")
     if "/Content/" in normalized:
         normalized = normalized.split("/Content/", 1)[1]
     normalized = normalized.removesuffix(".uasset")
     return "/Game/" + normalized.lstrip("/")
+
+
+def _string_bundle_assets(db: sqlite3.Connection, snapshot: sqlite3.Row) -> dict[str, str]:
+    """Return the active snapshot's culture-specific Obsidian text bundle package paths."""
+    rows = db.execute(
+        "SELECT asset_path FROM snapshot_assets WHERE snapshot_id=? AND lower(asset_path) LIKE '%/localized/%/text/text_%.uasset'",
+        (snapshot["snapshot_id"],),
+    ).fetchall()
+    matches: dict[str, list[tuple[tuple[int, ...], str]]] = {}
+    for row in rows:
+        path = str(row[0]).replace("\\", "/")
+        match = re.search(r"/Exported/(BaseGame|Release_(\d+(?:_\d+)*))/Localized/([a-z]{4})/Text/Text_\3\.uasset$", path, re.IGNORECASE)
+        if not match:
+            continue
+        release = match.group(1)
+        resource_culture = match.group(3).lower()
+        locale = next((key for key, value in STRING_BUNDLE_CULTURES.items() if value == resource_culture), None)
+        if locale is None:
+            continue
+        if snapshot["game"] == "grounded1" and release.casefold() != "basegame":
+            continue
+        if snapshot["game"] == "grounded2" and not release.casefold().startswith("release_"):
+            continue
+        version = tuple(int(part) for part in (match.group(2) or "0").split("_"))
+        matches.setdefault(locale, []).append((version, _indexed_to_virtual(path)))
+    return {locale: max(candidates, key=lambda item: item[0])[1] for locale, candidates in matches.items()}
+
+
+def _index_string_bundle(exports: Any) -> dict[tuple[str, str], str]:
+    """Index the verified one-based table/entry IDs exposed by StringTableBundleSet."""
+    if not isinstance(exports, list):
+        return {}
+    bundle = next((item for item in exports if isinstance(item, dict) and item.get("Type") == "StringTableBundleSet"), None)
+    if not bundle:
+        return {}
+    tables = (bundle.get("Properties") or {}).get("StringTables")
+    if not isinstance(tables, list):
+        return {}
+    lookup: dict[tuple[str, str], str] = {}
+    duplicates: set[tuple[str, str]] = set()
+    for table_id, table in enumerate(tables, start=1):
+        value = table.get("Value") if isinstance(table, dict) else None
+        entries = value.get("Entries") if isinstance(value, dict) else None
+        if not isinstance(entries, list):
+            continue
+        for entry in entries:
+            item = entry.get("Value") if isinstance(entry, dict) else None
+            if not isinstance(item, dict) or item.get("ID") is None:
+                continue
+            identity = (str(table_id), str(item["ID"]))
+            text = item.get("DefaultText")
+            if not isinstance(text, str) or not text:
+                continue
+            if identity in lookup and lookup[identity] != text:
+                duplicates.add(identity)
+            else:
+                lookup[identity] = text
+    for identity in duplicates:
+        lookup.pop(identity, None)
+    return lookup
+
+
+def _resolve_string_bundles(
+    profile: dict[str, Any], snapshot: sqlite3.Row, db: sqlite3.Connection,
+    requests: list[dict[str, Any]], locales: list[str], cache_root: Path,
+) -> tuple[dict[tuple[str, str], dict[str, Any]], dict[str, Any]]:
+    assets = _string_bundle_assets(db, snapshot)
+    selected = {locale: assets[locale] for locale in locales if locale in assets}
+    if not selected:
+        return {}, {"assets_available": [], "assets_exported": 0, "cache_hit": True, "export_bytes": 0, "resolved_identities": 0}
+
+    packages = sorted(set(selected.values()))
+    bundle_scope = digest_json({"snapshot": snapshot["snapshot_id"], "source": snapshot["source_fingerprint"], "resolver": STRING_BUNDLE_RESOLVER_VERSION, "packages": packages})[:16]
+    package_dir = cache_root / f"string-bundles-{bundle_scope}"
+    manifest_path = package_dir / "export-batch.json"
+    out_dir = package_dir / "exports"
+    assets_file = package_dir / "packages.txt"
+    package_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    out_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if not assets_file.is_file():
+        _private_write(assets_file, "\n".join(packages) + "\n")
+
+    expected_files = [out_dir / "Content" / (package.removeprefix("/Game/") + ".json") for package in packages]
+    cache_hit = manifest_path.is_file() and all(path.is_file() for path in expected_files)
+    if cache_hit:
+        package_report = json.loads(manifest_path.read_text(encoding="utf-8"))
+    else:
+        profile_name = _profile_name(str(snapshot["game"]))
+        scratch = Path(str(profile["readerProfiles"][profile_name]["scratchRoot"])).expanduser().resolve()
+        _run_reader(profile, ["export-batch", "--profile", profile_name,
+                              "--assets-file", str(assets_file.relative_to(scratch)),
+                              "--out-dir", str(out_dir.relative_to(scratch)),
+                              "--limit", str(max(1, len(packages)))], manifest_path)
+        package_report = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest_path.chmod(0o600)
+        if any(item.get("status") not in {"exported", "reused"} for item in package_report.get("packages", [])):
+            raise RuntimeError("One or more localized StringTableBundleSet packages could not be read.")
+
+    by_package: dict[str, tuple[dict[tuple[str, str], str], str, int]] = {}
+    for package, path in zip(packages, expected_files):
+        raw = path.read_bytes()
+        exports = json.loads(raw)
+        lookup = _index_string_bundle(exports)
+        if not lookup:
+            raise RuntimeError(f"Localized package {package} is not a readable StringTableBundleSet.")
+        by_package[package] = (lookup, hashlib.sha256(raw).hexdigest(), len(raw))
+
+    resolved: dict[tuple[str, str], dict[str, Any]] = {}
+    resources: dict[str, dict[str, Any]] = {}
+    for locale, package in selected.items():
+        lookup, checksum, size = by_package[package]
+        resources[locale] = {"resource_path": package, "sha256": checksum, "size_bytes": size}
+        for request in requests:
+            if request.get("identityKind") != "string_table_reference":
+                continue
+            table_id = request.get("tableId")
+            string_id = request.get("key")
+            text = lookup.get((str(table_id), str(string_id)))
+            if text is None:
+                continue
+            resolved[(str(request.get("requestId")), locale)] = {
+                "requestId": request.get("requestId"), "identityKind": "string_table_reference",
+                "tableId": table_id, "key": string_id, "requestedCulture": locale,
+                "resolvedCulture": locale, "value": text,
+                "origin": "obsidian_string_table_bundle", "status": "resolved",
+                "resourcePath": package, "resourceSha256": checksum,
+            }
+    for locale, resource in resources.items():
+        db.execute(
+            "INSERT OR IGNORE INTO localization_resources VALUES(?,?,?,?,?,?,?,?)",
+            (snapshot["snapshot_id"], snapshot["game"], resource["resource_path"], locale,
+             "string_table_bundle", resource["size_bytes"], resource["sha256"], _now()),
+        )
+    db.commit()
+    return resolved, {
+        "assets_available": sorted(selected), "assets_exported": 0 if cache_hit else len(packages),
+        "cache_hit": cache_hit, "export_bytes": int(package_report.get("totalBytes", 0)) if cache_hit else sum(x[2] for x in by_package.values()),
+        "resolved_identities": len(resolved), "resources": resources,
+    }
 
 
 def _text_identity(identity_kind: str, namespace: str | None, key: str | None, table_id: str | None, table_name: str | None, source_text: str | None) -> str:
@@ -324,11 +500,20 @@ def _resolve_batch(profile: dict[str, Any], snapshot: sqlite3.Row, signature: st
 
 def _persist_results(db: sqlite3.Connection, snapshot: sqlite3.Row, references: list[dict[str, Any]], locales: list[str], resolved: dict[tuple[str, str], dict[str, Any]], signature: str) -> dict[str, int]:
     expected = len(references) * len(locales)
+    static_values = {
+        (str(row["requestId"]), str(row["requestedCulture"])): row
+        for row in resolved.values()
+        if row.get("origin") == "obsidian_string_table_bundle"
+    }
+    normalized_count = int(db.execute(
+        "SELECT COUNT(*) FROM localization_string_values WHERE snapshot_id=? AND extraction_signature=?",
+        (snapshot["snapshot_id"], signature),
+    ).fetchone()[0])
     existing = int(db.execute(
         "SELECT COUNT(*) FROM localization_texts WHERE snapshot_id=? AND extraction_signature=?",
         (snapshot["snapshot_id"], signature),
     ).fetchone()[0])
-    if expected and existing == expected:
+    if expected and existing == expected and normalized_count == len(static_values):
         return {str(row["resolution_status"]): int(row["count"]) for row in db.execute(
             "SELECT resolution_status,COUNT(*) AS count FROM localization_texts WHERE snapshot_id=? AND extraction_signature=? GROUP BY resolution_status",
             (snapshot["snapshot_id"], signature),
@@ -336,6 +521,21 @@ def _persist_results(db: sqlite3.Connection, snapshot: sqlite3.Row, references: 
 
     tallies = Counter()
     now = _now()
+    for identity, locale in {(ref["identity_sha256"], locale) for ref in references for locale in locales}:
+        db.execute(
+            "DELETE FROM localization_string_values WHERE snapshot_id=? AND identity_sha256=? AND requested_culture=?",
+            (snapshot["snapshot_id"], identity, locale),
+        )
+    for (request_id, locale), row in static_values.items():
+        db.execute(
+            """INSERT OR REPLACE INTO localization_string_values
+               (snapshot_id,game,identity_sha256,requested_culture,resolved_culture,
+                resource_path,resource_sha256,resolved_text,origin,extraction_signature,created_at)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+            (snapshot["snapshot_id"], snapshot["game"], request_id, locale,
+             row.get("resolvedCulture") or locale, row["resourcePath"], row["resourceSha256"],
+             row["value"], row["origin"], signature, now),
+        )
     def records():
         for ref in references:
             identity = ref["identity_sha256"]
@@ -346,11 +546,12 @@ def _persist_results(db: sqlite3.Connection, snapshot: sqlite3.Row, references: 
                     continue
                 status = str(row.get("status") or "unresolved")
                 tallies[status] += 1
+                normalized_text = row.get("value") if row.get("origin") != "obsidian_string_table_bundle" else None
                 yield (
                     snapshot["snapshot_id"], snapshot["game"], snapshot["branch"], snapshot["build_id"],
                     ref["entity_id"], ref["entity_kind"], ref["source_package"], ref["source_row"], ref["field_path"],
                     ref["identity_kind"], identity, ref.get("namespace"), ref.get("key"), ref.get("table_id"),
-                    ref.get("table_name"), ref.get("source_text"), locale, row.get("resolvedCulture"), row.get("value"),
+                    ref.get("table_name"), ref.get("source_text"), locale, row.get("resolvedCulture"), normalized_text,
                     row.get("origin"), status, signature, now,
                 )
 
@@ -407,16 +608,32 @@ def extract(game: str, locales: list[str], *, output_mode: str = "summary", deta
                 db.execute("INSERT OR IGNORE INTO localization_resources VALUES(?,?,?,?,?,?,?,?)", (snapshot["snapshot_id"], game, item["path"], item.get("culture"), item["kind"], int(item["bytes"]), item["sha256"], _now()))
             db.commit()
 
-        available_locales = [row["culture"] for row in resource_manifest.get("cultures", []) if row.get("culture") and row.get("locresFiles", 0)]
-        missing_locales = [locale for locale in locales if locale not in available_locales]
+        available_locales = {row["culture"] for row in resource_manifest.get("cultures", []) if row.get("culture") and row.get("locresFiles", 0)}
         packages = _candidate_packages(db, snapshot)
         if not packages:
             raise RuntimeError("Asset Index returned no supported localization source tables.")
         scope_digest = digest_json({"packages": packages, "locales": locales, "schema": SCHEMA_VERSION})
-        package_dir = cache_root / f"packages-{scope_digest[:16]}"
+        package_scope = digest_json({"packages": packages, "schema": SCHEMA_VERSION})[:16]
+        package_dir = cache_root / f"packages-{package_scope}"
         manifest_run = package_dir / "export-batch.json"
         out_dir = package_dir / "exports"
         package_list = package_dir / "packages.txt"
+        if not manifest_run.is_file():
+            expected = set(packages)
+            for candidate in cache_root.glob("packages-*/export-batch.json"):
+                try:
+                    cached_report = json.loads(candidate.read_text(encoding="utf-8"))
+                    cached_rows = cached_report.get("packages", [])
+                    cached_names = {str(row.get("package")) for row in cached_rows if row.get("status") in {"exported", "reused"}}
+                    cached_out_dir = candidate.parent / "exports"
+                    if cached_names == expected and all((cached_out_dir / "Content" / (name.removeprefix("/Game/") + ".json")).is_file() for name in expected):
+                        package_dir = candidate.parent
+                        manifest_run = candidate
+                        out_dir = cached_out_dir
+                        package_list = package_dir / "packages.txt"
+                        break
+                except (OSError, json.JSONDecodeError):
+                    continue
         cache_root.mkdir(parents=True, exist_ok=True, mode=0o700)
         package_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
         out_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -440,16 +657,19 @@ def extract(game: str, locales: list[str], *, output_mode: str = "summary", deta
         package_rows = package_report.get("packages", [])
         processed_packages = [row.get("package") for row in package_rows if row.get("status") in {"exported", "reused"} and row.get("package")]
         failures = Counter(str(row.get("error") or row.get("status") or "unknown") for row in package_rows if row.get("status") not in {"exported", "reused"})
-        references: list[dict[str, Any]] = []
+        references = _cached_references(db, snapshot, len(packages))
+        reference_cache_hit = bool(references)
         failed_reads = 0
-        for package in processed_packages:
-            exports = _load_package_exports(out_dir, str(package))
-            if exports is None:
-                failed_reads += 1
-                failures["cached_json_unreadable"] += 1
-                continue
-            references.extend(_discover_text_references(exports, str(package)))
-        references.sort(key=lambda row: (row["source_package"].casefold(), row["entity_id"].casefold(), row["field_path"].casefold(), row["identity_kind"]))
+        if not reference_cache_hit:
+            references = []
+            for package in processed_packages:
+                exports = _load_package_exports(out_dir, str(package))
+                if exports is None:
+                    failed_reads += 1
+                    failures["cached_json_unreadable"] += 1
+                    continue
+                references.extend(_discover_text_references(exports, str(package)))
+            references.sort(key=lambda row: (row["source_package"].casefold(), row["entity_id"].casefold(), row["field_path"].casefold(), row["identity_kind"]))
         unique_requests, _ = _make_requests(references, locales)
         if len(unique_requests) > MAX_RESOLVE_REQUESTS:
             raise RuntimeError(f"Localization batch has {len(unique_requests)} identities; the bounded limit is {MAX_RESOLVE_REQUESTS}.")
@@ -476,6 +696,12 @@ def extract(game: str, locales: list[str], *, output_mode: str = "summary", deta
             resolved = {(row["requestId"], row["requestedCulture"]): row for row in rows}
             resolve_cache_hit = False
             resolution_bytes = len(data)
+        string_table_results, string_table_metrics = _resolve_string_bundles(
+            profile, snapshot, db, unique_requests, locales, cache_root,
+        )
+        resolved.update(string_table_results)
+        available_locales.update(string_table_metrics.get("assets_available", []))
+        missing_locales = [locale for locale in locales if locale not in available_locales]
         tallies = _persist_results(db, snapshot, references, locales, resolved, signature)
 
         elapsed_ms = int((time.monotonic() - start) * 1000)
@@ -504,7 +730,7 @@ def extract(game: str, locales: list[str], *, output_mode: str = "summary", deta
         result = {
             "schema": SCHEMA_VERSION, "game": game,
             "snapshot": {"id": snapshot["snapshot_id"], "branch": snapshot["branch"], "build_id": snapshot["build_id"]},
-            "status": status, "cultures_requested": locales, "cultures_available": available_locales,
+            "status": status, "cultures_requested": locales, "cultures_available": sorted(available_locales),
             "cultures_not_available": missing_locales, "packages_discovered": len(packages),
             "culture_load_failures": failed_cultures,
             "packages_processed": len(processed_packages), "package_failures_by_type": dict(sorted(failures.items())),
@@ -515,20 +741,36 @@ def extract(game: str, locales: list[str], *, output_mode: str = "summary", deta
             "identity_association": "one-to-many rows retained; association coverage is separate from resource extraction",
             "previous_snapshot_id": previous_id, "previous_snapshot_rows": previous_count,
             "cache": {"resource_manifest_hit": manifest_cached, "package_exports_hit": packages_cache_hit,
-                      "direct_resolution_hit": resolve_cache_hit, "cache_bytes_reused": manifest_bytes_reused + (int(package_report.get("totalBytes", 0)) if packages_cache_hit else 0)},
+                      "reference_index_hit": reference_cache_hit,
+                      "direct_resolution_hit": resolve_cache_hit,
+                      "string_table_bundles_hit": string_table_metrics["cache_hit"],
+                      "cache_bytes_reused": manifest_bytes_reused + (int(package_report.get("totalBytes", 0)) if packages_cache_hit else 0)
+                      + (int(string_table_metrics.get("export_bytes", 0)) if string_table_metrics["cache_hit"] else 0)},
             "metrics": {"elapsed_ms": elapsed_ms, "resource_count": resource_manifest.get("resourceCount", 0),
                         "resource_bytes": sum(int(item.get("bytes", 0)) for item in resource_manifest.get("resources", [])),
+                        "string_table_bundle_count": len(string_table_metrics.get("resources", {})),
+                        "string_table_bundle_bytes": sum(int(item["size_bytes"]) for item in string_table_metrics.get("resources", {}).values()),
+                        "string_table_identities_resolved": string_table_metrics["resolved_identities"],
                         "resolution_output_bytes": resolution_bytes, "staged_package_output_bytes": int(package_report.get("totalBytes", 0))},
             "uncertainty": {"source_strings_absent_from_reference_rows": sum(row.get("source_text") is None for row in references),
                             "culture_fallback_is_never_crossed": True,
-                            "string_table_references": "identity retained; unresolved until a matching StringTable asset or locres namespace/key mapping is verified",
+                            "string_table_references": "numeric pairs are matched only against the snapshot's culture-specific StringTableBundleSet using one-based table and entry IDs; unmatched pairs remain unresolved",
                             "game_locres_entry_counts": {row["culture"]: row.get("gameEntries", 0) for row in resource_manifest.get("cultures", [])}},
         }
         if output_mode == "changes":
             result["changes"] = _changes(db, snapshot, references, locales, resolved, signature, previous_id)
             result.pop("resolved_by_status", None)
         if output_mode == "full":
-            result["records"] = [dict(row) for row in db.execute("SELECT * FROM localization_texts WHERE snapshot_id=? AND extraction_signature=? ORDER BY entity_id,source_package,field_path,requested_culture", (snapshot["snapshot_id"], signature))]
+            result["records"] = [dict(row) for row in db.execute("""SELECT t.*,
+                COALESCE(v.resolved_culture,t.resolved_culture) AS effective_resolved_culture,
+                COALESCE(v.resolved_text,t.resolved_text) AS effective_resolved_text,
+                COALESCE(v.origin,t.origin) AS effective_origin,
+                v.resource_path AS source_text_resource,v.resource_sha256 AS source_text_resource_sha256
+                FROM localization_texts t LEFT JOIN localization_string_values v
+                  ON v.snapshot_id=t.snapshot_id AND v.identity_sha256=t.identity_sha256
+                 AND v.requested_culture=t.requested_culture AND v.extraction_signature=t.extraction_signature
+                WHERE t.snapshot_id=? AND t.extraction_signature=?
+                ORDER BY t.entity_id,t.source_package,t.field_path,t.requested_culture""", (snapshot["snapshot_id"], signature))]
             target = _detail_path(profile, snapshot, detail_path)
             _private_write(target, json.dumps(result, ensure_ascii=False, separators=(",", ":")))
             result["detail_path"] = str(target.relative_to(Path(str(profile["readerProfiles"][_profile_name(game)]["scratchRoot"])).expanduser().resolve()))
@@ -552,7 +794,11 @@ def _changes(db: sqlite3.Connection, snapshot: sqlite3.Row, references: list[dic
         return {"status": "no_previous_snapshot", "added": 0, "modified": 0, "removed": 0, "removals_authoritative": False}
     previous = {
         (row["source_package"], row["source_row"], row["field_path"], row["identity_sha256"], row["requested_culture"]): row
-        for row in db.execute("SELECT * FROM localization_texts WHERE snapshot_id=?", (previous_id,))
+        for row in db.execute("""SELECT t.*,COALESCE(v.resolved_text,t.resolved_text) AS resolved_text
+            FROM localization_texts t LEFT JOIN localization_string_values v
+              ON v.snapshot_id=t.snapshot_id AND v.identity_sha256=t.identity_sha256
+             AND v.requested_culture=t.requested_culture AND v.extraction_signature=t.extraction_signature
+            WHERE t.snapshot_id=?""", (previous_id,))
     }
     current_keys = set()
     added = modified = 0
@@ -582,7 +828,15 @@ def query(game: str, action: str, entity_id: str | None = None, locale: str | No
         _create_tables(db)
         if action == "cultures":
             manifest, cached, byte_count = _get_manifest(config, profile, db, snapshot)
-            public_cultures = [{key: value for key, value in item.items() if key != "loadError"} | ({"loadErrorType": str(item.get("loadError", "")).split(":", 1)[0]} if item.get("loadError") else {}) for item in manifest.get("cultures", [])]
+            static_bundles = _string_bundle_assets(db, snapshot)
+            by_culture = {item.get("culture"): {key: value for key, value in item.items() if key != "loadError"}
+                          | ({"loadErrorType": str(item.get("loadError", "")).split(":", 1)[0]} if item.get("loadError") else {})
+                          for item in manifest.get("cultures", [])}
+            for culture, resource_path in static_bundles.items():
+                by_culture.setdefault(culture, {"culture": culture, "locresFiles": 0, "locmetaFiles": 0, "loaded": False, "entriesLoaded": 0})
+                by_culture[culture]["stringTableBundleAvailable"] = True
+                by_culture[culture]["stringTableBundleResource"] = resource_path
+            public_cultures = sorted(by_culture.values(), key=lambda item: str(item.get("culture", "")).casefold())
             return {"game": game, "snapshot_id": snapshot["snapshot_id"], "cultures": public_cultures, "resource_count": manifest.get("resourceCount", 0), "resource_manifest_cache_hit": cached, "manifest_bytes": byte_count}
         if action == "coverage":
             groups = db.execute("""SELECT requested_culture,resolution_status,COUNT(*) AS count,
@@ -601,12 +855,21 @@ def query(game: str, action: str, entity_id: str | None = None, locale: str | No
         if action == "resolve":
             if not entity_id:
                 raise ValueError("resolve requires ENTITY_ID")
-            sql = "SELECT entity_id,entity_kind,source_package,source_row,field_path,identity_kind,namespace,text_key,table_id,table_name,source_text,requested_culture,resolved_culture,resolved_text,origin,resolution_status FROM localization_texts WHERE snapshot_id=? AND entity_id=?"
+            sql = """SELECT t.entity_id,t.entity_kind,t.source_package,t.source_row,t.field_path,
+                       t.identity_kind,t.namespace,t.text_key,t.table_id,t.table_name,t.source_text,
+                       t.requested_culture,COALESCE(v.resolved_culture,t.resolved_culture) AS resolved_culture,
+                       COALESCE(v.resolved_text,t.resolved_text) AS resolved_text,
+                       COALESCE(v.origin,t.origin) AS origin,t.resolution_status,
+                       v.resource_path AS source_text_resource,v.resource_sha256 AS source_text_resource_sha256
+                       FROM localization_texts t LEFT JOIN localization_string_values v
+                         ON v.snapshot_id=t.snapshot_id AND v.identity_sha256=t.identity_sha256
+                        AND v.requested_culture=t.requested_culture AND v.extraction_signature=t.extraction_signature
+                       WHERE t.snapshot_id=? AND t.entity_id=?"""
             args: list[Any] = [snapshot["snapshot_id"], entity_id]
             if locale:
-                sql += " AND requested_culture=?"
+                sql += " AND t.requested_culture=?"
                 args.append(locale)
-            rows = db.execute(sql + " ORDER BY source_package,field_path,requested_culture LIMIT ?", [*args, limit]).fetchall()
+            rows = db.execute(sql + " ORDER BY t.source_package,t.field_path,t.requested_culture LIMIT ?", [*args, limit]).fetchall()
             return {"game": game, "snapshot_id": snapshot["snapshot_id"], "entity_id": entity_id, "count": len(rows), "texts": [dict(row) for row in rows]}
         if action == "diff":
             previous_id = _latest_snapshot_id(db, game, str(snapshot["branch"]), str(snapshot["snapshot_id"]))
@@ -660,8 +923,8 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("extract requires exactly one of --locale or --all-locales")
             if args.all_locales:
                 culture_result = query(args.game, "cultures")
-                priority = [locale for locale in PRIORITY_LOCALES if any(item["culture"].casefold() == locale.casefold() and item.get("locresFiles", 0) for item in culture_result["cultures"])]
-                other = sorted({item["culture"] for item in culture_result["cultures"] if item.get("locresFiles", 0)} - set(priority), key=str.casefold)
+                priority = [locale for locale in PRIORITY_LOCALES if any(item["culture"].casefold() == locale.casefold() and (item.get("locresFiles", 0) or item.get("stringTableBundleAvailable")) for item in culture_result["cultures"])]
+                other = sorted({item["culture"] for item in culture_result["cultures"] if item.get("locresFiles", 0) or item.get("stringTableBundleAvailable")} - set(priority), key=str.casefold)
                 locales = priority + other
             else:
                 locales = [args.locale]
