@@ -18,6 +18,7 @@ Reconocimiento técnico realizado el 2026-12-02 y actualizado con la POC acotada
 - [extractor-v1-catalog.md](extractor-v1-catalog.md): pipeline v1, entradas/salidas, caché, consumidores y riesgos del catálogo.
 - [localization-graphics.md](localization-graphics.md): idiomas, dumper, FText, recursos y capturas.
 - [graphics-engine.md](graphics-engine.md): motor gráfico, extracción por lotes, validación PNG y almacenamiento híbrido de Fase 5.
+- [update-engine.md](update-engine.md): orquestación incremental, detección de builds, staging privado, reanudación y resultados de Fase 6.
 - [asset-graph.md](asset-graph.md): esquema SQLite y cobertura observada del grafo técnico Fase 2B.
 - [data-engine.md](data-engine.md): adaptador de entrada v1, Game Knowledge Registry, baseline semántica y cobertura funcional de Fase 3.
 - [structural-compatibility.md](structural-compatibility.md): matriz automatizada Maine/Augusta, comparación de filas y paquetes de criaturas compartidos, más hallazgos de Fase 3B.
@@ -58,6 +59,12 @@ Los nombres de proyectos Unreal y las referencias de código se documentan como 
 - Se descubrieron 10,111 referencias de texto para 2,405 entidades en Maine y 14,349 para 3,841 en Augusta. Los bundles culturales distinguen `en`, `es-MX`, `es-ES` y `pt-BR`; la cultura genérica `es` no se mapea como alias. El resolver no convierte `DefaultText`, fallback ni dumps de otro build en traducciones oficiales.
 - El mecanismo runtime UE4SS sigue requerido para pares ausentes de los bundles y valores generados/cargados durante la ejecución. Los 13 TSV históricos solo sirven como evidencia de requests previas, no como fuente ni certificación del build activo. pt-BR no se incorpora a producción y el Issue #10 permanece abierto.
 - Comandos permanentes, perfiles/culturas detectadas, cobertura y excepciones se detallan en [localization-graphics.md](localization-graphics.md). No cambian catálogos ni recursos editoriales.
+
+## Fase 6 — Incremental Update Engine
+
+- `tool/game-reader-poc/update_engine.py` coordina los motores existentes y ofrece `update --dry-run`, `update`, `update --resume`, `update --force`, `status`, `changes` y `unresolved`. Detecta metadata y fingerprints de Maine/Augusta, decide reutilización o invalidación conservadora, conserva desconocidos como pendientes y escribe candidatos privados sin aplicar cambios editoriales.
+- Las corridas reales `dry-run` del 5 dic 2026 confirmaron no-op de ambos juegos, 5/5 hashes de contenedores reutilizados, 0 bytes de contenedores leídos, 0 exports y 0 escrituras. G2 activo fue `public_test_build` Build ID 26399478 con mapping UE5.7 / 3178075, Release 0.6; ambas pasadas reconciliaron los archivos gráficos archivados y restaurados (219/219). Detalles, límites y QA: [update-engine.md](update-engine.md).
+- Las ejecuciones `update` reales terminaron `no_change` en Maine y Augusta y reutilizaron el snapshot sin reindexación. Suite Python completa: 90 pruebas; SQLite `quick_check(1)` devolvió `ok`; consumo del SSD 3.06 GB dentro del presupuesto inicial de 5 GB. Las salidas de `status`, `changes` y `unresolved` muestreadas fueron menores a 8 KB.
 
 ## Fase 3 — estado
 
