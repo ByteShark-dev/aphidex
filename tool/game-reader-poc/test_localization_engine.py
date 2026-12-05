@@ -41,6 +41,30 @@ class LocalizationEngineTests(unittest.TestCase):
         self.assertEqual(localization_engine._resolution_status(True, {"string_table_reference_unresolved": 12}, True), "partial")
         self.assertEqual(localization_engine._resolution_status(True, {"resolved": 12}, True), "complete")
 
+    def test_runtime_request_rows_deduplicate_pairs_and_skip_invalid_or_resolved_ids(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("""CREATE TABLE localization_texts(snapshot_id TEXT,identity_kind TEXT,identity_sha256 TEXT,
+            table_id TEXT,text_key TEXT,entity_id TEXT,source_package TEXT,field_path TEXT,
+            requested_culture TEXT,resolution_status TEXT)""")
+        db.execute("""CREATE TABLE localization_string_values(snapshot_id TEXT,identity_sha256 TEXT,
+            requested_culture TEXT)""")
+        db.executemany("INSERT INTO localization_texts VALUES(?,?,?,?,?,?,?,?,?,?)", [
+            ("snap","string_table_reference","a","2","2058","BestiaryLadybugSaddled","/Game/Table_Items_RacingBuggies","LocalizedDisplayName","en","string_table_reference_unresolved"),
+            ("snap","string_table_reference","b","2","2058","LadybugBuggy","/Game/Table_Items_RacingBuggies","LocalizedDisplayName","en","string_table_reference_unresolved"),
+            ("snap","string_table_reference","c","33","264","Attack","/Game/Table_StatusEffects","DisplayName","en","string_table_reference_unresolved"),
+            ("snap","string_table_reference","d","2","-1","NoName","/Game/Table","DisplayName","en","string_table_reference_unresolved"),
+            ("snap","string_table_reference","e","2","9","Resolved","/Game/Table","DisplayName","en","resolved"),
+        ])
+        db.execute("INSERT INTO localization_string_values VALUES('snap','e','en')")
+        rows = localization_engine._runtime_request_rows(db, {"snapshot_id":"snap"}, "en")
+        self.assertEqual([(r[3],r[4]) for r in rows], [("2","2058"),("33","264")])
+        self.assertEqual(rows[0][1], "BestiaryLadybugSaddled")
+
+    def test_runtime_tsv_escaping_round_trips_control_characters(self):
+        value = "line one\tline two\nslash \\\r"
+        self.assertEqual(localization_engine._tsv_unescape(localization_engine._tsv_escape(value)), value)
+
     def test_string_table_bundle_indexes_one_based_table_and_entry_ids(self):
         exports = [{
             "Type": "StringTableBundleSet",
@@ -50,8 +74,23 @@ class LocalizationEngineTests(unittest.TestCase):
             ]},
         }]
         lookup = localization_engine._index_string_bundle(exports)
-        self.assertEqual(lookup[("2", "1065")], "Black Ox Beetle")
-        self.assertNotIn(("1", "1065"), lookup)
+        self.assertEqual(lookup["entries"][0], {"table_id": "1", "string_id": "8", "table_key": "game/gui", "text": "Settings"})
+        self.assertIn({"table_id": "2", "string_id": "1065", "table_key": "game/items", "text": "Black Ox Beetle"}, lookup["entries"])
+        self.assertNotIn({"table_id": "1", "string_id": "1065", "table_key": "game/gui", "text": "Black Ox Beetle"}, lookup["entries"])
+        self.assertEqual(lookup["table_keys"]["2"], "game/items")
+
+    def test_bundle_merge_requires_table_context_and_uses_latest_release_for_same_context(self):
+        old = ((0, 3), {"package":"/Game/Release_0_3/Text_en"}, {"table_key":"game/items","text":"old"}, {"sha256":"old"})
+        new = ((0, 6), {"package":"/Game/Release_0_6/Text_en"}, {"table_key":"game/items","text":"new"}, {"sha256":"new"})
+        status, chosen, contexts = localization_engine._select_bundle_value([old, new])
+        self.assertEqual(status, "resolved")
+        self.assertEqual(chosen[2]["text"], "new")
+        self.assertEqual(contexts, {"game/items"})
+        other_context = ((0, 5), {"package":"/Game/Release_0_5/Text_en"}, {"table_key":"game/areas","text":"wrong-context"}, {"sha256":"other"})
+        status, chosen, contexts = localization_engine._select_bundle_value([old, other_context])
+        self.assertEqual(status, "ambiguous")
+        self.assertIsNone(chosen)
+        self.assertEqual(contexts, {"game/items","game/areas"})
 
     def test_string_bundle_assets_keep_spanish_cultures_separate_and_choose_latest_release(self):
         db = sqlite3.connect(":memory:")
@@ -59,6 +98,8 @@ class LocalizationEngineTests(unittest.TestCase):
         db.row_factory = sqlite3.Row
         db.execute("CREATE TABLE snapshot_assets(snapshot_id TEXT,asset_path TEXT)")
         db.executemany("INSERT INTO snapshot_assets VALUES('snap',?)", [
+            ("Augusta/Content/Exported/Release_0_1/Localized/enus/Text/Text_enus.uasset",),
+            ("Augusta/Content/Exported/Release_0_3/Localized/enus/Text/Text_enus.uasset",),
             ("Augusta/Content/Exported/Release_0_5/Localized/enus/Text/Text_enus.uasset",),
             ("Augusta/Content/Exported/Release_0_6/Localized/enus/Text/Text_enus.uasset",),
             ("Augusta/Content/Exported/Release_0_6/Localized/esmx/Text/Text_esmx.uasset",),
@@ -67,11 +108,45 @@ class LocalizationEngineTests(unittest.TestCase):
         ])
         snapshot = {"snapshot_id": "snap", "game": "grounded2"}
         assets = localization_engine._string_bundle_assets(db, snapshot)
-        self.assertEqual(assets["en"], "/Game/Exported/Release_0_6/Localized/enus/Text/Text_enus")
+        self.assertEqual([x["bundle_release"] for x in assets["en"]], ["Release_0_1", "Release_0_3", "Release_0_5", "Release_0_6"])
+        self.assertEqual(assets["en"][-1]["package"], "/Game/Exported/Release_0_6/Localized/enus/Text/Text_enus")
         self.assertIn("es-MX", assets)
         self.assertIn("es-ES", assets)
         self.assertIn("pt-BR", assets)
         self.assertNotIn("es", assets)
+
+    def test_bundle_culture_tags_include_russian_and_keep_plain_english_distinct(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.row_factory = sqlite3.Row
+        db.execute("CREATE TABLE snapshot_assets(snapshot_id TEXT,asset_path TEXT)")
+        db.executemany("INSERT INTO snapshot_assets VALUES('snap',?)", [
+            ("Maine/Content/Exported/BaseGame/Localized/en/Text/Text_en.uasset",),
+            ("Maine/Content/Exported/BaseGame/Localized/enus/Text/Text_enus.uasset",),
+            ("Maine/Content/Exported/BaseGame/Localized/ruru/Text/Text_ruru.uasset",),
+        ])
+        assets = localization_engine._string_bundle_assets(db, {"snapshot_id": "snap", "game": "grounded1"})
+        self.assertIn("en", assets)
+        self.assertIn("en-generic", assets)
+        self.assertIn("ru", assets)
+        self.assertEqual(assets["ru"][0]["resource_tag"], "ruru")
+
+    def test_default_cultures_exclude_generic_english_without_losing_supported_locales(self):
+        cultures = [
+            {"culture": "en-generic", "stringTableBundleAvailable": True},
+            {"culture": "en", "stringTableBundleAvailable": True},
+            {"culture": "es-MX", "stringTableBundleAvailable": True},
+            {"culture": "ru", "stringTableBundleAvailable": True},
+            {"culture": "fr-FR", "locresFiles": 0},
+        ]
+        self.assertEqual(localization_engine._default_extraction_cultures(cultures), ["en", "es-MX", "ru"])
+
+    def test_runtime_capture_timestamp_must_be_utc(self):
+        self.assertEqual(localization_engine._runtime_capture_utc("2026-12-04T12:00:00Z"), "2026-12-04T12:00:00Z")
+        with self.assertRaisesRegex(ValueError, "UTC"):
+            localization_engine._runtime_capture_utc("2026-12-04T12:00:00")
+        with self.assertRaisesRegex(ValueError, "UTC"):
+            localization_engine._runtime_capture_utc("2026-12-04T07:00:00-05:00")
 
     def test_static_text_is_stored_once_and_entity_rows_link_to_it(self):
         db = sqlite3.connect(":memory:")
