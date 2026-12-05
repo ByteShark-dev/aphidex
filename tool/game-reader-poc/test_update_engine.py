@@ -27,6 +27,7 @@ class UpdatePlanningTests(unittest.TestCase):
         self.assertEqual(plan["invalidation"], "conservative_domain_wide")
         self.assertEqual(set(plan["domains"].values()), {"run"})
         self.assertTrue(plan["build_changed"])
+        self.assertEqual(plan["changed_container_count"], 1)
 
     def test_mapping_change_runs_engines_even_when_containers_match(self):
         plan = update_engine.impact_plan({
@@ -49,6 +50,7 @@ class UpdatePlanningTests(unittest.TestCase):
         self.assertTrue(plan["build_changed"])
         self.assertEqual(set(plan["domains"].values()), {"reuse"})
         self.assertFalse(plan["no_op"])
+        self.assertEqual(plan["changed_container_count"], 0)
 
     def test_package_inventory_change_is_not_hidden_by_partial_graph(self):
         plan = update_engine.impact_plan({

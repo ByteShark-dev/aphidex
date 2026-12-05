@@ -280,7 +280,7 @@ def impact_plan(detection: dict[str, Any], tool_changes: dict[str, Any] | None =
             "build_changed": build_changed, "mapping_changed": mapping_changed,
             "tools_changed": tools_changed, "tool_changes": tool_changes or {"changed": False},
             "invalidation": invalidation, "graph_coverage": graph_coverage,
-            "changed_container_count": sum(len(v) for v in changed_containers.values()),
+            "changed_container_count": sum(len(changed_containers.get(key, [])) for key in ("added", "removed", "changed")),
             "added_package_count": len(detection["package_changes"]["added"]),
             "removed_package_count": len(detection["package_changes"]["removed"]),
             "domains": domains, "no_op": not (game_changed or package_changed or build_changed or mapping_changed or tools_changed or baseline_missing)}
@@ -813,7 +813,7 @@ def _run_update(game: str, config_path: Path, force: bool = False,
                       "editorial_data_preserved": True, "catalog_mutation": False,
                       "removals_require_complete_source_coverage": True,
                       "unresolved_is_not_removal": True,
-                      "source_stable_pre_post": True,
+                      "source_stability": "stable_during_detection; post_check_not_required_for_no_op" if plan["no_op"] else "verified_before_and_after_engine_runs",
                       "archive_reconciliation": archive_reconciliation}
         metrics = {"elapsed_ms": int((time.monotonic() - started) * 1000), "container_hashes_reused": int(snapshot_result.get("reused_file_hashes", snapshot_result.get("reused_hashes", 0))),
                    "package_index_reused": bool(snapshot_result.get("reused_package_index", snapshot_result.get("reused_index", False))),
