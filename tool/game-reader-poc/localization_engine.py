@@ -17,11 +17,13 @@ from typing import Any
 
 import data_engine
 import phase2
+import storage_budget
 from shared_extraction_core import canonical_json, digest_json
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_VERSION = "aphidex-localization-v2"
 STRING_BUNDLE_RESOLVER_VERSION = "obsidian-string-table-bundle-v2"
+RESOLUTION_SEMANTICS_VERSION = "bundle-culture-availability-v1"
 MAX_PACKAGES = 250
 MAX_RESOLVE_REQUESTS = 100_000
 SUPPORTED_SOURCE_TERMS = re.compile(
@@ -321,6 +323,7 @@ def _resolve_string_bundles(
     profile: dict[str, Any], snapshot: sqlite3.Row, db: sqlite3.Connection,
     requests: list[dict[str, Any]], locales: list[str], cache_root: Path,
 ) -> tuple[dict[tuple[str, str], dict[str, Any]], dict[str, Any]]:
+    storage_budget.enforce_write_budget()
     started = time.monotonic()
     assets = _string_bundle_assets(db, snapshot)
     selected = {locale: assets[locale] for locale in locales if locale in assets}
@@ -517,6 +520,18 @@ def _resolution_status(complete_scan: bool, tallies: dict[str, int], has_referen
     return "complete" if complete_scan and unresolved == 0 else "partial"
 
 
+def _correct_bundle_culture_statuses(
+    resolved: dict[tuple[str, str], dict[str, Any]], requests: list[dict[str, Any]],
+    bundle_cultures: set[str],
+) -> None:
+    """An absent numeric entry is unresolved when its StringTable culture bundle exists."""
+    request_kinds = {str(row.get("requestId")): str(row.get("identityKind")) for row in requests}
+    for (request_id, locale), row in resolved.items():
+        if (request_kinds.get(request_id) == "string_table_reference"
+                and locale in bundle_cultures and row.get("status") == "culture_unavailable"):
+            row["status"] = "string_table_reference_unresolved"
+
+
 def _identity_token(value: Any) -> str | None:
     if isinstance(value, bool):
         return None
@@ -687,12 +702,14 @@ def _default_extraction_cultures(culture_rows: list[dict[str, Any]]) -> list[str
 def extract(game: str, locales: list[str], *, output_mode: str = "summary", detail_path: str | None = None) -> dict[str, Any]:
     if output_mode not in {"summary", "changes", "full"}:
         raise ValueError("output must be summary, changes, or full")
+    storage_budget.enforce_write_budget()
     start = time.monotonic()
     config, profile, db, snapshot = data_engine.load_context(game)
     try:
         _create_tables(db)
-        signature = _source_signature(config, snapshot)
-        cache_root = _local_root(profile, snapshot, signature)
+        source_signature = _source_signature(config, snapshot)
+        signature = digest_json({"sourceSignature": source_signature, "resolutionSemantics": RESOLUTION_SEMANTICS_VERSION})
+        cache_root = _local_root(profile, snapshot, source_signature)
         manifest_path = cache_root / "resources.manifest.json"
         if manifest_path.is_file():
             manifest_bytes = manifest_path.read_bytes()
@@ -718,7 +735,9 @@ def extract(game: str, locales: list[str], *, output_mode: str = "summary", deta
         packages = _candidate_packages(db, snapshot)
         if not packages:
             raise RuntimeError("Asset Index returned no supported localization source tables.")
-        scope_digest = digest_json({"packages": packages, "locales": locales, "schema": SCHEMA_VERSION})
+        scope_digest = digest_json({"packages": packages, "locales": locales, "schema": SCHEMA_VERSION,
+                                    "stringTableResolver": STRING_BUNDLE_RESOLVER_VERSION,
+                                    "resolutionSemantics": RESOLUTION_SEMANTICS_VERSION})
         package_scope = digest_json({"packages": packages, "schema": SCHEMA_VERSION})[:16]
         package_dir = cache_root / f"packages-{package_scope}"
         manifest_run = package_dir / "export-batch.json"
@@ -806,6 +825,9 @@ def extract(game: str, locales: list[str], *, output_mode: str = "summary", deta
             profile, snapshot, db, unique_requests, locales, cache_root,
         )
         resolved.update(string_table_results)
+        _correct_bundle_culture_statuses(
+            resolved, unique_requests, set(string_table_metrics.get("assets_available", [])),
+        )
         available_locales.update(string_table_metrics.get("assets_available", []))
         missing_locales = [locale for locale in locales if locale not in available_locales]
         tallies = _persist_results(db, snapshot, references, locales, resolved, signature)
@@ -1029,6 +1051,7 @@ def _runtime_request_rows(db: sqlite3.Connection, snapshot: sqlite3.Row, locale:
 
 
 def generate_runtime_requests(game: str, locales: list[str], output_dir: str) -> dict[str, Any]:
+    storage_budget.enforce_write_budget()
     config, profile, db, snapshot = data_engine.load_context(game)
     try:
         _create_tables(db)
@@ -1104,6 +1127,7 @@ def _runtime_capture_utc(value: str) -> str:
 
 
 def import_runtime_results(game: str, manifest_file: str, output_tsv: str) -> dict[str, Any]:
+    storage_budget.enforce_write_budget()
     config, profile, db, snapshot = data_engine.load_context(game)
     try:
         _create_tables(db)

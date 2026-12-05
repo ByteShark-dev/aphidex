@@ -161,6 +161,8 @@ class Cue4ParseProvider:
     name = "cue4parse"
 
     def __init__(self, config: dict[str, Any], game: str, snapshot: sqlite3.Row, source_signature: str, known_packages: set[str] | None = None):
+        import storage_budget
+        storage_budget.enforce_write_budget()
         profile_name = "g1" if game == "grounded1" else "g2"
         local_profile = config.get("readerProfiles", {}).get(profile_name, {})
         self.scratch = Path(str(local_profile.get("scratchRoot", ""))).expanduser().resolve()

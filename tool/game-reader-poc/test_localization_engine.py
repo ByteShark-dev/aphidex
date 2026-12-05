@@ -41,6 +41,21 @@ class LocalizationEngineTests(unittest.TestCase):
         self.assertEqual(localization_engine._resolution_status(True, {"string_table_reference_unresolved": 12}, True), "partial")
         self.assertEqual(localization_engine._resolution_status(True, {"resolved": 12}, True), "complete")
 
+    def test_bundle_culture_presence_prevents_false_culture_unavailable_status(self):
+        requests = [
+            {"requestId": "numeric", "identityKind": "string_table_reference"},
+            {"requestId": "ftext", "identityKind": "ftext_namespace_key"},
+        ]
+        resolved = {
+            ("numeric", "es-ES"): {"status": "culture_unavailable"},
+            ("numeric", "ru"): {"status": "culture_unavailable"},
+            ("ftext", "es-ES"): {"status": "culture_unavailable"},
+        }
+        localization_engine._correct_bundle_culture_statuses(resolved, requests, {"es-ES"})
+        self.assertEqual(resolved[("numeric", "es-ES")]["status"], "string_table_reference_unresolved")
+        self.assertEqual(resolved[("numeric", "ru")]["status"], "culture_unavailable")
+        self.assertEqual(resolved[("ftext", "es-ES")]["status"], "culture_unavailable")
+
     def test_runtime_request_rows_deduplicate_pairs_and_skip_invalid_or_resolved_ids(self):
         db = sqlite3.connect(":memory:")
         self.addCleanup(db.close)
