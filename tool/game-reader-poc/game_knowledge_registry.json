@@ -1,6 +1,6 @@
 {
   "schema": "aphidex-game-knowledge-registry-v1",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "language": "en",
   "description": "Machine-readable pointers to verified package structures and existing normalizers. Business rules stay in their source modules.",
   "games": {
@@ -36,9 +36,12 @@
             "tool/game-reader-poc/data_engine.py:_maine_blueprint_evidence",
             "tool/game-reader-poc/data_engine.py:_maine_table_outputs"
           ],
-          "coverageNote": "Mass extraction resolved Blueprint ability, attack, and status-effect row references for 69 entities; damage interpretation, weakness/resistance classification, and runtime encounter composition remain unresolved. No Augusta numeric gameplay values are reused."
+          "coverageNote": "Maine packages are indexed and 69 creature records are queryable. Serialized references are resolved when present; absent reference properties remain unknown rather than being represented as empty lists. Maine-specific damage, resistance, weakness, effect, and encounter semantics remain partial."
         }
-      }
+      },
+      "dataEngineCommands": [
+        "extract-all grounded1"
+      ]
     },
     "grounded2": {
       "unrealProject": "Augusta",
@@ -104,7 +107,7 @@
             "modules/phase1/modules/loot/loot_finalize_v1_2.py",
             "modules/phase1/modules/phase1_assemble.py"
           ],
-          "coverageNote": "The existing v1 loot probe ran against CUE4Parse-materialized v1 creature output: 152 creatures, 246 profiles, 241 resolved; 2 Blueprint missing and 3 without a loot component property. Historical map/scope inputs are not certified for the active build."
+          "coverageNote": "Permanent Data Engine command wraps the unchanged v1 loot normalizer and full-creature normalizer input through CUE4Parse. Current snapshot execution: 152 technical creatures, 246 profiles, 241 resolved; three have no loot-component property and two have unresolved Blueprint sources. Map-scope QA remains historical and build-uncertified."
         },
         "equipment": {
           "status": "partial_weapons_executed_through_cue4parse",
@@ -112,7 +115,7 @@
             "modules/equipment/weapon/weapon_domain_current_v2.py",
             "modules/equipment/effects/equipment_effect_resolver_v1_fast.py"
           ],
-          "coverageNote": "Existing weapon normalizer ran with active Table_AllItems and CUE4Parse packages: 58 weapons, 9 shields, 67 roster rows, 403 attack references, and 158 enhancement routes. Armor, amulets, materials, consumables, and recipes were not executed by Data Engine."
+          "coverageNote": "Permanent Data Engine command runs the unchanged Augusta weapon normalizer against CUE4Parse Table_AllItems and GlobalItemData with bounded reference materialization. Current run: 58 weapons, 9 shields, 67 rows, 403 attack references. Armor, amulets, materials, consumables, and recipes remain unsupported."
         },
         "spawns_events_buggies": {
           "status": "partial_buggies_executed",
@@ -120,9 +123,16 @@
             "G2Extractor.extract_buggies",
             "modules/phase1/modules/phase1_assemble.py"
           ],
-          "coverageNote": "extract-domain grounded2 buggies ran: 6 definitions, 6 base actors, 4 race variants; hatchery/incubation remain unresolved. Static event, MIX.R, map, and coordinate domains were not executed by Data Engine."
+          "coverageNote": "Permanent command support covers Buggies only (6 definitions, 6 base actors, 4 race variants, 10 gated stages). Hatchery/incubation remain unresolved. MIX.R, defenses, Ice Sickles, event rewards, spawn composition, and map coordinates are not supported by this adapter."
         }
-      }
+      },
+      "dataEngineCommands": [
+        "extract-domain grounded2 buggies",
+        "extract-domain grounded2 loot",
+        "extract-domain grounded2 weapons",
+        "extract-domain grounded2 all",
+        "extract-all grounded2"
+      ]
     }
   },
   "crossGameStructureRules": [

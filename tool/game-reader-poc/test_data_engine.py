@@ -1,4 +1,5 @@
 import json
+import hashlib
 import sqlite3
 import sys
 import tempfile
@@ -51,6 +52,61 @@ class DataEngineTests(unittest.TestCase):
         self.assertEqual(data_engine._format_extraction_output(source, "entity", None)["entity"]["data"]["stats"]["health"], 12)
         self.assertEqual(data_engine._format_extraction_output(source, "changes", None)["changes"]["items"][0]["fields"][0]["after"], 12)
 
+    def test_domain_summary_is_compact_but_changes_and_full_are_explicit(self):
+        source = {"summary": {"weapons": 1}, "metrics": {"elapsed_ms": 3}, "entities": [{"id": "A"}], "changes": {"new": 1, "changed": 0, "unchanged": 0, "items": [{"id": "A", "change": "modified", "fields": [{"field": "stats", "change": "modified", "before": {"nested": list(range(300))}, "after": 10}]}]}, "errors": [{"reason": "missing_package"}], "data": {"weapons": [{"id": "A"}]}}
+        summary = data_engine._summarize_domain_output(source, "summary", None)
+        changes = data_engine._summarize_domain_output(source, "changes", None)
+        full = data_engine._summarize_domain_output(source, "full", "phase3g/run.json")
+        self.assertNotIn("entities", summary)
+        self.assertNotIn("changes", summary)
+        self.assertEqual(summary["errors"], source["errors"])
+        compact_field = changes["changes"]["items"][0]["fields"][0]
+        self.assertEqual(compact_field["before"]["type"], "object")
+        self.assertEqual(compact_field["after"], 10)
+        self.assertEqual(full["detail_path"], "phase3g/run.json")
+        self.assertNotIn("data", full)
+
+    def test_loot_domain_rows_preserve_each_creature_profile_bucket(self):
+        rows = data_engine._domain_entity_rows({"technicalCreatures": {"Ant": {"primary": {"loot": ["A"]}, "raid": {"loot": ["B"]}}, "Boss": {"phaseVariants": ["P1", "P2"]}}}, "loot")
+        self.assertEqual([row["technicalId"] for row in rows], ["Ant", "Boss"])
+        self.assertEqual(rows[0]["lootProfiles"]["raid"]["loot"], ["B"])
+        self.assertEqual(data_engine._domain_entity_rows({"weapons": [{"technicalId": "Sword"}], "shields": [{"technicalId": "Shield"}]}, "weapons"), [{"technicalId": "Sword"}, {"technicalId": "Shield"}])
+
+    def test_extract_all_runs_only_supported_maine_domains(self):
+        with mock.patch.object(data_engine, "discover_creature_ids", return_value={"ids": ["A", "B"]}), mock.patch.object(data_engine, "extract", return_value={"status": "partial", "summary": {"entities_processed": 2}}) as extract:
+            result = data_engine.extract_all_domains("grounded1")
+        extract.assert_called_once_with("grounded1", ["A", "B"], provider_name="cue4parse", detail_path=None, output_mode="summary", config_path=None)
+        self.assertEqual(result["domains"][0]["domain"], "creature_combat_evidence")
+        self.assertEqual(result["status"], "partial")
+
+    def test_extract_all_includes_v1_creatures_and_registered_augusta_domains(self):
+        with mock.patch.object(data_engine, "extract_v1_full", return_value={"status": "partial", "summary": {"creatures": 1}}), mock.patch.object(data_engine, "extract_domain", return_value={"status": "partial", "domains": [{"domain": "loot"}]}) as domains:
+            result = data_engine.extract_all_domains("grounded2")
+        domains.assert_called_once_with("grounded2", "all", output_mode="summary", config_path=None)
+        self.assertEqual([item["domain"] for item in result["domains"]], ["creature_variants", "loot"])
+        self.assertEqual(result["status"], "partial")
+
+    def test_loot_reuses_verified_v1_full_input_from_either_phase_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "scratch"
+            phase = root / "phase3e"
+            phase.mkdir(parents=True)
+            detail = phase / "v1-full-snapshot.json"
+            detail.write_text('{"provider":"cue4parse"}', encoding="utf-8")
+            meta = detail.with_suffix(".meta.json")
+            meta.write_text(json.dumps({"fingerprint": "same", "snapshot_id": "snapshot", "sha256": hashlib.sha256(detail.read_bytes()).hexdigest()}), encoding="utf-8")
+            self.assertEqual(data_engine._find_cached_full_input(root, "same", "snapshot"), detail)
+            self.assertIsNone(data_engine._find_cached_full_input(root, "different", "snapshot"))
+
+    def test_dependency_summary_groups_all_missing_paths_without_duplicate_lists(self):
+        values = ["/Game/Blueprints", "/Game/R", "/Game/Audio/A", "/Game/Sfx/A", "/Game/Art/A", "/Game/Blueprints/Creatures/BP_A"]
+        summary = data_engine._compact_dependency_summary({"unavailable_packages": values, "deferred_packages": [], "errors": [], "closure": {"complete": False, "round_limited": [], "budget_limited": []}})
+        self.assertEqual(summary["unavailable_count"], 6)
+        self.assertEqual(summary["groups"]["malformed_or_truncated"]["count"], 2)
+        self.assertEqual(summary["groups"]["audio"]["count"], 2)
+        self.assertEqual(summary["groups"]["presentation_fx_materials"]["count"], 1)
+        self.assertEqual(summary["groups"]["behavior_combat"]["count"], 1)
+
     def test_maine_blueprint_defaults_extract_only_explicit_health_and_immunity(self):
         evidence = data_engine._maine_blueprint_evidence([
             {"Name": "BP_C_C", "Type": "BlueprintGeneratedClass", "SuperStruct": {"ObjectName": "Class'SurvivalCreature'"}},
@@ -89,6 +145,12 @@ class DataEngineTests(unittest.TestCase):
         self.assertEqual(evidence["attackRefs"], [ability])
         self.assertEqual(evidence["statusEffectRefs"], [status])
         self.assertEqual(evidence["immunities"], ["StatusEffect.Flying"])
+
+    def test_missing_maine_combat_refs_remain_unknown_not_empty(self):
+        self.assertIsNone(data_engine._resolve_maine_refs(None, {}))
+        self.assertEqual(data_engine._resolve_maine_refs([], {}), [])
+        unresolved = data_engine._resolve_maine_refs([{"DataTable": {"ObjectPath": "/Game/Attacks/Table_A.Table_A"}, "RowName": "Bite"}], {})
+        self.assertEqual(unresolved, [{"row": "Bite", "table": "/Game/Attacks/Table_A", "status": "unresolved", "data": None}])
 
     def test_fmodel_provider_is_read_only_and_resolves_case_insensitively(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -6,6 +6,7 @@ import argparse
 from collections import Counter
 import hashlib
 import importlib
+import importlib.util
 import json
 import os
 import re
@@ -23,10 +24,11 @@ from shared_extraction_core import canonical_json, digest_json, staging_envelope
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = Path(__file__).with_name("game_knowledge_registry.json")
-REGISTRY_VERSION = "1.3.0"
+REGISTRY_VERSION = "1.4.0"
 DATA_SCHEMA = "aphidex-data-engine-v1"
 NORMALIZER_VERSION = "5.1.1"
 MAINE_ADAPTER_VERSION = "maine-table-evidence-1"
+FULL_NORMALIZER_PIPELINE_VERSION = "selective-full-v1"
 SEED_PACKAGES = (
     "/Game/Blueprints/DataTables/Table_Bestiary",
     "/Game/Blueprints/DataTables/Table_CharacterData",
@@ -538,6 +540,20 @@ def _creature_ids_from_bestiary(rows: Any) -> set[str]:
     return result
 
 
+def _resolve_maine_refs(refs: Any, combat_tables: dict[str, dict[str, Any]]) -> list[dict[str, Any]] | None:
+    if not isinstance(refs, list):
+        return None
+    resolved = []
+    for ref in refs:
+        name = ref.get("RowName") if isinstance(ref, dict) else None
+        table_ref = ref.get("DataTable", {}) if isinstance(ref, dict) else {}
+        table_path = table_ref.get("ObjectPath") if isinstance(table_ref, dict) else None
+        package = str(table_path).split(".", 1)[0] if isinstance(table_path, str) else ""
+        row = combat_tables.get(package, {}).get(name) if name else None
+        resolved.append({"row": name, "table": package or None, "status": "resolved" if isinstance(row, dict) else "unresolved", "data": row})
+    return resolved
+
+
 def _maine_table_outputs(provider: AssetProvider, entity_ids: list[str]) -> tuple[list[dict[str, Any]], set[str], list[str]]:
     """Normalize Maine identity and Blueprint defaults using Maine-only evidence."""
     requested = {SEED_PACKAGES[0], SEED_PACKAGES[1]}
@@ -618,20 +634,11 @@ def _maine_table_outputs(provider: AssetProvider, entity_ids: list[str]) -> tupl
         table = next((item for item in exports if isinstance(item, dict) and isinstance(item.get("Rows"), dict)), None)
         if table:
             combat_tables[package] = table["Rows"]
-    def resolve_refs(refs: Any) -> list[dict[str, Any]]:
-        resolved = []
-        for ref in refs if isinstance(refs, list) else []:
-            name = ref.get("RowName") if isinstance(ref, dict) else None
-            table_ref = ref.get("DataTable", {}) if isinstance(ref, dict) else {}
-            table_path = table_ref.get("ObjectPath") if isinstance(table_ref, dict) else None
-            package = str(table_path).split(".", 1)[0] if isinstance(table_path, str) else ""
-            row = combat_tables.get(package, {}).get(name) if name else None
-            resolved.append({"row": name, "table": package or None, "status": "resolved" if isinstance(row, dict) else "unresolved", "data": row})
-        return resolved
     for package, evidence in blueprints.items():
-        evidence["abilities"] = resolve_refs(evidence.get("abilityRefs"))
-        evidence["attacks"] = resolve_refs(evidence.get("attackRefs"))
-        evidence["statusEffects"] = resolve_refs(evidence.get("statusEffectRefs"))
+        for output_name, ref_name in (("abilities", "abilityRefs"), ("attacks", "attackRefs"), ("statusEffects", "statusEffectRefs")):
+            resolved = _resolve_maine_refs(evidence.get(ref_name), combat_tables)
+            if resolved is not None:
+                evidence[output_name] = resolved
     output = []
     for entity_id in entity_ids:
         bestiary_row = bestiary.get(entity_id)
@@ -966,10 +973,283 @@ def extract(game: str, entity_ids: list[str], *, provider_name: str = "cue4parse
         db.close()
 
 
-def extract_domain(game: str, domain: str, *, detail_path: str | None = None, config_path: Path | None = None) -> dict[str, Any]:
-    """Run an audited v1 domain adapter through the active direct reader."""
-    if game != "grounded2" or domain != "buggies":
-        raise ValueError("Currently supported domain adapter: grounded2 buggies")
+def _domain_baseline_rows(db: sqlite3.Connection, snapshot_id: str, game: str, domain: str) -> dict[str, dict[str, Any]]:
+    rows = db.execute("SELECT entity_id,record_json FROM data_engine_baselines WHERE snapshot_id=? AND game=? AND category=? ORDER BY created_at", (snapshot_id, game, domain)).fetchall()
+    return {str(row["entity_id"]): json.loads(row["record_json"]) for row in rows}
+
+
+def _summarize_domain_output(output: dict[str, Any], mode: str, detail_path: str | None) -> dict[str, Any]:
+    compact = {key: value for key, value in output.items() if key not in ("entities", "data")}
+    if mode == "changes":
+        change_set = output.get("changes", {"new": 0, "changed": 0, "unchanged": 0, "items": []})
+        items = []
+        for item in change_set.get("items", []):
+            row = {key: value for key, value in item.items() if key != "fields"}
+            if isinstance(item.get("fields"), list):
+                def compact_field(field: dict[str, Any]) -> dict[str, Any]:
+                    result = {}
+                    for key, value in field.items():
+                        if key in ("before", "after") and not (value is None or isinstance(value, (bool, int, float)) or isinstance(value, str) and len(value) <= 256):
+                            result[key] = _compact_value(value)
+                        else:
+                            result[key] = value
+                    return result
+                row["fields"] = [compact_field(field) for field in item["fields"]]
+            items.append(row)
+        compact["changes"] = {**{key: value for key, value in change_set.items() if key != "items"}, "items": items}
+    elif mode == "full":
+        compact["detail_path"] = detail_path
+        compact.pop("changes", None)
+    else:
+        compact.pop("changes", None)
+    unknown_packages = compact.pop("unknown_packages", None)
+    if isinstance(unknown_packages, list):
+        compact["dependencies"] = {"unresolved_package_count": len(unknown_packages), "samples": unknown_packages[:20], "omitted": max(0, len(unknown_packages) - 20)}
+    return compact
+
+
+def _domain_normalizer_fingerprint(config: dict[str, Any], domain: str) -> str:
+    root = Path(str(config.get("paths", {}).get("extractorV1", ""))).expanduser()
+    if domain == "loot":
+        paths = [root / "modules/phase1/modules/loot/loot_domain_probe_v1_fast.py", root / "modules/phase1/modules/core/extract_g2_v5_1_1.py"]
+    else:
+        paths = [root / "modules/equipment/weapon/weapon_domain_current_v2.py", root / "baselines/equipment/probes/grounded2_enhancement_system_probe_v2.json", root / "baselines/equipment/probes/grounded2_enhancement_core_probe_v3.json"]
+    digest = hashlib.sha256()
+    for path in paths:
+        if not path.is_file():
+            raise RuntimeError(f"A required source for the {domain} normalizer is unavailable.")
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+    digest.update(Path(__file__).read_bytes())
+    return f"v1-{domain}+{digest.hexdigest()[:16]}"
+
+
+def _full_input_fingerprint(config: dict[str, Any], source_signature: str, snapshot_id: str) -> str:
+    source = Path(str(config.get("paths", {}).get("extractorV1", ""))).expanduser()
+    digest = hashlib.sha256()
+    for path in (source / "modules/phase1/modules/core/extract_g2_v5_1_1.py", source / "modules/phase1/modules/core/combat_domains_v5_1_1.py", Path(__file__).with_name("shared_extraction_core.py"), REGISTRY_PATH):
+        if not path.is_file():
+            raise RuntimeError("A required source for the v1 full input cache is unavailable.")
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes())
+    return digest_json({"normalizer": digest.hexdigest(), "pipeline": FULL_NORMALIZER_PIPELINE_VERSION, "source": source_signature, "snapshot": snapshot_id, "rounds": MAX_DEPENDENCY_ROUNDS, "dependencies": MAX_DEPENDENCIES})
+
+
+def _find_cached_full_input(scratch: Path, fingerprint: str, snapshot_id: str) -> Path | None:
+    metadata_files = []
+    for directory in (scratch / "phase3e", scratch / "phase3g"):
+        if directory.is_dir():
+            metadata_files.extend(directory.glob("*.meta.json"))
+    for meta_path in sorted(metadata_files, key=lambda path: path.stat().st_mtime_ns, reverse=True):
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            candidate = meta_path.with_name(meta_path.name.removesuffix(".meta.json") + ".json")
+            if meta.get("fingerprint") == fingerprint and meta.get("snapshot_id") == snapshot_id and candidate.is_file() and hashlib.sha256(candidate.read_bytes()).hexdigest() == meta.get("sha256"):
+                return candidate
+        except (OSError, json.JSONDecodeError):
+            continue
+    return None
+
+
+def _dependency_class(package: str) -> str:
+    lowered = package.casefold()
+    if package in ("/Game/Blueprints", "/Game/R"):
+        return "malformed_or_truncated"
+    if "/audio/" in lowered or "/sfx/" in lowered:
+        return "audio"
+    if "/art/" in lowered or "/effects/" in lowered or "/materials/" in lowered:
+        return "presentation_fx_materials"
+    return "behavior_combat"
+
+
+def _compact_dependency_summary(dependencies: dict[str, Any]) -> dict[str, Any]:
+    unavailable = sorted(set(dependencies.get("unavailable_packages", [])))
+    groups: dict[str, list[str]] = {}
+    for package in unavailable:
+        groups.setdefault(_dependency_class(package), []).append(package)
+    errors = dependencies.get("errors", [])
+    error_reasons = Counter(str(item.get("reason") or item.get("error") or "unknown") for item in errors)
+    closure = dependencies.get("closure", {})
+    return {
+        "unavailable_count": len(unavailable),
+        "deferred_count": len(dependencies.get("deferred_packages", [])),
+        "closure_complete": bool(closure.get("complete")),
+        "round_limited_count": len(closure.get("round_limited", [])),
+        "budget_limited_count": len(closure.get("budget_limited", [])),
+        "groups": {name: {"count": len(packages), "samples": packages[:2]} for name, packages in sorted(groups.items())},
+        "export_errors": {"count": len(errors), "by_reason": dict(sorted(error_reasons.items())), "samples": errors[:5]},
+    }
+
+
+def _domain_entity_rows(data: dict[str, Any], domain: str) -> list[dict[str, Any]]:
+    if domain == "loot":
+        technical = data.get("technicalCreatures", {})
+        if isinstance(technical, dict):
+            return [{"technicalId": key, "lootProfiles": value} for key, value in technical.items()]
+        return [item for item in technical if isinstance(item, dict)] if isinstance(technical, list) else []
+    return [item for item in [*(data.get("weapons", []) or []), *(data.get("shields", []) or [])] if isinstance(item, dict)]
+
+
+def _run_weapon_domain(config: dict[str, Any], profile: dict[str, Any], snapshot: sqlite3.Row, db: sqlite3.Connection, source_signature: str) -> tuple[dict[str, Any], Cue4ParseProvider]:
+    source = Path(str(config.get("paths", {}).get("extractorV1", ""))).expanduser()
+    module_path = source / "modules/equipment/weapon/weapon_domain_current_v2.py"
+    system = source / "baselines/equipment/probes/grounded2_enhancement_system_probe_v2.json"
+    core_path = source / "baselines/equipment/probes/grounded2_enhancement_core_probe_v3.json"
+    if not all(path.is_file() for path in (module_path, system, core_path)):
+        raise RuntimeError("The configured v1 weapon normalizer or its audited enhancement inputs are unavailable.")
+    spec = importlib.util.spec_from_file_location("aphidex_weapon_domain_v1", module_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Could not load the existing v1 weapon normalizer.")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    known = _indexed_packages(db, str(snapshot["snapshot_id"]))
+    provider = Cue4ParseProvider(config, "grounded2", snapshot, source_signature, known)
+    seed_names = ("/Game/Blueprints/Items/Table_AllItems", "/Game/Blueprints/Global/GlobalItemData")
+    seeds = {package for package in known if any(package.casefold().endswith(name.casefold()) for name in seed_names)}
+    if len(seeds) != len(seed_names):
+        raise RuntimeError("The indexed snapshot is missing Table_AllItems or GlobalItemData.")
+    report = provider.ensure_packages(seeds)
+    if report.get("errors"):
+        raise RuntimeError(f"Weapon seed packages failed to materialize: {len(report['errors'])}")
+    result: dict[str, Any] = {}
+    for _ in range(MAX_DEPENDENCY_ROUNDS):
+        result = module.build(provider.content_root, system, core_path)
+        references = _record_references(result) & known
+        pending = references - (provider.packages_written | provider.packages_reused)
+        if not pending:
+            break
+        report = provider.ensure_packages(set(sorted(pending)[:MAX_PROVIDER_BATCH]))
+        if report.get("errors"):
+            break
+    return result, provider
+
+
+def _run_loot_domain(config_path: Path | None, config: dict[str, Any], profile: dict[str, Any], snapshot: sqlite3.Row, db: sqlite3.Connection, source_signature: str) -> tuple[dict[str, Any], Cue4ParseProvider, dict[str, Any]]:
+    source = Path(str(config.get("paths", {}).get("extractorV1", ""))).expanduser()
+    script = source / "modules/phase1/modules/loot/loot_domain_probe_v1_fast.py"
+    if not script.is_file():
+        raise RuntimeError("The configured v1 loot normalizer is unavailable.")
+    scratch = Path(str(config["readerProfiles"]["g2"]["scratchRoot"])).expanduser()
+    run_root = scratch / "data-engine" / "domain-runs" / uuid.uuid4().hex
+    run_root.mkdir(parents=True, mode=0o700)
+    os.chmod(run_root, 0o700)
+    input_fingerprint = _full_input_fingerprint(config, source_signature, str(snapshot["snapshot_id"]))
+    full_file = _find_cached_full_input(scratch, input_fingerprint, str(snapshot["snapshot_id"]))
+    if full_file is None:
+        full_path = f"phase3g/v1-loot-input-{uuid.uuid4().hex}.json"
+        extract_v1_full(provider_name="cue4parse", detail_path=full_path, config_path=config_path)
+        full_file = scratch / full_path
+        meta_path = full_file.with_suffix(".meta.json")
+        meta_path.write_text(json.dumps({"fingerprint": input_fingerprint, "snapshot_id": snapshot["snapshot_id"], "sha256": hashlib.sha256(full_file.read_bytes()).hexdigest()}, separators=(",", ":")), encoding="utf-8")
+        os.chmod(meta_path, 0o600)
+    full = json.loads(full_file.read_text(encoding="utf-8"))
+    if full.get("provider") != "cue4parse" or full.get("snapshot", {}).get("id") != snapshot["snapshot_id"]:
+        raise RuntimeError("Loot input does not match the active CUE4Parse snapshot.")
+    bestiary = run_root / "bestiary.json"
+    bestiary.write_text(canonical_json(full.get("data", {})), encoding="utf-8")
+    os.chmod(bestiary, 0o600)
+    provider = Cue4ParseProvider(config, "grounded2", snapshot, source_signature, _indexed_packages(db, str(snapshot["snapshot_id"])))
+    output_root = run_root / "loot-output"
+    command = [sys.executable, str(script), "--export-root", str(provider.content_root), "--bestiary", str(bestiary), "--output", str(output_root), "--quiet-heartbeat"]
+    result = subprocess.run(command, capture_output=True, text=True, timeout=300, check=False)
+    (run_root / "loot-normalizer.stdout.log").write_text(result.stdout, encoding="utf-8")
+    (run_root / "loot-normalizer.stderr.log").write_text(result.stderr, encoding="utf-8")
+    os.chmod(run_root / "loot-normalizer.stdout.log", 0o600)
+    os.chmod(run_root / "loot-normalizer.stderr.log", 0o600)
+    if result.returncode != 0:
+        raise RuntimeError("The existing v1 loot normalizer failed; inspect its private local log for details.")
+    domain_file = output_root / "grounded2_loot_domain_v1.json"
+    if not domain_file.is_file():
+        raise RuntimeError("The existing v1 loot normalizer completed without its expected domain JSON.")
+    return json.loads(domain_file.read_text(encoding="utf-8")), provider, full.get("metrics", {})
+
+
+def _extract_existing_domain(game: str, domain: str, detail_path: str | None, output_mode: str, config_path: Path | None) -> dict[str, Any]:
+    started = time.perf_counter()
+    config, profile, db, snapshot = load_context(game, config_path)
+    try:
+        _create_engine_tables(db)
+        source_signature = _source_stat_signature(profile, game)
+        source_metrics: dict[str, Any] = {}
+        if domain == "loot":
+            data, provider, source_metrics = _run_loot_domain(config_path, config, profile, snapshot, db, source_signature)
+        else:
+            data, provider = _run_weapon_domain(config, profile, snapshot, db, source_signature)
+        if domain == "loot":
+            rows = _domain_entity_rows(data, domain)
+            id_for = lambda item: str(item.get("technicalId") or item.get("characterRow") or item.get("creatureId") or item.get("entityId") or "")
+            quality = data.get("qa", {})
+        else:
+            rows = _domain_entity_rows(data, domain)
+            id_for = lambda item: str(item.get("technicalId") or item.get("id") or "")
+            quality = data.get("qualityGate", {})
+        known_packages = _indexed_packages(db, str(snapshot["snapshot_id"]))
+        previous = _domain_baseline_rows(db, str(snapshot["snapshot_id"]), game, domain)
+        normalizer = _domain_normalizer_fingerprint(config, domain)
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        entities = []
+        changes = []
+        unknown_packages: set[str] = set()
+        for item in rows:
+            entity_id = id_for(item)
+            if not entity_id:
+                continue
+            envelope = staging_envelope(entity_id, item, {"domain": {"kind": "derived_deterministically", "status": "present", "rule": f"existing v1 {domain} normalizer"}})
+            references = _record_references(item)
+            unknown_for_item = sorted(references - known_packages)
+            unknown_packages.update(unknown_for_item)
+            envelope.update({"category": domain, "status": "partial" if quality.get("pass") is False else "verified_sample", "availability": {"status": "present_in_files", "runtime_status": "unknown"}, "source": {"provider": "cue4parse", "snapshotId": snapshot["snapshot_id"], "sourceStatSignature": source_signature, "packages": sorted(references), "unknownPackages": unknown_for_item}})
+            semantic_hash = digest_json({"data": item, "normalizer": normalizer, "snapshot": snapshot["snapshot_id"]})
+            envelope["semanticSha256"] = semantic_hash
+            _upsert_baseline(db, (snapshot["snapshot_id"], game, entity_id, domain, REGISTRY_VERSION, normalizer, semantic_hash, envelope["status"], canonical_json(envelope), canonical_json(envelope["fieldProvenance"]), now))
+            before = previous.get(entity_id)
+            if before is None:
+                changes.append({"id": entity_id, "change": "new"})
+            elif digest_json(before.get("data")) != digest_json(item):
+                changes.append({"id": entity_id, "change": "modified", "fields": _value_diff(before.get("data"), item, "data")})
+            entities.append({"id": entity_id, "status": envelope["status"], "semantic_sha256": semantic_hash})
+        db.commit()
+        elapsed_ms = int((time.perf_counter() - started) * 1000)
+        output = {"schema": DATA_SCHEMA, "game": game, "domain": domain, "provider": "cue4parse", "snapshot": snapshot_public(snapshot), "status": "partial" if quality.get("pass") is False or len(entities) != len(rows) else "executed", "summary": {**data.get("summary", {}), "entities_discovered": len(rows), "entities_processed": len(entities), "unresolved_reference_packages": len(unknown_packages)}, "metrics": {"elapsed_ms": elapsed_ms, "entities_discovered": len(rows), "entities_processed": len(entities), "packages_exported": source_metrics.get("packages_exported", len(provider.packages_written)), "packages_reused": source_metrics.get("packages_reused", len(provider.packages_reused)), "materialized_bytes": source_metrics.get("materialized_bytes", provider.bytes_written), "cache_bytes_reused": source_metrics.get("cache_bytes_reused", provider.bytes_reused)}, "quality": quality, "unknown_packages": sorted(unknown_packages), "changes": {"new": sum(item["change"] == "new" for item in changes), "changed": sum(item["change"] == "modified" for item in changes), "unchanged": len(entities) - len(changes), "items": changes}, "entities": entities, "data": data}
+        if output_mode == "full" and detail_path is None:
+            detail_path = f"phase3g/{domain}-{uuid.uuid4().hex}.json"
+        if detail_path:
+            _write_detail(config, detail_path, output)
+        return _summarize_domain_output(output, output_mode, detail_path)
+    finally:
+        db.close()
+
+
+def extract_all_domains(game: str, *, detail_path: str | None = None, output_mode: str = "summary", config_path: Path | None = None) -> dict[str, Any]:
+    if game == "grounded1":
+        discovered = discover_creature_ids(game, config_path).get("ids", [])
+        if not discovered:
+            raise RuntimeError("No Maine creature rows were discovered in the active snapshot.")
+        target = detail_path or (f"phase3g/grounded1-creatures-{uuid.uuid4().hex}.json" if output_mode == "full" else None)
+        result = extract(game, discovered, provider_name="cue4parse", detail_path=target, output_mode=output_mode, config_path=config_path)
+        return {"game": game, "status": result.get("status", "partial"), "domains": [{"domain": "creature_combat_evidence", **result}]}
+    if game != "grounded2":
+        raise ValueError("game must be grounded1 or grounded2")
+    target = detail_path or (f"phase3g/grounded2-v1-full-{uuid.uuid4().hex}.json" if output_mode == "full" else None)
+    creature_result = extract_v1_full(provider_name="cue4parse", detail_path=target, config_path=config_path)
+    for group in creature_result.get("dependencies", {}).get("groups", {}).values():
+        group.pop("samples", None)
+    domain_result = extract_domain(game, "all", output_mode=output_mode, config_path=config_path)
+    domains = [{"domain": "creature_variants", **creature_result}, *domain_result.get("domains", [])]
+    status = "partial" if creature_result.get("status") != "executed" or domain_result.get("status") != "executed" else "executed"
+    return {"game": game, "status": status, "domains": domains}
+
+
+def extract_domain(game: str, domain: str, *, detail_path: str | None = None, output_mode: str = "summary", config_path: Path | None = None) -> dict[str, Any]:
+    """Run a permanently registered v1 domain adapter through the active direct reader."""
+    if game != "grounded2" or domain not in ("buggies", "loot", "weapons", "all"):
+        raise ValueError("Supported domain adapters: grounded2 buggies, loot, weapons, all")
+    if domain in ("loot", "weapons"):
+        return _extract_existing_domain(game, domain, detail_path, output_mode, config_path)
+    if domain == "all":
+        outputs = [extract_domain(game, name, detail_path=None, output_mode=output_mode, config_path=config_path) for name in ("buggies", "loot", "weapons")]
+        return {"game": game, "status": "partial" if any(item.get("status") != "executed" for item in outputs) else "executed", "domains": outputs}
     started = time.perf_counter()
     config, active_profile, db, snapshot = load_context(game, config_path)
     try:
@@ -1003,9 +1283,11 @@ def extract_domain(game: str, domain: str, *, detail_path: str | None = None, co
         _invalidate_missing_caches(extractor)
         result = extractor.extract_buggies()
         entity_rows = result.get("buggies", []) if isinstance(result.get("buggies"), list) else []
+        previous = _domain_baseline_rows(db, snapshot_id, game, domain)
         fingerprint = _normalizer_fingerprint(config)
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         entity_summaries = []
+        change_items = []
         for item in entity_rows:
             identity = item.get("identity", {}) if isinstance(item, dict) else {}
             entity_id = identity.get("characterRow")
@@ -1021,12 +1303,19 @@ def extract_domain(game: str, domain: str, *, detail_path: str | None = None, co
             envelope["semanticSha256"] = semantic_hash
             _upsert_baseline(db, (snapshot_id, game, entity_id, domain, REGISTRY_VERSION, fingerprint, semantic_hash, status, canonical_json(envelope), canonical_json(envelope["fieldProvenance"]), now))
             entity_summaries.append({"id": entity_id, "status": status, "unresolved_quality": unresolved})
+            before = previous.get(entity_id)
+            if before is None:
+                change_items.append({"id": entity_id, "change": "new"})
+            elif digest_json(before.get("data")) != digest_json(item):
+                change_items.append({"id": entity_id, "change": "modified", "fields": _value_diff(before.get("data"), item, "data")})
         db.commit()
         elapsed_ms = int((time.perf_counter() - started) * 1000)
-        output = {"schema": DATA_SCHEMA, "game": game, "domain": domain, "snapshot": snapshot_public(snapshot), "status": "partial" if errors or unknown_refs or unresolved_packages or any(item["status"] != "verified_sample" for item in entity_summaries) else "verified_sample", "summary": {"entities_discovered": result.get("buggyCount", len(entity_rows)), "entities_processed": len(entity_summaries), "quality": result.get("quality", {}), "unresolved_references": len(unknown_refs), "unresolved_packages": len(unresolved_packages), "dependency_errors": len(errors)}, "metrics": {"elapsed_ms": elapsed_ms, "packages_exported": len(provider.packages_written), "packages_reused": len(provider.packages_reused), "materialized_bytes": provider.bytes_written, "cache_bytes_reused": provider.bytes_reused}, "entities": entity_summaries, "errors": errors, "unknown_references": unknown_refs}
+        output = {"schema": DATA_SCHEMA, "game": game, "domain": domain, "snapshot": snapshot_public(snapshot), "status": "partial" if errors or unknown_refs or unresolved_packages or any(item["status"] != "verified_sample" for item in entity_summaries) else "executed", "summary": {"entities_discovered": result.get("buggyCount", len(entity_rows)), "entities_processed": len(entity_summaries), "quality": result.get("quality", {}), "unresolved_references": len(unknown_refs), "unresolved_packages": len(unresolved_packages), "dependency_errors": len(errors)}, "metrics": {"elapsed_ms": elapsed_ms, "packages_exported": len(provider.packages_written), "packages_reused": len(provider.packages_reused), "materialized_bytes": provider.bytes_written, "cache_bytes_reused": provider.bytes_reused}, "changes": {"new": sum(item["change"] == "new" for item in change_items), "changed": sum(item["change"] == "modified" for item in change_items), "unchanged": len(entity_summaries) - len(change_items), "items": change_items}, "entities": entity_summaries, "errors": errors, "unknown_references": unknown_refs}
+        if output_mode == "full" and detail_path is None:
+            detail_path = f"phase3g/{domain}-{uuid.uuid4().hex}.json"
         if detail_path:
             _write_detail(config, detail_path, {**output, "data": result})
-        return output
+        return _summarize_domain_output(output, output_mode, detail_path)
     finally:
         db.close()
 
@@ -1037,8 +1326,27 @@ def extract_v1_full(*, provider_name: str = "cue4parse", detail_path: str | None
     config, profile, db, snapshot = load_context(game, config_path)
     started = time.perf_counter()
     try:
-        known = _indexed_packages(db, str(snapshot["snapshot_id"])) if provider_name == "cue4parse" else None
         source_signature = _source_stat_signature(profile, game) if provider_name == "cue4parse" else "historical-fmodel"
+        if provider_name == "cue4parse":
+            scratch = Path(str(config["readerProfiles"]["g2"]["scratchRoot"])).expanduser()
+            cached_file = _find_cached_full_input(scratch, _full_input_fingerprint(config, source_signature, str(snapshot["snapshot_id"])), str(snapshot["snapshot_id"]))
+            if cached_file is not None:
+                cached = json.loads(cached_file.read_text(encoding="utf-8"))
+                if cached.get("provider") == "cue4parse" and cached.get("snapshot", {}).get("id") == snapshot["snapshot_id"]:
+                    stored_target = str(cached_file.relative_to(scratch))
+                    target = detail_path or stored_target
+                    if detail_path and detail_path != stored_target:
+                        _write_detail(config, detail_path, cached)
+                        copied_file = scratch / detail_path
+                        sidecar = copied_file.with_suffix(".meta.json")
+                        sidecar.write_text(json.dumps({"fingerprint": _full_input_fingerprint(config, source_signature, str(snapshot["snapshot_id"])), "snapshot_id": snapshot["snapshot_id"], "sha256": hashlib.sha256(copied_file.read_bytes()).hexdigest()}, separators=(",", ":")), encoding="utf-8")
+                        os.chmod(sidecar, 0o600)
+                    compact = {key: value for key, value in cached.items() if key != "data"}
+                    compact["dependencies"] = _compact_dependency_summary(cached["dependencies"])
+                    compact["detail_path"] = target
+                    compact["cache"] = {"full_result_hit": True, "cached_bytes": cached_file.stat().st_size, "lookup_elapsed_ms": int((time.perf_counter() - started) * 1000)}
+                    return compact
+        known = _indexed_packages(db, str(snapshot["snapshot_id"])) if provider_name == "cue4parse" else None
         provider: AssetProvider = (Cue4ParseProvider(profile, game, snapshot, source_signature, known)
                                    if provider_name == "cue4parse" else FModelProvider(Path(str(config["paths"]["fmodelExportsG2"])).expanduser()))
         core = _load_v1_core(config)
@@ -1114,7 +1422,14 @@ def extract_v1_full(*, provider_name: str = "cue4parse", detail_path: str | None
         }
         target = detail_path or f"phase3e/v1-full-{snapshot['snapshot_id']}-{uuid.uuid4().hex[:8]}.json"
         _write_detail(config, target, output)
+        if provider_name == "cue4parse":
+            full_file = Path(str(config["readerProfiles"]["g2"]["scratchRoot"])) / target
+            fingerprint = _full_input_fingerprint(config, _source_stat_signature(profile, game), str(snapshot["snapshot_id"]))
+            sidecar = full_file.with_suffix(".meta.json")
+            sidecar.write_text(json.dumps({"fingerprint": fingerprint, "snapshot_id": snapshot["snapshot_id"], "sha256": hashlib.sha256(full_file.read_bytes()).hexdigest()}, separators=(",", ":")), encoding="utf-8")
+            os.chmod(sidecar, 0o600)
         compact = {key: value for key, value in output.items() if key != "data"}
+        compact["dependencies"] = _compact_dependency_summary(output["dependencies"])
         compact["detail_path"] = target
         return compact
     finally:
@@ -1266,8 +1581,13 @@ def main(argv: list[str] | None = None) -> int:
     unresolved_parser.add_argument("--limit", type=int, default=25)
     domain_parser = sub.add_parser("extract-domain", help="Run an existing audited domain normalizer.")
     domain_parser.add_argument("game", choices=("grounded2",))
-    domain_parser.add_argument("domain", choices=("buggies",))
+    domain_parser.add_argument("domain", choices=("buggies", "loot", "weapons", "all"))
     domain_parser.add_argument("--out", help="Write full domain output under local reader scratch.")
+    domain_parser.add_argument("--output", choices=("summary", "changes", "full"), default="summary")
+    all_parser = sub.add_parser("extract-all", help="Run all currently supported semantic domains for a game.")
+    all_parser.add_argument("game", choices=("grounded1", "grounded2"))
+    all_parser.add_argument("--out", help="Write detailed results under local reader scratch.")
+    all_parser.add_argument("--output", choices=("summary", "changes", "full"), default="summary")
     full_parser = sub.add_parser("extract-v1-full", help="Run the complete existing G2 v1 normalizer through CUE4Parse.")
     full_parser.add_argument("--provider", choices=("cue4parse", "fmodel"), default="cue4parse")
     full_parser.add_argument("--out", help="Write full normalized output under local reader scratch.")
@@ -1294,7 +1614,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "inspect":
             result = inspect(args.game, args.entity_id, [x.strip() for x in args.fields.split(",") if x.strip()], args.provenance, detail_path=args.out)
         elif args.command == "extract-domain":
-            result = extract_domain(args.game, args.domain, detail_path=args.out)
+            result = extract_domain(args.game, args.domain, detail_path=args.out, output_mode=args.output)
+        elif args.command == "extract-all":
+            result = extract_all_domains(args.game, detail_path=args.out, output_mode=args.output)
         elif args.command == "extract-v1-full":
             result = extract_v1_full(provider_name=args.provider, detail_path=args.out)
         else:
