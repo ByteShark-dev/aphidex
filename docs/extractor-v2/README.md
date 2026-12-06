@@ -1,4 +1,6 @@
-# Aphidex Extractor v2 — continuidad y estado de Fase 4
+# Aphidex Extractor v2 — índice de continuidad
+
+**Estado:** operativo con cobertura parcial. La validación entre builds reales de Maine, Augusta Stable y `public_test_build` sigue pendiente. El extractor v1 de Grounded 2 se conserva como fallback histórico hasta verificar la siguiente actualización real.
 
 Reconocimiento técnico realizado el 2026-12-02 y actualizado con la POC acotada de Fase 1C. La POC vive en `tool/game-reader-poc/`; esta documentación no contiene paquetes del juego, mappings, claves, rutas del dispositivo ni dumps.
 
@@ -13,6 +15,8 @@ Reconocimiento técnico realizado el 2026-12-02 y actualizado con la POC acotada
 
 ## Documentos
 
+- [operations.md](operations.md): CLI estable del proyecto, flujo compacto para Codex, estado por dispositivo y QA integral de Fase 7.
+- [licenses.md](licenses.md): inventario de licencias de las dependencias .NET efectivamente restauradas y obligaciones de redistribución.
 - [environment.md](environment.md): host, DevKit, repositorio, herramientas y exportaciones.
 - [fmodel-cue4parse.md](fmodel-cue4parse.md): perfiles, formatos, mappings y compatibilidad del lector.
 - [extractor-v1-catalog.md](extractor-v1-catalog.md): pipeline v1, entradas/salidas, caché, consumidores y riesgos del catálogo.
@@ -74,3 +78,7 @@ Los nombres de proyectos Unreal y las referencias de código se documentan como 
 - Se conectó el dominio G2 Buggies desde el normalizador v1 existente: 6 definiciones, 6 actores base, 4 variantes de carrera; hatchery/hatching quedan pendientes. Armas, armaduras, amuletos, materiales/consumibles, eventos/recompensas y ubicaciones/spawns siguen sin adaptador Data Engine.
 - Las salidas de extracción admiten `summary`, `changes`, `entity` y `full`; el modo predeterminado es compacto y los detalles completos se guardan en scratch local.
 - Fase 3B compara las formas de todas las filas Bestiary/CharacterData y sigue claves Bestiary compartidas a paquetes de criaturas en Maine/Augusta. La matriz es por snapshot y no copia valores de gameplay ni infiere disponibilidad runtime; véase [structural-compatibility.md](structural-compatibility.md).
+
+## Fase 7 — Integración DevKit y QA integral
+
+- La interfaz estable `tool/aphidex` delega en los motores existentes y resume por defecto. Se integra con el preflight del DevKit, sin cambios a la instalación global. Instrucciones de operación y límites por dispositivo: [operations.md](operations.md).
