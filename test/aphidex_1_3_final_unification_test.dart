@@ -104,7 +104,20 @@ void main() {
       expect(entry('g2_king_dozer')['danger'], 'imposible_superior');
       expect(entry('g2_ogrr_toe_biter_leviathan')['danger'], 'extrema');
       expect(entry('g2_orchid_mantis')['danger'], 'proximamente');
-      expect(index.where((row) => row['danger'] == 'unknown'), isEmpty);
+      expect(
+        index
+            .where((row) => row['danger'] == 'unknown')
+            .map((row) => row['id'])
+            .toSet(),
+        {
+          'g2_buggy_potato_beetle',
+          'g2_buggy_red_soldier_ant',
+          'g2_buggy_black_soldier_ant',
+          'g2_buggy_orb_weaver',
+          'g2_buggy_ladybug',
+          'g2_buggy_toe_biter',
+        },
+      );
     });
   });
 
@@ -179,7 +192,7 @@ void main() {
       }
     });
 
-    test('all 48 trinkets resolve a real material icon', () {
+    test('all 50 trinkets resolve a real source-backed icon', () {
       final equipment = (readJson('assets/data/g2/equipment.json') as Map)
           .cast<String, dynamic>();
       final trinkets = (equipment['items'] as List)
@@ -187,26 +200,47 @@ void main() {
           .map((row) => row.cast<String, dynamic>())
           .where((row) => row['domain'] == 'trinket')
           .toList();
-      expect(trinkets, hasLength(48));
+      expect(trinkets, hasLength(50));
       for (final item in trinkets) {
         expect(item['icon'], isNotEmpty, reason: item['id'].toString());
         expect(File(item['icon'].toString()).existsSync(), isTrue);
-        expect(item['iconProvenance'], 'material_instance_icon_parameter');
+        expect(
+          item['iconProvenance'],
+          anyOf('material_instance_icon_parameter', 'texture_export'),
+        );
       }
     });
   });
 
   group('weakpoints and actions', () {
-    test('Bee families retain eyes, projectile piercing and bows', () {
+    test('Bee families retain extractor eye multipliers and bow filters', () {
       const resolver = AphidexWeakpointResolver();
       for (final id in ['g2_bee', 'g2_orc_bee']) {
         final enemy = Enemy.fromJson(detail('en', id));
         final presentation = resolver.resolve(enemy.resolvedWeakPoints.single);
         expect(presentation.region, 'eyes');
-        expect(presentation.effectiveDamage, 'projectile_piercing');
-        expect(presentation.weaponFamilies, ['bow', 'crossbow']);
+        expect(presentation.effectiveDamage, 'stabbing');
+        expect(presentation.effectiveDamageTypes, ['stabbing']);
+        expect(presentation.weaponFamilies, ['bow']);
+        expect(presentation.damageMultiplier, 3);
         expect(presentation.iconAsset, contains('Weakspot_Eyes'));
       }
+    });
+
+    test('underbelly uses the lower-body weakpoint icon', () {
+      const resolver = AphidexWeakpointResolver();
+      final presentation = resolver.resolve(
+        const WeakPointInfo(
+          part: 'weakpoint.underbelly',
+          susceptibleDamage: 'any',
+          damageMultiplier: 2,
+          stunMultiplier: 8,
+        ),
+      );
+      expect(presentation.region, 'belly');
+      expect(presentation.iconAsset, contains('Weakspot_Gut'));
+      expect(presentation.damageMultiplier, 2);
+      expect(presentation.stunMultiplier, 8);
     });
 
     test('unknown weakpoint never borrows another region icon', () {

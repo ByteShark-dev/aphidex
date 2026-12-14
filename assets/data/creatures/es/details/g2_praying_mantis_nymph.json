@@ -119,24 +119,44 @@
   ],
   "resistancesV2": [
     {
-      "type": "stabbing",
-      "bonusPct": 50
-    },
-    {
       "type": "general",
       "bonusPct": 25
     },
     {
       "type": "spicy",
       "bonusPct": 50
+    },
+    {
+      "type": "stabbing",
+      "bonusPct": 50
     }
   ],
   "weakPoint": {
     "part": "eyes",
-    "susceptibleDamage": "stabbing_bows_and_spears",
+    "susceptibleDamage": "any",
     "susceptibleDamageTypes": [
-      "stabbing"
-    ]
+      "any"
+    ],
+    "weaponFamilies": [
+      "bow",
+      "spear",
+      "thrown_spear"
+    ],
+    "provenance": "extractor_anatomical_weakpoints_v1",
+    "sourceDamageTags": [
+      "Stats.Attacks.Bow",
+      "Stats.Attacks.Spear",
+      "Stats.Attacks.Thrown.Spear"
+    ],
+    "sourceComponents": [
+      "LeftEyeCollision",
+      "RightEyeCollision"
+    ],
+    "tagResolutions": [
+      "component_name_matches_declared_tag"
+    ],
+    "damageMultiplier": 2.0,
+    "stunMultiplier": 1.0
   },
   "groupId": null,
   "cardTier": 3,
@@ -154,12 +174,30 @@
   "weakPoints": [
     {
       "part": "eyes",
-      "susceptibleDamage": "stabbing_bows_and_spears",
+      "susceptibleDamage": "any",
       "susceptibleDamageTypes": [
-        "stabbing"
+        "any"
       ],
-      "weaponFamilies": [],
-      "provenance": "historical_editorial"
+      "weaponFamilies": [
+        "bow",
+        "spear",
+        "thrown_spear"
+      ],
+      "provenance": "extractor_anatomical_weakpoints_v1",
+      "sourceDamageTags": [
+        "Stats.Attacks.Bow",
+        "Stats.Attacks.Spear",
+        "Stats.Attacks.Thrown.Spear"
+      ],
+      "sourceComponents": [
+        "LeftEyeCollision",
+        "RightEyeCollision"
+      ],
+      "tagResolutions": [
+        "component_name_matches_declared_tag"
+      ],
+      "damageMultiplier": 2.0,
+      "stunMultiplier": 1.0
     }
   ],
   "attacks": [
@@ -170,7 +208,6 @@
         "chopping",
         "slashing"
       ],
-      "notes": "Daño del ataque: 75",
       "damageTypes": [
         "chopping",
         "slashing"
@@ -185,7 +222,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Daño del ataque: 75"
     },
     {
       "name": "Derecha golpe",
@@ -194,7 +232,6 @@
         "chopping",
         "slashing"
       ],
-      "notes": "Daño del ataque: 75",
       "damageTypes": [
         "chopping",
         "slashing"
@@ -209,7 +246,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Daño del ataque: 75"
     },
     {
       "name": "Praying Mantis Pounce",
@@ -218,7 +256,6 @@
         "chopping",
         "slashing"
       ],
-      "notes": "Daño del ataque: 90",
       "damageTypes": [
         "chopping",
         "slashing"
@@ -233,7 +270,8 @@
       "projectile": false,
       "hitResolutionType": "AOE",
       "actionType": "aoe",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Daño del ataque: 90"
     },
     {
       "name": "Praying Mantis Slash",
@@ -243,7 +281,6 @@
         "projectile",
         "slashing"
       ],
-      "notes": "Daño del ataque: 85",
       "damageTypes": [
         "chopping",
         "slashing"
@@ -258,13 +295,31 @@
       "projectile": true,
       "hitResolutionType": "Default",
       "actionType": "projectile",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Daño del ataque: 85"
     },
     {
       "name": "Praying Mantis Powerattack",
-      "technicalId": "PrayingMantisPowerattack",
-      "tags": [],
-      "notes": "Sin identificar"
+      "technicalId": "PrayingMantisPowerAttack",
+      "tags": [
+        "chopping",
+        "slashing"
+      ],
+      "damageTypes": [
+        "chopping",
+        "slashing"
+      ],
+      "damage": 100.0,
+      "cooldownSeconds": 15.0,
+      "range": 850.0,
+      "stun": 15,
+      "statusEffects": [],
+      "statusEffectDetails": [],
+      "ranged": false,
+      "projectile": false,
+      "hitResolutionType": "Default",
+      "actionType": "melee",
+      "blockability": "unknown"
     },
     {
       "name": "Combo",
@@ -273,7 +328,6 @@
         "chopping",
         "slashing"
       ],
-      "notes": "Daño del ataque: 75",
       "damageTypes": [
         "chopping",
         "slashing"
@@ -288,7 +342,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Daño del ataque: 75"
     },
     {
       "name": "Praying Mantis Stealth salto ataque",
@@ -297,7 +352,6 @@
         "chopping",
         "slashing"
       ],
-      "notes": "Daño del ataque: 80",
       "damageTypes": [
         "chopping",
         "slashing"
@@ -312,7 +366,8 @@
       "projectile": false,
       "hitResolutionType": "AOE",
       "actionType": "aoe",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Daño del ataque: 80"
     },
     {
       "name": "Bloqueo ofensivo",
@@ -320,7 +375,6 @@
       "tags": [
         "projectile"
       ],
-      "notes": "Daño del ataque: 0",
       "damageTypes": [],
       "damage": 0.0,
       "cooldownSeconds": 6.0,
@@ -331,8 +385,15 @@
       "ranged": false,
       "projectile": true,
       "hitResolutionType": "Default",
-      "actionType": "defensive_action",
-      "blockability": "unknown"
+      "actionType": "projectile",
+      "blockability": "unknown",
+      "notes": "Daño del ataque: 0"
+    },
+    {
+      "name": "Praying Mantis Powerattack",
+      "technicalId": "PrayingMantisPowerattack",
+      "tags": [],
+      "notes": "Sin identificar"
     }
   ],
   "encounterVariants": [],
@@ -582,15 +643,8 @@
     },
     {
       "item": "Mantis Green Chunk",
-      "countLabel": "1",
-      "chancePct": 1,
-      "rollCount": 9,
-      "notes": "9 independent rolls"
-    },
-    {
-      "item": "Mantis Green Chunk",
       "countLabel": "2",
-      "chancePct": 25,
+      "chancePct": 100,
       "rollCount": 1,
       "notes": null
     },
@@ -604,14 +658,70 @@
     {
       "item": "Mantis Green Chunk",
       "countLabel": "2",
-      "chancePct": 100,
+      "chancePct": 25,
       "rollCount": 1,
       "notes": null
     },
     {
-      "item": "Mantis Green Claw",
+      "item": "Mantis Green Chunk",
       "countLabel": "1",
-      "chancePct": 40,
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Mantis Green Chunk",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Mantis Green Chunk",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Mantis Green Chunk",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Mantis Green Chunk",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Mantis Green Chunk",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Mantis Green Chunk",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Mantis Green Chunk",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Mantis Green Chunk",
+      "countLabel": "1",
+      "chancePct": 1,
       "rollCount": 1,
       "notes": null
     },
@@ -623,11 +733,19 @@
       "notes": null
     },
     {
+      "item": "Mantis Green Claw",
+      "countLabel": "1",
+      "chancePct": 40,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
       "item": "Mantis Green Head",
       "countLabel": "1",
       "chancePct": 50,
       "rollCount": 1,
       "notes": null
     }
-  ]
+  ],
+  "sourceStatus": "extractor_merged"
 }

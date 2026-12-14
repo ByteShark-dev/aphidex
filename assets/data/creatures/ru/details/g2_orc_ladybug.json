@@ -104,20 +104,42 @@
   ],
   "resistancesV2": [
     {
-      "type": "stabbing",
+      "type": "spicy",
       "bonusPct": 25
     },
     {
-      "type": "spicy",
+      "type": "stabbing",
       "bonusPct": 25
     }
   ],
   "weakPoint": {
     "part": "legs",
-    "susceptibleDamage": "slashing",
+    "susceptibleDamage": "any",
     "susceptibleDamageTypes": [
-      "slashing"
-    ]
+      "any"
+    ],
+    "weaponFamilies": [
+      "axe",
+      "sword",
+      "dagger"
+    ],
+    "provenance": "extractor_anatomical_weakpoints_v1",
+    "sourceDamageTags": [
+      "Stats.Attacks.Axe",
+      "Stats.Attacks.Sword",
+      "Stats.Attacks.Dagger"
+    ],
+    "sourceComponents": [
+      "LeftLegWeakpoint1",
+      "LeftLegWeakpoint2",
+      "RightLegWeakpoint1",
+      "RightLegWeakpoint2"
+    ],
+    "tagResolutions": [
+      "component_name_matches_declared_tag"
+    ],
+    "damageMultiplier": 2.0,
+    "stunMultiplier": 1.0
   },
   "groupId": null,
   "cardTier": 2,
@@ -129,12 +151,32 @@
   "weakPoints": [
     {
       "part": "legs",
-      "susceptibleDamage": "slashing",
+      "susceptibleDamage": "any",
       "susceptibleDamageTypes": [
-        "slashing"
+        "any"
       ],
-      "weaponFamilies": [],
-      "provenance": "historical_editorial"
+      "weaponFamilies": [
+        "axe",
+        "sword",
+        "dagger"
+      ],
+      "provenance": "extractor_anatomical_weakpoints_v1",
+      "sourceDamageTags": [
+        "Stats.Attacks.Axe",
+        "Stats.Attacks.Sword",
+        "Stats.Attacks.Dagger"
+      ],
+      "sourceComponents": [
+        "LeftLegWeakpoint1",
+        "LeftLegWeakpoint2",
+        "RightLegWeakpoint1",
+        "RightLegWeakpoint2"
+      ],
+      "tagResolutions": [
+        "component_name_matches_declared_tag"
+      ],
+      "damageMultiplier": 2.0,
+      "stunMultiplier": 1.0
     }
   ],
   "attacks": [
@@ -144,7 +186,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Урон атаки: 120",
       "damageTypes": [
         "chopping"
       ],
@@ -158,7 +199,8 @@
       "projectile": false,
       "hitResolutionType": "ActiveLoop",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 120"
     },
     {
       "name": "Buck",
@@ -166,7 +208,6 @@
       "tags": [
         "general"
       ],
-      "notes": "Урон атаки: 120",
       "damageTypes": [
         "general"
       ],
@@ -180,13 +221,29 @@
       "projectile": false,
       "hitResolutionType": "AOE",
       "actionType": "aoe",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 120"
     },
     {
-      "name": "Melee",
-      "technicalId": "LadybugMelee",
-      "tags": [],
-      "notes": "Не идентифицировано"
+      "name": "Ladybug Melee",
+      "technicalId": "LadyBugMelee",
+      "tags": [
+        "chopping"
+      ],
+      "damageTypes": [
+        "chopping"
+      ],
+      "damage": 75.0,
+      "cooldownSeconds": 10.0,
+      "range": 240.0,
+      "stun": 8,
+      "statusEffects": [],
+      "statusEffectDetails": [],
+      "ranged": false,
+      "projectile": false,
+      "hitResolutionType": "Default",
+      "actionType": "melee",
+      "blockability": "unknown"
     },
     {
       "name": "Bite R",
@@ -194,7 +251,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Урон атаки: 75",
       "damageTypes": [
         "chopping"
       ],
@@ -208,7 +264,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 75"
     },
     {
       "name": "Bite L",
@@ -216,7 +273,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Урон атаки: 75",
       "damageTypes": [
         "chopping"
       ],
@@ -230,13 +286,29 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 75"
     },
     {
-      "name": "Power Attack",
-      "technicalId": "LadybugPowerAttack",
-      "tags": [],
-      "notes": "Не идентифицировано"
+      "name": "Ladybug Power Attack",
+      "technicalId": "LadyBugPowerAttack",
+      "tags": [
+        "general"
+      ],
+      "damageTypes": [
+        "general"
+      ],
+      "damage": 100.0,
+      "cooldownSeconds": 10.0,
+      "range": 240.0,
+      "stun": 15,
+      "statusEffects": [],
+      "statusEffectDetails": [],
+      "ranged": false,
+      "projectile": false,
+      "hitResolutionType": "Default",
+      "actionType": "melee",
+      "blockability": "unknown"
     },
     {
       "name": "Roar",
@@ -244,7 +316,6 @@
       "tags": [
         "general"
       ],
-      "notes": "Урон атаки: 0",
       "damageTypes": [
         "general"
       ],
@@ -253,23 +324,23 @@
       "range": 250.0,
       "stun": 0,
       "statusEffects": [
-        "Ladybug Roar Attack Up",
-        "Ladybug Roar Move Speed Up",
-        "Full Heal"
+        "LadybugRoarAttackUp",
+        "LadybugRoarMoveSpeedUp",
+        "FullHeal"
       ],
       "statusEffectDetails": [
         {
-          "id": "Ladybug Roar Attack Up",
+          "id": "LadybugRoarAttackUp",
           "value": null,
           "durationSeconds": null
         },
         {
-          "id": "Ladybug Roar Move Speed Up",
+          "id": "LadybugRoarMoveSpeedUp",
           "value": null,
           "durationSeconds": null
         },
         {
-          "id": "Full Heal",
+          "id": "FullHeal",
           "value": null,
           "durationSeconds": null
         }
@@ -278,7 +349,8 @@
       "projectile": false,
       "hitResolutionType": "Self",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 0"
     },
     {
       "name": "Block Defensive",
@@ -286,7 +358,6 @@
       "tags": [
         "projectile"
       ],
-      "notes": "Урон атаки: 0",
       "damageTypes": [],
       "damage": 0.0,
       "cooldownSeconds": 6.0,
@@ -297,8 +368,21 @@
       "ranged": false,
       "projectile": true,
       "hitResolutionType": "Default",
-      "actionType": "defensive_action",
-      "blockability": "unknown"
+      "actionType": "projectile",
+      "blockability": "unknown",
+      "notes": "Урон атаки: 0"
+    },
+    {
+      "name": "Melee",
+      "technicalId": "LadybugMelee",
+      "tags": [],
+      "notes": "Не идентифицировано"
+    },
+    {
+      "name": "Power Attack",
+      "technicalId": "LadybugPowerAttack",
+      "tags": [],
+      "notes": "Не идентифицировано"
     }
   ],
   "encounterVariants": [
@@ -858,5 +942,6 @@
       "rollCount": 1,
       "notes": null
     }
-  ]
+  ],
+  "sourceStatus": "extractor_merged"
 }

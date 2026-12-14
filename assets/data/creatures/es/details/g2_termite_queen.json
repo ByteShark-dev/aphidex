@@ -1,0 +1,111 @@
+{
+  "id": "g2_termite_queen",
+  "speciesKey": "termite_queen",
+  "technicalId": "TermiteQueen",
+  "bestiaryId": "TermiteQueen",
+  "name": "Reina termita",
+  "game": "g2",
+  "tier": 4,
+  "danger": "baja",
+  "underConstruction": false,
+  "isBoss": false,
+  "order": 0,
+  "defaultGold": false,
+  "favoriteKey": "g2_termite_queen",
+  "goldLinkId": null,
+  "cardNormal": "",
+  "cardGold": "assets/g2/creatures/cards_golden/T_UI_Tier3_QueenTermite_G.png",
+  "hasCreatureCard": true,
+  "hasGoldCreatureCard": true,
+  "hasSelectableCardVariants": false,
+  "defaultCardVariant": "gold",
+  "photo": "assets/g2/creatures/photos/release_0_6_termite_queen.webp",
+  "listIconAsset": "",
+  "mapMarkerAsset": "",
+  "customAsset": "",
+  "temperament": "peaceful",
+  "collectionGroup": "harmless",
+  "entityType": "interactable",
+  "isKillable": false,
+  "health": null,
+  "healthDisplay": "invulnerable",
+  "elementalWeaknesses": [],
+  "damageWeaknesses": [],
+  "resistancesV2": [],
+  "immunities": [],
+  "weaknesses": [],
+  "resistances": [],
+  "weakPoints": [],
+  "attacks": [],
+  "combatStats": {
+    "health": null,
+    "stunThreshold": null,
+    "stunCooldownSeconds": null
+  },
+  "loot": [],
+  "advancedLootTable": [],
+  "locations": [
+    {
+      "id": "release_0_6_termitequeen_0",
+      "targetType": "creature",
+      "targetId": "g2_termite_queen",
+      "technicalId": "TermiteQueen",
+      "map": "surface",
+      "world": {
+        "x": -248030.95,
+        "y": 65215.168,
+        "z": -2139.9712
+      },
+      "type": "placed_actor",
+      "conditional": false,
+      "environmentHazards": []
+    }
+  ],
+  "environments": [
+    "Termitero — fondo"
+  ],
+  "eventAppearances": [],
+  "appearanceType": "interactable",
+  "encounterVariants": [],
+  "availabilityStatus": "confirmed",
+  "sourceProvenance": {
+    "extractorTechnicalId": "TermiteQueen",
+    "extractorStatus": "resolved_release_0_6_completion",
+    "localization": "resolved_runtime_en_es_MX",
+    "locationStatus": "not_resolved",
+    "spawn": "extractor_spawn_coordinates_high_confidence"
+  },
+  "dataRevision": "extractor_release_0_6_completion",
+  "description": "La reina del nido les deja la pelea a sus súbditos y se dedica a producir un interminable suministro de herederos.",
+  "cardEvidence": {
+    "normal": null,
+    "gold": "T_UI_Tier3_QueenTermite_G",
+    "goldChance": 0.01,
+    "status": "source_texture_resolved_asset_not_distributed"
+  },
+  "appearanceCondition": "Se encuentra al fondo del termitero como interacción no combatible.",
+  "behavior": "Gobierna desde el fondo del termitero mientras las larvas y las termitas sostienen su colonia. No combate; espera propuestas de intercambio. La ficha la trata como autoridad social de la colonia, no como objetivo de combate.",
+  "interactionWithPlayer": "Su interacción es por ofrendas. Hay dos rutas de alimento; el extractor confirma una recompensa de interacción, no botín de muerte. La decisión importante es qué ofrenda entregar; Aphidex no presenta esa recompensa como botín ni como una muerte posible.",
+  "interactionWithCreatures": "Es el centro de la colonia: recibe la protección de sus súbditos y mantiene el ciclo de larvas, aun separada del rey.",
+  "interactionInfo": {
+    "type": "EInteractionType::Conversation",
+    "offerings": [
+      "OfferingTermiteQueenCentipede",
+      "OfferingTermiteQueenPoisoned"
+    ],
+    "rewards": [
+      {
+        "itemRow": "TermitePart",
+        "spawnType": "ELootSpawnType::SpawnOnTrigger",
+        "count": 1,
+        "dropChance": 1.0
+      }
+    ],
+    "deathLoot": "not_applicable"
+  },
+  "specialTraits": [
+    "Interacción de conversación",
+    "Ofrendas: OfferingTermiteQueenCentipede; OfferingTermiteQueenPoisoned",
+    "Recompensa por interacción: 1 parte de termita"
+  ]
+}

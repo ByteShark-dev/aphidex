@@ -66,7 +66,7 @@
     },
     {
       "section": "loot",
-      "item": "ORCChip",
+      "item": "O.R.C.Chip",
       "minCount": 0,
       "maxCount": 1
     }
@@ -114,10 +114,26 @@
   ],
   "weakPoint": {
     "part": "eyes",
-    "susceptibleDamage": "stabbing_arrows_only",
+    "susceptibleDamage": "any",
     "susceptibleDamageTypes": [
-      "stabbingArrowsOnly"
-    ]
+      "any"
+    ],
+    "weaponFamilies": [
+      "bow"
+    ],
+    "provenance": "extractor_anatomical_weakpoints_v1",
+    "sourceDamageTags": [
+      "Stats.Attacks.Bow"
+    ],
+    "sourceComponents": [
+      "LeftEyeWeakspot",
+      "RightEyeWeakspot"
+    ],
+    "tagResolutions": [
+      "component_name_matches_declared_tag"
+    ],
+    "damageMultiplier": 5.0,
+    "stunMultiplier": 1.0
   },
   "groupId": null,
   "cardTier": 1,
@@ -141,15 +157,26 @@
   "weakPoints": [
     {
       "part": "eyes",
-      "susceptibleDamage": "stabbing_arrows_only",
+      "susceptibleDamage": "any",
       "susceptibleDamageTypes": [
-        "stabbingArrowsOnly"
+        "any"
       ],
       "weaponFamilies": [
-        "bow",
-        "crossbow"
+        "bow"
       ],
-      "provenance": "historical_editorial"
+      "provenance": "extractor_anatomical_weakpoints_v1",
+      "sourceDamageTags": [
+        "Stats.Attacks.Bow"
+      ],
+      "sourceComponents": [
+        "LeftEyeWeakspot",
+        "RightEyeWeakspot"
+      ],
+      "tagResolutions": [
+        "component_name_matches_declared_tag"
+      ],
+      "damageMultiplier": 5.0,
+      "stunMultiplier": 1.0
     }
   ],
   "attacks": [
@@ -159,7 +186,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Attack damage: 30",
       "damageTypes": [
         "chopping"
       ],
@@ -173,7 +199,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Attack damage: 30"
     },
     {
       "name": "Right Strike",
@@ -181,7 +208,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Attack damage: 30",
       "damageTypes": [
         "chopping"
       ],
@@ -195,7 +221,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Attack damage: 30"
     },
     {
       "name": "Multistrike",
@@ -203,7 +230,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Attack damage: 25",
       "damageTypes": [
         "chopping"
       ],
@@ -217,7 +243,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Attack damage: 25"
     },
     {
       "name": "Power Attack",
@@ -225,7 +252,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Attack damage: 55",
       "damageTypes": [
         "chopping"
       ],
@@ -239,7 +265,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Attack damage: 55"
     },
     {
       "name": "Smash",
@@ -247,7 +274,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Attack damage: 30",
       "damageTypes": [
         "chopping"
       ],
@@ -261,7 +287,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Attack damage: 30"
     },
     {
       "name": "Block Offensive",
@@ -269,7 +296,6 @@
       "tags": [
         "projectile"
       ],
-      "notes": "Attack damage: 0",
       "damageTypes": [],
       "damage": 0.0,
       "cooldownSeconds": 6.0,
@@ -280,8 +306,9 @@
       "ranged": false,
       "projectile": true,
       "hitResolutionType": "Default",
-      "actionType": "defensive_action",
-      "blockability": "unknown"
+      "actionType": "projectile",
+      "blockability": "unknown",
+      "notes": "Attack damage: 0"
     }
   ],
   "encounterVariants": [
@@ -1002,14 +1029,14 @@
     {
       "item": "Acid Gland",
       "countLabel": "1",
-      "chancePct": 1,
+      "chancePct": 50,
       "rollCount": 1,
       "notes": null
     },
     {
       "item": "Acid Gland",
       "countLabel": "1",
-      "chancePct": 50,
+      "chancePct": 1,
       "rollCount": 1,
       "notes": null
     },
@@ -1023,28 +1050,14 @@
     {
       "item": "Ant Mandibles",
       "countLabel": "1",
-      "chancePct": 25,
+      "chancePct": 75,
       "rollCount": 1,
       "notes": null
     },
     {
       "item": "Ant Mandibles",
       "countLabel": "1",
-      "chancePct": 75,
-      "rollCount": 1,
-      "notes": null
-    },
-    {
-      "item": "Ant Part",
-      "countLabel": "1",
-      "chancePct": 1,
-      "rollCount": 3,
-      "notes": "3 independent rolls"
-    },
-    {
-      "item": "Ant Part",
-      "countLabel": "1",
-      "chancePct": 70,
+      "chancePct": 25,
       "rollCount": 1,
       "notes": null
     },
@@ -1056,11 +1069,40 @@
       "notes": null
     },
     {
-      "item": "ORCChip",
+      "item": "Ant Part",
+      "countLabel": "1",
+      "chancePct": 70,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Ant Part",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Ant Part",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Ant Part",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "O.R.C.Chip",
       "countLabel": "1",
       "chancePct": 35,
       "rollCount": 1,
       "notes": null
     }
-  ]
+  ],
+  "sourceStatus": "extractor_merged"
 }

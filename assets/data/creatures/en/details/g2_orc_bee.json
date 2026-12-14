@@ -51,7 +51,7 @@
     },
     {
       "section": "loot",
-      "item": "ORCChip",
+      "item": "O.R.C.Chip",
       "minCount": 0,
       "maxCount": 1
     },
@@ -117,10 +117,26 @@
   ],
   "weakPoint": {
     "part": "eyes",
-    "susceptibleDamage": "stabbing_arrows_only",
+    "susceptibleDamage": "any",
     "susceptibleDamageTypes": [
-      "stabbingArrowsOnly"
-    ]
+      "any"
+    ],
+    "weaponFamilies": [
+      "bow"
+    ],
+    "provenance": "extractor_anatomical_weakpoints_v1",
+    "sourceDamageTags": [
+      "Stats.Attacks.Bow"
+    ],
+    "sourceComponents": [
+      "LeftEyeWeakspot",
+      "RightEyeWeakspot"
+    ],
+    "tagResolutions": [
+      "component_name_matches_declared_tag"
+    ],
+    "damageMultiplier": 3.0,
+    "stunMultiplier": 1.0
   },
   "groupId": null,
   "cardTier": 2,
@@ -132,15 +148,26 @@
   "weakPoints": [
     {
       "part": "eyes",
-      "susceptibleDamage": "stabbing_arrows_only",
+      "susceptibleDamage": "any",
       "susceptibleDamageTypes": [
-        "stabbingArrowsOnly"
+        "any"
       ],
       "weaponFamilies": [
-        "bow",
-        "crossbow"
+        "bow"
       ],
-      "provenance": "historical_editorial"
+      "provenance": "extractor_anatomical_weakpoints_v1",
+      "sourceDamageTags": [
+        "Stats.Attacks.Bow"
+      ],
+      "sourceComponents": [
+        "LeftEyeWeakspot",
+        "RightEyeWeakspot"
+      ],
+      "tagResolutions": [
+        "component_name_matches_declared_tag"
+      ],
+      "damageMultiplier": 3.0,
+      "stunMultiplier": 1.0
     }
   ],
   "attacks": [
@@ -150,7 +177,6 @@
       "tags": [
         "stabbing"
       ],
-      "notes": "Attack damage: 60",
       "damageTypes": [
         "stabbing"
       ],
@@ -164,7 +190,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Attack damage: 60"
     },
     {
       "name": "Sting Charged",
@@ -172,7 +199,6 @@
       "tags": [
         "stabbing"
       ],
-      "notes": "Attack damage: 80",
       "damageTypes": [
         "stabbing"
       ],
@@ -186,7 +212,8 @@
       "projectile": false,
       "hitResolutionType": "ActiveLoop",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Attack damage: 80"
     },
     {
       "name": "Bite",
@@ -194,7 +221,6 @@
       "tags": [
         "stabbing"
       ],
-      "notes": "Attack damage: 50",
       "damageTypes": [
         "stabbing"
       ],
@@ -208,7 +234,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Attack damage: 50"
     },
     {
       "name": "Pollen Cloud",
@@ -218,7 +245,6 @@
         "projectile",
         "ranged"
       ],
-      "notes": "Attack damage: 25",
       "damageTypes": [
         "general"
       ],
@@ -231,8 +257,9 @@
       "ranged": true,
       "projectile": true,
       "hitResolutionType": "AOE",
-      "actionType": "aoe",
-      "blockability": "unknown"
+      "actionType": "projectile",
+      "blockability": "unknown",
+      "notes": "Attack damage: 25"
     }
   ],
   "encounterVariants": [
@@ -678,10 +705,10 @@
   "advancedLootTable": [
     {
       "item": "Bee Fuzz",
-      "countLabel": "1",
-      "chancePct": 1,
-      "rollCount": 3,
-      "notes": "3 independent rolls"
+      "countLabel": "2",
+      "chancePct": 100,
+      "rollCount": 1,
+      "notes": null
     },
     {
       "item": "Bee Fuzz",
@@ -692,13 +719,20 @@
     },
     {
       "item": "Bee Fuzz",
-      "countLabel": "2",
-      "chancePct": 100,
+      "countLabel": "1",
+      "chancePct": 1,
       "rollCount": 1,
       "notes": null
     },
     {
-      "item": "Bee Stinger",
+      "item": "Bee Fuzz",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Bee Fuzz",
       "countLabel": "1",
       "chancePct": 1,
       "rollCount": 1,
@@ -712,16 +746,16 @@
       "notes": null
     },
     {
-      "item": "ORCChip",
+      "item": "Bee Stinger",
       "countLabel": "1",
-      "chancePct": 35,
+      "chancePct": 1,
       "rollCount": 1,
       "notes": null
     },
     {
-      "item": "Pollen",
+      "item": "O.R.C.Chip",
       "countLabel": "1",
-      "chancePct": 1,
+      "chancePct": 35,
       "rollCount": 1,
       "notes": null
     },
@@ -731,6 +765,14 @@
       "chancePct": 100,
       "rollCount": 1,
       "notes": null
+    },
+    {
+      "item": "Pollen",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
     }
-  ]
+  ],
+  "sourceStatus": "extractor_merged"
 }

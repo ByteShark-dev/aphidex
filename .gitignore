@@ -54,6 +54,7 @@ app.*.map.json
 # Research material not meant for distribution
 /research/
 *.pdf
+/docs/extractor-v2/device.local.json
 
 # Local tooling and transient output
 /.gitconfig.codex

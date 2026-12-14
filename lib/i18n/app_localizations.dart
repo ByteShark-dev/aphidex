@@ -1,10 +1,9 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../controllers/locale_controller.dart';
 import '../data/creature_card_state.dart';
+import 'legacy_text_repair.dart';
 
 class AppLocalizations {
   AppLocalizations(this.locale);
@@ -32,35 +31,10 @@ class AppLocalizations {
   String get languageCode =>
       LocaleController.resolveSupportedLocale(locale).languageCode;
 
-  static final RegExp _mojibakePattern = RegExp(r'[ÃÂÐÑâ€¢œž€™“”\uFFFD]');
-
   String _t(String key) =>
       _normalizeText(_localizedValues[languageCode]![key]!);
 
-  String _normalizeText(String value) {
-    var repaired = value.replaceAll('\u00A0', ' ');
-
-    for (var pass = 0; pass < 3; pass++) {
-      if (!_mojibakePattern.hasMatch(repaired)) {
-        break;
-      }
-
-      try {
-        final decoded = utf8.decode(
-          latin1.encode(repaired),
-          allowMalformed: true,
-        );
-        if (decoded == repaired) {
-          break;
-        }
-        repaired = decoded;
-      } catch (_) {
-        break;
-      }
-    }
-
-    return repaired;
-  }
+  String _normalizeText(String value) => repairLegacyLocalizedText(value);
 
   String get appTitle => _t('appTitle');
   String get settingsTitle => _t('settingsTitle');
@@ -139,7 +113,7 @@ class AppLocalizations {
             'Explore creatures, weaknesses, and your progress with Aphidex:\n$website',
       'ru' =>
         '${hasName ? '\u041f\u0440\u043e\u0444\u0438\u043b\u044c $displayName \u0432 Aphidex' : '\u041c\u043e\u0439 \u043f\u0440\u043e\u0444\u0438\u043b\u044c Aphidex'} \u0434\u043b\u044f $game:\n'
-            '$creatureCards Creature Cards\n$goldCards \u0437\u043e\u043b\u043e\u0442\u044b\u0445 \u043a\u0430\u0440\u0442\u043e\u0447\u0435\u043a\n$kills \u0443\u043d\u0438\u0447\u0442\u043e\u0436\u0435\u043d\u0438\u0439\n\n'
+            '$creatureCards \u043A\u0430\u0440\u0442\u043E\u0447\u0435\u043A \u0441\u0443\u0449\u0435\u0441\u0442\u0432\n$goldCards \u0437\u043e\u043b\u043e\u0442\u044b\u0445 \u043a\u0430\u0440\u0442\u043e\u0447\u0435\u043a\n$kills \u0443\u043d\u0438\u0447\u0442\u043e\u0436\u0435\u043d\u0438\u0439\n\n'
             '\u0418\u0437\u0443\u0447\u0430\u0439\u0442\u0435 \u0441\u0443\u0449\u0435\u0441\u0442\u0432, \u0438\u0445 \u0441\u043b\u0430\u0431\u043e\u0441\u0442\u0438 \u0438 \u0441\u0432\u043e\u0439 \u043f\u0440\u043e\u0433\u0440\u0435\u0441\u0441 \u0441 Aphidex:\n$website',
       _ =>
         '${hasName ? 'Perfil de $displayName en Aphidex' : 'Mi perfil de Aphidex'} para $game:\n'
@@ -212,7 +186,7 @@ class AppLocalizations {
       case 'ru':
         return 'O.R.C.';
       default:
-        return 'O.R.C.';
+        return 'C.R.O.';
     }
   }
 
@@ -1370,9 +1344,106 @@ class AppLocalizations {
         return _t('weakPointLegs');
       case 'rump':
         return _t('weakPointRump');
+      case 'abdomen':
+        return _t('weakPointGut');
+      case 'belly':
+        return _t('weakPointBelly');
+      case 'butt':
+        return _t('weakPointRump');
+      case 'stinger':
+        return _t('weakPointStinger');
+      case 'tail':
+        return _t('weakPointTail');
+      case 'vent':
+        return _t('weakPointVent');
       default:
         return id;
     }
+  }
+
+  String weakPointDamageMultiplier(double multiplier) {
+    return _weakPointMultiplierLabel(
+      multiplier,
+      esLabel: 'Daño',
+      enLabel: 'Damage',
+      ruLabel: 'Урон',
+    );
+  }
+
+  String weakPointStunMultiplier(double multiplier) {
+    return _weakPointMultiplierLabel(
+      multiplier,
+      esLabel: 'Aturdimiento',
+      enLabel: 'Stun',
+      ruLabel: 'Оглушение',
+    );
+  }
+
+  String _weakPointMultiplierLabel(
+    double multiplier, {
+    required String esLabel,
+    required String enLabel,
+    required String ruLabel,
+  }) {
+    final value = multiplier == multiplier.roundToDouble()
+        ? multiplier.toStringAsFixed(0)
+        : multiplier.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
+    return switch (languageCode) {
+      'en' => '$enLabel ×$value',
+      'ru' => '$ruLabel ×$value',
+      _ => '$esLabel ×$value',
+    };
+  }
+
+  String weakPointWeaponsLabel(List<String> families) {
+    final values = families.map(weaponFamilyLabel).join(', ');
+    return switch (languageCode) {
+      'en' => 'Weapons: $values',
+      'ru' => 'Оружие: $values',
+      _ => 'Armas: $values',
+    };
+  }
+
+  String weaponFamilyLabel(String id) {
+    return switch (id) {
+      'axe' =>
+        languageCode == 'ru'
+            ? 'Топор'
+            : languageCode == 'en'
+            ? 'Axe'
+            : 'Hacha',
+      'sword' =>
+        languageCode == 'ru'
+            ? 'Меч'
+            : languageCode == 'en'
+            ? 'Sword'
+            : 'Espada',
+      'dagger' =>
+        languageCode == 'ru'
+            ? 'Кинжал'
+            : languageCode == 'en'
+            ? 'Dagger'
+            : 'Daga',
+      'bow' =>
+        languageCode == 'ru'
+            ? 'Лук'
+            : languageCode == 'en'
+            ? 'Bow'
+            : 'Arco',
+      'spear' =>
+        languageCode == 'ru'
+            ? 'Копьё'
+            : languageCode == 'en'
+            ? 'Spear'
+            : 'Lanza',
+      'thrown_spear' =>
+        languageCode == 'ru'
+            ? 'Брошенное копьё'
+            : languageCode == 'en'
+            ? 'Thrown spear'
+            : 'Lanza arrojada',
+      _ => id,
+    };
   }
 
   String susceptibleDamageLabel(String id) {
@@ -1395,6 +1466,8 @@ class AppLocalizations {
         return _t('damageChopping');
       case 'busting':
         return _t('damageBusting');
+      case 'unknown':
+        return _t('unknown');
       default:
         return id;
     }
@@ -1423,6 +1496,10 @@ class AppLocalizations {
         return _t('effectCategoryElement');
       case 'status':
         return _t('effectCategoryStatus');
+      case 'attribute':
+        return _t('effectCategoryAttribute');
+      case 'trigger':
+        return _t('effectCategoryTrigger');
       default:
         return id;
     }
@@ -1677,7 +1754,9 @@ class AppLocalizations {
       'effectCategoryDamage': 'Tipos de da\u00f1o',
       'effectCategoryElement': 'Elementos',
       'effectCategoryStatus': 'Estados',
-      'effectEquipmentTitle': 'Armas y armaduras con este efecto',
+      'effectCategoryAttribute': 'Atributos',
+      'effectCategoryTrigger': 'Activadores',
+      'effectEquipmentTitle': 'Armas y escudos con este efecto',
       'effectEquipmentComingSoon': 'Pr\u00f3ximamente.',
       'creditsAppTagline': 'Fan-made app · Grounded 1 y Grounded 2',
       'creditsContentTitle': 'Contenido y licencias',
@@ -1745,6 +1824,9 @@ class AppLocalizations {
       'tutorial_detailVariant_title': 'Cambia de variante',
       'tutorial_detailVariant_body':
           'Cuando una entrada tiene varias versiones, aqu\u00ED eliges la variante que quieres consultar. La ficha cambia sus datos y conserva tu selecci\u00F3n al navegar.',
+      'tutorial_detailRecommendations_title': 'Recomendaciones de combate',
+      'tutorial_detailRecommendations_body':
+          'Aphidex muestra primero la mejor arma. Expande la secci\u00F3n para elegir entre 3 y 8 configuraciones, comparar niveles, colores y zonas de impacto, y abrir el detalle completo.',
       'tutorial_detailEffects_title': 'Debilidades y resistencias',
       'tutorial_detailEffects_body':
           'Aqu\u00ED ver\u00E1s debilidades, resistencias y el da\u00F1o o estado que puede infligir el enemigo.',
@@ -1761,8 +1843,12 @@ class AppLocalizations {
       'weakPointBack': 'Espalda',
       'weakPointEyes': 'Ojos',
       'weakPointGut': 'Abdomen',
+      'weakPointBelly': 'Vientre',
       'weakPointLegs': 'Patas',
       'weakPointRump': 'Parte trasera',
+      'weakPointStinger': 'Aguijón',
+      'weakPointTail': 'Cola',
+      'weakPointVent': 'Respiradero',
       'damageAny': 'Cualquiera',
       'damageChoppingAndSlashing': 'Corte + tajo',
       'damageStabbingArrowsOnly': 'Perforación (arcos / ballestas)',
@@ -1938,7 +2024,9 @@ class AppLocalizations {
       'effectCategoryDamage': 'Damage types',
       'effectCategoryElement': 'Elements',
       'effectCategoryStatus': 'Status effects',
-      'effectEquipmentTitle': 'Weapons and armor with this effect',
+      'effectCategoryAttribute': 'Attributes',
+      'effectCategoryTrigger': 'Triggers',
+      'effectEquipmentTitle': 'Weapons and shields with this effect',
       'effectEquipmentComingSoon': 'Coming soon.',
       'creditsAppTagline': 'Fan-made app · Grounded 1 and Grounded 2',
       'creditsContentTitle': 'Content and licenses',
@@ -2005,6 +2093,9 @@ class AppLocalizations {
       'tutorial_detailVariant_title': 'Switch variants',
       'tutorial_detailVariant_body':
           'When an entry has multiple versions, choose the variant you want to inspect here. The sheet updates its data and keeps your selection while navigating.',
+      'tutorial_detailRecommendations_title': 'Combat recommendations',
+      'tutorial_detailRecommendations_body':
+          'Aphidex starts with the top weapon. Expand the section to choose 3–8 builds, compare Tiers, colors and hit zones, and open the full recommendation details.',
       'tutorial_detailEffects_title': 'Weaknesses and resistances',
       'tutorial_detailEffects_body':
           'Here you can review weaknesses, resistances, and the damage or status that the creature can inflict.',
@@ -2021,8 +2112,12 @@ class AppLocalizations {
       'weakPointBack': 'Back',
       'weakPointEyes': 'Eyes',
       'weakPointGut': 'Gut',
+      'weakPointBelly': 'Underbelly',
       'weakPointLegs': 'Legs',
       'weakPointRump': 'Rump',
+      'weakPointStinger': 'Stinger',
+      'weakPointTail': 'Tail',
+      'weakPointVent': 'Vent',
       'damageAny': 'Any',
       'damageChoppingAndSlashing': 'Chopping + slashing',
       'damageStabbingArrowsOnly': 'Stabbing (bows / crossbows)',
@@ -2231,6 +2326,9 @@ class AppLocalizations {
       'tutorial_detailVariant_title': 'Переключение вариантов',
       'tutorial_detailVariant_body':
           'Если у записи есть несколько версий, здесь можно выбрать нужный вариант. Карточка обновит данные и сохранит выбор при навигации.',
+      'tutorial_detailRecommendations_title': 'Боевые рекомендации',
+      'tutorial_detailRecommendations_body':
+          'Сначала Aphidex показывает лучшее оружие. Разверните раздел, чтобы выбрать 3–8 сборок, сравнить уровни, цвета и зоны попадания и открыть подробности.',
       'tutorial_detailEffects_title':
           '\u0421\u043B\u0430\u0431\u043E\u0441\u0442\u0438 \u0438 \u0441\u043E\u043F\u0440\u043E\u0442\u0438\u0432\u043B\u0435\u043D\u0438\u044F',
       'tutorial_detailEffects_body':
@@ -2251,8 +2349,12 @@ class AppLocalizations {
       'weakPointBack': 'Спина',
       'weakPointEyes': 'Глаза',
       'weakPointGut': 'Брюшко',
+      'weakPointBelly': 'Нижняя часть брюшка',
       'weakPointLegs': 'Ноги',
       'weakPointRump': 'Задняя часть',
+      'weakPointStinger': 'Жало',
+      'weakPointTail': 'Хвост',
+      'weakPointVent': 'Вентиль',
       'damageAny': 'Любой',
       'damageChoppingAndSlashing': 'Рубящий + режущий',
       'damageStabbingArrowsOnly': 'Колющий (луки / арбалеты)',
@@ -2272,7 +2374,9 @@ class AppLocalizations {
       'effectCategoryDamage': 'Типы урона',
       'effectCategoryElement': 'Элементы',
       'effectCategoryStatus': 'Статусы',
-      'effectEquipmentTitle': 'Оружие и броня с этим эффектом',
+      'effectCategoryAttribute': 'Атрибуты',
+      'effectCategoryTrigger': 'Активаторы',
+      'effectEquipmentTitle': 'Оружие и щиты с этим эффектом',
       'effectEquipmentComingSoon': 'Скоро.',
       'immuneLabel': '\u0418\u043c\u043c\u0443\u043d\u0438\u0442\u0435\u0442',
       'playerProfileTooltip':

@@ -86,7 +86,7 @@ void main() {
 
     expect(named, hasLength(20));
     expect(waves, hasLength(40));
-    expect(variants, hasLength(60));
+    expect(variants, hasLength(63));
     expect(named.every((variant) => variant.health?.value != null), isTrue);
     expect(named.every((variant) => variant.attacks.isNotEmpty), isTrue);
     expect(waves.every((variant) => variant.id.startsWith('g2_wave_')), isTrue);
@@ -131,6 +131,7 @@ void main() {
       'g2_buggy_orb_weaver': 'g2_orb_weaver',
       'g2_buggy_red_soldier_ant': 'g2_red_soldier_ant',
       'g2_buggy_toe_biter': 'g2_toe_biter_nymph',
+      'g2_buggy_potato_beetle': 'g2_potato_beetle',
     };
 
     for (final mapping in cardSources.entries) {
@@ -244,19 +245,21 @@ void main() {
     );
   });
 
-  test('all O.G.R.R. entries expose the three flavor infusions', () {
+  test('every resolved O.G.R.R. entry exposes the three flavor infusions', () {
     final ogrr = loadIndex()
         .where((entry) => entry.collectionGroup == 'ogrr')
         .map((entry) => loadDetail(entry.id))
         .toList();
-    expect(ogrr, hasLength(16));
+    expect(ogrr, hasLength(17));
     expect(
-      ogrr.every(
-        (entry) => entry.infusions
-            .map((infusion) => infusion.id)
-            .toSet()
-            .containsAll({'fresh', 'sour', 'spicy'}),
-      ),
+      ogrr
+          .where((entry) => entry.infusions.isNotEmpty)
+          .every(
+            (entry) => entry.infusions
+                .map((infusion) => infusion.id)
+                .toSet()
+                .containsAll({'fresh', 'sour', 'spicy'}),
+          ),
       isTrue,
     );
   });

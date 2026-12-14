@@ -22,11 +22,22 @@
   ],
   "temperament": "aggressive",
   "weakPoint": {
-    "part": "stinger",
-    "susceptibleDamage": "stabbing",
+    "part": "tail",
+    "susceptibleDamage": "any",
     "susceptibleDamageTypes": [
-      "stabbing"
-    ]
+      "any"
+    ],
+    "weaponFamilies": [],
+    "provenance": "extractor_anatomical_weakpoints_v1",
+    "sourceDamageTags": [],
+    "sourceComponents": [
+      "BackWeakpoint"
+    ],
+    "tagResolutions": [
+      "no_declared_tag_match"
+    ],
+    "damageMultiplier": 1.25,
+    "stunMultiplier": 1.0
   },
   "description": "O.R.C. Северный скорпион — боевая версия северного скорпиона в Grounded 2. Он сохраняет сочетание клешней, зарываний и ближнего давления, но контроль O.R.C. делает его заметно настойчивее и собраннее.",
   "behavior": "Он патрулирует открытые зоны O.R.C. и пещеры короткими маршрутами, используя зарывания для сокращения дистанции, а клешни — чтобы удерживать игрока перед собой. Давление у него заметно стабильнее, чем у базового скорпиона.",
@@ -47,7 +58,7 @@
     },
     {
       "section": "loot",
-      "item": "ORCChip",
+      "item": "O.R.C.Chip",
       "minCount": 0,
       "maxCount": 1
     },
@@ -133,13 +144,46 @@
   ],
   "weakPoints": [
     {
-      "part": "stinger",
-      "susceptibleDamage": "stabbing",
+      "part": "tail",
+      "susceptibleDamage": "any",
       "susceptibleDamageTypes": [
-        "stabbing"
+        "any"
       ],
       "weaponFamilies": [],
-      "provenance": "historical_editorial"
+      "provenance": "extractor_anatomical_weakpoints_v1",
+      "sourceDamageTags": [],
+      "sourceComponents": [
+        "BackWeakpoint"
+      ],
+      "tagResolutions": [
+        "no_declared_tag_match"
+      ],
+      "damageMultiplier": 1.25,
+      "stunMultiplier": 1.0
+    },
+    {
+      "part": "stinger",
+      "susceptibleDamage": "any",
+      "susceptibleDamageTypes": [
+        "any"
+      ],
+      "weaponFamilies": [
+        "bow",
+        "spear"
+      ],
+      "provenance": "extractor_anatomical_weakpoints_v1",
+      "sourceDamageTags": [
+        "Stats.Attacks.Bow",
+        "Stats.Attacks.Spear"
+      ],
+      "sourceComponents": [
+        "TailWeakpoint"
+      ],
+      "tagResolutions": [
+        "no_declared_tag_match"
+      ],
+      "damageMultiplier": 1.25,
+      "stunMultiplier": 1.0
     }
   ],
   "healthDisplay": "normal",
@@ -161,7 +205,6 @@
       "tags": [
         "stabbing"
       ],
-      "notes": "Урон атаки: 28",
       "damageTypes": [
         "stabbing"
       ],
@@ -175,7 +218,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 28"
     },
     {
       "name": "Combo 4",
@@ -183,7 +227,6 @@
       "tags": [
         "stabbing"
       ],
-      "notes": "Урон атаки: 35",
       "damageTypes": [
         "stabbing"
       ],
@@ -197,7 +240,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 35"
     },
     {
       "name": "Power",
@@ -205,7 +249,6 @@
       "tags": [
         "stabbing"
       ],
-      "notes": "Урон атаки: 72",
       "damageTypes": [
         "stabbing"
       ],
@@ -219,7 +262,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 72"
     },
     {
       "name": "Burrow Strike",
@@ -227,7 +271,6 @@
       "tags": [
         "stabbing"
       ],
-      "notes": "Урон атаки: 90",
       "damageTypes": [
         "stabbing"
       ],
@@ -236,11 +279,11 @@
       "range": 550.0,
       "stun": 8,
       "statusEffects": [
-        "Venom Huge"
+        "VenomHuge"
       ],
       "statusEffectDetails": [
         {
-          "id": "Venom Huge",
+          "id": "VenomHuge",
           "value": null,
           "durationSeconds": null
         }
@@ -249,7 +292,8 @@
       "projectile": false,
       "hitResolutionType": "AOE",
       "actionType": "aoe",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 90"
     },
     {
       "name": "Block Offensive",
@@ -257,7 +301,6 @@
       "tags": [
         "projectile"
       ],
-      "notes": "Урон атаки: 0",
       "damageTypes": [],
       "damage": 0.0,
       "cooldownSeconds": 6.0,
@@ -268,8 +311,9 @@
       "ranged": false,
       "projectile": true,
       "hitResolutionType": "Default",
-      "actionType": "defensive_action",
-      "blockability": "unknown"
+      "actionType": "projectile",
+      "blockability": "unknown",
+      "notes": "Урон атаки: 0"
     }
   ],
   "encounterVariants": [
@@ -1264,29 +1308,8 @@
       "notes": null
     },
     {
-      "item": "ORCChip",
+      "item": "O.R.C.Chip",
       "countLabel": "1",
-      "chancePct": 50,
-      "rollCount": 1,
-      "notes": null
-    },
-    {
-      "item": "Scorpion Northern Chunk",
-      "countLabel": "1",
-      "chancePct": 1,
-      "rollCount": 3,
-      "notes": "3 independent rolls"
-    },
-    {
-      "item": "Scorpion Northern Chunk",
-      "countLabel": "1",
-      "chancePct": 25,
-      "rollCount": 1,
-      "notes": null
-    },
-    {
-      "item": "Scorpion Northern Chunk",
-      "countLabel": "2",
       "chancePct": 50,
       "rollCount": 1,
       "notes": null
@@ -1299,9 +1322,37 @@
       "notes": null
     },
     {
-      "item": "Scorpion Northern Claw",
+      "item": "Scorpion Northern Chunk",
+      "countLabel": "2",
+      "chancePct": 50,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Scorpion Northern Chunk",
       "countLabel": "1",
-      "chancePct": 10,
+      "chancePct": 25,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Scorpion Northern Chunk",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Scorpion Northern Chunk",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Scorpion Northern Chunk",
+      "countLabel": "1",
+      "chancePct": 1,
       "rollCount": 1,
       "notes": null
     },
@@ -1309,6 +1360,13 @@
       "item": "Scorpion Northern Claw",
       "countLabel": "1",
       "chancePct": 60,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Scorpion Northern Claw",
+      "countLabel": "1",
+      "chancePct": 10,
       "rollCount": 1,
       "notes": null
     },
@@ -1321,8 +1379,8 @@
     },
     {
       "item": "Scorpion Venom",
-      "countLabel": "1",
-      "chancePct": 1,
+      "countLabel": "2",
+      "chancePct": 50,
       "rollCount": 1,
       "notes": null
     },
@@ -1335,10 +1393,11 @@
     },
     {
       "item": "Scorpion Venom",
-      "countLabel": "2",
-      "chancePct": 50,
+      "countLabel": "1",
+      "chancePct": 1,
       "rollCount": 1,
       "notes": null
     }
-  ]
+  ],
+  "sourceStatus": "extractor_merged"
 }

@@ -1,0 +1,585 @@
+{
+  "id": "g2_termite_nymph",
+  "speciesKey": "termite_nymph",
+  "technicalId": "TermiteNymph",
+  "bestiaryId": "TermiteNymph",
+  "name": "Larva de termita",
+  "game": "g2",
+  "tier": 4,
+  "danger": "baja",
+  "underConstruction": false,
+  "isBoss": false,
+  "order": 0,
+  "defaultGold": false,
+  "favoriteKey": "g2_termite_nymph",
+  "goldLinkId": null,
+  "cardNormal": "assets/g2/creatures/cards/T_UI_Tier4_TermiteLarva.png",
+  "cardGold": "assets/g2/creatures/cards_golden/T_UI_Tier4_TermiteLarva_G.png",
+  "hasCreatureCard": true,
+  "hasGoldCreatureCard": true,
+  "hasSelectableCardVariants": true,
+  "defaultCardVariant": "normal",
+  "photo": "assets/g2/creatures/photos/release_0_6_termite_larva.webp",
+  "listIconAsset": "",
+  "mapMarkerAsset": "",
+  "customAsset": "",
+  "temperament": "peaceful",
+  "collectionGroup": "harmless",
+  "entityType": "creature",
+  "isKillable": true,
+  "health": {
+    "rating": 1,
+    "value": 100
+  },
+  "healthDisplay": "normal",
+  "elementalWeaknesses": [],
+  "damageWeaknesses": [
+    {
+      "type": "stabbing",
+      "bonusPct": 30
+    }
+  ],
+  "resistancesV2": [],
+  "immunities": [],
+  "weaknesses": [],
+  "resistances": [],
+  "weakPoints": [],
+  "attacks": [],
+  "combatStats": {
+    "health": 100,
+    "stunThreshold": 70,
+    "stunCooldownSeconds": 5
+  },
+  "loot": [
+    {
+      "section": "loot",
+      "item": "Termite Larva Hide",
+      "minCount": 1,
+      "maxCount": 4
+    }
+  ],
+  "advancedLootTable": [
+    {
+      "item": "Termite Larva Hide",
+      "countLabel": "1",
+      "chancePct": 100,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Termite Larva Hide",
+      "countLabel": "1",
+      "chancePct": 50,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Termite Larva Hide",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Termite Larva Hide",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    }
+  ],
+  "locations": [
+    {
+      "id": "release_0_6_termitenymph_0",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -247334.55,
+        "y": 55960.48,
+        "z": -8510.598
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_1",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -247603.81,
+        "y": 56270.2,
+        "z": -8511.087
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_2",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -247119.6,
+        "y": 56164.227,
+        "z": -8510.598
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_3",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -247595.28,
+        "y": 55700.812,
+        "z": -8510.598
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_4",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -247872.1,
+        "y": 57548.71,
+        "z": -4704.919
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_5",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -249485.86,
+        "y": 59221.95,
+        "z": -4618.986
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_6",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -248130.31,
+        "y": 64215.56,
+        "z": -2150.0
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_7",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -248725.83,
+        "y": 64968.94,
+        "z": -2129.3635
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_8",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -248583.94,
+        "y": 65425.086,
+        "z": -2161.8281
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_9",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -248679.95,
+        "y": 64573.707,
+        "z": -2127.5642
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_10",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -248430.3,
+        "y": 64442.73,
+        "z": -2168.186
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_11",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -248033.62,
+        "y": 64979.066,
+        "z": -2125.8027
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_12",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -248038.1,
+        "y": 64739.297,
+        "z": -2110.901
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_13",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -247821.92,
+        "y": 64572.652,
+        "z": -2110.901
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_14",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -248643.61,
+        "y": 55771.625,
+        "z": -4692.5625
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_15",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -249338.2,
+        "y": 55990.016,
+        "z": -4723.0137
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_16",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -248446.98,
+        "y": 56598.566,
+        "z": -4695.8057
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_17",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -249594.0,
+        "y": 57475.5,
+        "z": -4731.6064
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_18",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -249297.83,
+        "y": 58520.406,
+        "z": -4702.544
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_19",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -248378.9,
+        "y": 58589.723,
+        "z": -4727.0977
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_20",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -248911.17,
+        "y": 59512.336,
+        "z": -4596.637
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_21",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -250190.6,
+        "y": 58043.82,
+        "z": -4681.125
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_22",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -248788.55,
+        "y": 56843.055,
+        "z": -4709.6704
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_23",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -247844.25,
+        "y": 56911.17,
+        "z": -4708.53
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_24",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -247518.88,
+        "y": 64220.023,
+        "z": -2174.854
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_25",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -248699.03,
+        "y": 65248.78,
+        "z": -2125.8027
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_26",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -248832.83,
+        "y": 66104.766,
+        "z": -2100.2817
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_27",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -248699.92,
+        "y": 66596.47,
+        "z": -2160.5378
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_28",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -249087.5,
+        "y": 65574.7,
+        "z": -2100.2817
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "release_0_6_termitenymph_29",
+      "targetType": "creature",
+      "targetId": "g2_termite_nymph",
+      "technicalId": "TermiteNymph",
+      "map": "surface",
+      "world": {
+        "x": -247115.27,
+        "y": 55670.76,
+        "z": -8510.109
+      },
+      "type": "encounter_spawn",
+      "conditional": false,
+      "environmentHazards": []
+    }
+  ],
+  "environments": [
+    "Termitero",
+    "Pozo de sacrificios"
+  ],
+  "eventAppearances": [],
+  "appearanceType": "unknown",
+  "encounterVariants": [
+    {
+      "id": "release_0_6_centipede_termitenymph",
+      "role": "boss_encounter_support",
+      "nameEn": "Centipede arena: sacrificial larva",
+      "nameEsMX": "Arena de Ciempiés: larva de sacrificio",
+      "nameRu": "Арена Скритча: жертвенная личинка",
+      "stats": {},
+      "attacks": [],
+      "weaknesses": [],
+      "resistances": [],
+      "specialCombatModifiers": [],
+      "sharedBestiaryEntry": true,
+      "provenance": "user_confirmed_centipede_boss_encounter"
+    }
+  ],
+  "availabilityStatus": "confirmed",
+  "sourceProvenance": {
+    "extractorTechnicalId": "TermiteNymph",
+    "extractorStatus": "resolved_release_0_6_completion",
+    "localization": "resolved_runtime_en_es_MX",
+    "locationStatus": "not_resolved",
+    "spawn": "extractor_spawn_coordinates_high_confidence"
+  },
+  "dataRevision": "extractor_release_0_6_completion",
+  "description": "Una termita bebé. No se decide si quiere ser trabajadora o soldado.",
+  "cardEvidence": {
+    "normal": "T_UI_Tier4_TermiteLarva",
+    "gold": "T_UI_Tier4_TermiteLarva_G",
+    "goldChance": 0.01,
+    "status": "source_texture_resolved_asset_not_distributed"
+  },
+  "behavior": "Permanece en el suelo girando y brillando en pequeños grupos; no tiene ataques enlazados demostrables. Su inmovilidad no significa que sea irrelevante: su valor está en los recursos y en el vínculo con los eventos del termitero.",
+  "interactionWithPlayer": "No huye ni contraataca: es una presa fácil y una fuente de recursos.",
+  "interactionWithCreatures": "Las larvas aparecen junto a termitas y sirven de alimento a Ciempiés; encontrarlas suele delatar actividad del termitero.",
+  "strategy": "Un golpe cargado basta. Contra grupos, el disparo ácido de la Buggie hormiga soldado negra ayuda a despejar sin acercarte a todas. Si hay combate alrededor, elimina primero las larvas que Ciempiés pueda alcanzar; después recoge con calma."
+}

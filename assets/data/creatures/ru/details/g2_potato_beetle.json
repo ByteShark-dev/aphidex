@@ -27,10 +27,32 @@
   },
   "weakPoint": {
     "part": "legs",
-    "susceptibleDamage": "slashing",
+    "susceptibleDamage": "any",
     "susceptibleDamageTypes": [
-      "slashing"
-    ]
+      "any"
+    ],
+    "weaponFamilies": [
+      "axe",
+      "sword",
+      "dagger"
+    ],
+    "provenance": "extractor_anatomical_weakpoints_v1",
+    "sourceDamageTags": [
+      "Stats.Attacks.Axe",
+      "Stats.Attacks.Sword",
+      "Stats.Attacks.Dagger"
+    ],
+    "sourceComponents": [
+      "LeftLegWeakpoint1",
+      "LeftLegWeakpoint2",
+      "RightLegWeakpoint1",
+      "RightLegWeakpoint2"
+    ],
+    "tagResolutions": [
+      "component_name_matches_declared_tag"
+    ],
+    "damageMultiplier": 2.0,
+    "stunMultiplier": 1.0
   },
   "description": "Гораздо более жёсткая разновидность, похожая на божью коровку, которая бродит по овощным грядкам. Большую часть времени она нейтральна, но в бою бьёт так сильно, что ощущается как естественная следующая ступень после обычной коровки.",
   "behavior": "Он медленно бродит по своим точкам появления и иногда спит под одуванчиками почти как обычная божья коровка. Настоящая разница не в патруле, а в том, насколько лучше он превращает любое окно в урон после агра.",
@@ -60,23 +82,16 @@
     {
       "item": "Potato Beetle Head",
       "countLabel": "1",
-      "chancePct": 1,
+      "chancePct": 50,
       "rollCount": 1,
       "notes": null
     },
     {
       "item": "Potato Beetle Head",
       "countLabel": "1",
-      "chancePct": 50,
+      "chancePct": 1,
       "rollCount": 1,
       "notes": null
-    },
-    {
-      "item": "Potato Beetle Shell",
-      "countLabel": "1",
-      "chancePct": 1,
-      "rollCount": 3,
-      "notes": "3 independent rolls"
     },
     {
       "item": "Potato Beetle Shell",
@@ -89,6 +104,27 @@
       "item": "Potato Beetle Shell",
       "countLabel": "4",
       "chancePct": 50,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Potato Beetle Shell",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Potato Beetle Shell",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Potato Beetle Shell",
+      "countLabel": "1",
+      "chancePct": 1,
       "rollCount": 1,
       "notes": null
     }
@@ -157,11 +193,11 @@
   ],
   "resistancesV2": [
     {
-      "type": "stabbing",
+      "type": "spicy",
       "bonusPct": 25
     },
     {
-      "type": "spicy",
+      "type": "stabbing",
       "bonusPct": 25
     }
   ],
@@ -175,12 +211,32 @@
   "weakPoints": [
     {
       "part": "legs",
-      "susceptibleDamage": "slashing",
+      "susceptibleDamage": "any",
       "susceptibleDamageTypes": [
-        "slashing"
+        "any"
       ],
-      "weaponFamilies": [],
-      "provenance": "historical_editorial"
+      "weaponFamilies": [
+        "axe",
+        "sword",
+        "dagger"
+      ],
+      "provenance": "extractor_anatomical_weakpoints_v1",
+      "sourceDamageTags": [
+        "Stats.Attacks.Axe",
+        "Stats.Attacks.Sword",
+        "Stats.Attacks.Dagger"
+      ],
+      "sourceComponents": [
+        "LeftLegWeakpoint1",
+        "LeftLegWeakpoint2",
+        "RightLegWeakpoint1",
+        "RightLegWeakpoint2"
+      ],
+      "tagResolutions": [
+        "component_name_matches_declared_tag"
+      ],
+      "damageMultiplier": 2.0,
+      "stunMultiplier": 1.0
     }
   ],
   "attacks": [
@@ -190,7 +246,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Урон атаки: 130",
       "damageTypes": [
         "chopping"
       ],
@@ -204,7 +259,8 @@
       "projectile": false,
       "hitResolutionType": "ActiveLoop",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 130"
     },
     {
       "name": "Buck",
@@ -212,7 +268,6 @@
       "tags": [
         "general"
       ],
-      "notes": "Урон атаки: 130",
       "damageTypes": [
         "general"
       ],
@@ -226,7 +281,8 @@
       "projectile": false,
       "hitResolutionType": "AOE",
       "actionType": "aoe",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 130"
     },
     {
       "name": "Melee",
@@ -234,7 +290,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Урон атаки: 85",
       "damageTypes": [
         "chopping"
       ],
@@ -248,7 +303,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 85"
     },
     {
       "name": "Bite Right",
@@ -256,7 +312,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Урон атаки: 85",
       "damageTypes": [
         "chopping"
       ],
@@ -270,7 +325,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 85"
     },
     {
       "name": "Bite Left",
@@ -278,7 +334,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Урон атаки: 85",
       "damageTypes": [
         "chopping"
       ],
@@ -292,7 +347,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 85"
     },
     {
       "name": "Power Attack",
@@ -300,7 +356,6 @@
       "tags": [
         "general"
       ],
-      "notes": "Урон атаки: 110",
       "damageTypes": [
         "general"
       ],
@@ -314,7 +369,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 110"
     },
     {
       "name": "Roar",
@@ -322,7 +378,6 @@
       "tags": [
         "general"
       ],
-      "notes": "Урон атаки: 0",
       "damageTypes": [
         "general"
       ],
@@ -331,17 +386,17 @@
       "range": 250.0,
       "stun": 0,
       "statusEffects": [
-        "Potato Beetle Roar Venon Resist",
-        "Potato Beetle Roar Health Regen"
+        "PotatoBeetleRoar_VenonResist",
+        "PotatoBeetleRoar_HealthRegen"
       ],
       "statusEffectDetails": [
         {
-          "id": "Potato Beetle Roar Venon Resist",
+          "id": "PotatoBeetleRoar_VenonResist",
           "value": null,
           "durationSeconds": null
         },
         {
-          "id": "Potato Beetle Roar Health Regen",
+          "id": "PotatoBeetleRoar_HealthRegen",
           "value": null,
           "durationSeconds": null
         }
@@ -350,7 +405,8 @@
       "projectile": false,
       "hitResolutionType": "Self",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Урон атаки: 0"
     },
     {
       "name": "Block Defensive",
@@ -358,7 +414,6 @@
       "tags": [
         "projectile"
       ],
-      "notes": "Урон атаки: 0",
       "damageTypes": [],
       "damage": 0.0,
       "cooldownSeconds": 6.0,
@@ -369,8 +424,9 @@
       "ranged": false,
       "projectile": true,
       "hitResolutionType": "Default",
-      "actionType": "defensive_action",
-      "blockability": "unknown"
+      "actionType": "projectile",
+      "blockability": "unknown",
+      "notes": "Урон атаки: 0"
     }
   ],
   "encounterVariants": [],
@@ -915,5 +971,6 @@
   "environmentHazards": [],
   "eventAppearances": [],
   "appearanceType": "natural",
-  "immunities": []
+  "immunities": [],
+  "sourceStatus": "extractor_merged"
 }

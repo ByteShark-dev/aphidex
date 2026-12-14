@@ -28,10 +28,26 @@
   },
   "weakPoint": {
     "part": "eyes",
-    "susceptibleDamage": "stabbing_arrows_only",
+    "susceptibleDamage": "any",
     "susceptibleDamageTypes": [
-      "stabbingArrowsOnly"
-    ]
+      "any"
+    ],
+    "weaponFamilies": [
+      "bow"
+    ],
+    "provenance": "extractor_anatomical_weakpoints_v1",
+    "sourceDamageTags": [
+      "Stats.Attacks.Bow"
+    ],
+    "sourceComponents": [
+      "LeftEyeWeakspot",
+      "RightEyeWeakspot"
+    ],
+    "tagResolutions": [
+      "component_name_matches_declared_tag"
+    ],
+    "damageMultiplier": 5.0,
+    "stunMultiplier": 1.0
   },
   "description": "Guards areas with high human-made resources and their home, the black ant hill. Can drop black ant head, black ant mandibles, and black ant part on death.",
   "behavior": "It patrols wide stretches of the Community Garden and often investigates nearby worker ant sounds and local fights. It shares much of the red soldier ant moveset, but adds a tang spit projectile that leaves lingering area denial.",
@@ -68,28 +84,14 @@
     {
       "item": "Ant Head Black",
       "countLabel": "1",
-      "chancePct": 1,
+      "chancePct": 50,
       "rollCount": 1,
       "notes": null
     },
     {
       "item": "Ant Head Black",
       "countLabel": "1",
-      "chancePct": 50,
-      "rollCount": 1,
-      "notes": null
-    },
-    {
-      "item": "Ant Mandibles Black",
-      "countLabel": "1",
       "chancePct": 1,
-      "rollCount": 1,
-      "notes": null
-    },
-    {
-      "item": "Ant Mandibles Black",
-      "countLabel": "1",
-      "chancePct": 50,
       "rollCount": 1,
       "notes": null
     },
@@ -101,16 +103,44 @@
       "notes": null
     },
     {
-      "item": "Ant Part Black",
+      "item": "Ant Mandibles Black",
+      "countLabel": "1",
+      "chancePct": 50,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Ant Mandibles Black",
       "countLabel": "1",
       "chancePct": 1,
-      "rollCount": 3,
-      "notes": "3 independent rolls"
+      "rollCount": 1,
+      "notes": null
     },
     {
       "item": "Ant Part Black",
       "countLabel": "2",
       "chancePct": 70,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Ant Part Black",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Ant Part Black",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Ant Part Black",
+      "countLabel": "1",
+      "chancePct": 1,
       "rollCount": 1,
       "notes": null
     }
@@ -198,15 +228,26 @@
   "weakPoints": [
     {
       "part": "eyes",
-      "susceptibleDamage": "stabbing_arrows_only",
+      "susceptibleDamage": "any",
       "susceptibleDamageTypes": [
-        "stabbingArrowsOnly"
+        "any"
       ],
       "weaponFamilies": [
-        "bow",
-        "crossbow"
+        "bow"
       ],
-      "provenance": "historical_editorial"
+      "provenance": "extractor_anatomical_weakpoints_v1",
+      "sourceDamageTags": [
+        "Stats.Attacks.Bow"
+      ],
+      "sourceComponents": [
+        "LeftEyeWeakspot",
+        "RightEyeWeakspot"
+      ],
+      "tagResolutions": [
+        "component_name_matches_declared_tag"
+      ],
+      "damageMultiplier": 5.0,
+      "stunMultiplier": 1.0
     }
   ],
   "attacks": [
@@ -216,7 +257,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Attack damage: 55",
       "damageTypes": [
         "chopping"
       ],
@@ -230,7 +270,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Attack damage: 55"
     },
     {
       "name": "Bite Right",
@@ -238,7 +279,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Attack damage: 55",
       "damageTypes": [
         "chopping"
       ],
@@ -252,7 +292,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Attack damage: 55"
     },
     {
       "name": "Multistrike",
@@ -260,7 +301,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Attack damage: 55",
       "damageTypes": [
         "chopping"
       ],
@@ -274,7 +314,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Attack damage: 55"
     },
     {
       "name": "Power Attack",
@@ -282,7 +323,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Attack damage: 85",
       "damageTypes": [
         "chopping"
       ],
@@ -296,7 +336,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Attack damage: 85"
     },
     {
       "name": "Smash",
@@ -304,7 +345,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Attack damage: 60",
       "damageTypes": [
         "chopping"
       ],
@@ -318,7 +358,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Attack damage: 60"
     },
     {
       "name": "Spray",
@@ -328,7 +369,6 @@
         "ranged",
         "sour"
       ],
-      "notes": "Attack damage: 80",
       "damageTypes": [
         "sour"
       ],
@@ -337,11 +377,11 @@
       "range": 300.0,
       "stun": 8,
       "statusEffects": [
-        "Corrosion Medium"
+        "CorrosionMedium"
       ],
       "statusEffectDetails": [
         {
-          "id": "Corrosion Medium",
+          "id": "CorrosionMedium",
           "value": null,
           "durationSeconds": null
         }
@@ -349,8 +389,9 @@
       "ranged": true,
       "projectile": true,
       "hitResolutionType": "AOE",
-      "actionType": "aoe",
-      "blockability": "unknown"
+      "actionType": "projectile",
+      "blockability": "unknown",
+      "notes": "Attack damage: 80"
     },
     {
       "name": "Block Offensive",
@@ -358,7 +399,6 @@
       "tags": [
         "projectile"
       ],
-      "notes": "Attack damage: 0",
       "damageTypes": [],
       "damage": 0.0,
       "cooldownSeconds": 6.0,
@@ -369,8 +409,9 @@
       "ranged": false,
       "projectile": true,
       "hitResolutionType": "Default",
-      "actionType": "defensive_action",
-      "blockability": "unknown"
+      "actionType": "projectile",
+      "blockability": "unknown",
+      "notes": "Attack damage: 0"
     }
   ],
   "encounterVariants": [],
@@ -1972,5 +2013,6 @@
   "mapMarkerAsset": "assets/g2/creatures/thumbnails/Black_Soldier_Ant.webp",
   "immunities": [
     "acid"
-  ]
+  ],
+  "sourceStatus": "extractor_merged"
 }

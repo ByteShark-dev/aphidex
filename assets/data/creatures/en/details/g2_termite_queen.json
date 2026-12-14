@@ -1,0 +1,108 @@
+{
+  "id": "g2_termite_queen",
+  "speciesKey": "termite_queen",
+  "technicalId": "TermiteQueen",
+  "bestiaryId": "TermiteQueen",
+  "name": "Termite Queen",
+  "game": "g2",
+  "tier": 4,
+  "danger": "baja",
+  "underConstruction": false,
+  "isBoss": false,
+  "order": 0,
+  "defaultGold": false,
+  "favoriteKey": "g2_termite_queen",
+  "goldLinkId": null,
+  "cardNormal": "",
+  "cardGold": "assets/g2/creatures/cards_golden/T_UI_Tier3_QueenTermite_G.png",
+  "hasCreatureCard": true,
+  "hasGoldCreatureCard": true,
+  "hasSelectableCardVariants": false,
+  "defaultCardVariant": "gold",
+  "photo": "assets/g2/creatures/photos/release_0_6_termite_queen.webp",
+  "listIconAsset": "",
+  "mapMarkerAsset": "",
+  "customAsset": "",
+  "temperament": "peaceful",
+  "collectionGroup": "harmless",
+  "entityType": "interactable",
+  "isKillable": false,
+  "health": null,
+  "healthDisplay": "invulnerable",
+  "elementalWeaknesses": [],
+  "damageWeaknesses": [],
+  "resistancesV2": [],
+  "immunities": [],
+  "weaknesses": [],
+  "resistances": [],
+  "weakPoints": [],
+  "attacks": [],
+  "combatStats": {
+    "health": null,
+    "stunThreshold": null,
+    "stunCooldownSeconds": null
+  },
+  "loot": [],
+  "advancedLootTable": [],
+  "locations": [
+    {
+      "id": "release_0_6_termitequeen_0",
+      "targetType": "creature",
+      "targetId": "g2_termite_queen",
+      "technicalId": "TermiteQueen",
+      "map": "surface",
+      "world": {
+        "x": -248030.95,
+        "y": 65215.168,
+        "z": -2139.9712
+      },
+      "type": "placed_actor",
+      "conditional": false,
+      "environmentHazards": []
+    }
+  ],
+  "environments": [
+    "Termite Nest — deepest chamber"
+  ],
+  "eventAppearances": [],
+  "appearanceType": "interactable",
+  "encounterVariants": [],
+  "availabilityStatus": "confirmed",
+  "sourceProvenance": {
+    "extractorTechnicalId": "TermiteQueen",
+    "extractorStatus": "resolved_release_0_6_completion",
+    "localization": "resolved_runtime_en_es_MX",
+    "locationStatus": "not_resolved",
+    "spawn": "extractor_spawn_coordinates_high_confidence"
+  },
+  "dataRevision": "extractor_release_0_6_completion",
+  "description": "The queen of the nest leaves the fighting to her subjects while she produces an endless supply of heirs.",
+  "cardEvidence": {
+    "normal": null,
+    "gold": "T_UI_Tier3_QueenTermite_G",
+    "goldChance": 0.01,
+    "status": "source_texture_resolved_asset_not_distributed"
+  },
+  "appearanceCondition": "Found at the back of the termite nest as a non-combat interaction.",
+  "interactionInfo": {
+    "type": "EInteractionType::Conversation",
+    "offerings": [
+      "OfferingTermiteQueenCentipede",
+      "OfferingTermiteQueenPoisoned"
+    ],
+    "rewards": [
+      {
+        "itemRow": "TermitePart",
+        "spawnType": "ELootSpawnType::SpawnOnTrigger",
+        "count": 1,
+        "dropChance": 1.0
+      }
+    ],
+    "deathLoot": "not_applicable"
+  },
+  "specialTraits": [
+    "Conversation interaction",
+    "Offerings: OfferingTermiteQueenCentipede; OfferingTermiteQueenPoisoned",
+    "Interaction reward: 1 Termite Part"
+  ]
+}

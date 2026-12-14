@@ -13,6 +13,20 @@ Proyecto Flutter/Dart de Aphidex, companion app no oficial de ByteShark para Gro
 - No cambiar bundle id, `applicationId`, rutas de assets, estructura Firebase, Codemagic o GitHub Actions sin avisar primero.
 - Mantener cambios minimos y compatibles con Flutter stable.
 
+## Aphidex Extractor v2
+
+- CLI de proyecto: `tool/aphidex`; consultar `docs/extractor-v2/operations.md` para flujo compacto, estados por dispositivo y excepciones.
+- Para continuar una extracción, consultar primero `status`, ejecutar `update` y terminar si responde `no_change`; inspeccionar cambios y pendientes solo de forma selectiva.
+- La configuración de máquina y los datos completos viven en ubicaciones ignoradas/privadas; no copiar rutas, mappings, dumps, bases o staging a documentación versionada.
+- Mantener separados snapshots por juego/rama y preservar contenido editorial. El CLI nunca aplica automáticamente candidatos a `assets/data` o `lib`.
+- Ejecutar `tool/aphidex validate` para la regresión del extractor. No modificar ni instalar el DevKit global para añadir comandos Aphidex.
+
+## Ramas permanentes
+
+- `scanner` es una rama permanente especializada. Después de integrar cambios autorizados en `main`, sincronizar `main` hacia `scanner` antes de cerrar ingeniería, preservando cualquier trabajo exclusivo. Usar fast-forward cuando sea posible o un merge normal de `main` en `scanner`; no hacer force push, reset destructivo ni fusionar `scanner` hacia `main`.
+- Antes de sincronizar, verificar estado limpio del checkout de `scanner`, refs actuales, PR y worktrees, dependencias operativas y automatismos de CI. Confirmar que el push no active publicaciones o builds innecesarios. Tras el push, actualizar refs y comprobar `git merge-base --is-ancestor origin/main origin/scanner`.
+- `visual-capture` solo será permanente si existe y mantiene una función especializada real; no crearla por rutina.
+
 ## Comandos Habituales
 
 - App: `flutter pub get`, `flutter run`, `flutter test`, `flutter analyze lib test`.

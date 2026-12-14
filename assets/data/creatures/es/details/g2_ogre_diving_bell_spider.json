@@ -1,0 +1,348 @@
+{
+  "id": "g2_ogre_diving_bell_spider",
+  "speciesKey": "ogre_diving_bell_spider",
+  "technicalId": "SpiderDivingBellOGRE",
+  "bestiaryId": "SpiderDivingBellOGRE",
+  "name": "Araña campana buceadora I.R.G.O.",
+  "game": "g2",
+  "tier": 2,
+  "danger": "muy_alta",
+  "underConstruction": false,
+  "isBoss": false,
+  "order": 0,
+  "defaultGold": false,
+  "favoriteKey": "g2_ogre_diving_bell_spider",
+  "goldLinkId": null,
+  "cardNormal": "assets/g2/creatures/cards/T_UI_Tier2_DivingBell_OGRR.png",
+  "cardGold": "assets/g2/creatures/cards_golden/T_UI_Tier2_DivingBell_OGRR_G.png",
+  "hasCreatureCard": true,
+  "hasGoldCreatureCard": true,
+  "hasSelectableCardVariants": true,
+  "defaultCardVariant": "normal",
+  "photo": "assets/global/Aphidex_Proximamente.webp",
+  "listIconAsset": "",
+  "mapMarkerAsset": "",
+  "customAsset": "",
+  "temperament": "aggressive",
+  "collectionGroup": "ogrr",
+  "entityType": "creature",
+  "isKillable": true,
+  "health": {
+    "rating": 4,
+    "value": 1600
+  },
+  "healthDisplay": "normal",
+  "elementalWeaknesses": [],
+  "damageWeaknesses": [
+    {
+      "type": "slashing",
+      "bonusPct": 30
+    }
+  ],
+  "resistancesV2": [
+    {
+      "type": "stabbing",
+      "bonusPct": 25
+    }
+  ],
+  "immunities": [],
+  "weaknesses": [],
+  "resistances": [],
+  "weakPoints": [],
+  "attacks": [
+    {
+      "name": "Mordida",
+      "technicalId": "SpiderDivingBellBite_Augusta",
+      "tags": [
+        "stabbing"
+      ],
+      "damageTypes": [
+        "stabbing"
+      ],
+      "damage": 50.0,
+      "cooldownSeconds": 3.0,
+      "range": 400.0,
+      "stun": 8,
+      "statusEffects": [
+        "VenomSmall"
+      ],
+      "statusEffectDetails": [
+        {
+          "id": "VenomSmall",
+          "value": null,
+          "durationSeconds": null
+        }
+      ],
+      "ranged": false,
+      "projectile": false,
+      "hitResolutionType": "Default",
+      "actionType": "melee",
+      "blockability": "unknown",
+      "tell": "Entra en alcance de mordida y orienta el cuerpo hacia el objetivo.",
+      "howToAvoid": "Bloquea si tienes resistencia o sal de su frente antes del impacto.",
+      "notes": "50 de daño perforante, 8 de aturdimiento y Veneno pequeño. Compartida con la Araña campana de buceo común."
+    },
+    {
+      "name": "Embestida",
+      "technicalId": "SpiderDivingBellLunge_Augusta",
+      "tags": [
+        "stabbing"
+      ],
+      "damageTypes": [
+        "stabbing"
+      ],
+      "damage": 68.0,
+      "cooldownSeconds": 10.0,
+      "range": 300.0,
+      "stun": 12,
+      "statusEffects": [
+        "VenomSmall"
+      ],
+      "statusEffectDetails": [
+        {
+          "id": "VenomSmall",
+          "value": null,
+          "durationSeconds": null
+        }
+      ],
+      "ranged": false,
+      "projectile": false,
+      "hitResolutionType": "Default",
+      "actionType": "melee",
+      "blockability": "unknown",
+      "tell": "Se afirma un instante antes de lanzarse hacia delante.",
+      "howToAvoid": "Muévete con decisión hacia un lado; retroceder en línea recta deja poco margen.",
+      "notes": "68 de daño perforante, 12 de aturdimiento y Veneno pequeño. Sus 10 segundos de recarga abren la ventana más clara para reiniciar el ritmo."
+    },
+    {
+      "name": "Esquiva acuática",
+      "technicalId": "SpiderDivingBell_WaterDodge_Augusta",
+      "tags": [],
+      "damageTypes": [],
+      "damage": 0.0,
+      "cooldownSeconds": 10.0,
+      "range": 100.0,
+      "stun": 0,
+      "statusEffects": [],
+      "statusEffectDetails": [],
+      "ranged": false,
+      "projectile": false,
+      "hitResolutionType": "Default",
+      "actionType": "melee",
+      "blockability": "unknown",
+      "tell": "Se desplaza por el agua en vez de comprometerse con un golpe directo.",
+      "howToAvoid": "No la pierdas de vista y guarda resistencia para la mordida o embestida posterior.",
+      "notes": "El extractor no resuelve daño directo para esta acción; es una herramienta de reposicionamiento compartida con la araña común."
+    }
+  ],
+  "combatStats": {
+    "health": 1600,
+    "stunThreshold": 90,
+    "stunCooldownSeconds": 20
+  },
+  "loot": [
+    {
+      "section": "loot",
+      "item": "Diving Bell Spider Chunk",
+      "minCount": 1,
+      "maxCount": 3
+    },
+    {
+      "section": "loot",
+      "item": "Ogrr Gland",
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "section": "loot",
+      "item": "Web",
+      "minCount": 0,
+      "maxCount": 5
+    }
+  ],
+  "advancedLootTable": [
+    {
+      "item": "Diving Bell Spider Chunk",
+      "countLabel": "1",
+      "chancePct": 100,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Diving Bell Spider Chunk",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Diving Bell Spider Chunk",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Ogrr Gland",
+      "countLabel": "1",
+      "chancePct": 100,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Web",
+      "countLabel": "3",
+      "chancePct": 80,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Web",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Web",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    }
+  ],
+  "locations": [],
+  "environments": [
+    "Augusta Main — encuentro submarino"
+  ],
+  "eventAppearances": [],
+  "appearanceType": "unknown",
+  "encounterVariants": [],
+  "availabilityStatus": "confirmed",
+  "sourceProvenance": {
+    "extractorTechnicalId": "SpiderDivingBellOGRE",
+    "extractorStatus": "resolved_release_0_6_completion",
+    "localization": "resolved_runtime_en_es_MX",
+    "locationStatus": "not_resolved",
+    "spawn": "user_confirmed_editorial_no_coordinates"
+  },
+  "dataRevision": "extractor_release_0_6_completion",
+  "description": "A diving bell spider with something seriously wrong going on. They are resistant to the flavor of their mutation.",
+  "cardEvidence": {
+    "normal": "T_UI_Tier2_DivingBell_OGRR",
+    "gold": "T_UI_Tier2_DivingBell_OGRR_G",
+    "goldChance": 0.01,
+    "status": "source_texture_resolved_asset_not_distributed"
+  },
+  "behavior": "Araña campana mutada que se encuentra bajo el agua. Su repertorio resuelto coincide con el de la araña campana común: mordida, embestida y esquiva acuática.",
+  "interactionWithPlayer": "Trátala como una amenaza submarina de corto alcance: sus dos ataques de daño aplican Veneno pequeño y su esquiva acuática puede reposicionarla.",
+  "interactionWithCreatures": "En el encuentro observado, tres pulgas de agua espinosas rodean a la araña.",
+  "strategy": "Elimina primero a las tres pulgas de agua espinosas. Después, pelea como contra la araña campana común: guarda resistencia para esquivar la embestida hacia un lado y usa daño cortante en lugar de perforante.",
+  "infusions": [
+    {
+      "id": "fresh",
+      "name": "Fresco",
+      "iconAsset": "assets/global/effects_damage/Damagetype_Fresh.webp",
+      "elementalWeaknesses": [
+        {
+          "type": "sour",
+          "bonusPct": 50
+        }
+      ],
+      "resistances": [
+        {
+          "type": "fresh",
+          "bonusPct": 100
+        },
+        {
+          "type": "chill",
+          "bonusPct": 100
+        },
+        {
+          "type": "spicy",
+          "bonusPct": 50
+        }
+      ],
+      "effects": [
+        "chill"
+      ],
+      "specialTraits": [
+        "Todos sus golpes directos añaden 20 de acumulación de Chill."
+      ],
+      "recommendations": "No te quedes en daño Fresh como respuesta principal.",
+      "combatTips": [
+        "Cambia a daño picante o a un arma física consistente si tu build depende de Fresh."
+      ]
+    },
+    {
+      "id": "sour",
+      "name": "Ácido",
+      "iconAsset": "assets/global/effects_damage/Damagetype_Sour.webp",
+      "elementalWeaknesses": [
+        {
+          "type": "spicy",
+          "bonusPct": 50
+        }
+      ],
+      "resistances": [
+        {
+          "type": "sour",
+          "bonusPct": 100
+        },
+        {
+          "type": "tang_buildup",
+          "bonusPct": 100
+        },
+        {
+          "type": "fresh",
+          "bonusPct": 50
+        }
+      ],
+      "effects": [
+        "tang_buildup"
+      ],
+      "specialTraits": [
+        "Todos sus golpes directos añaden 20 de acumulación de Tang."
+      ],
+      "recommendations": "Evita quedarte en armas ácidas como respuesta principal.",
+      "combatTips": [
+        "Picante es la respuesta elemental más limpia; si no, usa un arma física que no dependa de Tang."
+      ]
+    },
+    {
+      "id": "spicy",
+      "name": "Picante",
+      "iconAsset": "assets/global/effects_damage/Damagetype_Spicy.webp",
+      "elementalWeaknesses": [
+        {
+          "type": "fresh",
+          "bonusPct": 50
+        }
+      ],
+      "resistances": [
+        {
+          "type": "spicy",
+          "bonusPct": 100
+        },
+        {
+          "type": "sizzle",
+          "bonusPct": 100
+        },
+        {
+          "type": "sour",
+          "bonusPct": 50
+        }
+      ],
+      "effects": [
+        "sizzle"
+      ],
+      "specialTraits": [
+        "Todos sus golpes directos añaden 20 de acumulación de Sizzle."
+      ],
+      "recommendations": "No dependas de daño picante cuando esta infusión está activa.",
+      "combatTips": [
+        "Fresh es la respuesta elemental más limpia si la criatura te deja sostener el ritmo."
+      ]
+    }
+  ]
+}

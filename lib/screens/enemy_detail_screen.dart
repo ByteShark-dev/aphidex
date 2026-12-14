@@ -23,6 +23,7 @@ import '../models/location.dart';
 import '../widgets/fallback_asset_image.dart';
 import '../widgets/icon_badge.dart';
 import '../widgets/inline_banner_ad_card.dart';
+import '../widgets/combat_recommendations_section.dart';
 import '../widgets/overflow_marquee_text.dart';
 import '../widgets/state_panels.dart';
 import 'defense_detail_screen.dart';
@@ -780,10 +781,22 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
               _TextSection(title: l10n.descriptionTitle, value: description),
               const SizedBox(height: 18),
             ],
+            if (enemy.availabilityStatus == 'implemented_unconfirmed') ...[
+              _ExtractorAvailabilityNotice(languageCode: languageCode),
+              const SizedBox(height: 18),
+            ],
             if (enemy.healthDisplay.shouldRender && !enemy.hideHealth) ...[
               _HealthBar(
                 health: effectiveHealth,
                 displayMode: enemy.healthDisplay,
+              ),
+              const SizedBox(height: 18),
+            ],
+            if (enemy.game == 'g2' && !enemy.hideHealth) ...[
+              CombatRecommendationsSection(
+                enemy: enemy,
+                selectedInfusion: selectedInfusion,
+                tutorialTargetScope: widget.tutorialTargetScope,
               ),
               const SizedBox(height: 18),
             ],
@@ -841,6 +854,14 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                           ),
                         ],
                       ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (enemy.resolvedWeakPoints.isNotEmpty) ...[
+                    _WeakPointsSection(
+                      points: enemy.resolvedWeakPoints,
+                      tutorialEffectId: tutorialEffectId,
+                      tutorialEffectKeyBuilder: consumeTutorialEffectKey,
                     ),
                     const SizedBox(height: 16),
                   ],
@@ -902,7 +923,9 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
               const SizedBox(height: 18),
             ],
             if (!_hasV2(enemy) &&
-                (weaknessesV1.isNotEmpty || resistancesV1.isNotEmpty)) ...[
+                (weaknessesV1.isNotEmpty ||
+                    enemy.resolvedWeakPoints.isNotEmpty ||
+                    resistancesV1.isNotEmpty)) ...[
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -946,6 +969,14 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                           ),
                         ],
                       ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (enemy.resolvedWeakPoints.isNotEmpty) ...[
+                    _WeakPointsSection(
+                      points: enemy.resolvedWeakPoints,
+                      tutorialEffectId: tutorialEffectId,
+                      tutorialEffectKeyBuilder: consumeTutorialEffectKey,
                     ),
                     if (resistancesV1.isNotEmpty) const SizedBox(height: 16),
                   ],
@@ -1042,23 +1073,6 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
               ),
               const SizedBox(height: 18),
             ],
-            if (enemy.resolvedWeakPoints.isNotEmpty) ...[
-              Text(
-                l10n.weakPointTitle,
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 8),
-              for (var i = 0; i < enemy.resolvedWeakPoints.length; i++) ...[
-                _WeakPointCard(
-                  info: enemy.resolvedWeakPoints[i],
-                  tutorialEffectId: i == 0 ? tutorialEffectId : null,
-                  tutorialEffectKeyBuilder: consumeTutorialEffectKey,
-                ),
-                if (i != enemy.resolvedWeakPoints.length - 1)
-                  const SizedBox(height: 10),
-              ],
-              const SizedBox(height: 18),
-            ],
             if (enemy.combatStats != null) ...[
               _CombatStatsSection(
                 stats: enemy.combatStats!,
@@ -1066,6 +1080,13 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                 showHealth:
                     !enemy.healthDisplay.shouldRender && !enemy.hideHealth,
                 l10n: l10n,
+                languageCode: languageCode,
+              ),
+              const SizedBox(height: 18),
+            ],
+            if (enemy.buggyProfile != null) ...[
+              _BuggyProfileSection(
+                profile: enemy.buggyProfile!,
                 languageCode: languageCode,
               ),
               const SizedBox(height: 18),
@@ -2106,6 +2127,148 @@ class _TextSection extends StatelessWidget {
             border: Border.all(color: Colors.black12),
           ),
           child: Text(visibleValue),
+        ),
+      ],
+    );
+  }
+}
+
+class _ExtractorAvailabilityNotice extends StatelessWidget {
+  final String languageCode;
+
+  const _ExtractorAvailabilityNotice({required this.languageCode});
+
+  @override
+  Widget build(BuildContext context) {
+    final message = switch (languageCode) {
+      'es' =>
+        'Implementado en los datos actuales del juego; su aparición jugable aún no está confirmada.',
+      'ru' =>
+        'Объект присутствует в текущих данных игры, но его появление в игровом мире ещё не подтверждено.',
+      _ =>
+        'Implemented in the current game data; its playable encounter has not been confirmed yet.',
+    };
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.info_outline),
+          const SizedBox(width: 10),
+          Expanded(child: Text(message, style: const TextStyle(height: 1.35))),
+        ],
+      ),
+    );
+  }
+}
+
+class _BuggyProfileSection extends StatelessWidget {
+  final BuggyProfile profile;
+  final String languageCode;
+
+  const _BuggyProfileSection({
+    required this.profile,
+    required this.languageCode,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final title = switch (languageCode) {
+      'es' => 'Datos de Buggy',
+      'ru' => 'Данные багги',
+      _ => 'Buggy data',
+    };
+    final health =
+        profile.stat('tamedMaxHealth') ?? profile.stat('maxHealthRaw');
+    final damage =
+        profile.stat('averageDamageRaw') ??
+        profile.stat('defaultBaseDamageFirstAttack');
+    final stamina = profile.stat('stamina');
+    final hauling = profile.stat('haulingCapacity');
+    final labels = <MapEntry<String, String>>[];
+    void add(String en, String es, String ru, num? value, String suffix) {
+      if (value != null) {
+        labels.add(
+          MapEntry(switch (languageCode) {
+            'es' => es,
+            'ru' => ru,
+            _ => en,
+          }, '$value$suffix'),
+        );
+      }
+    }
+
+    add(
+      'Tamed health',
+      'Vida domesticada',
+      'Здоровье прирученного',
+      health,
+      ' HP',
+    );
+    add('Base damage', 'Daño base', 'Базовый урон', damage, '');
+    add('Stamina', 'Resistencia', 'Выносливость', stamina, '');
+    add(
+      'Hauling capacity',
+      'Capacidad de carga',
+      'Грузоподъёмность',
+      hauling,
+      '',
+    );
+    final ingredients = profile.ingredients;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.black12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ...labels.map(
+                (row) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          row.key,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      Text(row.value),
+                    ],
+                  ),
+                ),
+              ),
+              if (profile.recipeRow != null) ...[
+                const SizedBox(height: 4),
+                Text(switch (languageCode) {
+                  'es' => 'Incubadora: ${profile.recipeRow}',
+                  'ru' => 'Инкубатор: ${profile.recipeRow}',
+                  _ => 'Hatchery: ${profile.recipeRow}',
+                }, style: const TextStyle(fontWeight: FontWeight.w700)),
+              ],
+              if (ingredients.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                ...ingredients.map(
+                  (item) => Text(
+                    '• ${item['itemRow'] ?? item['type'] ?? 'Unknown'} × ${item['count'] ?? '?'}',
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ],
     );
@@ -3314,21 +3477,25 @@ class _BonusWrap extends StatelessWidget {
       spacing: 10,
       runSpacing: 10,
       children: bonuses.map((bonus) {
-        final icon = UiMapper.effectIcon(bonus.type);
+        final effectId = canonicalEffectId(bonus.type);
+        final icon = UiMapper.effectIcon(effectId);
+        final effect = effectCatalogEntryById(effectId);
+        final languageCode = Localizations.localeOf(context).languageCode;
+        final effectName = effect?.name.resolve(languageCode) ?? bonus.type;
         return Opacity(
           opacity: dim ? 0.75 : 1,
           child: Container(
             key: tutorialEffectId == null
                 ? null
-                : tutorialEffectKeyBuilder?.call(bonus.type),
+                : tutorialEffectKeyBuilder?.call(effectId),
             child: InkWell(
               key: ValueKey(
-                'effect-bonus-${dim ? 'resistance' : 'weakness'}-${bonus.type}',
+                'effect-bonus-${dim ? 'resistance' : 'weakness'}-$effectId',
               ),
               borderRadius: BorderRadius.circular(999),
               onTap: () => _openTutorialAwareEffectDetails(
                 context,
-                bonus.type,
+                effectId,
                 tutorialEffectId: tutorialEffectId,
               ),
               child: Container(
@@ -3346,7 +3513,7 @@ class _BonusWrap extends StatelessWidget {
                     IconBadge.asset(assetName: icon, size: 22),
                     const SizedBox(width: 8),
                     Text(
-                      formatBonusLabel(l10n, bonus, dim: dim),
+                      '$effectName ${formatBonusLabel(l10n, bonus, dim: dim)}',
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                   ],
@@ -3356,6 +3523,70 @@ class _BonusWrap extends StatelessWidget {
           ),
         );
       }).toList(),
+    );
+  }
+}
+
+class _WeakPointsSection extends StatelessWidget {
+  const _WeakPointsSection({
+    required this.points,
+    this.tutorialEffectId,
+    this.tutorialEffectKeyBuilder,
+  });
+
+  final List<WeakPointInfo> points;
+  final String? tutorialEffectId;
+  final GlobalKey? Function(String effectId)? tutorialEffectKeyBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.weakPointTitle,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 8),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            // Paired regions remain comparable side-by-side, while each card
+            // keeps its multiplier below the name so long labels never clip.
+            final twoColumns = points.length > 1 && constraints.maxWidth >= 320;
+            if (!twoColumns) {
+              return Column(
+                children: [
+                  for (var i = 0; i < points.length; i++) ...[
+                    _WeakPointCard(
+                      info: points[i],
+                      tutorialEffectId: i == 0 ? tutorialEffectId : null,
+                      tutorialEffectKeyBuilder: tutorialEffectKeyBuilder,
+                    ),
+                    if (i != points.length - 1) const SizedBox(height: 10),
+                  ],
+                ],
+              );
+            }
+            final width = (constraints.maxWidth - 10) / 2;
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (var i = 0; i < points.length; i++)
+                  SizedBox(
+                    width: width,
+                    child: _WeakPointCard(
+                      info: points[i],
+                      tutorialEffectId: i == 0 ? tutorialEffectId : null,
+                      tutorialEffectKeyBuilder: tutorialEffectKeyBuilder,
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }
@@ -3393,47 +3624,80 @@ class _WeakPointCard extends StatelessWidget {
             children: [
               Image.asset(partIcon, width: 28, height: 28),
               const SizedBox(width: 10),
-              Text(
-                l10n.weakPointPartLabel(presentation.region),
-                style: const TextStyle(fontWeight: FontWeight.w800),
+              Expanded(
+                child: Text(
+                  l10n.weakPointPartLabel(presentation.region),
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 10),
+          if (presentation.damageMultiplier != null ||
+              (presentation.stunMultiplier != null &&
+                  presentation.stunMultiplier != 1)) ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                if (presentation.damageMultiplier != null)
+                  Text(
+                    l10n.weakPointDamageMultiplier(
+                      presentation.damageMultiplier!,
+                    ),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                if (presentation.stunMultiplier != null &&
+                    presentation.stunMultiplier != 1)
+                  Text(
+                    l10n.weakPointStunMultiplier(presentation.stunMultiplier!),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+          ],
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
-                children: damageIds
-                    .map(
-                      (effectId) => Container(
-                        key: tutorialEffectId == null
-                            ? null
-                            : tutorialEffectKeyBuilder?.call(effectId),
-                        child: InkWell(
-                          key: ValueKey('weakpoint-effect-$effectId'),
-                          borderRadius: BorderRadius.circular(999),
-                          onTap: () => _openTutorialAwareEffectDetails(
-                            context,
-                            effectId,
-                            tutorialEffectId: tutorialEffectId,
+                children:
+                    (presentation.effectiveDamageTypes.isNotEmpty
+                            ? presentation.effectiveDamageTypes
+                            : damageIds)
+                        .map(
+                          (effectId) => Container(
+                            key: tutorialEffectId == null
+                                ? null
+                                : tutorialEffectKeyBuilder?.call(effectId),
+                            child: InkWell(
+                              key: ValueKey('weakpoint-effect-$effectId'),
+                              borderRadius: BorderRadius.circular(999),
+                              onTap: () => _openTutorialAwareEffectDetails(
+                                context,
+                                effectId,
+                                tutorialEffectId: tutorialEffectId,
+                              ),
+                              child: IconBadge.asset(
+                                assetName: UiMapper.effectIcon(effectId),
+                                size: 22,
+                              ),
+                            ),
                           ),
-                          child: IconBadge.asset(
-                            assetName: UiMapper.effectIcon(effectId),
-                            size: 22,
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(),
+                        )
+                        .toList(),
               ),
               const SizedBox(height: 6),
               Text(
                 l10n.susceptibleDamageLabel(presentation.effectiveDamage),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
+              if (presentation.weaponFamilies.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(l10n.weakPointWeaponsLabel(presentation.weaponFamilies)),
+              ],
             ],
           ),
         ],

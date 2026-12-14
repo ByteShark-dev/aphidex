@@ -5,7 +5,7 @@
   "name": "Buggy hormiga soldado negra",
   "game": "g2",
   "tier": 3,
-  "danger": "alta",
+  "danger": "unknown",
   "isBoss": false,
   "order": 215,
   "defaultGold": false,
@@ -32,8 +32,8 @@
       "stabbingArrowsOnly"
     ]
   },
-  "description": "La mejora tardía de la buggy hormiga roja. Se incuba con 1 Black Soldier Ant Egg, 2 Pinecone Piece, 3 Pine Needle y 2 Chrysalis Leather, y conserva la utilidad de carga y reclutamiento mientras añade un lanzamiento corrosivo de Tang para controlar espacio.",
-  "behavior": "Se mueve como una versión más pesada y segura de la buggy roja. Sigue mordiendo y embistiendo para fijar objetivos, pero ahora también corta rutas con corrosión, así que obliga a pelear alrededor de sus charcos y no solo frente a sus mandíbulas.",
+  "description": "La mejora táctica de la Buggy hormiga soldado roja. Conserva su capacidad de carga y reclutamiento, pero añade el lanzamiento corrosivo de Tang para controlar rutas, separar grupos y convertir una zona estrecha en territorio peligroso para los enemigos.",
+  "behavior": "Es más pesada y segura que la variante roja. Puede fijar objetivos con mordidas y embestidas, pero su mayor ventaja es negar el paso con corrosión: obliga a los enemigos a rodear sus charcos o a combatir dentro de ellos.",
   "interactionWithPlayer": "Mantiene la capacidad de cargar materiales, construir montado y lanzar lo que transporte, pero su mejora real está en Tang Throw: una artillería corta que crea una zona corrosiva delante del buggy sin sacrificar movilidad.",
   "interactionWithCreatures": "Las hormigas negras se mantienen pasivas hacia ella salvo fuego amigo, y una Black Worker Ant reclutada peleará junto a la montura. Contra otras criaturas funciona como una montura de presión: aguanta mejor que la roja y deja terreno peligroso detrás de cada avance.",
   "strategy": "Úsala cuando la ruta y la pelea importan al mismo tiempo. Recluta una obrera negra para sumar daño gratis, usa Tang Throw para cerrar accesos o limpiar una retirada, y aprovecha su mejor resistencia para empujar donde la buggy roja ya sufriría demasiado.",
@@ -43,7 +43,11 @@
   ],
   "respawnInfo": "Incubación: 12 horas dentro del Hatchery. Solo puede haber un buggy activo a la vez. Si no lo reanimas dentro de 90 segundos, vuelve a su nido y queda indisponible durante 5 minutos.",
   "combatStats": {
-    "attackDamageSummary": "Mordisco, combo de mandíbulas, embestida y lanzamiento de Tang corrosivo a corta distancia."
+    "attackDamageSummary": {
+      "es": "Mordisco, combo de mandíbulas, embestida y lanzamiento de Tang corrosivo a corta distancia.",
+      "en": "Bite, mandible combo, charge, and a short-range corrosive Tang lob.",
+      "ru": "Укус, серия ударов челюстями, таран и короткий бросок коррозийного Tang."
+    }
   },
   "inflictsEffects": [
     "chopping",
@@ -118,5 +122,289 @@
   "hasGoldCreatureCard": true,
   "hasSelectableCardVariants": true,
   "defaultCardVariant": "normal",
-  "appearanceType": "no_natural_spawn"
+  "appearanceType": "no_natural_spawn",
+  "buggyProfile": {
+    "technicalId": "Ant_Soldier_Black_Augusta_Buggy",
+    "baseActor": "/Game/Releases/Release_0_4_0/Blueprints/Creatures/Ant/Black/Soldier/BP_Ant_Soldier_Black_Augusta_Buggy",
+    "sourceAsset": "/Game/Releases/Release_0_4_0/Blueprints/DataTables/DA_BuggyBuffing",
+    "stats": {
+      "maxHealthRaw": 480.0,
+      "tamedMaxHealth": 460.0,
+      "averageDamageRaw": 55.0,
+      "defaultAttackTier": 3,
+      "defaultBaseDamageFirstAttack": 55.0,
+      "defaultBaseDamageTypeFirstAttack": 3,
+      "stamina": 60.0,
+      "staminaRegenRate": 60.0,
+      "staminaRegenDelay": 1.95,
+      "exhaustedStaminaDelay": 2.95,
+      "haulingCapacity": 12,
+      "blockDamageMultiplier": 0.5,
+      "blockStaminaRegenMultiplier": 0.0
+    },
+    "recipe": {
+      "sourceTable": "/Game/Releases/Release_0_4_0/Blueprints/Creatures/Ant/Black/Soldier/HatchingEgg/DT_Table_Crafting_Hatchery_Spring",
+      "row": "BlackAntHatch",
+      "craftingBuildingTag": "CraftingBuilding.Hatchery",
+      "categoryTag": "Recipe.Crafting.Hatchery",
+      "visibility": "RecipeRequired",
+      "hiddenInCraftingMenu": true,
+      "productionTimeRaw": 12.0,
+      "overridesProductionTime": true,
+      "alwaysDropIngredientsOnDestroy": true,
+      "result": {
+        "itemRow": "BlackAntHatch",
+        "itemTable": "/Game/Blueprints/Items/Table_AllItems",
+        "count": 1
+      },
+      "requirements": [
+        {
+          "type": "Item",
+          "itemRow": "LeatherChrysalis",
+          "itemTable": "/Game/Blueprints/Items/Table_AllItems",
+          "itemResolution": "direct",
+          "count": 2,
+          "showCount": true,
+          "tags": [],
+          "isAcquisitionEgg": false,
+          "isTechnicalGate": false
+        },
+        {
+          "type": "Item",
+          "itemRow": "PineNeedle",
+          "itemTable": "/Game/Blueprints/Items/Table_AllItems",
+          "itemResolution": "direct",
+          "count": 3,
+          "showCount": true,
+          "tags": [],
+          "isAcquisitionEgg": false,
+          "isTechnicalGate": false
+        },
+        {
+          "type": "Item",
+          "itemRow": "PIneconePiece",
+          "itemTable": "/Game/Blueprints/Items/Table_AllItems",
+          "itemResolution": "direct",
+          "count": 2,
+          "showCount": true,
+          "tags": [],
+          "isAcquisitionEgg": false,
+          "isTechnicalGate": false
+        },
+        {
+          "type": "Item",
+          "itemRow": "Taming_EggBlackAnt",
+          "itemTable": "/Game/Blueprints/Items/Table_AllItems",
+          "itemResolution": "direct",
+          "count": 1,
+          "showCount": true,
+          "tags": [
+            "ItemProcessing.Hatching.Egg"
+          ],
+          "isAcquisitionEgg": true,
+          "isTechnicalGate": false
+        }
+      ],
+      "requirementsRaw": [
+        {
+          "type": "Item",
+          "itemRow": "LeatherChrysalis",
+          "itemTable": "/Game/Blueprints/Items/Table_AllItems",
+          "itemResolution": "direct",
+          "count": 2,
+          "showCount": true,
+          "tags": [],
+          "isAcquisitionEgg": false,
+          "isTechnicalGate": false
+        },
+        {
+          "type": "Item",
+          "itemRow": "PineNeedle",
+          "itemTable": "/Game/Blueprints/Items/Table_AllItems",
+          "itemResolution": "direct",
+          "count": 3,
+          "showCount": true,
+          "tags": [],
+          "isAcquisitionEgg": false,
+          "isTechnicalGate": false
+        },
+        {
+          "type": "Item",
+          "itemRow": "PIneconePiece",
+          "itemTable": "/Game/Blueprints/Items/Table_AllItems",
+          "itemResolution": "direct",
+          "count": 2,
+          "showCount": true,
+          "tags": [],
+          "isAcquisitionEgg": false,
+          "isTechnicalGate": false
+        },
+        {
+          "type": "Item",
+          "itemRow": "Taming_EggBlackAnt",
+          "itemTable": "/Game/Blueprints/Items/Table_AllItems",
+          "itemResolution": "direct",
+          "count": 1,
+          "showCount": true,
+          "tags": [
+            "ItemProcessing.Hatching.Egg"
+          ],
+          "isAcquisitionEgg": true,
+          "isTechnicalGate": false
+        }
+      ],
+      "technicalRequirements": [],
+      "gate": null
+    },
+    "hatching": {
+      "itemRow": "BlackAntHatch",
+      "itemTable": "/Game/Blueprints/Items/Table_AllItems",
+      "itemResolution": "direct",
+      "requiresManualHatch": true,
+      "hatchTimeRaw": 0.0,
+      "hatchData": "/Game/Releases/Release_0_4_0/Blueprints/Creatures/Ant/Black/Soldier/HatchingEgg/BlackAntBuggyEggHatchData",
+      "hatchDataExportFound": true,
+      "hatchTamed": null,
+      "hatchOptions": [
+        {
+          "resultActor": "/Game/Releases/Release_0_4_0/Blueprints/Creatures/Ant/Black/Soldier/BP_Ant_Soldier_Black_Augusta_Buggy",
+          "ratio": 1.0
+        }
+      ],
+      "worldActor": "/Game/Releases/Release_0_4_0/Blueprints/Creatures/Ant/Black/Soldier/HatchingEgg/BP_World_Hatchable_Ant_Black_Egg",
+      "tags": [],
+      "spoil": {
+        "state": "None",
+        "overrideGlobalTime": false,
+        "hours": 36.0,
+        "onlyWhenPlayerOwned": false,
+        "resultItemRow": null
+      }
+    },
+    "handling": {
+      "presetRow": "BlackAnt",
+      "mappingMethod": "identity_current_game",
+      "presets": {
+        "Survival": {
+          "coreStats": {
+            "MaxWalkSpeed": 600.0,
+            "Acceleration": 2048.0,
+            "Friction": 8.0,
+            "BrakingDeceleration": 9000.0
+          },
+          "staminaStats": {
+            "MaxStamina": 60.0,
+            "RegenDelay": 1.95,
+            "RegenRate": 60.0,
+            "bShouldInstanceRegenWhenExhausted": true,
+            "ChunkSize": 10.0,
+            "ExhaustedStaminaDelay": 1.95
+          },
+          "angleForStrafe": 65.0,
+          "blockingSpeedModifier": 0.5,
+          "useFrictionCurves": false,
+          "frictionCurve": null,
+          "speedBoostType": {
+            "row": "SpeedBoost",
+            "table": "/Game/_Dev/DataTables/DT_StatusEffects"
+          },
+          "speedBoostExitForwardAngle": 55.0,
+          "speedBoostStaminaCost": 10.0
+        },
+        "RacingStandard": {
+          "coreStats": {
+            "MaxWalkSpeed": 1200.0,
+            "Acceleration": 2500.0,
+            "Friction": 0.35,
+            "BrakingDeceleration": 450.0
+          },
+          "staminaStats": {
+            "MaxStamina": 90.0,
+            "RegenDelay": 1.95,
+            "RegenRate": 60.0,
+            "bShouldInstanceRegenWhenExhausted": true,
+            "ChunkSize": 10.0,
+            "ExhaustedStaminaDelay": 3.0
+          },
+          "angleForStrafe": 90.0,
+          "blockingSpeedModifier": 1.0,
+          "useFrictionCurves": true,
+          "frictionCurve": "/Game/Blueprints/Creatures/Ant/CURVE_Ant_RaceBuggyFriction.0",
+          "speedBoostType": {
+            "row": "SpeedBoost_AntRace",
+            "table": "/Game/_Dev/DataTables/DT_StatusEffects"
+          },
+          "speedBoostExitForwardAngle": 100.0,
+          "speedBoostStaminaCost": 10.0
+        }
+      }
+    },
+    "raceVariant": {
+      "context": "ugc_racing",
+      "separateCreature": false,
+      "characterRow": "Ant_Soldier_Black_Augusta_Buggy_Race",
+      "characterTable": "/Game/Blueprints/DataTables/Table_CharacterData",
+      "actor": "/Game/Releases/Release_0_4_0/Blueprints/Creatures/Ant/Black/Soldier/BP_Ant_Soldier_Black_Augusta_Buggy_Race",
+      "saddleItemRow": "AntSaddle",
+      "saddleItemTable": "/Game/Blueprints/Items/Table_AllItems",
+      "icon": "/Game/UI/Images/T_UI_Buggy_Ant_Icon",
+      "displayNameLoc": {
+        "StringTableID": 2,
+        "StringID": 3092,
+        "StringTableName": "None"
+      },
+      "localizedDescription": {
+        "StringTableID": 1,
+        "StringID": 4125,
+        "StringTableName": "None"
+      },
+      "abilities": [
+        {
+          "titleLoc": {
+            "StringTableID": 1,
+            "StringID": 3700,
+            "StringTableName": "None"
+          },
+          "descriptionLoc": {
+            "StringTableID": 1,
+            "StringID": 3701,
+            "StringTableName": "None"
+          }
+        },
+        {
+          "titleLoc": {
+            "StringTableID": 1,
+            "StringID": 2956,
+            "StringTableName": "None"
+          },
+          "descriptionLoc": {
+            "StringTableID": 1,
+            "StringID": 3702,
+            "StringTableName": "None"
+          }
+        },
+        {
+          "titleLoc": {
+            "StringTableID": 1,
+            "StringID": 3547,
+            "StringTableName": "None"
+          },
+          "descriptionLoc": {
+            "StringTableID": -1,
+            "StringID": -1,
+            "StringTableName": "None"
+          }
+        }
+      ]
+    },
+    "quality": {
+      "baseActorResolved": true,
+      "hatcheryRecipeResolved": true,
+      "hatchingResolved": true,
+      "raceVariantResolved": true,
+      "gatedStages": 2,
+      "unlinkedAttackRows": 10
+    }
+  },
+  "availabilityStatus": "source_backed"
 }

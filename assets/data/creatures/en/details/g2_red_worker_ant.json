@@ -24,10 +24,26 @@
   },
   "weakPoint": {
     "part": "eyes",
-    "susceptibleDamage": "stabbing_arrows_only",
+    "susceptibleDamage": "any",
     "susceptibleDamageTypes": [
-      "stabbingArrowsOnly"
-    ]
+      "any"
+    ],
+    "weaponFamilies": [
+      "bow"
+    ],
+    "provenance": "extractor_anatomical_weakpoints_v1",
+    "sourceDamageTags": [
+      "Stats.Attacks.Bow"
+    ],
+    "sourceComponents": [
+      "LeftEyeWeakspot",
+      "RightEyeWeakspot"
+    ],
+    "tagResolutions": [
+      "component_name_matches_declared_tag"
+    ],
+    "damageMultiplier": 5.0,
+    "stunMultiplier": 1.0
   },
   "description": "Harmless unless attacked, this creature patrols around the Pine Hills. Can drop red ant head and red ant part on death.",
   "behavior": "It patrols the exits of several anthills while searching for food for the colony. It hunts weevils, picks nectar off the ground, and drags larger resources back into the nest, giving the whole species the feel of a colony that is always busy.",
@@ -109,15 +125,26 @@
   "weakPoints": [
     {
       "part": "eyes",
-      "susceptibleDamage": "stabbing_arrows_only",
+      "susceptibleDamage": "any",
       "susceptibleDamageTypes": [
-        "stabbingArrowsOnly"
+        "any"
       ],
       "weaponFamilies": [
-        "bow",
-        "crossbow"
+        "bow"
       ],
-      "provenance": "historical_editorial"
+      "provenance": "extractor_anatomical_weakpoints_v1",
+      "sourceDamageTags": [
+        "Stats.Attacks.Bow"
+      ],
+      "sourceComponents": [
+        "LeftEyeWeakspot",
+        "RightEyeWeakspot"
+      ],
+      "tagResolutions": [
+        "component_name_matches_declared_tag"
+      ],
+      "damageMultiplier": 5.0,
+      "stunMultiplier": 1.0
     }
   ],
   "attacks": [
@@ -127,7 +154,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Attack damage: 25",
       "damageTypes": [
         "chopping"
       ],
@@ -141,7 +167,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Attack damage: 25"
     },
     {
       "name": "Ant Worker",
@@ -149,7 +176,6 @@
       "tags": [
         "chopping"
       ],
-      "notes": "Attack damage: 18",
       "damageTypes": [
         "chopping"
       ],
@@ -163,7 +189,8 @@
       "projectile": false,
       "hitResolutionType": "Default",
       "actionType": "melee",
-      "blockability": "unknown"
+      "blockability": "unknown",
+      "notes": "Attack damage: 18"
     }
   ],
   "encounterVariants": [],
@@ -2831,23 +2858,23 @@
     {
       "item": "Ant Head",
       "countLabel": "1",
-      "chancePct": 1,
+      "chancePct": 30,
       "rollCount": 1,
       "notes": null
     },
     {
       "item": "Ant Head",
       "countLabel": "1",
-      "chancePct": 30,
+      "chancePct": 1,
       "rollCount": 1,
       "notes": null
     },
     {
       "item": "Ant Part",
       "countLabel": "1",
-      "chancePct": 1,
-      "rollCount": 3,
-      "notes": "3 independent rolls"
+      "chancePct": 100,
+      "rollCount": 1,
+      "notes": null
     },
     {
       "item": "Ant Part",
@@ -2859,9 +2886,24 @@
     {
       "item": "Ant Part",
       "countLabel": "1",
-      "chancePct": 100,
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Ant Part",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Ant Part",
+      "countLabel": "1",
+      "chancePct": 1,
       "rollCount": 1,
       "notes": null
     }
-  ]
+  ],
+  "sourceStatus": "extractor_merged"
 }

@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "catalogRevision": "5f4274119b44dd9c67845fe6e203b1c4d4ea6b2c",
+  "sourceBuilds": {},
+  "entries": {
+    "g1_orb_weaver": {
+      "game": "g1",
+      "kind": "creature",
+      "speciesKey": "orb_weaver",
+      "technicalId": null,
+      "bestiaryId": null,
+      "labels": {},
+      "status": "awaiting-source-dump"
+    },
+    "g1_orb_weaver_jr": {
+      "game": "g1",
+      "kind": "creature",
+      "speciesKey": "orb_weaver_jr",
+      "technicalId": null,
+      "bestiaryId": null,
+      "labels": {},
+      "status": "awaiting-source-dump"
+    },
+    "g2_centipede": {
+      "game": "g2",
+      "kind": "creature",
+      "speciesKey": "centipede",
+      "technicalId": "Centipede",
+      "bestiaryId": "Centipede",
+      "labels": {},
+      "status": "awaiting-source-dump"
+    },
+    "g2_termite_queen": {
+      "game": "g2",
+      "kind": "creature",
+      "speciesKey": "termite_queen",
+      "technicalId": "TermiteQueen",
+      "bestiaryId": "TermiteQueen",
+      "labels": {},
+      "status": "awaiting-source-dump"
+    },
+    "g2_termite_king": {
+      "game": "g2",
+      "kind": "creature",
+      "speciesKey": "g1_termite_king",
+      "technicalId": "TermiteKing",
+      "bestiaryId": "TermiteKing",
+      "labels": {},
+      "status": "awaiting-source-dump"
+    },
+    "g2_ogre_termite_king": {
+      "game": "g2",
+      "kind": "creature",
+      "speciesKey": "ogre_termite_king",
+      "technicalId": "TermiteKingOGRE",
+      "bestiaryId": "TermiteKingOGRE",
+      "labels": {},
+      "status": "awaiting-source-dump"
+    },
+    "g2_toe_biter": {
+      "game": "g2",
+      "kind": "creature",
+      "speciesKey": "toe_biter",
+      "technicalId": "ToeBiterAdult",
+      "bestiaryId": "ToeBiterAdult",
+      "labels": {},
+      "status": "awaiting-source-dump"
+    },
+    "g2_orc_toe_biter": {
+      "game": "g2",
+      "kind": "creature",
+      "speciesKey": "orc_toe_biter",
+      "technicalId": "ToeBiterAdultORC",
+      "bestiaryId": "ToeBiterAdultORC",
+      "labels": {},
+      "status": "awaiting-source-dump"
+    }
+  }
+}

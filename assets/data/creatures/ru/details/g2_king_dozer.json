@@ -4,7 +4,7 @@
   "collectionGroup": "angry",
   "name": "King Dozer",
   "game": "g2",
-  "tier": 5,
+  "tier": 3,
   "danger": "imposible_superior",
   "isBoss": true,
   "order": 251,
@@ -29,7 +29,23 @@
     "susceptibleDamage": "any",
     "susceptibleDamageTypes": [
       "any"
-    ]
+    ],
+    "weaponFamilies": [
+      "bow"
+    ],
+    "provenance": "extractor_anatomical_weakpoints_v1",
+    "sourceDamageTags": [
+      "Stats.Attacks.Bow"
+    ],
+    "sourceComponents": [
+      "WeakpointLeftEye",
+      "WeakpointRightEye"
+    ],
+    "tagResolutions": [
+      "component_name_matches_declared_tag"
+    ],
+    "damageMultiplier": 1.5,
+    "stunMultiplier": 1.0
   },
   "description": "Огромная необязательная ящерица, спрятанная в северо-восточной пещере Greenhouse Surroundings. С виду она кажется спокойной, пока бой не начинается и вся арена не превращается в шторм из топотов, хвоста и spicy-огня.",
   "behavior": "Он начинает с укусов, топотов и взмахов когтями, чтобы сразу подчинить переднюю дугу. По мере потери здоровья добавляет удары хвостом и spicy-выстрелы глазами, а под конец ещё сильнее запирает пространство огнём.",
@@ -136,20 +152,20 @@
   ],
   "resistancesV2": [
     {
-      "type": "spicy",
-      "bonusPct": 50
-    },
-    {
-      "type": "water",
-      "bonusPct": 35
-    },
-    {
       "type": "explosive",
       "bonusPct": 50
     },
     {
       "type": "slashing",
       "bonusPct": 25
+    },
+    {
+      "type": "spicy",
+      "bonusPct": 50
+    },
+    {
+      "type": "water",
+      "bonusPct": 35
     }
   ],
   "bossPhases": [
@@ -282,8 +298,40 @@
       "susceptibleDamageTypes": [
         "any"
       ],
+      "weaponFamilies": [
+        "bow"
+      ],
+      "provenance": "extractor_anatomical_weakpoints_v1",
+      "sourceDamageTags": [
+        "Stats.Attacks.Bow"
+      ],
+      "sourceComponents": [
+        "WeakpointLeftEye",
+        "WeakpointRightEye"
+      ],
+      "tagResolutions": [
+        "component_name_matches_declared_tag"
+      ],
+      "damageMultiplier": 1.5,
+      "stunMultiplier": 1.0
+    },
+    {
+      "part": "eyes",
+      "susceptibleDamage": "any",
+      "susceptibleDamageTypes": [
+        "any"
+      ],
       "weaponFamilies": [],
-      "provenance": "historical_editorial"
+      "provenance": "extractor_anatomical_weakpoints_v1",
+      "sourceDamageTags": [],
+      "sourceComponents": [
+        "WeakpointTongue"
+      ],
+      "tagResolutions": [
+        "single_declared_bestiary_tag"
+      ],
+      "damageMultiplier": 1.0,
+      "stunMultiplier": 1.0
     }
   ],
   "attacks": [],
@@ -332,29 +380,50 @@
     },
     {
       "item": "Lizard Horn",
-      "countLabel": "1",
-      "chancePct": 1,
-      "rollCount": 5,
-      "notes": "5 independent rolls"
-    },
-    {
-      "item": "Lizard Horn",
       "countLabel": "2",
       "chancePct": 100,
       "rollCount": 1,
       "notes": null
     },
     {
-      "item": "Lizard Scale",
+      "item": "Lizard Horn",
       "countLabel": "1",
       "chancePct": 1,
-      "rollCount": 9,
-      "notes": "9 independent rolls"
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Lizard Horn",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Lizard Horn",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Lizard Horn",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Lizard Horn",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
     },
     {
       "item": "Lizard Scale",
-      "countLabel": "1",
-      "chancePct": 25,
+      "countLabel": "3",
+      "chancePct": 100,
       "rollCount": 1,
       "notes": null
     },
@@ -367,7 +436,77 @@
     },
     {
       "item": "Lizard Scale",
-      "countLabel": "3",
+      "countLabel": "1",
+      "chancePct": 25,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Lizard Scale",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Lizard Scale",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Lizard Scale",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Lizard Scale",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Lizard Scale",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Lizard Scale",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Lizard Scale",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Lizard Scale",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Lizard Scale",
+      "countLabel": "1",
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Lizard Stone",
+      "countLabel": "1",
       "chancePct": 100,
       "rollCount": 1,
       "notes": null
@@ -376,15 +515,23 @@
       "item": "Lizard Stone",
       "countLabel": "1",
       "chancePct": 1,
-      "rollCount": 3,
-      "notes": "3 independent rolls"
+      "rollCount": 1,
+      "notes": null
     },
     {
       "item": "Lizard Stone",
       "countLabel": "1",
-      "chancePct": 100,
+      "chancePct": 1,
+      "rollCount": 1,
+      "notes": null
+    },
+    {
+      "item": "Lizard Stone",
+      "countLabel": "1",
+      "chancePct": 1,
       "rollCount": 1,
       "notes": null
     }
-  ]
+  ],
+  "sourceStatus": "extractor_merged"
 }
