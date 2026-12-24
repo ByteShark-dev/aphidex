@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ByteShark-dev/aphidex-web
-          ref: 7dc0c836f03d103d1db76fb73a812adbc16491c5
+          ref: f2be15959a5d8eebfd4277785b55a28d85bf4de2
           persist-credentials: false
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
