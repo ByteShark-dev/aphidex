@@ -1,0 +1,1 @@
+{"player":{"MaxSwimSpeed":330.0,"MaxWalkSpeed":350.0,"MaxSprintSpeed":600.0,"MaxAcceleration":3000.0,"JumpZVelocity":800.0},"parryStun":5,"flyingStun":50.0,"infectionMultiplier":0.9,"infectionDuration":10.0,"guardActions":{"CA_BlockDefensive":3.0,"CA_BlockOffensive":10.0}}

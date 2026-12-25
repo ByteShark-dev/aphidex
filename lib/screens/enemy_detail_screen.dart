@@ -796,6 +796,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
               WeaponRecommendationsSection(
                 enemy: enemy,
                 unresolvedContext: selectedEncounter != null || selectedInfusion != null,
+                contextId: [selectedEncounter?.id, selectedInfusion?.id].whereType<String>().join(' \u00b7 '),
               ),
               const SizedBox(height: 18),
             ],

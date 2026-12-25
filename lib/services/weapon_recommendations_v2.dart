@@ -143,6 +143,23 @@ class WeaponOptions {
 }
 
 class WeaponEstimate {
+  WeaponEstimate.simulated(
+    WeaponChoice choice, {
+    required this.cases,
+    required this.wins,
+    required this.fastest,
+    required this.slowest,
+    this.group = 'simulated',
+  }) : weapon = choice.weapon,
+       level = choice.level,
+       tier = choice.tier,
+       flavor = choice.flavor,
+       ammo = choice.ammo,
+       attackMode = choice.attackMode,
+       attackRoute = choice.attackRoute,
+       rolls = choice.rolls,
+       instanceId = choice.instanceId.isEmpty ? null : choice.instanceId;
+
   factory WeaponEstimate.fromRow(
     List<dynamic> row,
     WeaponOptions options,

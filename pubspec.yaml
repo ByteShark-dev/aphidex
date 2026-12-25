@@ -61,6 +61,9 @@ flutter:
     - assets/data/g2/
     - assets/data/recommendations_v2/g1/
     - assets/data/recommendations_v2/g2/
+    - assets/data/weapon_models_v2/
+    - assets/data/weapon_models_v2/g1/
+    - assets/data/weapon_models_v2/g2/
     - assets/g2/equipment/icons/
     - assets/g2/equipment/icons_v2/
     - assets/g2/equipment/projectiles/
