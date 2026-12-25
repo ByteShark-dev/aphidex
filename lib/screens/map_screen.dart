@@ -528,6 +528,16 @@ class _MapScreenState extends State<MapScreen>
   }
 
   String _appearanceLabel(String type) => switch (type) {
+    'native_static_pickup' => _t(
+      /* l10n:map.nativeStaticPickup */ 'Native fixed source; in-game presence unverified',
+      'Fuente fija nativa; presencia en el juego sin verificar',
+      'Фиксированный источник в данных игры; наличие в игре не подтверждено',
+    ),
+    'native_static_loot_source' => _t(
+      /* l10n:map.nativeStaticLootSource */ 'Native container source; in-game presence unverified',
+      'Fuente nativa de contenedor; presencia en el juego sin verificar',
+      'Источник в контейнере по данным игры; наличие в игре не подтверждено',
+    ),
     'story_locked' => _t(
       /* l10n:map.storyRelated */ 'Story-related',
       'Relacionado con historia',

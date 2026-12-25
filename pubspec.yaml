@@ -39,6 +39,7 @@ flutter:
     - assets/g1/creatures/cards/normal/
     - assets/g1/creatures/cards/gold/
     - assets/g1/creatures/photos/
+    - assets/g1/equipment/icons_v2/
     - assets/g2/creatures/cards/
     - assets/g2/creatures/cards_golden/
     - assets/g2/creatures/photos/
@@ -52,8 +53,11 @@ flutter:
     - assets/data/creatures/ru/details/
     - assets/data/g1_v2_identity_links.json
     - assets/data/g1_map_reference_anchors.json
+    - assets/data/g1_unique_item_sources_v2.json
+    - assets/data/g1_catalog_candidates_v2.json
     - assets/data/g2/
     - assets/g2/equipment/icons/
+    - assets/g2/equipment/icons_v2/
     - assets/g2/equipment/projectiles/
     - assets/g2/map/
     - assets/g2/defenses/

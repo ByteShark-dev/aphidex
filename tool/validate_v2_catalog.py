@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 
 from generate_v2_g2_recipe_candidates import build as build_g2_recipe_candidates
+from integrate_unique_item_sources import build as build_unique_item_sources
 
 
 def read_json(path):
@@ -51,13 +52,11 @@ def validate_corroboration(path, handoff, g1, g2, app_items, source_only_recipes
                         "ammo_reference_candidate" in
                         native_items[f"grounded2:item:{item_id}"]["categories"]}
             assert len(new_ammo) == 35
-            projectile_root = app_root / "assets/g2/equipment/projectiles"
-            with_icon = {item_id for item_id in new_ammo if any(
-                (projectile_root / f"{item_id}{suffix}").is_file()
-                for suffix in (".png", ".webp"))}
-            assert len(with_icon) == 28
-            result["g2_new_ammo_with_local_icon"] = len(with_icon)
-            result["g2_new_ammo_without_local_icon"] = sorted(new_ammo - with_icon)
+            verified_icons = {item_id for item_id in new_ammo if
+                              (app_root / "assets/g2/equipment/icons_v2" /
+                               f"{item_id}.png").is_file()}
+            assert len(verified_icons) == 35
+            result["g2_new_ammo_with_verified_icon"] = len(verified_icons)
             recipe_ids = {row["nativeId"].split(":")[-1] for row in records
                           if row["recipeExactCorroboratedIds"]}
             assert len(source_only_recipes & recipe_ids) == 9
@@ -151,7 +150,7 @@ def validate(app_root, handoff_path, g1_glossary_path, g1_card_evidence_path,
                for entry in projection["g2"][group])
     app_map = read_json(app_root / "assets/data/g2/map.json")
     map_ids = {marker["id"] for marker in app_map["markers"]}
-    assert len(app_map["markers"]) == len(map_ids) == map_plan["summary"]["appMarkers"]
+    assert len(app_map["markers"]) == len(map_ids) == map_plan["summary"]["appMarkers"] + 9
     assert all(0 <= marker["u"] <= 1 and 0 <= marker["v"] <= 1
                for marker in app_map["markers"])
     for group in ("updates", "candidateSplits", "historicalNotLocated"):
@@ -238,12 +237,76 @@ def validate(app_root, handoff_path, g1_glossary_path, g1_card_evidence_path,
     corroborated = validate_corroboration(corroboration_path, handoff, g1,
                                            evidence, app_items,
                                            set(source_only_recipe_items), app_root)
+    unique_path = handoff_path.parent / "onix-unique-item-map-evidence-20261225.json"
+    icon_path = handoff_path.parent / "onix-catalog-icon-evidence-v2-20261225.json"
+    assert hashlib.sha256(unique_path.read_bytes()).hexdigest() == (
+        "0ed7b659f79ab22e9dec3b6eba96042e20c9d0a9a5a662fc1ffc70889d7cb8c2")
+    assert hashlib.sha256(icon_path.read_bytes()).hexdigest() == (
+        "98eb7a5b5addddf5b0bee5e9c635fcb00e9de0cf0e3d50dbd3ae61daee3fbd0b")
+    unique = read_json(unique_path)
+    assert unique["g1"]["snapshot"]["id"] == handoff["sources"]["g1"]
+    assert unique["g2"]["snapshot"]["id"] == handoff["sources"]["g2"]
+    expected_map, expected_equipment, expected_g1_sites = build_unique_item_sources(
+        app_root, unique_path)
+    assert app_map == expected_map
+    assert read_json(app_root / "assets/data/g2/equipment.json") == expected_equipment
+    assert read_json(app_root / "assets/data/g1_unique_item_sources_v2.json") == expected_g1_sites
+    fixed_g2 = [row for row in unique["g2"]["records"]
+                if row["status"] == "native_static_fixed_source"]
+    assert len(fixed_g2) == 22
+    assert len([row for row in fixed_g2 if row["existingMarkerId"] is None]) == 9
+    assert len([row for row in unique["g2"]["records"]
+                if row["status"] == "resource_or_conditional_source"]) == 494
+    g1_catalog = read_json(app_root / "assets/data/g1_catalog_candidates_v2.json")
+    assert g1_catalog["sourceSnapshot"] == handoff["sources"]["g1"]
+    assert g1_catalog["runtimeAvailability"] == "unknown"
+    catalog_items = g1_catalog["items"]
+    assert len(catalog_items) == len({row["nativeId"] for row in catalog_items}) == 260
+    native_g1_ids = {row["id"] for row in g1["equipment"]}
+    icon_evidence = read_json(icon_path)["games"]
+    g1_icons = {row["itemId"]: row for row in icon_evidence["g1"]["records"]}
+    g2_icons = {row["itemId"]: row for row in icon_evidence["g2"]["records"]}
+    assert len(g1_icons) == 257
+    missing_g1 = {"DivingLantern+", "Flippers+", "Torch+"}
+    for item in catalog_items:
+        assert item["runtimeAvailability"] == "unknown"
+        assert item["nativeId"] in native_g1_ids
+        icon = g1_icons.get(item["nativeId"])
+        if icon is None:
+            assert item["id"] in missing_g1 and item["icon"] is None
+            continue
+        assert item["iconStatus"] == icon["status"]
+        assert item["iconSha256"] == icon["sha256"]
+        assert hashlib.sha256((app_root / item["icon"]).read_bytes()).hexdigest() == icon["sha256"]
+    assert {row["id"] for row in catalog_items if row["icon"] is None} == missing_g1
+    assert sum(len(row["recipeCandidates"]) for row in catalog_items) == 179
+    app_g2_ids = {row["id"] for row in app_items}
+    new_g2_ids = {row["nativeId"] for row in read_json(corroboration_path)["games"]["g2"]["records"]
+                  if row["nativeId"].split(":")[-1] not in app_g2_ids}
+    assert len(new_g2_ids) == 36
+    g2_candidates = read_json(app_root / "assets/data/g2/catalog_candidates_v2.json")
+    assert g2_candidates["sourceSnapshot"] == handoff["sources"]["g2"]
+    assert g2_candidates["runtimeAvailability"] == "unknown"
+    assert {row["nativeId"] for row in g2_candidates["items"]} == new_g2_ids
+    for item_id in new_g2_ids:
+        icon = g2_icons[item_id]
+        file = app_root / "assets/g2/equipment/icons_v2" / (item_id.split(":")[-1] + ".png")
+        assert hashlib.sha256(file.read_bytes()).hexdigest() == icon["sha256"]
+        candidate = next(row for row in g2_candidates["items"] if row["nativeId"] == item_id)
+        assert candidate["iconSha256"] == icon["sha256"]
+        assert candidate["iconStatus"] == icon["status"]
+        assert candidate["runtimeAvailability"] == "unknown"
     recipe_candidates = read_json(app_root / "assets/data/g2/recipe_candidates_v2.json")
     assert recipe_candidates == build_g2_recipe_candidates(
         app_root, evidence_path, corroboration_path)
     return {"matched_equipment_ids": len(seen), "source_equipment_rows": len(rows),
             **corroborated,
             "g2_corroborated_recipe_candidates": len(recipe_candidates["recipes"]),
+            "g1_catalog_candidates": len(catalog_items),
+            "g1_verified_icons": len(g1_icons),
+            "g2_new_verified_icons": len(new_g2_ids),
+            "g1_approximate_unique_item_sites": len(expected_g1_sites["sites"]),
+            "g2_native_fixed_item_sources": len(fixed_g2),
             "g2_existing_recipes_with_v2_output": len(app_recipe_items),
             "g2_source_only_recipe_candidates_held": source_only_recipe_items,
             "g2_existing_icons_present": len(app_items),
@@ -254,7 +317,8 @@ def validate(app_root, handoff_path, g1_glossary_path, g1_card_evidence_path,
             "map_splits_held": len(map_plan["candidateSplits"]),
             "historical_markers_held": len(map_plan["historicalNotLocated"]),
             "new_static_candidates_held": len(map_plan["newStaticCandidates"]),
-            "existing_map_markers_preserved": len(map_ids),
+            "existing_map_markers_preserved": map_plan["summary"]["appMarkers"],
+            "map_markers_total": len(map_ids),
             "g1_editorial_entries_preserved": len(app_g1),
             "g1_native_profiles_available": len(g1["creatures"]),
             "g1_supported_cross_snapshot_anchors": len(supported),

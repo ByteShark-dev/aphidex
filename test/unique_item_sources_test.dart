@@ -1,0 +1,99 @@
+import 'dart:convert';
+
+import 'package:aphidex/data/content_repositories.dart';
+import 'package:aphidex/models/location.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('G1 source sites keep approximate coordinates and NG+ variants', () async {
+    final data = jsonDecode(
+      await rootBundle.loadString('assets/data/g1_unique_item_sources_v2.json'),
+    ) as Map<String, dynamic>;
+    expect(data['coordinateConfidence'], 'level_relative_approximate');
+    expect(data['runtimeAvailability'], 'unknown');
+    expect((data['notice'] as String).toLowerCase(), contains('approximate'));
+    final sites = (data['sites'] as List).cast<Map<String, dynamic>>();
+    expect(sites, hasLength(35));
+    final sources = sites.expand((site) => (site['sources'] as List).cast<Map>());
+    expect(sources, hasLength(47));
+    expect(
+      sources
+          .map((source) => '${source['itemId']}:${source['locationEvidenceId']}')
+          .toSet(),
+      hasLength(47),
+    );
+    for (final site in sites) {
+      expect((site['u'] as num).toDouble(), inInclusiveRange(0, 1));
+      expect((site['v'] as num).toDouble(), inInclusiveRange(0, 1));
+      expect(site['coordinateConfidence'], 'level_relative_approximate');
+      expect(site['runtimeAvailability'], 'unknown');
+    }
+    final ngPairs = sites.where((site) {
+      final entries = (site['sources'] as List).cast<Map>();
+      return entries.any((row) => row['ngPlusOnly'] == true) &&
+          entries.any((row) => row['ngPlusOnly'] == false);
+    });
+    expect(ngPairs, hasLength(12));
+  });
+
+  test('native G1 catalog retains icons and unresolved variants explicitly', () async {
+    final data = jsonDecode(
+      await rootBundle.loadString('assets/data/g1_catalog_candidates_v2.json'),
+    ) as Map<String, dynamic>;
+    final items = (data['items'] as List).cast<Map<String, dynamic>>();
+    expect(items, hasLength(260));
+    expect(items.map((row) => row['nativeId']).toSet(), hasLength(260));
+    expect(items.where((row) => row['icon'] != null), hasLength(257));
+    expect(
+      items.where((row) => row['icon'] == null).map((row) => row['id']).toSet(),
+      {'DivingLantern+', 'Flippers+', 'Torch+'},
+    );
+    expect(
+      items.expand((row) => row['recipeCandidates'] as List),
+      hasLength(179),
+    );
+    expect(items.every((row) => row['runtimeAvailability'] == 'unknown'), isTrue);
+  });
+
+  test('G2 fixed sources preserve old markers and expose nine new sources', () async {
+    MapRepository.clearCache();
+    EquipmentRepository.clearCache();
+    final map = await MapRepository.load();
+    final equipment = await EquipmentRepository.load();
+    expect(map.markers, hasLength(4565));
+    final sources = map.markers
+        .where((marker) => marker.targetType == MapTargetType.equipment)
+        .toList();
+    expect(sources, hasLength(22));
+    expect(
+      sources.where((marker) => marker.type == 'native_static_loot_source'),
+      hasLength(9),
+    );
+    expect(
+      sources.where((marker) => marker.type == 'native_static_pickup'),
+      hasLength(13),
+    );
+    final itemsById = {for (final item in equipment.items) item.id: item};
+    for (final marker in sources) {
+      final item = itemsById[marker.targetId]!;
+      expect(item.locations, hasLength(1));
+      expect(item.locations.single.id, marker.id);
+      expect(item.locations.single.u, closeTo(marker.u, 1e-9));
+      expect(item.locations.single.v, closeTo(marker.v, 1e-9));
+    }
+  });
+
+  test('G2 new candidate IDs have official names and verified icon paths', () async {
+    final data = jsonDecode(
+      await rootBundle.loadString('assets/data/g2/catalog_candidates_v2.json'),
+    ) as Map<String, dynamic>;
+    final items = (data['items'] as List).cast<Map<String, dynamic>>();
+    expect(items, hasLength(36));
+    expect(items.map((row) => row['nativeId']).toSet(), hasLength(36));
+    expect(items.every((row) => row['runtimeAvailability'] == 'unknown'), isTrue);
+    expect(items.every((row) => row['icon'] != null), isTrue);
+  });
+}

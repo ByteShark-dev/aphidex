@@ -1,0 +1,1370 @@
+{
+  "schema": "aphidex-g2-v2-catalog-candidates-v1",
+  "sourceSnapshot": "193ce52578e722d175075c5b",
+  "runtimeAvailability": "unknown",
+  "notice": "Native IDs and localized names; ammo and item usage remain unverified.",
+  "items": [
+    {
+      "id": "Arrow",
+      "nativeId": "grounded2:item:Arrow",
+      "name": {
+        "en": "Arrow",
+        "es": "Flecha",
+        "pt-BR": "Flecha"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/Arrow.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "a9a551a090ef55ad1e27274622bc667ec98a40fe1f97640b35a5e34eb07e71eb",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:Arrow",
+          "outputCount": 10,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:FuzzMite",
+              "count": 2
+            },
+            {
+              "itemId": "grounded2:item:ThistleNeedle",
+              "count": 5
+            }
+          ],
+          "unlockStatus": "unknown"
+        },
+        {
+          "id": "grounded2:recipe:crafting:ArrowWorkbench",
+          "outputCount": 10,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:FuzzMite",
+              "count": 2
+            },
+            {
+              "itemId": "grounded2:item:ThistleNeedle",
+              "count": 5
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "ArrowCrow",
+      "nativeId": "grounded2:item:ArrowCrow",
+      "name": {
+        "en": "Feather Arrow",
+        "es": "Flecha de pluma",
+        "pt-BR": "Flecha de Pena"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/ArrowCrow.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "de2b3150b11fb17a0e57409157fc6571fabc69a607b9b8147197e76c59db95cd",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:ArrowCrow",
+          "outputCount": 5,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:FeatherCrow",
+              "count": 1
+            },
+            {
+              "itemId": "grounded2:item:WebWoven",
+              "count": 3
+            }
+          ],
+          "unlockStatus": "unknown"
+        },
+        {
+          "id": "grounded2:recipe:crafting:ArrowCrowWorkbench",
+          "outputCount": 5,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:FeatherCrow",
+              "count": 1
+            },
+            {
+              "itemId": "grounded2:item:WebWoven",
+              "count": 3
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "ArrowEMP",
+      "nativeId": "grounded2:item:ArrowEMP",
+      "name": {
+        "en": "Disruptor Arrow",
+        "es": "Flecha eléctrica",
+        "pt-BR": "Flecha Disruptora"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/ArrowEMP.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "1c177ef8dfd656e14ecba560214519e266930bd0b22bcc4eaf7b1bbad284c32e",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:ArrowEMP",
+          "outputCount": 5,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:ArrowCrow",
+              "count": 5
+            },
+            {
+              "itemId": "grounded2:item:ORCChip",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "ArrowGas",
+      "nativeId": "grounded2:item:ArrowGas",
+      "name": {
+        "en": "Gas Arrow",
+        "es": "Flecha de gas",
+        "pt-BR": "Flecha de Gás"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/ArrowGas.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "0b697fd12d12638f0f8ca2c968e01b7d8b4d6aa42750334ab61f757020b59142",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:ArrowGas",
+          "outputCount": 5,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:Arrow",
+              "count": 5
+            },
+            {
+              "itemId": "grounded2:item:StinkBugGasSack",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "ArrowHealing",
+      "nativeId": "grounded2:item:ArrowHealing",
+      "name": {
+        "en": "Hearty Arrow",
+        "es": "Flecha robusta",
+        "pt-BR": "Flecha de Coração"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/ArrowHealing.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "b8aa4c77475a4c6c68f25257b3aa24b923f7e461fa01d99ecab9f024d289fc6e",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:ArrowHealing",
+          "outputCount": 10,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:ArrowCrow",
+              "count": 10
+            },
+            {
+              "itemId": "grounded2:item:MosquitoBloodSack",
+              "count": 1
+            },
+            {
+              "itemId": "grounded2:item:WebWoven",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        },
+        {
+          "id": "grounded2:recipe:crafting:ArrowHealingWorkbench",
+          "outputCount": 10,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:ArrowCrow",
+              "count": 10
+            },
+            {
+              "itemId": "grounded2:item:MosquitoBloodSack",
+              "count": 1
+            },
+            {
+              "itemId": "grounded2:item:WebWoven",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "ArrowMint",
+      "nativeId": "grounded2:item:ArrowMint",
+      "name": {
+        "en": "Mint Arrow",
+        "es": "Flecha de menta",
+        "pt-BR": "Flecha de Menta"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/ArrowMint.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "0bff8da1426a105d903e1bc12163353fea89e4b481eb0c0a186afdc1f2edf8bb",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:ArrowMint",
+          "outputCount": 10,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:ArrowCrow",
+              "count": 10
+            },
+            {
+              "itemId": "grounded2:item:FoodMint",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "ArrowPoison",
+      "nativeId": "grounded2:item:ArrowPoison",
+      "name": {
+        "en": "Venom Arrow",
+        "es": "Flecha venenosa",
+        "pt-BR": "Flecha Peçonhenta"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/ArrowPoison.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "e1e3ae09e3134e48280058a63b9ed8b388341158a551afaa83672f1dd7ebd5a0",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:ArrowPoison",
+          "outputCount": 5,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:ArrowCrow",
+              "count": 5
+            },
+            {
+              "itemId": "grounded2:item:SpiderVenom",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "ArrowPollen",
+      "nativeId": "grounded2:item:ArrowPollen",
+      "name": {
+        "en": "Pollen Arrow",
+        "es": "Flecha de polen",
+        "pt-BR": "Flecha de Pólen"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/ArrowPollen.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "3fb97a79708d0a96254fc9c19ab652883a03ac042c2868c83ce5fea3612cf430",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:ArrowPollen",
+          "outputCount": 5,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:Pollen",
+              "count": 2
+            },
+            {
+              "itemId": "grounded2:item:Arrow",
+              "count": 5
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "ArrowSour",
+      "nativeId": "grounded2:item:ArrowSour",
+      "name": {
+        "en": "Sour Arrow",
+        "es": "Flecha agria",
+        "pt-BR": "Flecha Azeda"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/ArrowSour.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "3f17d410e8fa70dbd08c8a31f3e8ee3efd5af47ecf00123d1e73fc9dfc8f7496",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:ArrowSour",
+          "outputCount": 10,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:ArrowCrow",
+              "count": 10
+            },
+            {
+              "itemId": "grounded2:item:FoodCandySour",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "ArrowSpicy",
+      "nativeId": "grounded2:item:ArrowSpicy",
+      "name": {
+        "en": "Spicy Arrow",
+        "es": "Flecha picante",
+        "pt-BR": "Flecha Picante"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/ArrowSpicy.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "2a0a425039e29b01e55f39e02d8035f132a2b29942e0c4bc8ff56cf8260b5491",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:ArrowSpicy",
+          "outputCount": 10,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:ArrowCrow",
+              "count": 10
+            },
+            {
+              "itemId": "grounded2:item:FoodCandySpicy",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "ArrowSplinter",
+      "nativeId": "grounded2:item:ArrowSplinter",
+      "name": {
+        "en": "Splinter Arrow",
+        "es": "Flecha de astillas",
+        "pt-BR": "Flecha de Lasca"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/ArrowSplinter.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "6357d4f801e8848dc31d63cd9f3d5850355899a32a472fc1a47012ef68f37c8c",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:ArrowSplinter",
+          "outputCount": 5,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:WoodSplinter",
+              "count": 5
+            },
+            {
+              "itemId": "grounded2:item:FuzzAphidWoolly",
+              "count": 2
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "ArrowSplinterGas",
+      "nativeId": "grounded2:item:ArrowSplinterGas",
+      "name": {
+        "en": "Super Gas Arrow",
+        "es": "Flecha de supergas",
+        "pt-BR": "Super Flechas de Gás"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/ArrowSplinterGas.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "a9fd696c5820b645a0264414d166a74b7362fd63b3f2dd1aed1a36738f551591",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": []
+    },
+    {
+      "id": "ArrowUnderwater",
+      "nativeId": "grounded2:item:ArrowUnderwater",
+      "name": {
+        "en": "Harpoon Bolt",
+        "es": "Dardo de arpón",
+        "pt-BR": "Dardo de Arpão"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/ArrowUnderwater.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "b79ce9a3b78977d4a572b0966baeb48a748e8eb4ce1878a0adb1688de11e5efb",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:ArrowUnderwater",
+          "outputCount": 5,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:Bone",
+              "count": 1
+            },
+            {
+              "itemId": "grounded2:item:EelgrassStrand",
+              "count": 3
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "DandelionPuffPristine",
+      "nativeId": "grounded2:item:DandelionPuffPristine",
+      "name": {
+        "en": "Fluffy Dandelion Tuft",
+        "es": "Penacho de diente de león esponjoso",
+        "pt-BR": "Tufo Fofo de Dente-de-Leão"
+      },
+      "nameStatus": "native_localization",
+      "category": "amulet",
+      "nativeCategories": [
+        "accessory_candidate",
+        "amulet",
+        "equipment_source"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/DandelionPuffPristine.png",
+      "iconStatus": "native_material_icon_base_verified_not_render",
+      "iconSha256": "95fd319f8128e5f0f8fc046d0eb478d1f4b9e9b8ac697543036bd56ec4f1fee3",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": []
+    },
+    {
+      "id": "GreatArrowCrow",
+      "nativeId": "grounded2:item:GreatArrowCrow",
+      "name": {
+        "en": "Great Arrow",
+        "es": "Flecha pesada",
+        "pt-BR": "Flecha Grande"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "equipment_source"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/GreatArrowCrow.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "d3349944edc25f324d088f9a6169e87d689a7ad39267bb4d1cc6baa6f6b0ec90",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:GreatArrowCrow",
+          "outputCount": 5,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:ScorpionNorthernChunk",
+              "count": 1
+            },
+            {
+              "itemId": "grounded2:item:FeatherCrow",
+              "count": 1
+            },
+            {
+              "itemId": "grounded2:item:PIneconePiece",
+              "count": 1
+            },
+            {
+              "itemId": "grounded2:item:WebWoven",
+              "count": 2
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "GreatArrowMint",
+      "nativeId": "grounded2:item:GreatArrowMint",
+      "name": {
+        "en": "Great Mint Arrow",
+        "es": "Flecha pesada de menta",
+        "pt-BR": "Flecha de Menta Grande"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/GreatArrowMint.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "310feeff7c18e178a3a1f6a3986bafabc19d53fa587c8ccf0021df46408d911c",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:GreatArrowFresh",
+          "outputCount": 5,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:GreatArrowCrow",
+              "count": 5
+            },
+            {
+              "itemId": "grounded2:item:FoodMint",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "GreatArrowSour",
+      "nativeId": "grounded2:item:GreatArrowSour",
+      "name": {
+        "en": "Great Sour Arrow",
+        "es": "Gran flecha ácida",
+        "pt-BR": "Flecha Azeda Grande"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/GreatArrowSour.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "a1d31dab6932e06ecbb3a2308f58e05d719c3117a73b9f469d49097039edf790",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:GreatArrowSour",
+          "outputCount": 5,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:GreatArrowCrow",
+              "count": 5
+            },
+            {
+              "itemId": "grounded2:item:FoodCandySour",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "GreatArrowSpicy",
+      "nativeId": "grounded2:item:GreatArrowSpicy",
+      "name": {
+        "en": "Great Spicy Arrow",
+        "es": "Flecha pesada picante",
+        "pt-BR": "Flecha Picante Grande"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/GreatArrowSpicy.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "a19e6d3ae90214a217a64a9092eb1b73460bdc291092a0447e5c1e355574c677",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:GreatArrowSpicy",
+          "outputCount": 5,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:GreatArrowCrow",
+              "count": 5
+            },
+            {
+              "itemId": "grounded2:item:FoodCandySpicy",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "GreatArrowVenom",
+      "nativeId": "grounded2:item:GreatArrowVenom",
+      "name": {
+        "en": "Great Venom Arrow",
+        "es": "Flecha pesada venenosa",
+        "pt-BR": "Flecha Peçonhenta Grande"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "equipment_source"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/GreatArrowVenom.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "89bdf050c3ba97d49e7328a334026fc4465bc56f440597e7cf1c23d4a62f2679",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:GreatArrowVenom",
+          "outputCount": 5,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:GreatArrowCrow",
+              "count": 5
+            },
+            {
+              "itemId": "grounded2:item:ScorpionVenom",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "PaintballBlue",
+      "nativeId": "grounded2:item:PaintballBlue",
+      "name": {
+        "en": "Blueberry Splotch",
+        "es": "Mancha de arándano",
+        "pt-BR": "Borrão de Mirtilo"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/PaintballBlue.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "f827ea0f45f8ccea8b1794a4a963627349b9ff57c71cfa1a7a4616d75e970eb3",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:PaintballBlue",
+          "outputCount": 20,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:Rubber",
+              "count": 1
+            },
+            {
+              "itemId": "grounded2:item:HedgeBerry",
+              "count": 2
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "PaintballGreen",
+      "nativeId": "grounded2:item:PaintballGreen",
+      "name": {
+        "en": "Algae Splotch",
+        "es": "Mancha de algas",
+        "pt-BR": "Borrão de Alga"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/PaintballGreen.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "90125f7e8a19e713201312287d2db14ef38cbb813d7338e9e59f09413e631713",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:PaintballGreen",
+          "outputCount": 20,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:Rubber",
+              "count": 1
+            },
+            {
+              "itemId": "grounded2:item:Algae",
+              "count": 3
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "PaintballOrange",
+      "nativeId": "grounded2:item:PaintballOrange",
+      "name": {
+        "en": "Pumpkin Splotch",
+        "es": "Mancha de calabaza",
+        "pt-BR": "Borrão de Abóbora"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/PaintballOrange.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "104200f5621f6b21262fbd1197406267de9a5be9414117c60f154fa19fef8682",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:PaintballOrange",
+          "outputCount": 20,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:Rubber",
+              "count": 1
+            },
+            {
+              "itemId": "grounded2:item:PumpkinSlurry",
+              "count": 2
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "PaintballPurple",
+      "nativeId": "grounded2:item:PaintballPurple",
+      "name": {
+        "en": "Jelly Splotch",
+        "es": "Mancha de gelatina",
+        "pt-BR": "Borrão de Gelatina"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/PaintballPurple.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "29215a499390be581f508efea40c831e2a92fd2a55e9c132dd84c0d67a9af8d4",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:PaintballPurple",
+          "outputCount": 20,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:Rubber",
+              "count": 1
+            },
+            {
+              "itemId": "grounded2:item:PurpleJellyChunk",
+              "count": 2
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "PaintballRed",
+      "nativeId": "grounded2:item:PaintballRed",
+      "name": {
+        "en": "Lingonberry Splotch",
+        "es": "Mancha de arándano rojo",
+        "pt-BR": "Borrão de Arando-Vermelho"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/PaintballRed.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "de92f9ed6729772150666d69c3673106e4755dc41fb61b20c00b769ed74b24f8",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:PaintballRed",
+          "outputCount": 20,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:Rubber",
+              "count": 1
+            },
+            {
+              "itemId": "grounded2:item:BerryRed",
+              "count": 2
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "PaintballYellow",
+      "nativeId": "grounded2:item:PaintballYellow",
+      "name": {
+        "en": "Pollen Splotch",
+        "es": "Mancha de polen",
+        "pt-BR": "Borrão de Pólen"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/PaintballYellow.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "4036848df17b961394d6b67a6dcceec9244ada0aae4ab6ed7cd9e8c8136c8c3d",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:PaintballYellow",
+          "outputCount": 20,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:Rubber",
+              "count": 1
+            },
+            {
+              "itemId": "grounded2:item:Pollen",
+              "count": 2
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "SplinterShot",
+      "nativeId": "grounded2:item:SplinterShot",
+      "name": {
+        "en": "Splinter Shot",
+        "es": "Disparo de astillas",
+        "pt-BR": "Tiro de Lascas"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/SplinterShot.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "f181a3a96d43d9149f0d6417a7765270dbbc9282132c10fe8b9e1b60c032e149",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:SplinterShot",
+          "outputCount": 10,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:MushroomChunkWoozy",
+              "count": 2
+            },
+            {
+              "itemId": "grounded2:item:WoodSplinter",
+              "count": 3
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "SplinterShotMint",
+      "nativeId": "grounded2:item:SplinterShotMint",
+      "name": {
+        "en": "Mint Shot",
+        "es": "Disparo de menta",
+        "pt-BR": "Tiro de Menta"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/SplinterShotMint.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "c66f29177b8de5366b5a2ac61cdbb84b8cd93ffcc7335a65fbdff72d3482d94d",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:SplinterShotMint",
+          "outputCount": 10,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:SplinterShot",
+              "count": 10
+            },
+            {
+              "itemId": "grounded2:item:FoodMint",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "SplinterShotSour",
+      "nativeId": "grounded2:item:SplinterShotSour",
+      "name": {
+        "en": "Sour Shot",
+        "es": "Disparo agrio",
+        "pt-BR": "Tiro Azedo"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/SplinterShotSour.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "d264c1ea1a6bca72428da3e1ef7ad89246ec9b4cbefd8e45b1c92e9c5af13688",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:SplinterShotSour",
+          "outputCount": 10,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:SplinterShot",
+              "count": 10
+            },
+            {
+              "itemId": "grounded2:item:FoodCandySour",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "SplinterShotSpicy",
+      "nativeId": "grounded2:item:SplinterShotSpicy",
+      "name": {
+        "en": "Spice Shot",
+        "es": "Disparo de especias",
+        "pt-BR": "Tiro Temperado"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo_reference_candidate",
+        "tool"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/SplinterShotSpicy.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "15ea96c294cbed711b34d15800de87a7e0ac08a4dce8ecedddf2ba16750a4350",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:SplinterShotSpicy",
+          "outputCount": 10,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:SplinterShot",
+              "count": 10
+            },
+            {
+              "itemId": "grounded2:item:FoodCandySpicy",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "TurretAmmoBomb",
+      "nativeId": "grounded2:item:TurretAmmoBomb",
+      "name": {
+        "en": "Splody Rounds",
+        "es": "Municiones explosivas",
+        "pt-BR": "Projéteis Explosivos"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo",
+        "ammo_reference_candidate"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/TurretAmmoBomb.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "6893142802eb4881111cda29cd186492a49e013e8d31a41d3d72ea590a12f5c3",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:TurretAmmoBomb",
+          "outputCount": 5,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:Burr",
+              "count": 2
+            },
+            {
+              "itemId": "grounded2:item:GunpowderClump",
+              "count": 2
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "TurretAmmoCharcoal",
+      "nativeId": "grounded2:item:TurretAmmoCharcoal",
+      "name": {
+        "en": "Burny Rounds",
+        "es": "Municiones quemadoras",
+        "pt-BR": "Projéteis Ardentes"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo",
+        "ammo_reference_candidate"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/TurretAmmoCharcoal.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "a819c6f00601492abb345582c0a77f493bdf6071b90e143798a0438586d0e595",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:TurretAmmoCharcoal",
+          "outputCount": 10,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:CharcoalChunk",
+              "count": 2
+            },
+            {
+              "itemId": "grounded2:item:BombardierExpGland",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "TurretAmmoFirework",
+      "nativeId": "grounded2:item:TurretAmmoFirework",
+      "name": {
+        "en": "'Merica Rounds",
+        "es": "Pirotecnia de 'mérica",
+        "pt-BR": "Projéteis EUA"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo",
+        "ammo_reference_candidate"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/TurretAmmoFirework.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "4807b71a57289b00ecf984e24ce5afe7f4d26d542260b3dfd5b6e0334c75c291",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:TurretAmmoFirework",
+          "outputCount": 5,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:AcornShell",
+              "count": 2
+            },
+            {
+              "itemId": "grounded2:item:GunpowderClump",
+              "count": 2
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "TurretAmmoPollen",
+      "nativeId": "grounded2:item:TurretAmmoPollen",
+      "name": {
+        "en": "Groundy Rounds",
+        "es": "Municiones terrosas",
+        "pt-BR": "Projéteis de Aterramento"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo",
+        "ammo_reference_candidate"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/TurretAmmoPollen.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "20d47258bb413101d5a33a076c9eaa9dc4387fab8f01de7fb49490d615ea8785",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:TurretAmmoPollen",
+          "outputCount": 15,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:Web",
+              "count": 5
+            },
+            {
+              "itemId": "grounded2:item:Pollen",
+              "count": 2
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "TurretAmmoRock",
+      "nativeId": "grounded2:item:TurretAmmoRock",
+      "name": {
+        "en": "Rocky Rounds",
+        "es": "Municiones rocosas",
+        "pt-BR": "Projéteis Rochosos"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo",
+        "ammo_reference_candidate"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/TurretAmmoRock.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "8250d782fcf07990ec48972525fc24e4f6828afaf9bfcd80b7f61a7825ea4ab0",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:TurretAmmoRock",
+          "outputCount": 25,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:StoneShale",
+              "count": 25
+            },
+            {
+              "itemId": "grounded2:item:AcidGland",
+              "count": 3
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "TurretAmmoSap",
+      "nativeId": "grounded2:item:TurretAmmoSap",
+      "name": {
+        "en": "Sappy Rounds",
+        "es": "Municiones saviosas",
+        "pt-BR": "Projéteis Seivosos"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo",
+        "ammo_reference_candidate"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/TurretAmmoSap.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "5de6ba41372f960cfd2928309d87e7e10d27afda67e8f65fbc1490dcd94a72ce",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:TurretAmmoSap",
+          "outputCount": 15,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:Sap",
+              "count": 5
+            },
+            {
+              "itemId": "grounded2:item:StoneSalt",
+              "count": 2
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "TurretAmmoThistle",
+      "nativeId": "grounded2:item:TurretAmmoThistle",
+      "name": {
+        "en": "Pointy Rounds",
+        "es": "Municiones puntiagudas",
+        "pt-BR": "Projéteis Pontudos"
+      },
+      "nameStatus": "native_localization",
+      "category": "weapon",
+      "nativeCategories": [
+        "ammo",
+        "ammo_reference_candidate"
+      ],
+      "icon": "assets/g2/equipment/icons_v2/TurretAmmoThistle.png",
+      "iconStatus": "native_texture_verified",
+      "iconSha256": "8049e3909fddfb0f37336ed9cb9de2c80c95f5ee9fb4da26ffb2d227fc57f118",
+      "identityStatus": "community_corroborated_native_identity",
+      "runtimeAvailability": "unknown",
+      "recipeCandidates": [
+        {
+          "id": "grounded2:recipe:crafting:TurretAmmoThistle",
+          "outputCount": 25,
+          "ingredients": [
+            {
+              "itemId": "grounded2:item:ThistleNeedle",
+              "count": 20
+            },
+            {
+              "itemId": "grounded2:item:FeatherCrow",
+              "count": 1
+            }
+          ],
+          "unlockStatus": "unknown"
+        }
+      ]
+    }
+  ]
+}
