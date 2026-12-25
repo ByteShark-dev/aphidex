@@ -55,6 +55,7 @@ flutter:
     - assets/data/g1_map_reference_anchors.json
     - assets/data/g1_unique_item_sources_v2.json
     - assets/data/g1_catalog_candidates_v2.json
+    - assets/data/unique_item_source_coverage_v2.json
     - assets/data/g2/
     - assets/g2/equipment/icons/
     - assets/g2/equipment/icons_v2/

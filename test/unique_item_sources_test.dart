@@ -96,4 +96,46 @@ void main() {
     expect(items.every((row) => row['runtimeAvailability'] == 'unknown'), isTrue);
     expect(items.every((row) => row['icon'] != null), isTrue);
   });
+
+  test('unique item coverage separates fixed and conditional sources', () async {
+    final data = jsonDecode(
+      await rootBundle.loadString('assets/data/unique_item_source_coverage_v2.json'),
+    ) as Map<String, dynamic>;
+    final g1 = (data['g1'] as List).cast<Map<String, dynamic>>();
+    final g2 = (data['g2'] as List).cast<Map<String, dynamic>>();
+    expect(g1, hasLength(81));
+    expect(g2, hasLength(68));
+    expect(g1.where((row) => row['status'] == 'native_map_source'), hasLength(40));
+    expect(
+      g2.fold<int>(
+        0,
+        (sum, row) => sum + (row['resourceOrConditionalSourceCount'] as int),
+      ),
+      494,
+    );
+    expect(
+      g2.fold<int>(0, (sum, row) => sum + (row['fixedSourceCount'] as int)),
+      22,
+    );
+    expect(
+      [...g1, ...g2].every((row) => row['runtimeAvailability'] == 'unknown'),
+      isTrue,
+    );
+    final exceptions = (data['exceptions'] as List).cast<Map>();
+    expect(exceptions, hasLength(4));
+    expect(
+      exceptions.any(
+        (row) => row['itemId'] == 'UniqueSpatula' &&
+            row['status'] == 'shop_purchase_no_fixed_pickup',
+      ),
+      isTrue,
+    );
+    expect(
+      exceptions.any(
+        (row) => row['itemId'] == 'BombSourUnique' &&
+            row['status'] == 'no_confirmed_acquisition',
+      ),
+      isTrue,
+    );
+  });
 }

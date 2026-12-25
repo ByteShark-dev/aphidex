@@ -1,0 +1,1420 @@
+{
+  "schema": "aphidex-v2-unique-item-source-coverage-v1",
+  "runtimeAvailability": "unknown",
+  "notice": "A source is not a guaranteed item drop or proof of runtime presence.",
+  "g1": [
+    {
+      "itemId": "AccessoryAcidGland",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryAcorn",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryArrowTrigger",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryBillyHog",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryBlockStrength",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "2a2a5869c8e7241b"
+      ]
+    },
+    {
+      "itemId": "AccessoryBlockStrengthNG+",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "2a2a5869c8e7241b"
+      ]
+    },
+    {
+      "itemId": "AccessoryBroodmother",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryCombinedHalves",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryCombinedHalvesNG+",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryDeuces",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "ec9262c25f7e6db7"
+      ]
+    },
+    {
+      "itemId": "AccessoryExplosiveFungus",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryFirefly",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryFresh",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryHedgeWeb",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryIBM",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryInfectedWolf",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryLarva",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryLeftHalf",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "container_loot"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "25a1697a0064ddfe"
+      ]
+    },
+    {
+      "itemId": "AccessoryLeftHalfNG+",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryLips",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryMantis",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryPendant",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "6be6724fedf23ab9"
+      ]
+    },
+    {
+      "itemId": "AccessoryPendantNG+",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "6be6724fedf23ab9"
+      ]
+    },
+    {
+      "itemId": "AccessoryRandomTrinketTier1",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryRandomTrinketTier1Crafted",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryRandomTrinketTier2",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryRandomTrinketTier2Crafted",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryRandomTrinketTier3",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryRandomTrinketTier3Crafted",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryRightHalf",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "container_loot"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "4370624d225c5214"
+      ]
+    },
+    {
+      "itemId": "AccessoryRightHalfNG+",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryRotten",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "0f8263423dcdd3de"
+      ]
+    },
+    {
+      "itemId": "AccessoryRottenNG+",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "0f8263423dcdd3de"
+      ]
+    },
+    {
+      "itemId": "AccessorySalty",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessorySour",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessorySpeed",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessorySpicy",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessorySteal",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "d0d7944e630e6d99"
+      ]
+    },
+    {
+      "itemId": "AccessoryStealNG+",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "d0d7944e630e6d99"
+      ]
+    },
+    {
+      "itemId": "AccessoryTazT",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryThistle",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryUnarmed",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "a8ca371a5d578583"
+      ]
+    },
+    {
+      "itemId": "AccessoryUnarmedNG+",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "a8ca371a5d578583"
+      ]
+    },
+    {
+      "itemId": "AccessoryWaspQueen",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AccessoryWidowling",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "098a3039ed0d39f3"
+      ]
+    },
+    {
+      "itemId": "AccessoryWidowlingNG+",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "AntClubRotten",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "9cfcea5074b917e7"
+      ]
+    },
+    {
+      "itemId": "BuoyantGlider",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "BurglCharmBAH",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "BurglCharmHaze",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "BurglCharmHedge",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "BurglCharmPond",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "ChestBeeRotten",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "63bf9367ed01ecdb"
+      ]
+    },
+    {
+      "itemId": "DandelionPuffPristine",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "DivingLanternRotten",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "6682c9b437769fd8",
+        "b7fd3d7df5b547fd"
+      ]
+    },
+    {
+      "itemId": "FlippersRotten",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "1d71e2443f8a8378"
+      ]
+    },
+    {
+      "itemId": "GasMaskRotten",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "GliderClover",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "d69e41354375e08a",
+        "772afeca21af8a59",
+        "6e43999b5a54100a",
+        "cdcba2fc5fae536b",
+        "accbc4750b387e23",
+        "8ce4036071f441e2",
+        "254d12fe94d0ae54"
+      ]
+    },
+    {
+      "itemId": "HeadBeeRotten",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "e2320b3780d92512"
+      ]
+    },
+    {
+      "itemId": "KeyZiplineAscender",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "d0b951202f0c7d8e"
+      ]
+    },
+    {
+      "itemId": "LegsBeeRotten",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "e1b16e0355975ab8"
+      ]
+    },
+    {
+      "itemId": "OminentBadgeCustomerSatisfaction",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "15585d7fd3fd2f35"
+      ]
+    },
+    {
+      "itemId": "OminentBadgeCustomerSatisfactionNG+",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "15585d7fd3fd2f35"
+      ]
+    },
+    {
+      "itemId": "OminentBadgeHouseholdCleaning",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "0f2593e26c684b96"
+      ]
+    },
+    {
+      "itemId": "OminentBadgeHouseholdCleaningNG+",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "0f2593e26c684b96"
+      ]
+    },
+    {
+      "itemId": "OminentBadgeLegal",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "3ca870259b64d095"
+      ]
+    },
+    {
+      "itemId": "OminentBadgeLegalNG+",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "3ca870259b64d095"
+      ]
+    },
+    {
+      "itemId": "OminentBadgeLuggage",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "1a24787e6072c2be"
+      ]
+    },
+    {
+      "itemId": "OminentBadgeLuggageNG+",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "1a24787e6072c2be"
+      ]
+    },
+    {
+      "itemId": "OminentBadgeMouthFeel",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "cc11275bbd976b3b"
+      ]
+    },
+    {
+      "itemId": "OminentBadgeMouthFeelNG+",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "cc11275bbd976b3b"
+      ]
+    },
+    {
+      "itemId": "OminentBadgeOfficeSupplies",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "3e558809c2bbc6af"
+      ]
+    },
+    {
+      "itemId": "OminentBadgeOfficeSuppliesNG+",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "3e558809c2bbc6af"
+      ]
+    },
+    {
+      "itemId": "OminentBadgeWaspDen",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "container_loot"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "462fb9e9cbe7af25"
+      ]
+    },
+    {
+      "itemId": "OminentBadgeWaspDenNG+",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "462fb9e9cbe7af25"
+      ]
+    },
+    {
+      "itemId": "ShovelAntBlackRotten",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "SpearTier2Rotten",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "5d245666c0fe40ea"
+      ]
+    },
+    {
+      "itemId": "SwordLarvaRotten",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "19fcbd3628a979e5"
+      ]
+    },
+    {
+      "itemId": "UniqueSpatula",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": []
+    },
+    {
+      "itemId": "UniqueTaztTaser",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "d48c81d577473a18"
+      ]
+    },
+    {
+      "itemId": "UnqiueTazTArm",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "world_pickup"
+      ],
+      "runtimeAvailability": "unknown",
+      "approximateSiteIds": [
+        "6ff814de8a63c106"
+      ]
+    }
+  ],
+  "g2": [
+    {
+      "itemId": "AccessoryAcidGland",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryAcorn",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryAttackDownORC",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryBillyHog",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryBlockStrength",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryBowQuickCharge",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "native_loot_source_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 52
+    },
+    {
+      "itemId": "AccessoryBroodmother",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryCentipede",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryChargedChill",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryCricket",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryEarwig",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryFresh",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "native_loot_source_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 108
+    },
+    {
+      "itemId": "AccessoryFrozenDroplet",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryHedgeWeb",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryLarva",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryLips",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryLizardSpicy",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryLizardSpicy_UGC",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryMantis",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryMantisLowLifeCrit",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryQuartzShard",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryReflexGuard",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryRoachHead",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate",
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessorySalty",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "native_loot_source_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 70
+    },
+    {
+      "itemId": "AccessoryScorpionFinaleVenom",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryShockAoeORC",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessorySnake",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessorySour",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "native_loot_source_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 174
+    },
+    {
+      "itemId": "AccessorySpeed",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessorySpicy",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "native_loot_source_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 90
+    },
+    {
+      "itemId": "AccessorySpicyAftershock",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessorySteal",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "native_loot_source_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryTarantulaLeech",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryTarantulaVenom",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryTazT",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "native_loot_source_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryTermite",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryThistle",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryTickFang",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryToenail",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryWaspQueen",
+      "status": "loot_or_crafting_source_only",
+      "nativeAcquisitionMethods": [
+        "creature_loot_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "AccessoryWidowling",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "BombSourUnique",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "BowCricketUnique",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "BowSpiderOrbUnique",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "DandelionPuffPristine",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "EarwigSicklesUnique",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "FistsWoollyUnique",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "KeyZiplineAscender",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "OminentBadgeCustomerSatisfaction",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "OminentBadgeLegal",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "OminentBadgeMouthFeel",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "OminentBadgeOfficeSupplies",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "OminentBadgeWaspDen",
+      "status": "unresolved_no_map_source",
+      "nativeAcquisitionMethods": [],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 0,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "OminentBioMedical",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "native_loot_source_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "OminentEcoExploitation",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "native_loot_source_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "OminentMyrmecologist",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "native_loot_source_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "OminentRanger",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "native_loot_source_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "OminentToxicology",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "native_loot_source_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "ShieldLadybugUnique",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "SpearLarvaUnique",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "StaffMintTier3Unique",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "StaffSourTier3Unique",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "StaffSpicyTier2Unique",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "SwordAntRedUnique",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "SwordToenailUnique",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "TickClubUnique",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "UnqiueTazTArm",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    },
+    {
+      "itemId": "WarhammerSpicyUnique",
+      "status": "native_map_source",
+      "nativeAcquisitionMethods": [
+        "recipe_output_candidate"
+      ],
+      "runtimeAvailability": "unknown",
+      "fixedSourceCount": 1,
+      "resourceOrConditionalSourceCount": 0
+    }
+  ],
+  "exceptions": [
+    {
+      "itemId": "UniqueSpatula",
+      "status": "shop_purchase_no_fixed_pickup"
+    },
+    {
+      "itemId": "GasMaskRotten",
+      "status": "community_reports_cut_content"
+    },
+    {
+      "itemId": "ShovelAntBlackRotten",
+      "status": "community_reports_cut_content"
+    },
+    {
+      "itemId": "BombSourUnique",
+      "status": "no_confirmed_acquisition"
+    }
+  ]
+}

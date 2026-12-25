@@ -246,11 +246,12 @@ def validate(app_root, handoff_path, g1_glossary_path, g1_card_evidence_path,
     unique = read_json(unique_path)
     assert unique["g1"]["snapshot"]["id"] == handoff["sources"]["g1"]
     assert unique["g2"]["snapshot"]["id"] == handoff["sources"]["g2"]
-    expected_map, expected_equipment, expected_g1_sites = build_unique_item_sources(
+    expected_map, expected_equipment, expected_g1_sites, expected_coverage = build_unique_item_sources(
         app_root, unique_path)
     assert app_map == expected_map
     assert read_json(app_root / "assets/data/g2/equipment.json") == expected_equipment
     assert read_json(app_root / "assets/data/g1_unique_item_sources_v2.json") == expected_g1_sites
+    assert read_json(app_root / "assets/data/unique_item_source_coverage_v2.json") == expected_coverage
     fixed_g2 = [row for row in unique["g2"]["records"]
                 if row["status"] == "native_static_fixed_source"]
     assert len(fixed_g2) == 22
@@ -307,6 +308,8 @@ def validate(app_root, handoff_path, g1_glossary_path, g1_card_evidence_path,
             "g2_new_verified_icons": len(new_g2_ids),
             "g1_approximate_unique_item_sites": len(expected_g1_sites["sites"]),
             "g2_native_fixed_item_sources": len(fixed_g2),
+            "g1_unique_item_coverage": len(expected_coverage["g1"]),
+            "g2_unique_item_coverage": len(expected_coverage["g2"]),
             "g2_existing_recipes_with_v2_output": len(app_recipe_items),
             "g2_source_only_recipe_candidates_held": source_only_recipe_items,
             "g2_existing_icons_present": len(app_items),

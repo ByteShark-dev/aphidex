@@ -113,7 +113,46 @@ def build(app_root, evidence_path):
         "notice": "Approximate native source positions; level transforms and runtime activation are unverified.",
         "sites": sites,
     }
-    return app_map, equipment, g1_asset
+    fixed_g2_by_item = {}
+    conditional_g2_by_item = {}
+    for source in evidence["g2"]["records"]:
+        item_id = source["itemId"].split(":")[-1]
+        target = (fixed_g2_by_item if source["status"] == "native_static_fixed_source"
+                  else conditional_g2_by_item)
+        target[item_id] = target.get(item_id, 0) + 1
+    coverage = {}
+    for game in ("g1", "g2"):
+        entries = []
+        for row in evidence[game]["coverage"]:
+            item_id = row["itemId"].split(":")[-1]
+            entry = {
+                "itemId": item_id,
+                "status": row["status"],
+                "nativeAcquisitionMethods": row["nativeAcquisitionMethods"],
+                "runtimeAvailability": "unknown",
+            }
+            if game == "g1":
+                entry["approximateSiteIds"] = [
+                    site["id"] for site in sites
+                    if any(source["itemId"] == item_id for source in site["sources"])
+                ]
+            else:
+                entry["fixedSourceCount"] = fixed_g2_by_item.get(item_id, 0)
+                entry["resourceOrConditionalSourceCount"] = (
+                    conditional_g2_by_item.get(item_id, 0))
+            entries.append(entry)
+        coverage[game] = entries
+    assert len(coverage["g1"]) == 81 and len(coverage["g2"]) == 68
+    coverage_asset = {
+        "schema": "aphidex-v2-unique-item-source-coverage-v1",
+        "runtimeAvailability": "unknown",
+        "notice": "A source is not a guaranteed item drop or proof of runtime presence.",
+        "g1": coverage["g1"], "g2": coverage["g2"],
+        "exceptions": [{"itemId": row["itemId"].split(":")[-1],
+                        "status": row["status"]}
+                       for row in evidence["exceptions"]],
+    }
+    return app_map, equipment, g1_asset, coverage_asset
 
 
 def main():
@@ -122,12 +161,16 @@ def main():
     parser.add_argument("private_evidence", type=Path)
     parser.add_argument("output_root", type=Path)
     args = parser.parse_args()
-    app_map, equipment, g1_asset = build(args.app_root, args.private_evidence)
+    app_map, equipment, g1_asset, coverage_asset = build(
+        args.app_root, args.private_evidence)
     write(args.output_root / "map.json", app_map)
     write(args.output_root / "equipment.json", equipment, newline="\r\n")
     write(args.output_root / "g1_unique_item_sources_v2.json", g1_asset)
+    write(args.output_root / "unique_item_source_coverage_v2.json", coverage_asset)
     print(json.dumps({"g2_markers": len(app_map["markers"]),
-                      "g2_item_locations": 22, "g1_sites": len(g1_asset["sites"])}))
+                      "g2_item_locations": 22, "g1_sites": len(g1_asset["sites"]),
+                      "g1_coverage": len(coverage_asset["g1"]),
+                      "g2_coverage": len(coverage_asset["g2"])}))
 
 
 if __name__ == "__main__":
