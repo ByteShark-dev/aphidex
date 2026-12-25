@@ -1338,6 +1338,8 @@ class AppLocalizations {
         return _t('weakPointBack');
       case 'eyes':
         return _t('weakPointEyes');
+      case 'tongue':
+        return _t('weakPointTongue');
       case 'gut':
         return _t('weakPointGut');
       case 'legs':
@@ -1842,6 +1844,7 @@ class AppLocalizations {
       'autoLanguageDescription': 'Detectado automáticamente: {language}',
       'weakPointBack': 'Espalda',
       'weakPointEyes': 'Ojos',
+      'weakPointTongue': 'Lengua',
       'weakPointGut': 'Abdomen',
       'weakPointBelly': 'Vientre',
       'weakPointLegs': 'Patas',
@@ -2111,6 +2114,7 @@ class AppLocalizations {
       'autoLanguageDescription': 'Detected automatically: {language}',
       'weakPointBack': 'Back',
       'weakPointEyes': 'Eyes',
+      'weakPointTongue': 'Tongue',
       'weakPointGut': 'Gut',
       'weakPointBelly': 'Underbelly',
       'weakPointLegs': 'Legs',
@@ -2348,6 +2352,7 @@ class AppLocalizations {
       'autoLanguageDescription': 'Автоматически определён язык: {language}',
       'weakPointBack': 'Спина',
       'weakPointEyes': 'Глаза',
+      'weakPointTongue': 'Язык',
       'weakPointGut': 'Брюшко',
       'weakPointBelly': 'Нижняя часть брюшка',
       'weakPointLegs': 'Ноги',

@@ -3633,14 +3633,14 @@ class _WeakPointCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          if (presentation.damageMultiplier != null ||
+          if (presentation.damageMultiplier != null && presentation.damageMultiplier != 1 ||
               (presentation.stunMultiplier != null &&
                   presentation.stunMultiplier != 1)) ...[
             Wrap(
               spacing: 8,
               runSpacing: 4,
               children: [
-                if (presentation.damageMultiplier != null)
+                if (presentation.damageMultiplier != null && presentation.damageMultiplier != 1)
                   Text(
                     l10n.weakPointDamageMultiplier(
                       presentation.damageMultiplier!,
