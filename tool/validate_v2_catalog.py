@@ -46,11 +46,31 @@ def validate(app_root, handoff_path):
     assert hashlib.sha256(map_path.read_bytes()).hexdigest() == artifacts[map_plan_name]["sha256"]
     map_plan = read_json(map_path)
     assert map_plan["status"] == "candidate_only"
+    app_creatures = read_json(app_root / "assets/data/g2/creatures.json")["creatures"]
+    native_creatures = set(evidence["creatures"])
+    matched_creatures = []
+    unmatched_creatures = []
+    without_native_id = []
+    for creature in app_creatures:
+        native_id = creature.get("technicalId")
+        if not native_id:
+            without_native_id.append(creature["publicId"])
+        elif native_id in native_creatures:
+            matched_creatures.append(creature["publicId"])
+        else:
+            unmatched_creatures.append(creature["publicId"])
+    assert len(app_creatures) == 143
+    assert len(matched_creatures) == 131
+    assert len(unmatched_creatures) == 4
+    assert len(without_native_id) == 8
     return {"matched_equipment_ids": len(seen), "source_equipment_rows": len(rows),
             "domains": dict(sorted(categories.items())), "map_updates_held": len(map_plan["updates"]),
             "map_splits_held": len(map_plan["candidateSplits"]),
             "historical_markers_held": len(map_plan["historicalNotLocated"]),
-            "new_static_candidates_held": len(map_plan["newStaticCandidates"])}
+            "new_static_candidates_held": len(map_plan["newStaticCandidates"]),
+            "matched_creatures": len(matched_creatures),
+            "unmatched_creatures": sorted(unmatched_creatures),
+            "creatures_without_native_id": sorted(without_native_id)}
 
 
 def main():

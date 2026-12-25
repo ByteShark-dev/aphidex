@@ -7127,6 +7127,13 @@
         "susceptibleDamageTypes": [
           "any"
         ]
+      },
+      {
+        "part": "tongue",
+        "susceptibleDamage": "any",
+        "susceptibleDamageTypes": [
+          "any"
+        ]
       }
     ],
     "attacks": [],

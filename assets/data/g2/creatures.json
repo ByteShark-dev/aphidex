@@ -34829,7 +34829,7 @@
           "stunMultiplier": 1.0
         },
         {
-          "part": "eyes",
+          "part": "tongue",
           "susceptibleDamage": "any",
           "susceptibleDamageTypes": [
             "any"
