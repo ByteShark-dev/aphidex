@@ -114,6 +114,14 @@ def build(archive_root, handoff_root, glossary_path, g2_glossary_path,
     native_items = {row["id"]: row for row in g1_native["equipment"]}
     native_recipes = {row["id"]: row["record"] for row in g1_native["recipes"]}
     corroborated = {row["nativeId"]: row for row in corroboration["g1"]["records"]}
+    corroborated_recipe_ids = {
+        recipe_id for row in corroborated.values()
+        for recipe_id in row["recipeExactCorroboratedIds"]}
+    ingredient_short_ids = {
+        ingredient["itemId"].split(":")[-1]
+        for recipe_id in corroborated_recipe_ids
+        for ingredient in native_recipes[recipe_id]["ingredients"]}
+    ingredient_names = native_names(glossary, ingredient_short_ids)
     map_sites = read(app_root / "assets/data/g1_unique_item_sources_v2.json")["sites"]
     site_index = {}
     for site in map_sites:
@@ -135,7 +143,9 @@ def build(archive_root, handoff_root, glossary_path, g2_glossary_path,
                        for ing in recipe["ingredients"])
             recipes.append({
                 "id": recipe_id, "outputCount": recipe["outputCount"],
-                "ingredients": [{"itemId": ing["itemId"], "count": ing["count"]}
+                "ingredients": [{"itemId": ing["itemId"],
+                                 "name": ingredient_names[ing["itemId"].split(":")[-1]],
+                                 "count": ing["count"]}
                                 for ing in recipe["ingredients"]],
                 "unlockStatus": "unknown",
             })

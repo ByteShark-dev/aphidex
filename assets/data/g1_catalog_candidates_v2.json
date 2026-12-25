@@ -33,10 +33,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AcidGland",
+              "name": {
+                "en": "Acid Gland",
+                "es": "Glándula ácida",
+                "pt-BR": "Glândula Ácida"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:Sap",
+              "name": {
+                "en": "Sap",
+                "es": "Savia",
+                "pt-BR": "Seiva"
+              },
               "count": 2
             }
           ],
@@ -74,14 +84,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AcornShell",
+              "name": {
+                "en": "Acorn Shell",
+                "es": "Cáscara de bellota",
+                "pt-BR": "Casca da Noz"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:Sap",
+              "name": {
+                "en": "Sap",
+                "es": "Savia",
+                "pt-BR": "Seiva"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:GrubHide",
+              "name": {
+                "en": "Grub Hide",
+                "es": "Membrana larva",
+                "pt-BR": "Pele de Lagarta"
+              },
               "count": 3
             }
           ],
@@ -606,6 +631,11 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 4
             }
           ],
@@ -668,6 +698,11 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 8
             }
           ],
@@ -730,6 +765,11 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 12
             }
           ],
@@ -1027,14 +1067,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:ThistleNeedle",
+              "name": {
+                "en": "Thistle Needle",
+                "es": "Aguja de cardo",
+                "pt-BR": "Agulha de Cardo"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:Sap",
+              "name": {
+                "en": "Sap",
+                "es": "Savia",
+                "pt-BR": "Seiva"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FuzzGnat",
+              "name": {
+                "en": "Gnat Fuzz",
+                "es": "Vello de mosca negra",
+                "pt-BR": "Pelugem de Mosca"
+              },
               "count": 3
             }
           ],
@@ -1177,14 +1232,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntPart",
+              "name": {
+                "en": "Red Ant Part",
+                "es": "Parte de hormiga roja",
+                "pt-BR": "Parte de Formiga Vermelha"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:AntMandibles",
+              "name": {
+                "en": "Red Ant Mandibles",
+                "es": "Mandíbulas de hormiga roja",
+                "pt-BR": "Mandíbulas de Formiga Vermelha"
+              },
               "count": 2
             }
           ],
@@ -1221,14 +1291,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntPartFire",
+              "name": {
+                "en": "Fire Ant Part",
+                "es": "Parte de hormiga de fuego",
+                "pt-BR": "Parte de Formiga-de-fogo"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:AntMandiblesFire",
+              "name": {
+                "en": "Fire Ant Mandibles",
+                "es": "Mandíbulas de hormiga de fuego",
+                "pt-BR": "Mandíbulas de Formiga-de-fogo"
+              },
               "count": 2
             }
           ],
@@ -1291,18 +1376,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntPart",
+              "name": {
+                "en": "Red Ant Part",
+                "es": "Parte de hormiga roja",
+                "pt-BR": "Parte de Formiga Vermelha"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:AntQueenPheromoneRed",
+              "name": {
+                "en": "Red Ant Queen Pheromone",
+                "es": "Feromonas de la hormiga reina roja",
+                "pt-BR": "Feromônio da Formiga-rainha Vermelha"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:Sap",
+              "name": {
+                "en": "Sap",
+                "es": "Savia",
+                "pt-BR": "Seiva"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:AntMandibles",
+              "name": {
+                "en": "Red Ant Mandibles",
+                "es": "Mandíbulas de hormiga roja",
+                "pt-BR": "Mandíbulas de Formiga Vermelha"
+              },
               "count": 2
             }
           ],
@@ -1339,10 +1444,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:FuzzMite",
+              "name": {
+                "en": "Mite Fuzz",
+                "es": "Vello de garrapata",
+                "pt-BR": "Pelugem de Ácaro"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:ThistleNeedle",
+              "name": {
+                "en": "Thistle Needle",
+                "es": "Aguja de cardo",
+                "pt-BR": "Agulha de Cardo"
+              },
               "count": 5
             }
           ],
@@ -1403,10 +1518,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:FeatherCrow",
+              "name": {
+                "en": "Crow Feather Piece",
+                "es": "Pieza de pluma de cuervo",
+                "pt-BR": "Pedaço de Pena de Corvo"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 3
             }
           ],
@@ -1443,10 +1568,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Arrow",
+              "name": {
+                "en": "Arrow",
+                "es": "Flecha",
+                "pt-BR": "Flecha"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:StinkBugGasSack",
+              "name": {
+                "en": "Stinkbug Gas Sack",
+                "es": "Saco de gas de chinche apestosa",
+                "pt-BR": "Gás de Percevejo"
+              },
               "count": 1
             }
           ],
@@ -1483,10 +1618,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Arrow",
+              "name": {
+                "en": "Arrow",
+                "es": "Flecha",
+                "pt-BR": "Flecha"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:FlowerPetal",
+              "name": {
+                "en": "Flower Petal",
+                "es": "Pétalo de una flor",
+                "pt-BR": "Pétala"
+              },
               "count": 5
             }
           ],
@@ -1523,10 +1668,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:ArrowCrow",
+              "name": {
+                "en": "Feather Arrow",
+                "es": "Flecha de pluma",
+                "pt-BR": "Flecha com Pena"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:FoodMint",
+              "name": {
+                "en": "Mint Shard",
+                "es": "Fragmento de menta",
+                "pt-BR": "Fragmento de Menta"
+              },
               "count": 1
             }
           ],
@@ -1563,10 +1718,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Arrow",
+              "name": {
+                "en": "Arrow",
+                "es": "Flecha",
+                "pt-BR": "Flecha"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:SpiderVenom",
+              "name": {
+                "en": "Spider Venom",
+                "es": "Veneno de araña",
+                "pt-BR": "Veneno de Aranha"
+              },
               "count": 1
             }
           ],
@@ -1603,10 +1768,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Arrow",
+              "name": {
+                "en": "Arrow",
+                "es": "Flecha",
+                "pt-BR": "Flecha"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:Pollen",
+              "name": {
+                "en": "Pollen",
+                "es": "Polen",
+                "pt-BR": "Pólen"
+              },
               "count": 2
             }
           ],
@@ -1643,10 +1818,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:ArrowCrow",
+              "name": {
+                "en": "Feather Arrow",
+                "es": "Flecha de pluma",
+                "pt-BR": "Flecha com Pena"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:StoneSalt",
+              "name": {
+                "en": "Salt Shard",
+                "es": "Fragmento de sal",
+                "pt-BR": "Fragmento de Sal"
+              },
               "count": 1
             }
           ],
@@ -1683,10 +1868,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:ArrowCrow",
+              "name": {
+                "en": "Feather Arrow",
+                "es": "Flecha de pluma",
+                "pt-BR": "Flecha com Pena"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:FoodCandySour",
+              "name": {
+                "en": "Sour Lump",
+                "es": "Bulto agrio",
+                "pt-BR": "Caroço Azedo"
+              },
               "count": 1
             }
           ],
@@ -1723,10 +1918,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:ArrowCrow",
+              "name": {
+                "en": "Feather Arrow",
+                "es": "Flecha de pluma",
+                "pt-BR": "Flecha com Pena"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:FoodCandySpicy",
+              "name": {
+                "en": "Spicy Shard",
+                "es": "Fragmento picante",
+                "pt-BR": "Fragmento Picante"
+              },
               "count": 1
             }
           ],
@@ -1763,10 +1968,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:WoodSplinter",
+              "name": {
+                "en": "Wooden Splinter",
+                "es": "Astilla de madera",
+                "pt-BR": "Lasca de Madeira"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:FuzzMiteDust",
+              "name": {
+                "en": "Dust Mite Fuzz",
+                "es": "Pelusa de ácaros del polvo",
+                "pt-BR": "Pelugem de Ácaro Doméstico"
+              },
               "count": 2
             }
           ],
@@ -1803,10 +2018,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:ArrowSplinter",
+              "name": {
+                "en": "Splinter Arrow",
+                "es": "Flecha de astillas",
+                "pt-BR": "Flecha de Lasca"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:StinkBugGasSackSuper",
+              "name": {
+                "en": "Super Stink Sack",
+                "es": "Glándula hedionda",
+                "pt-BR": "Saco Superfedorento"
+              },
               "count": 1
             }
           ],
@@ -1843,10 +2068,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:ArrowSplinter",
+              "name": {
+                "en": "Splinter Arrow",
+                "es": "Flecha de astillas",
+                "pt-BR": "Flecha de Lasca"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:SpiderVenomSuper",
+              "name": {
+                "en": "Super Spider Venom",
+                "es": "Veneno de Súper Araña",
+                "pt-BR": "Super Veneno de Aranha"
+              },
               "count": 1
             }
           ],
@@ -1883,14 +2118,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Twig",
+              "name": {
+                "en": "Sprig",
+                "es": "Ramita",
+                "pt-BR": "Raminhos"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:StoneShale",
+              "name": {
+                "en": "Pebblet",
+                "es": "Piedrita",
+                "pt-BR": "Pedrita"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 1
             }
           ],
@@ -1927,14 +2177,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:LadybugHead",
+              "name": {
+                "en": "Ladybug Head",
+                "es": "Cabeza de catarinita",
+                "pt-BR": "Cabeça de Joaninha"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:BombardierPart",
+              "name": {
+                "en": "Bombardier Part",
+                "es": "Parte de bombardero",
+                "pt-BR": "Parte de Bombardeiro"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 4
             }
           ],
@@ -1971,14 +2236,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:TermiteChompers",
+              "name": {
+                "en": "Termite Chompers",
+                "es": "Dientes de termita",
+                "pt-BR": "Dentes de Cupim"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FeatherCrow",
+              "name": {
+                "en": "Crow Feather Piece",
+                "es": "Pieza de pluma de cuervo",
+                "pt-BR": "Pedaço de Pena de Corvo"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:BugGloop",
+              "name": {
+                "en": "Tough Gunk",
+                "es": "Suciedad dura",
+                "pt-BR": "Gosma Dura"
+              },
               "count": 2
             }
           ],
@@ -2015,14 +2295,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Rubber",
+              "name": {
+                "en": "Bug Rubber",
+                "es": "Goma de insecto",
+                "pt-BR": "Borracha de Inseto"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:Web",
+              "name": {
+                "en": "Web Fiber",
+                "es": "Fibra de telaraña",
+                "pt-BR": "Fibra de Teia"
+              },
               "count": 2
             }
           ],
@@ -2083,14 +2378,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:JewelMint",
+              "name": {
+                "en": "Mint Jewel",
+                "es": "Joya de menta",
+                "pt-BR": "Joia de Menta"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:StinkbugPartGreenShield",
+              "name": {
+                "en": "Green Shield Bug Parts",
+                "es": "Partes de chinche verde",
+                "pt-BR": "Partes de Maria-fedida"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 2
             }
           ],
@@ -2127,14 +2437,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:IngotSour",
+              "name": {
+                "en": "Sour Glob",
+                "es": "Pedazo agrio",
+                "pt-BR": "Gota Azeda"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:StinkbugPartGreenShield",
+              "name": {
+                "en": "Green Shield Bug Parts",
+                "es": "Partes de chinche verde",
+                "pt-BR": "Partes de Maria-fedida"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:BugGloop",
+              "name": {
+                "en": "Tough Gunk",
+                "es": "Suciedad dura",
+                "pt-BR": "Gosma Dura"
+              },
               "count": 10
             }
           ],
@@ -2171,14 +2496,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:JewelSpicy",
+              "name": {
+                "en": "Spicy Jewel",
+                "es": "Joya picante",
+                "pt-BR": "Joia Picante"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:StinkbugPartGreenShield",
+              "name": {
+                "en": "Green Shield Bug Parts",
+                "es": "Partes de chinche verde",
+                "pt-BR": "Partes de Maria-fedida"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 2
             }
           ],
@@ -2239,14 +2579,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Web",
+              "name": {
+                "en": "Web Fiber",
+                "es": "Fibra de telaraña",
+                "pt-BR": "Fibra de Teia"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:Bomb",
+              "name": {
+                "en": "Bratburst",
+                "es": "Explotabichos",
+                "pt-BR": "Salsibomba"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:Sap",
+              "name": {
+                "en": "Sap",
+                "es": "Savia",
+                "pt-BR": "Seiva"
+              },
               "count": 5
             }
           ],
@@ -2283,10 +2638,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntPartInfected",
+              "name": {
+                "en": "Infected Ant Part",
+                "es": "Parte de hormiga infectada",
+                "pt-BR": "Parte de Formiga Infectada"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:GunpowderClump",
+              "name": {
+                "en": "Gunpowder Clump",
+                "es": "Cúmulo de pólvora",
+                "pt-BR": "Amontoado de Pólvora"
+              },
               "count": 1
             }
           ],
@@ -2323,14 +2688,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Bone",
+              "name": {
+                "en": "Sunken Bone",
+                "es": "Hueso hundido",
+                "pt-BR": "Osso Afundado"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:DivingBellSpiderChunk",
+              "name": {
+                "en": "Diving Bell Spider Chunk",
+                "es": "Trozo de araña campana buceadora",
+                "pt-BR": "Pedaço de Aranha-d'água"
+              },
               "count": 2
             }
           ],
@@ -2367,14 +2747,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BossSpiderChunk",
+              "name": {
+                "en": "Broodmother Chunk",
+                "es": "Trozo de madre en cría",
+                "pt-BR": "Pedaço de Aranha-mãe"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:BossSpiderFang",
+              "name": {
+                "en": "Broodmother Fang",
+                "es": "Colmillo de madre en cría",
+                "pt-BR": "Presa de Aranha-mãe"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 10
             }
           ],
@@ -2411,18 +2806,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BossIBMFang",
+              "name": {
+                "en": "Infected Fang",
+                "es": "Colmillo infectado",
+                "pt-BR": "Presa Infectada"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:BossIBMVenom",
+              "name": {
+                "en": "Infected Venom",
+                "es": "Veneno infectado",
+                "pt-BR": "Veneno Infectado"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:BossIBMChunk",
+              "name": {
+                "en": "Infected Chunk",
+                "es": "Trozo infectado",
+                "pt-BR": "Pedaço Infectado"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:PondMoss",
+              "name": {
+                "en": "Pond Moss",
+                "es": "Musgo de estanque",
+                "pt-BR": "Musgo da Lagoa"
+              },
               "count": 5
             }
           ],
@@ -2459,14 +2874,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BossIBMFang",
+              "name": {
+                "en": "Infected Fang",
+                "es": "Colmillo infectado",
+                "pt-BR": "Presa Infectada"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:BossIBMVenom",
+              "name": {
+                "en": "Infected Venom",
+                "es": "Veneno infectado",
+                "pt-BR": "Veneno Infectado"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:PondMoss",
+              "name": {
+                "en": "Pond Moss",
+                "es": "Musgo de estanque",
+                "pt-BR": "Musgo da Lagoa"
+              },
               "count": 5
             }
           ],
@@ -2503,14 +2933,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BossIBMChunk",
+              "name": {
+                "en": "Infected Chunk",
+                "es": "Trozo infectado",
+                "pt-BR": "Pedaço Infectado"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:BossIBMVenom",
+              "name": {
+                "en": "Infected Venom",
+                "es": "Veneno infectado",
+                "pt-BR": "Veneno Infectado"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:EvilGland",
+              "name": {
+                "en": "Fungal Growth",
+                "es": "Crecimiento de hongos",
+                "pt-BR": "Crescimento Fúngico"
+              },
               "count": 25
             }
           ],
@@ -2547,14 +2992,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BossSpiderFang",
+              "name": {
+                "en": "Broodmother Fang",
+                "es": "Colmillo de madre en cría",
+                "pt-BR": "Presa de Aranha-mãe"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:BossSpiderVenom",
+              "name": {
+                "en": "Broodmother Venom",
+                "es": "Veneno de madre en cría",
+                "pt-BR": "Veneno de Aranha-mãe"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 10
             }
           ],
@@ -2591,14 +3051,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BossIBMFang",
+              "name": {
+                "en": "Infected Fang",
+                "es": "Colmillo infectado",
+                "pt-BR": "Presa Infectada"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:BossIBMVenom",
+              "name": {
+                "en": "Infected Venom",
+                "es": "Veneno infectado",
+                "pt-BR": "Veneno Infectado"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:PondMoss",
+              "name": {
+                "en": "Pond Moss",
+                "es": "Musgo de estanque",
+                "pt-BR": "Musgo da Lagoa"
+              },
               "count": 5
             }
           ],
@@ -2635,22 +3110,47 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BossMantisClaw",
+              "name": {
+                "en": "Mantis Claw",
+                "es": "Garra de mantis",
+                "pt-BR": "Garra de Louva-a-deus"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:BossMantisChunk",
+              "name": {
+                "en": "Mantis Chunk",
+                "es": "Trozo de mantis",
+                "pt-BR": "Pedaço de Louva-a-deus"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:Rust",
+              "name": {
+                "en": "Rust",
+                "es": "Óxido",
+                "pt-BR": "Ferrugem"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 5
             }
           ],
@@ -2687,14 +3187,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Twig",
+              "name": {
+                "en": "Sprig",
+                "es": "Ramita",
+                "pt-BR": "Raminhos"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:FuzzGnat",
+              "name": {
+                "en": "Gnat Fuzz",
+                "es": "Vello de mosca negra",
+                "pt-BR": "Pelugem de Mosca"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 2
             }
           ],
@@ -2731,14 +3246,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:SpiderChunk",
+              "name": {
+                "en": "Spider Chunk",
+                "es": "Pedazo de araña",
+                "pt-BR": "Pedaço de Aranha"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:SpiderFang",
+              "name": {
+                "en": "Spider Fang",
+                "es": "Colmillo de araña",
+                "pt-BR": "Presa de Aranha"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 2
             }
           ],
@@ -2775,14 +3305,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BossWaspQueenChunk",
+              "name": {
+                "en": "Wasp Queen Chunk",
+                "es": "Trozo de reina avispa",
+                "pt-BR": "Pedaço de Vespa-rainha"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:BossWaspQueenWing",
+              "name": {
+                "en": "Wasp Queen Wing",
+                "es": "Ala de la avispa reina",
+                "pt-BR": "Asa de Vespa Rainha"
+              },
               "count": 2
             }
           ],
@@ -2819,14 +3364,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BossSpiderVenom",
+              "name": {
+                "en": "Broodmother Venom",
+                "es": "Veneno de madre en cría",
+                "pt-BR": "Veneno de Aranha-mãe"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:BossSpiderFang",
+              "name": {
+                "en": "Broodmother Fang",
+                "es": "Colmillo de madre en cría",
+                "pt-BR": "Presa de Aranha-mãe"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:BossSpiderChunk",
+              "name": {
+                "en": "Broodmother Chunk",
+                "es": "Trozo de madre en cría",
+                "pt-BR": "Pedaço de Aranha-mãe"
+              },
               "count": 2
             }
           ],
@@ -2863,14 +3423,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AcornShell",
+              "name": {
+                "en": "Acorn Shell",
+                "es": "Cáscara de bellota",
+                "pt-BR": "Casca da Noz"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:HedgeBerry",
+              "name": {
+                "en": "Berry Chunk",
+                "es": "Pedazo de mora",
+                "pt-BR": "Pedaço de Baga"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 4
             }
           ],
@@ -2907,14 +3482,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntPart",
+              "name": {
+                "en": "Red Ant Part",
+                "es": "Parte de hormiga roja",
+                "pt-BR": "Parte de Formiga Vermelha"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:AcidGland",
+              "name": {
+                "en": "Acid Gland",
+                "es": "Glándula ácida",
+                "pt-BR": "Glândula Ácida"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FuzzMite",
+              "name": {
+                "en": "Mite Fuzz",
+                "es": "Vello de garrapata",
+                "pt-BR": "Pelugem de Ácaro"
+              },
               "count": 2
             }
           ],
@@ -2951,14 +3541,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntPartBlack",
+              "name": {
+                "en": "Black Ant Part",
+                "es": "Parte de hormiga negra",
+                "pt-BR": "Parte de Formiga Negra"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:AntMandiblesBlack",
+              "name": {
+                "en": "Black Ant Mandibles",
+                "es": "Mandíbulas de hormiga negra",
+                "pt-BR": "Mandíbulas de Formiga Negra"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:BeeFuzz",
+              "name": {
+                "en": "Bee Fuzz",
+                "es": "Pelusilla de abeja",
+                "pt-BR": "Pelugem de Abelha"
+              },
               "count": 2
             }
           ],
@@ -2995,14 +3600,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntPartFire",
+              "name": {
+                "en": "Fire Ant Part",
+                "es": "Parte de hormiga de fuego",
+                "pt-BR": "Parte de Formiga-de-fogo"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:AntMandiblesFire",
+              "name": {
+                "en": "Fire Ant Mandibles",
+                "es": "Mandíbulas de hormiga de fuego",
+                "pt-BR": "Mandíbulas de Formiga-de-fogo"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 2
             }
           ],
@@ -3039,14 +3659,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:AntQueenPartBlack",
+              "name": {
+                "en": "Black Ant Queen Chunk",
+                "es": "Trozo de hormiga reina negra",
+                "pt-BR": "Pedaço de Formiga-rainha Negra"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:AntQueenPheromoneBlack",
+              "name": {
+                "en": "Black Ant Queen Pheromone",
+                "es": "Feromonas de la hormiga reina negra",
+                "pt-BR": "Feromônio de Rainha-formiga Negra"
+              },
               "count": 1
             }
           ],
@@ -3083,14 +3718,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:AntQueenPartFire",
+              "name": {
+                "en": "Fire Ant Queen Chunk",
+                "es": "Trozo de hormiga reina de fuego",
+                "pt-BR": "Pedaço de Formiga-rainha de Fogo"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:AntQueenPheromoneFire",
+              "name": {
+                "en": "Fire Ant Queen Pheromone",
+                "es": "Feromonas de la hormiga reina de fuego",
+                "pt-BR": "Feromônio da Formiga-rainha de Fogo"
+              },
               "count": 1
             }
           ],
@@ -3127,14 +3777,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:AntQueenPartRed",
+              "name": {
+                "en": "Red Ant Queen Chunk",
+                "es": "Trozo de hormiga reina roja",
+                "pt-BR": "Pedaço de Formiga-rainha Vermelha"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:AntQueenPheromoneRed",
+              "name": {
+                "en": "Red Ant Queen Pheromone",
+                "es": "Feromonas de la hormiga reina roja",
+                "pt-BR": "Feromônio da Formiga-rainha Vermelha"
+              },
               "count": 1
             }
           ],
@@ -3171,14 +3836,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntlionPart",
+              "name": {
+                "en": "Antlion Part",
+                "es": "Parte de hormiga león",
+                "pt-BR": "Parte de Formiga-leão"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:AntlionPincer",
+              "name": {
+                "en": "Antlion Pincer",
+                "es": "Pinza de hormiga león",
+                "pt-BR": "Pinça de Formiga-leão"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 2
             }
           ],
@@ -3215,14 +3895,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BeeFuzz",
+              "name": {
+                "en": "Bee Fuzz",
+                "es": "Pelusilla de abeja",
+                "pt-BR": "Pelugem de Abelha"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:BeeStinger",
+              "name": {
+                "en": "Bee Stinger",
+                "es": "Aguijón de abeja",
+                "pt-BR": "Ferrão de Abelha"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 4
             }
           ],
@@ -3285,14 +3980,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BlackOxPart",
+              "name": {
+                "en": "Black Ox Part",
+                "es": "Parte de escarabajo rinoceronte",
+                "pt-BR": "Parte de Boi Negro"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 1
             }
           ],
@@ -3329,10 +4039,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:CloverTop",
+              "name": {
+                "en": "Clover Leaf",
+                "es": "Hoja de trébol",
+                "pt-BR": "Folha de Trevo"
+              },
               "count": 6
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 3
             }
           ],
@@ -3369,14 +4089,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:GrubHide",
+              "name": {
+                "en": "Grub Hide",
+                "es": "Membrana larva",
+                "pt-BR": "Pele de Lagarta"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:GrubGoop",
+              "name": {
+                "en": "Grub Sludge",
+                "es": "Lodo de larva",
+                "pt-BR": "Resíduo de Lagarta"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FiberDry",
+              "name": {
+                "en": "Dry Grass Chunk",
+                "es": "Pedazo de césped seco",
+                "pt-BR": "Pedaço de Grama Seca"
+              },
               "count": 4
             }
           ],
@@ -3413,14 +4148,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:FlowerPetal",
+              "name": {
+                "en": "Flower Petal",
+                "es": "Pétalo de una flor",
+                "pt-BR": "Pétala"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:LadybugShell",
+              "name": {
+                "en": "Ladybug Part",
+                "es": "Parte de catarinita",
+                "pt-BR": "Parte de Joaninha"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 4
             }
           ],
@@ -3457,14 +4207,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BossMantisClaw",
+              "name": {
+                "en": "Mantis Claw",
+                "es": "Garra de mantis",
+                "pt-BR": "Garra de Louva-a-deus"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:BossMantisChunk",
+              "name": {
+                "en": "Mantis Chunk",
+                "es": "Trozo de mantis",
+                "pt-BR": "Pedaço de Louva-a-deus"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 10
             }
           ],
@@ -3501,14 +4266,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:MothFuzz",
+              "name": {
+                "en": "Moth Fuzz",
+                "es": "Pelusa de polilla",
+                "pt-BR": "Pelugem de Mariposa"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 5
             }
           ],
@@ -3545,14 +4325,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:RolyPolyPart",
+              "name": {
+                "en": "Roly Poly Part",
+                "es": "Pieza de armadilídido",
+                "pt-BR": "Parte de Tatu-bola"
+              },
               "count": 8
             },
             {
               "itemId": "grounded1:item:RolyPolyShell",
+              "name": {
+                "en": "Roly Poly Shell",
+                "es": "Caparazón de armadilídido",
+                "pt-BR": "Casco de Tatu-bola"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 7
             }
           ],
@@ -3613,14 +4408,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:SpiderChunk",
+              "name": {
+                "en": "Spider Chunk",
+                "es": "Pedazo de araña",
+                "pt-BR": "Pedaço de Aranha"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 4
             }
           ],
@@ -3657,14 +4467,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:SpiderFangBlackWidow",
+              "name": {
+                "en": "Black Widow Fang",
+                "es": "Colmillo de viuda negra",
+                "pt-BR": "Presa de Viúva-negra"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Rust",
+              "name": {
+                "en": "Rust",
+                "es": "Óxido",
+                "pt-BR": "Ferrugem"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 5
             }
           ],
@@ -3701,14 +4526,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:TermitePart",
+              "name": {
+                "en": "Termite Part",
+                "es": "Sector de termitas",
+                "pt-BR": "Parte de Cupim"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:TermitePartKing",
+              "name": {
+                "en": "Termite King Carapace",
+                "es": "Caparazón del rey termita",
+                "pt-BR": "Carapaça do Rei Cupim"
+              },
               "count": 4
             }
           ],
@@ -3745,14 +4585,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:WaspPart",
+              "name": {
+                "en": "Wasp Shell",
+                "es": "Carcasa de avispa",
+                "pt-BR": "Carapaça de Vespa"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:WaspLeg",
+              "name": {
+                "en": "Wasp Leg",
+                "es": "Pata de avispa",
+                "pt-BR": "Perna de Vespa"
+              },
               "count": 4
             }
           ],
@@ -3789,18 +4644,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Rust",
+              "name": {
+                "en": "Rust",
+                "es": "Óxido",
+                "pt-BR": "Ferrugem"
+              },
               "count": 6
             },
             {
               "itemId": "grounded1:item:BlackOxPart",
+              "name": {
+                "en": "Black Ox Part",
+                "es": "Parte de escarabajo rinoceronte",
+                "pt-BR": "Parte de Boi Negro"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:PIneconePiece",
+              "name": {
+                "en": "Pinecone Piece",
+                "es": "Pieza de piña",
+                "pt-BR": "Pedaço de Pinha"
+              },
               "count": 2
             }
           ],
@@ -3861,14 +4736,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:SpiderFang",
+              "name": {
+                "en": "Spider Fang",
+                "es": "Colmillo de araña",
+                "pt-BR": "Presa de Aranha"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:SpiderVenom",
+              "name": {
+                "en": "Spider Venom",
+                "es": "Veneno de araña",
+                "pt-BR": "Veneno de Aranha"
+              },
               "count": 4
             }
           ],
@@ -3905,14 +4795,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:SpiderFangBlackWidow",
+              "name": {
+                "en": "Black Widow Fang",
+                "es": "Colmillo de viuda negra",
+                "pt-BR": "Presa de Viúva-negra"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:SpiderVenomSuper",
+              "name": {
+                "en": "Super Spider Venom",
+                "es": "Veneno de Súper Araña",
+                "pt-BR": "Super Veneno de Aranha"
+              },
               "count": 4
             }
           ],
@@ -3974,14 +4879,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Algae",
+              "name": {
+                "en": "Algae",
+                "es": "Algas",
+                "pt-BR": "Alga"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:TadpoleMeat",
+              "name": {
+                "en": "Raw Tadpole Meat",
+                "es": "Carne cruda de renacuajo",
+                "pt-BR": "Carne de Girino Crua"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:WaterFleaChunk",
+              "name": {
+                "en": "Water Flea Meat",
+                "es": "Carne de pulga de agua",
+                "pt-BR": "Carne de Pulga-d'água"
+              },
               "count": 1
             }
           ],
@@ -4018,14 +4938,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:StoneShale",
+              "name": {
+                "en": "Pebblet",
+                "es": "Piedrita",
+                "pt-BR": "Pedrita"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:LilypadWax",
+              "name": {
+                "en": "Lilypad Wax",
+                "es": "Cera de lirio de agua",
+                "pt-BR": "Cera de Lírios"
+              },
               "count": 2
             }
           ],
@@ -4062,14 +4997,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:SlimeMold",
+              "name": {
+                "en": "Slime Mold Stalk",
+                "es": "Tallo de moho deslizante",
+                "pt-BR": "Haste de Bolor Limoso"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:EelgrassStrand",
+              "name": {
+                "en": "Eelgrass Strand",
+                "es": "Hebra de zostera",
+                "pt-BR": "Filete de Zostera"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:LilypadWax",
+              "name": {
+                "en": "Lilypad Wax",
+                "es": "Cera de lirio de agua",
+                "pt-BR": "Cera de Lírios"
+              },
               "count": 4
             }
           ],
@@ -4094,13 +5044,14 @@
       ],
       "tier": 0,
       "slot": "EEquipmentSlot::OffHand",
-      "icon": null,
-      "iconStatus": "unresolved_or_material_not_rendered",
-      "iconSha256": null,
+      "icon": "assets/g1/equipment/icons_v2/DivingLantern+.png",
+      "iconStatus": "native_material_icon_base_verified_not_render",
+      "iconSha256": "4d5124846cc1f5e82385bedb713274d91c3d552e75981f1038c64ede8ebde7c4",
       "identityStatus": "community_corroborated_native_identity",
       "runtimeAvailability": "unknown",
       "recipeCandidates": [],
-      "mapSiteIds": []
+      "mapSiteIds": [],
+      "iconBadge": "+"
     },
     {
       "id": "DivingLanternRotten",
@@ -4157,14 +5108,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:EelgrassStrand",
+              "name": {
+                "en": "Eelgrass Strand",
+                "es": "Hebra de zostera",
+                "pt-BR": "Filete de Zostera"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:Bone",
+              "name": {
+                "en": "Sunken Bone",
+                "es": "Hueso hundido",
+                "pt-BR": "Osso Afundado"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 4
             }
           ],
@@ -4201,14 +5167,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:WaterBoatmanFin",
+              "name": {
+                "en": "Water Boatman Fin",
+                "es": "Aleta de chinche acuática",
+                "pt-BR": "Barbatana de Barqueiro"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:EelgrassStrand",
+              "name": {
+                "en": "Eelgrass Strand",
+                "es": "Hebra de zostera",
+                "pt-BR": "Filete de Zostera"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:LilypadWax",
+              "name": {
+                "en": "Lilypad Wax",
+                "es": "Cera de lirio de agua",
+                "pt-BR": "Cera de Lírios"
+              },
               "count": 2
             }
           ],
@@ -4233,9 +5214,9 @@
       ],
       "tier": 1,
       "slot": "EEquipmentSlot::Legs",
-      "icon": null,
-      "iconStatus": "unresolved_or_material_not_rendered",
-      "iconSha256": null,
+      "icon": "assets/g1/equipment/icons_v2/Flippers+.png",
+      "iconStatus": "native_material_icon_base_verified_not_render",
+      "iconSha256": "8ad67b09c478a8fdfeb166e447c135af8c42fa4f204ffbda54e5b23cbaeacece",
       "identityStatus": "community_corroborated_native_identity",
       "runtimeAvailability": "unknown",
       "recipeCandidates": [
@@ -4245,21 +5226,37 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:WaterBoatmanFin",
+              "name": {
+                "en": "Water Boatman Fin",
+                "es": "Aleta de chinche acuática",
+                "pt-BR": "Barbatana de Barqueiro"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:EelgrassStrand",
+              "name": {
+                "en": "Eelgrass Strand",
+                "es": "Hebra de zostera",
+                "pt-BR": "Filete de Zostera"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:LilypadWax",
+              "name": {
+                "en": "Lilypad Wax",
+                "es": "Cera de lirio de agua",
+                "pt-BR": "Cera de Lírios"
+              },
               "count": 2
             }
           ],
           "unlockStatus": "unknown"
         }
       ],
-      "mapSiteIds": []
+      "mapSiteIds": [],
+      "iconBadge": "+"
     },
     {
       "id": "FlippersRotten",
@@ -4315,18 +5312,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:WeevilNose",
+              "name": {
+                "en": "Weevil Nose",
+                "es": "Nariz de gorgojo",
+                "pt-BR": "Nariz de Gorgulho"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:FuzzGnat",
+              "name": {
+                "en": "Gnat Fuzz",
+                "es": "Vello de mosca negra",
+                "pt-BR": "Pelugem de Mosca"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:StinkBugFeelers",
+              "name": {
+                "en": "Stinkbug Part",
+                "es": "Parte de chinche apestosa",
+                "pt-BR": "Parte de Percevejo"
+              },
               "count": 1
             }
           ],
@@ -4419,14 +5436,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:JewelMint",
+              "name": {
+                "en": "Mint Jewel",
+                "es": "Joya de menta",
+                "pt-BR": "Joia de Menta"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:StinkbugPartGreenShield",
+              "name": {
+                "en": "Green Shield Bug Parts",
+                "es": "Partes de chinche verde",
+                "pt-BR": "Partes de Maria-fedida"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 2
             }
           ],
@@ -4463,14 +5495,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:JewelSpicy",
+              "name": {
+                "en": "Spicy Jewel",
+                "es": "Joya picante",
+                "pt-BR": "Joia Picante"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:StinkbugPartGreenShield",
+              "name": {
+                "en": "Green Shield Bug Parts",
+                "es": "Partes de chinche verde",
+                "pt-BR": "Partes de Maria-fedida"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 2
             }
           ],
@@ -4507,14 +5554,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntlionPincer",
+              "name": {
+                "en": "Antlion Pincer",
+                "es": "Pinza de hormiga león",
+                "pt-BR": "Pinça de Formiga-leão"
+              },
               "count": 7
             },
             {
               "itemId": "grounded1:item:AntlionPart",
+              "name": {
+                "en": "Antlion Part",
+                "es": "Parte de hormiga león",
+                "pt-BR": "Parte de Formiga-leão"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 3
             }
           ],
@@ -4551,14 +5613,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:JewelMint",
+              "name": {
+                "en": "Mint Jewel",
+                "es": "Joya de menta",
+                "pt-BR": "Joia de Menta"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Rust",
+              "name": {
+                "en": "Rust",
+                "es": "Óxido",
+                "pt-BR": "Ferrugem"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 2
             }
           ],
@@ -4595,14 +5672,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:JewelSour",
+              "name": {
+                "en": "Sour Jewel",
+                "es": "Joya amarga",
+                "pt-BR": "Joia Azeda"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Rust",
+              "name": {
+                "en": "Rust",
+                "es": "Óxido",
+                "pt-BR": "Ferrugem"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 2
             }
           ],
@@ -4639,14 +5731,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Twig",
+              "name": {
+                "en": "Sprig",
+                "es": "Ramita",
+                "pt-BR": "Raminhos"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:StoneShale",
+              "name": {
+                "en": "Pebblet",
+                "es": "Piedrita",
+                "pt-BR": "Pedrita"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 1
             }
           ],
@@ -4683,14 +5790,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:StinkBugFeelers",
+              "name": {
+                "en": "Stinkbug Part",
+                "es": "Parte de chinche apestosa",
+                "pt-BR": "Parte de Percevejo"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:BombardierExpGland",
+              "name": {
+                "en": "Boiling Gland",
+                "es": "Glándula hirviente",
+                "pt-BR": "Glândula Fervente"
+              },
               "count": 1
             }
           ],
@@ -4727,14 +5849,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BlackOxHorn",
+              "name": {
+                "en": "Black Ox Horn",
+                "es": "Cuerno de escarabajo rinoceronte",
+                "pt-BR": "Chifre de Boi Negro"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:BlackOxPart",
+              "name": {
+                "en": "Black Ox Part",
+                "es": "Parte de escarabajo rinoceronte",
+                "pt-BR": "Parte de Boi Negro"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 2
             }
           ],
@@ -4771,14 +5908,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AcornShell",
+              "name": {
+                "en": "Acorn Shell",
+                "es": "Cáscara de bellota",
+                "pt-BR": "Casca da Noz"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:FuzzMite",
+              "name": {
+                "en": "Mite Fuzz",
+                "es": "Vello de garrapata",
+                "pt-BR": "Pelugem de Ácaro"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 3
             }
           ],
@@ -4815,14 +5967,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntHead",
+              "name": {
+                "en": "Red Ant Head",
+                "es": "Cabeza de hormiga roja",
+                "pt-BR": "Cabeça de Formiga Vermelha"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:AntPart",
+              "name": {
+                "en": "Red Ant Part",
+                "es": "Parte de hormiga roja",
+                "pt-BR": "Parte de Formiga Vermelha"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:FuzzMite",
+              "name": {
+                "en": "Mite Fuzz",
+                "es": "Vello de garrapata",
+                "pt-BR": "Pelugem de Ácaro"
+              },
               "count": 5
             }
           ],
@@ -4859,14 +6026,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntHeadBlack",
+              "name": {
+                "en": "Black Ant Head",
+                "es": "Cabeza de hormiga negra",
+                "pt-BR": "Cabeça de Formiga Negra"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:AntPartBlack",
+              "name": {
+                "en": "Black Ant Part",
+                "es": "Parte de hormiga negra",
+                "pt-BR": "Parte de Formiga Negra"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:BeeFuzz",
+              "name": {
+                "en": "Bee Fuzz",
+                "es": "Pelusilla de abeja",
+                "pt-BR": "Pelugem de Abelha"
+              },
               "count": 5
             }
           ],
@@ -4903,14 +6085,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntHeadFire",
+              "name": {
+                "en": "Fire Ant Head",
+                "es": "Cabeza de hormiga de fuego",
+                "pt-BR": "Cabeça de Formiga-de-fogo"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:AntPartFire",
+              "name": {
+                "en": "Fire Ant Part",
+                "es": "Parte de hormiga de fuego",
+                "pt-BR": "Parte de Formiga-de-fogo"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 2
             }
           ],
@@ -4947,14 +6144,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntQueenHeadBlack",
+              "name": {
+                "en": "Black Ant Queen Head",
+                "es": "Cabeza de hormiga reina negra",
+                "pt-BR": "Cabeça de Formiga-rainha Negra"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:AntQueenPartBlack",
+              "name": {
+                "en": "Black Ant Queen Chunk",
+                "es": "Trozo de hormiga reina negra",
+                "pt-BR": "Pedaço de Formiga-rainha Negra"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:AntQueenPheromoneBlack",
+              "name": {
+                "en": "Black Ant Queen Pheromone",
+                "es": "Feromonas de la hormiga reina negra",
+                "pt-BR": "Feromônio de Rainha-formiga Negra"
+              },
               "count": 1
             }
           ],
@@ -4991,14 +6203,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntQueenHeadFire",
+              "name": {
+                "en": "Fire Ant Queen Head",
+                "es": "Cabeza de la hormiga reina de fuego",
+                "pt-BR": "Cabeça de Formiga-rainha de Fogo"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:AntQueenPartFire",
+              "name": {
+                "en": "Fire Ant Queen Chunk",
+                "es": "Trozo de hormiga reina de fuego",
+                "pt-BR": "Pedaço de Formiga-rainha de Fogo"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:AntQueenPheromoneFire",
+              "name": {
+                "en": "Fire Ant Queen Pheromone",
+                "es": "Feromonas de la hormiga reina de fuego",
+                "pt-BR": "Feromônio da Formiga-rainha de Fogo"
+              },
               "count": 1
             }
           ],
@@ -5035,14 +6262,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntQueenHeadRed",
+              "name": {
+                "en": "Red Ant Queen Head",
+                "es": "Cabeza de hormiga reina roja",
+                "pt-BR": "Cabeça de Formiga-rainha Vermelha"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:AntQueenPartRed",
+              "name": {
+                "en": "Red Ant Queen Chunk",
+                "es": "Trozo de hormiga reina roja",
+                "pt-BR": "Pedaço de Formiga-rainha Vermelha"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:AntQueenPheromoneRed",
+              "name": {
+                "en": "Red Ant Queen Pheromone",
+                "es": "Feromonas de la hormiga reina roja",
+                "pt-BR": "Feromônio da Formiga-rainha Vermelha"
+              },
               "count": 1
             }
           ],
@@ -5079,14 +6321,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntlionPart",
+              "name": {
+                "en": "Antlion Part",
+                "es": "Parte de hormiga león",
+                "pt-BR": "Parte de Formiga-leão"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:BombardierExpGland",
+              "name": {
+                "en": "Boiling Gland",
+                "es": "Glándula hirviente",
+                "pt-BR": "Glândula Fervente"
+              },
               "count": 1
             }
           ],
@@ -5123,14 +6380,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BeeFuzz",
+              "name": {
+                "en": "Bee Fuzz",
+                "es": "Pelusilla de abeja",
+                "pt-BR": "Pelugem de Abelha"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 2
             }
           ],
@@ -5193,14 +6465,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BlackOxHorn",
+              "name": {
+                "en": "Black Ox Horn",
+                "es": "Cuerno de escarabajo rinoceronte",
+                "pt-BR": "Chifre de Boi Negro"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:BlackOxPart",
+              "name": {
+                "en": "Black Ox Part",
+                "es": "Parte de escarabajo rinoceronte",
+                "pt-BR": "Parte de Boi Negro"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 2
             }
           ],
@@ -5237,14 +6524,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BossSpiderFang",
+              "name": {
+                "en": "Broodmother Fang",
+                "es": "Colmillo de madre en cría",
+                "pt-BR": "Presa de Aranha-mãe"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:BossSpiderChunk",
+              "name": {
+                "en": "Broodmother Chunk",
+                "es": "Trozo de madre en cría",
+                "pt-BR": "Pedaço de Aranha-mãe"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 10
             }
           ],
@@ -5305,10 +6607,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:CloverTop",
+              "name": {
+                "en": "Clover Leaf",
+                "es": "Hoja de trébol",
+                "pt-BR": "Folha de Trevo"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 1
             }
           ],
@@ -5345,14 +6657,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:FeatherCrow",
+              "name": {
+                "en": "Crow Feather Piece",
+                "es": "Pieza de pluma de cuervo",
+                "pt-BR": "Pedaço de Pena de Corvo"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 5
             }
           ],
@@ -5389,14 +6716,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:FeatherCrow",
+              "name": {
+                "en": "Crow Feather Piece",
+                "es": "Pieza de pluma de cuervo",
+                "pt-BR": "Pedaço de Pena de Corvo"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:TermitePartKing",
+              "name": {
+                "en": "Termite King Carapace",
+                "es": "Caparazón del rey termita",
+                "pt-BR": "Carapaça do Rei Cupim"
+              },
               "count": 4
             }
           ],
@@ -5433,14 +6775,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:FireflyScale",
+              "name": {
+                "en": "Iridescent Scale",
+                "es": "Escama iridiscente",
+                "pt-BR": "Escama Iridescente"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:FireflyGlow",
+              "name": {
+                "en": "Glow Goo",
+                "es": "Baba resplandeciente",
+                "pt-BR": "Luminogosma"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 3
             }
           ],
@@ -5477,10 +6834,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:GrubHide",
+              "name": {
+                "en": "Grub Hide",
+                "es": "Membrana larva",
+                "pt-BR": "Pele de Lagarta"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:WeevilMeat",
+              "name": {
+                "en": "Raw Weevil Meat",
+                "es": "Carne cruda de gorgojo",
+                "pt-BR": "Carne de Gorgulho Crua"
+              },
               "count": 1
             }
           ],
@@ -5517,14 +6884,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:LadybugHead",
+              "name": {
+                "en": "Ladybug Head",
+                "es": "Cabeza de catarinita",
+                "pt-BR": "Cabeça de Joaninha"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:LadybugShell",
+              "name": {
+                "en": "Ladybug Part",
+                "es": "Parte de catarinita",
+                "pt-BR": "Parte de Joaninha"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 3
             }
           ],
@@ -5561,18 +6943,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:CloverTop",
+              "name": {
+                "en": "Clover Leaf",
+                "es": "Hoja de trébol",
+                "pt-BR": "Folha de Trevo"
+              },
               "count": 20
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:FoodChocolate",
+              "name": {
+                "en": "Chocolate",
+                "es": "Chocolate",
+                "pt-BR": "Chocolate"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:FoodChocolateCoin",
+              "name": {
+                "en": "Rainbow Chocolate Chunk",
+                "es": "Trozo de chocolate arcoíris",
+                "pt-BR": "Pedaço de Chocolate Arco-íris"
+              },
               "count": 2
             }
           ],
@@ -5609,14 +7011,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BossMantisHead",
+              "name": {
+                "en": "Mantis Head",
+                "es": "Cabeza de mantis",
+                "pt-BR": "Cabeça de Louva-a-deus"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:BossMantisChunk",
+              "name": {
+                "en": "Mantis Chunk",
+                "es": "Trozo de mantis",
+                "pt-BR": "Pedaço de Louva-a-deus"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:PondMoss",
+              "name": {
+                "en": "Pond Moss",
+                "es": "Musgo de estanque",
+                "pt-BR": "Musgo da Lagoa"
+              },
               "count": 10
             }
           ],
@@ -5653,10 +7070,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:FuzzMite",
+              "name": {
+                "en": "Mite Fuzz",
+                "es": "Vello de garrapata",
+                "pt-BR": "Pelugem de Ácaro"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:GrubHide",
+              "name": {
+                "en": "Grub Hide",
+                "es": "Membrana larva",
+                "pt-BR": "Pele de Lagarta"
+              },
               "count": 5
             }
           ],
@@ -5693,10 +7120,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:FuzzMiteDust",
+              "name": {
+                "en": "Dust Mite Fuzz",
+                "es": "Pelusa de ácaros del polvo",
+                "pt-BR": "Pelugem de Ácaro Doméstico"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 3
             }
           ],
@@ -5733,14 +7170,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:MothScale",
+              "name": {
+                "en": "Moth Scale",
+                "es": "Escala de polilla",
+                "pt-BR": "Escama de Mariposa"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:MothFuzz",
+              "name": {
+                "en": "Moth Fuzz",
+                "es": "Pelusa de polilla",
+                "pt-BR": "Pelugem de Mariposa"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 5
             }
           ],
@@ -5777,14 +7229,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:RolyPolyShell",
+              "name": {
+                "en": "Roly Poly Shell",
+                "es": "Caparazón de armadilídido",
+                "pt-BR": "Casco de Tatu-bola"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 5
             }
           ],
@@ -5845,14 +7312,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:SpiderFang",
+              "name": {
+                "en": "Spider Fang",
+                "es": "Colmillo de araña",
+                "pt-BR": "Presa de Aranha"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:SpiderChunk",
+              "name": {
+                "en": "Spider Chunk",
+                "es": "Pedazo de araña",
+                "pt-BR": "Pedaço de Aranha"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 2
             }
           ],
@@ -5889,14 +7371,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:SpiderFangBlackWidow",
+              "name": {
+                "en": "Black Widow Fang",
+                "es": "Colmillo de viuda negra",
+                "pt-BR": "Presa de Viúva-negra"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:SpiderVenomSuper",
+              "name": {
+                "en": "Super Spider Venom",
+                "es": "Veneno de Súper Araña",
+                "pt-BR": "Super Veneno de Aranha"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 5
             }
           ],
@@ -5933,14 +7430,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:WaspPart",
+              "name": {
+                "en": "Wasp Shell",
+                "es": "Carcasa de avispa",
+                "pt-BR": "Carapaça de Vespa"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 4
             }
           ],
@@ -5977,14 +7489,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BossWaspQueenHead",
+              "name": {
+                "en": "Wasp Queen Head",
+                "es": "Cabeza de la reina avispa",
+                "pt-BR": "Cabeça da Vespa-rainha"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:BossWaspQueenChunk",
+              "name": {
+                "en": "Wasp Queen Chunk",
+                "es": "Trozo de reina avispa",
+                "pt-BR": "Pedaço de Vespa-rainha"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 4
             }
           ],
@@ -6117,14 +7644,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:JewelMint",
+              "name": {
+                "en": "Mint Jewel",
+                "es": "Joya de menta",
+                "pt-BR": "Joia de Menta"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Rust",
+              "name": {
+                "en": "Rust",
+                "es": "Óxido",
+                "pt-BR": "Ferrugem"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 2
             }
           ],
@@ -6161,14 +7703,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:JewelSour",
+              "name": {
+                "en": "Sour Jewel",
+                "es": "Joya amarga",
+                "pt-BR": "Joia Azeda"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Rust",
+              "name": {
+                "en": "Rust",
+                "es": "Óxido",
+                "pt-BR": "Ferrugem"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 2
             }
           ],
@@ -6205,14 +7762,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:IngotSpicy",
+              "name": {
+                "en": "Spicy Glob",
+                "es": "Pedazo picante",
+                "pt-BR": "Gota Picante"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:CharcoalChunk",
+              "name": {
+                "en": "EverChar Coal Chunk",
+                "es": "Trozo de carbón EverChar",
+                "pt-BR": "Pedaço de Carvão da EverChar"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:BugGloop",
+              "name": {
+                "en": "Tough Gunk",
+                "es": "Suciedad dura",
+                "pt-BR": "Gosma Dura"
+              },
               "count": 10
             }
           ],
@@ -6276,18 +7848,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:KoiFishScale",
+              "name": {
+                "en": "Koi Fish Scale",
+                "es": "Escama de pez koi",
+                "pt-BR": "Escama de Koi"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:EelgrassStrand",
+              "name": {
+                "en": "Eelgrass Strand",
+                "es": "Hebra de zostera",
+                "pt-BR": "Filete de Zostera"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:LilypadWax",
+              "name": {
+                "en": "Lilypad Wax",
+                "es": "Cera de lirio de agua",
+                "pt-BR": "Cera de Lírios"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:Bone",
+              "name": {
+                "en": "Sunken Bone",
+                "es": "Hueso hundido",
+                "pt-BR": "Osso Afundado"
+              },
               "count": 2
             }
           ],
@@ -6324,18 +7916,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:KoiFishScale",
+              "name": {
+                "en": "Koi Fish Scale",
+                "es": "Escama de pez koi",
+                "pt-BR": "Escama de Koi"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:EelgrassStrand",
+              "name": {
+                "en": "Eelgrass Strand",
+                "es": "Hebra de zostera",
+                "pt-BR": "Filete de Zostera"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:LilypadWax",
+              "name": {
+                "en": "Lilypad Wax",
+                "es": "Cera de lirio de agua",
+                "pt-BR": "Cera de Lírios"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 3
             }
           ],
@@ -6372,18 +7984,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:KoiFishScale",
+              "name": {
+                "en": "Koi Fish Scale",
+                "es": "Escama de pez koi",
+                "pt-BR": "Escama de Koi"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:EelgrassStrand",
+              "name": {
+                "en": "Eelgrass Strand",
+                "es": "Hebra de zostera",
+                "pt-BR": "Filete de Zostera"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:LilypadWax",
+              "name": {
+                "en": "Lilypad Wax",
+                "es": "Cera de lirio de agua",
+                "pt-BR": "Cera de Lírios"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Bone",
+              "name": {
+                "en": "Sunken Bone",
+                "es": "Hueso hundido",
+                "pt-BR": "Osso Afundado"
+              },
               "count": 3
             }
           ],
@@ -6420,14 +8052,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AcornShell",
+              "name": {
+                "en": "Acorn Shell",
+                "es": "Cáscara de bellota",
+                "pt-BR": "Casca da Noz"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Sap",
+              "name": {
+                "en": "Sap",
+                "es": "Savia",
+                "pt-BR": "Seiva"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:Algae",
+              "name": {
+                "en": "Algae",
+                "es": "Algas",
+                "pt-BR": "Alga"
+              },
               "count": 4
             }
           ],
@@ -6464,14 +8111,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntPart",
+              "name": {
+                "en": "Red Ant Part",
+                "es": "Parte de hormiga roja",
+                "pt-BR": "Parte de Formiga Vermelha"
+              },
               "count": 6
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FuzzMite",
+              "name": {
+                "en": "Mite Fuzz",
+                "es": "Vello de garrapata",
+                "pt-BR": "Pelugem de Ácaro"
+              },
               "count": 4
             }
           ],
@@ -6508,14 +8170,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntPartBlack",
+              "name": {
+                "en": "Black Ant Part",
+                "es": "Parte de hormiga negra",
+                "pt-BR": "Parte de Formiga Negra"
+              },
               "count": 6
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:BeeFuzz",
+              "name": {
+                "en": "Bee Fuzz",
+                "es": "Pelusilla de abeja",
+                "pt-BR": "Pelugem de Abelha"
+              },
               "count": 4
             }
           ],
@@ -6552,14 +8229,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntPartFire",
+              "name": {
+                "en": "Fire Ant Part",
+                "es": "Parte de hormiga de fuego",
+                "pt-BR": "Parte de Formiga-de-fogo"
+              },
               "count": 6
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FuzzMiteDust",
+              "name": {
+                "en": "Dust Mite Fuzz",
+                "es": "Pelusa de ácaros del polvo",
+                "pt-BR": "Pelugem de Ácaro Doméstico"
+              },
               "count": 4
             }
           ],
@@ -6596,14 +8288,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BeeFuzz",
+              "name": {
+                "en": "Bee Fuzz",
+                "es": "Pelusilla de abeja",
+                "pt-BR": "Pelugem de Abelha"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:AntQueenPartBlack",
+              "name": {
+                "en": "Black Ant Queen Chunk",
+                "es": "Trozo de hormiga reina negra",
+                "pt-BR": "Pedaço de Formiga-rainha Negra"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:AntQueenPheromoneBlack",
+              "name": {
+                "en": "Black Ant Queen Pheromone",
+                "es": "Feromonas de la hormiga reina negra",
+                "pt-BR": "Feromônio de Rainha-formiga Negra"
+              },
               "count": 1
             }
           ],
@@ -6640,14 +8347,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:FuzzMiteDust",
+              "name": {
+                "en": "Dust Mite Fuzz",
+                "es": "Pelusa de ácaros del polvo",
+                "pt-BR": "Pelugem de Ácaro Doméstico"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:AntQueenPartFire",
+              "name": {
+                "en": "Fire Ant Queen Chunk",
+                "es": "Trozo de hormiga reina de fuego",
+                "pt-BR": "Pedaço de Formiga-rainha de Fogo"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:AntQueenPheromoneFire",
+              "name": {
+                "en": "Fire Ant Queen Pheromone",
+                "es": "Feromonas de la hormiga reina de fuego",
+                "pt-BR": "Feromônio da Formiga-rainha de Fogo"
+              },
               "count": 1
             }
           ],
@@ -6684,14 +8406,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:FuzzMite",
+              "name": {
+                "en": "Mite Fuzz",
+                "es": "Vello de garrapata",
+                "pt-BR": "Pelugem de Ácaro"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:AntQueenPartRed",
+              "name": {
+                "en": "Red Ant Queen Chunk",
+                "es": "Trozo de hormiga reina roja",
+                "pt-BR": "Pedaço de Formiga-rainha Vermelha"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:AntQueenPheromoneRed",
+              "name": {
+                "en": "Red Ant Queen Pheromone",
+                "es": "Feromonas de la hormiga reina roja",
+                "pt-BR": "Feromônio da Formiga-rainha Vermelha"
+              },
               "count": 1
             }
           ],
@@ -6728,14 +8465,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntlionPart",
+              "name": {
+                "en": "Antlion Part",
+                "es": "Parte de hormiga león",
+                "pt-BR": "Parte de Formiga-leão"
+              },
               "count": 6
             },
             {
               "itemId": "grounded1:item:AntlionPincer",
+              "name": {
+                "en": "Antlion Pincer",
+                "es": "Pinza de hormiga león",
+                "pt-BR": "Pinça de Formiga-leão"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:BeeFuzz",
+              "name": {
+                "en": "Bee Fuzz",
+                "es": "Pelusilla de abeja",
+                "pt-BR": "Pelugem de Abelha"
+              },
               "count": 3
             }
           ],
@@ -6772,10 +8524,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AphidMeat",
+              "name": {
+                "en": "Raw Aphid Meat",
+                "es": "Carne cruda de pulgón",
+                "pt-BR": "Carne Crua de Pulgão"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FuzzMite",
+              "name": {
+                "en": "Mite Fuzz",
+                "es": "Vello de garrapata",
+                "pt-BR": "Pelugem de Ácaro"
+              },
               "count": 10
             }
           ],
@@ -6812,14 +8574,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BeeFuzz",
+              "name": {
+                "en": "Bee Fuzz",
+                "es": "Pelusilla de abeja",
+                "pt-BR": "Pelugem de Abelha"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 4
             }
           ],
@@ -6882,14 +8659,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BlackOxPart",
+              "name": {
+                "en": "Black Ox Part",
+                "es": "Parte de escarabajo rinoceronte",
+                "pt-BR": "Parte de Boi Negro"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FuzzMiteDust",
+              "name": {
+                "en": "Dust Mite Fuzz",
+                "es": "Pelusa de ácaros del polvo",
+                "pt-BR": "Pelugem de Ácaro Doméstico"
+              },
               "count": 5
             }
           ],
@@ -6926,14 +8718,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:CloverTop",
+              "name": {
+                "en": "Clover Leaf",
+                "es": "Hoja de trébol",
+                "pt-BR": "Folha de Trevo"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Twig",
+              "name": {
+                "en": "Sprig",
+                "es": "Ramita",
+                "pt-BR": "Raminhos"
+              },
               "count": 2
             }
           ],
@@ -6970,14 +8777,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:GrubHide",
+              "name": {
+                "en": "Grub Hide",
+                "es": "Membrana larva",
+                "pt-BR": "Pele de Lagarta"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:FiberDry",
+              "name": {
+                "en": "Dry Grass Chunk",
+                "es": "Pedazo de césped seco",
+                "pt-BR": "Pedaço de Grama Seca"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:FuzzMite",
+              "name": {
+                "en": "Mite Fuzz",
+                "es": "Vello de garrapata",
+                "pt-BR": "Pelugem de Ácaro"
+              },
               "count": 2
             }
           ],
@@ -7014,14 +8836,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:LadybugShell",
+              "name": {
+                "en": "Ladybug Part",
+                "es": "Parte de catarinita",
+                "pt-BR": "Parte de Joaninha"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:FlowerPetal",
+              "name": {
+                "en": "Flower Petal",
+                "es": "Pétalo de una flor",
+                "pt-BR": "Pétala"
+              },
               "count": 4
             }
           ],
@@ -7058,14 +8895,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BossMantisClaw",
+              "name": {
+                "en": "Mantis Claw",
+                "es": "Garra de mantis",
+                "pt-BR": "Garra de Louva-a-deus"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:BossMantisChunk",
+              "name": {
+                "en": "Mantis Chunk",
+                "es": "Trozo de mantis",
+                "pt-BR": "Pedaço de Louva-a-deus"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 10
             }
           ],
@@ -7102,14 +8954,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:PondMoss",
+              "name": {
+                "en": "Pond Moss",
+                "es": "Musgo de estanque",
+                "pt-BR": "Musgo da Lagoa"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:MothFuzz",
+              "name": {
+                "en": "Moth Fuzz",
+                "es": "Pelusa de polilla",
+                "pt-BR": "Pelugem de Mariposa"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 2
             }
           ],
@@ -7146,14 +9013,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:RolyPolyPart",
+              "name": {
+                "en": "Roly Poly Part",
+                "es": "Pieza de armadilídido",
+                "pt-BR": "Parte de Tatu-bola"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:RolyPolyShell",
+              "name": {
+                "en": "Roly Poly Shell",
+                "es": "Caparazón de armadilídido",
+                "pt-BR": "Casco de Tatu-bola"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 6
             }
           ],
@@ -7214,14 +9096,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:SpiderChunk",
+              "name": {
+                "en": "Spider Chunk",
+                "es": "Pedazo de araña",
+                "pt-BR": "Pedaço de Aranha"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 2
             }
           ],
@@ -7258,14 +9155,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:SpiderFangBlackWidow",
+              "name": {
+                "en": "Black Widow Fang",
+                "es": "Colmillo de viuda negra",
+                "pt-BR": "Presa de Viúva-negra"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Rust",
+              "name": {
+                "en": "Rust",
+                "es": "Óxido",
+                "pt-BR": "Ferrugem"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:PondMoss",
+              "name": {
+                "en": "Pond Moss",
+                "es": "Musgo de estanque",
+                "pt-BR": "Musgo da Lagoa"
+              },
               "count": 5
             }
           ],
@@ -7302,14 +9214,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:WaspLeg",
+              "name": {
+                "en": "Wasp Leg",
+                "es": "Pata de avispa",
+                "pt-BR": "Perna de Vespa"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:WaspPart",
+              "name": {
+                "en": "Wasp Shell",
+                "es": "Carcasa de avispa",
+                "pt-BR": "Carapaça de Vespa"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 4
             }
           ],
@@ -7346,14 +9273,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:IngotMint",
+              "name": {
+                "en": "Mint Glob",
+                "es": "Pedazo de menta",
+                "pt-BR": "Gota de Menta"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FlowerPetal",
+              "name": {
+                "en": "Flower Petal",
+                "es": "Pétalo de una flor",
+                "pt-BR": "Pétala"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:BugGloop",
+              "name": {
+                "en": "Tough Gunk",
+                "es": "Suciedad dura",
+                "pt-BR": "Gosma Dura"
+              },
               "count": 10
             }
           ],
@@ -7390,10 +9332,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:SlimeMold",
+              "name": {
+                "en": "Slime Mold Stalk",
+                "es": "Tallo de moho deslizante",
+                "pt-BR": "Haste de Bolor Limoso"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FiberRaw",
+              "name": {
+                "en": "Plant Fiber",
+                "es": "Fibra vegetal",
+                "pt-BR": "Fibra de Planta"
+              },
               "count": 2
             }
           ],
@@ -7430,14 +9382,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:IngotSalt",
+              "name": {
+                "en": "Salt Glob",
+                "es": "Pedazo de sal",
+                "pt-BR": "Gota Salgada"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:GumSteel",
+              "name": {
+                "en": "Gum Nugget",
+                "es": "Pepita de chicle",
+                "pt-BR": "Pepita de Chiclete"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:BugGloop",
+              "name": {
+                "en": "Tough Gunk",
+                "es": "Suciedad dura",
+                "pt-BR": "Gosma Dura"
+              },
               "count": 10
             }
           ],
@@ -7952,14 +9919,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:JewelSalt",
+              "name": {
+                "en": "Salty Jewel",
+                "es": "Joya salada",
+                "pt-BR": "Joia Salgada"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:GumSteel",
+              "name": {
+                "en": "Gum Nugget",
+                "es": "Pepita de chicle",
+                "pt-BR": "Pepita de Chiclete"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 2
             }
           ],
@@ -7996,14 +9978,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:MosquitoBeak",
+              "name": {
+                "en": "Mosquito Beak",
+                "es": "Trompa de mosquito",
+                "pt-BR": "Bico de Mosquito"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:MosquitoBloodSack",
+              "name": {
+                "en": "Mosquito Blood Sack",
+                "es": "Bolsa de sangre de mosquito",
+                "pt-BR": "Bolsa de Sangue de Mosquito"
+              },
               "count": 2
             }
           ],
@@ -8040,14 +10037,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:MosquitoBeakTiger",
+              "name": {
+                "en": "Tiger Mosquito Beak",
+                "es": "Pico de mosquito tigre",
+                "pt-BR": "Tromba de Mosquito Tigre"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Rust",
+              "name": {
+                "en": "Rust",
+                "es": "Óxido",
+                "pt-BR": "Ferrugem"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:MosquitoBloodSack",
+              "name": {
+                "en": "Mosquito Blood Sack",
+                "es": "Bolsa de sangre de mosquito",
+                "pt-BR": "Bolsa de Sangue de Mosquito"
+              },
               "count": 4
             }
           ],
@@ -8084,14 +10096,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:LilypadWax",
+              "name": {
+                "en": "Lilypad Wax",
+                "es": "Cera de lirio de agua",
+                "pt-BR": "Cera de Lírios"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:EelgrassStrand",
+              "name": {
+                "en": "Eelgrass Strand",
+                "es": "Hebra de zostera",
+                "pt-BR": "Filete de Zostera"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 2
             }
           ],
@@ -8128,14 +10155,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:AntPart",
+              "name": {
+                "en": "Red Ant Part",
+                "es": "Parte de hormiga roja",
+                "pt-BR": "Parte de Formiga Vermelha"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Clay",
+              "name": {
+                "en": "Clay",
+                "es": "Barro",
+                "pt-BR": "Argila"
+              },
               "count": 4
             }
           ],
@@ -8172,18 +10214,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntPartBlack",
+              "name": {
+                "en": "Black Ant Part",
+                "es": "Parte de hormiga negra",
+                "pt-BR": "Parte de Formiga Negra"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:AntQueenPheromoneBlack",
+              "name": {
+                "en": "Black Ant Queen Pheromone",
+                "es": "Feromonas de la hormiga reina negra",
+                "pt-BR": "Feromônio de Rainha-formiga Negra"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:AntMandiblesBlack",
+              "name": {
+                "en": "Black Ant Mandibles",
+                "es": "Mandíbulas de hormiga negra",
+                "pt-BR": "Mandíbulas de Formiga Negra"
+              },
               "count": 3
             }
           ],
@@ -8220,14 +10282,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:GunpowderClump",
+              "name": {
+                "en": "Gunpowder Clump",
+                "es": "Cúmulo de pólvora",
+                "pt-BR": "Amontoado de Pólvora"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Sap",
+              "name": {
+                "en": "Sap",
+                "es": "Savia",
+                "pt-BR": "Seiva"
+              },
               "count": 5
             }
           ],
@@ -8265,14 +10342,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntPartBlack",
+              "name": {
+                "en": "Black Ant Part",
+                "es": "Parte de hormiga negra",
+                "pt-BR": "Parte de Formiga Negra"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:AntPart",
+              "name": {
+                "en": "Red Ant Part",
+                "es": "Parte de hormiga roja",
+                "pt-BR": "Parte de Formiga Vermelha"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 4
             }
           ],
@@ -8310,14 +10402,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntHeadFire",
+              "name": {
+                "en": "Fire Ant Head",
+                "es": "Cabeza de hormiga de fuego",
+                "pt-BR": "Cabeça de Formiga-de-fogo"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:AntPartFire",
+              "name": {
+                "en": "Fire Ant Part",
+                "es": "Parte de hormiga de fuego",
+                "pt-BR": "Parte de Formiga-de-fogo"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 4
             }
           ],
@@ -8355,18 +10462,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntPartInfected",
+              "name": {
+                "en": "Infected Ant Part",
+                "es": "Parte de hormiga infectada",
+                "pt-BR": "Parte de Formiga Infectada"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:AntHeadInfected",
+              "name": {
+                "en": "Infected Ant Head",
+                "es": "Cabeza de hormiga infectada",
+                "pt-BR": "Cabeça de Formiga Infectada"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:EvilGland",
+              "name": {
+                "en": "Fungal Growth",
+                "es": "Crecimiento de hongos",
+                "pt-BR": "Crescimento Fúngico"
+              },
               "count": 20
             }
           ],
@@ -8404,14 +10531,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Ladybirdshell",
+              "name": {
+                "en": "Ladybird Shell",
+                "es": "Caparazón de catarina",
+                "pt-BR": "Casca de Joaninha Agressiva"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:LeatherPupa",
+              "name": {
+                "en": "Pupa Leather",
+                "es": "Piel de crisálida",
+                "pt-BR": "Couro de Pupa"
+              },
               "count": 2
             }
           ],
@@ -8449,14 +10591,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:WeevilMeat",
+              "name": {
+                "en": "Raw Weevil Meat",
+                "es": "Carne cruda de gorgojo",
+                "pt-BR": "Carne de Gorgulho Crua"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:GrubHide",
+              "name": {
+                "en": "Grub Hide",
+                "es": "Membrana larva",
+                "pt-BR": "Pele de Lagarta"
+              },
               "count": 2
             }
           ],
@@ -8493,14 +10650,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Twig",
+              "name": {
+                "en": "Sprig",
+                "es": "Ramita",
+                "pt-BR": "Raminhos"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:AcornShell",
+              "name": {
+                "en": "Acorn Shell",
+                "es": "Cáscara de bellota",
+                "pt-BR": "Casca da Noz"
+              },
               "count": 1
             }
           ],
@@ -8512,14 +10684,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Twig",
+              "name": {
+                "en": "Sprig",
+                "es": "Ramita",
+                "pt-BR": "Raminhos"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:AcornShell",
+              "name": {
+                "en": "Acorn Shell",
+                "es": "Cáscara de bellota",
+                "pt-BR": "Casca da Noz"
+              },
               "count": 1
             }
           ],
@@ -8556,14 +10743,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:GrubHide",
+              "name": {
+                "en": "Grub Hide",
+                "es": "Membrana larva",
+                "pt-BR": "Pele de Lagarta"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:AntMandiblesBlack",
+              "name": {
+                "en": "Black Ant Mandibles",
+                "es": "Mandíbulas de hormiga negra",
+                "pt-BR": "Mandíbulas de Formiga Negra"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:AntHeadBlack",
+              "name": {
+                "en": "Black Ant Head",
+                "es": "Cabeza de hormiga negra",
+                "pt-BR": "Cabeça de Formiga Negra"
+              },
               "count": 1
             }
           ],
@@ -8600,14 +10802,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:JewelSour",
+              "name": {
+                "en": "Sour Jewel",
+                "es": "Joya amarga",
+                "pt-BR": "Joia Azeda"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FlowerPetal",
+              "name": {
+                "en": "Flower Petal",
+                "es": "Pétalo de una flor",
+                "pt-BR": "Pétala"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 2
             }
           ],
@@ -8644,14 +10861,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Twig",
+              "name": {
+                "en": "Sprig",
+                "es": "Ramita",
+                "pt-BR": "Raminhos"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FiberRaw",
+              "name": {
+                "en": "Plant Fiber",
+                "es": "Fibra vegetal",
+                "pt-BR": "Fibra de Planta"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:StoneShale",
+              "name": {
+                "en": "Pebblet",
+                "es": "Piedrita",
+                "pt-BR": "Pedrita"
+              },
               "count": 1
             }
           ],
@@ -8688,14 +10920,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntPartInfected",
+              "name": {
+                "en": "Infected Ant Part",
+                "es": "Parte de hormiga infectada",
+                "pt-BR": "Parte de Formiga Infectada"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:AntMandiblesInfected",
+              "name": {
+                "en": "Infected Ant Mandibles",
+                "es": "Mandíbulas de hormiga infectada",
+                "pt-BR": "Mandíbulas de Formiga Infectada"
+              },
               "count": 4
             },
             {
               "itemId": "grounded1:item:EvilGland",
+              "name": {
+                "en": "Fungal Growth",
+                "es": "Crecimiento de hongos",
+                "pt-BR": "Crescimento Fúngico"
+              },
               "count": 20
             }
           ],
@@ -8732,14 +10979,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:BeeStinger",
+              "name": {
+                "en": "Bee Stinger",
+                "es": "Aguijón de abeja",
+                "pt-BR": "Ferrão de Abelha"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:BeeFuzz",
+              "name": {
+                "en": "Bee Fuzz",
+                "es": "Pelusilla de abeja",
+                "pt-BR": "Pelugem de Abelha"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 4
             }
           ],
@@ -8802,14 +11064,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:FuzzMiteDust",
+              "name": {
+                "en": "Dust Mite Fuzz",
+                "es": "Pelusa de ácaros del polvo",
+                "pt-BR": "Pelugem de Ácaro Doméstico"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:Rust",
+              "name": {
+                "en": "Rust",
+                "es": "Óxido",
+                "pt-BR": "Ferrugem"
+              },
               "count": 7
             },
             {
               "itemId": "grounded1:item:Bone",
+              "name": {
+                "en": "Sunken Bone",
+                "es": "Hueso hundido",
+                "pt-BR": "Osso Afundado"
+              },
               "count": 1
             }
           ],
@@ -8846,14 +11123,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:JewelSpicy",
+              "name": {
+                "en": "Spicy Jewel",
+                "es": "Joya picante",
+                "pt-BR": "Joia Picante"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FlowerPetal",
+              "name": {
+                "en": "Flower Petal",
+                "es": "Pétalo de una flor",
+                "pt-BR": "Pétala"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 2
             }
           ],
@@ -8890,14 +11182,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Twig",
+              "name": {
+                "en": "Sprig",
+                "es": "Ramita",
+                "pt-BR": "Raminhos"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:ThistleNeedle",
+              "name": {
+                "en": "Thistle Needle",
+                "es": "Aguja de cardo",
+                "pt-BR": "Agulha de Cardo"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 2
             }
           ],
@@ -8934,18 +11241,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntPartFire",
+              "name": {
+                "en": "Fire Ant Part",
+                "es": "Parte de hormiga de fuego",
+                "pt-BR": "Parte de Formiga-de-fogo"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:AntQueenPheromoneFire",
+              "name": {
+                "en": "Fire Ant Queen Pheromone",
+                "es": "Feromonas de la hormiga reina de fuego",
+                "pt-BR": "Feromônio da Formiga-rainha de Fogo"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:GumSteel",
+              "name": {
+                "en": "Gum Nugget",
+                "es": "Pepita de chicle",
+                "pt-BR": "Pepita de Chiclete"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:AntMandiblesFire",
+              "name": {
+                "en": "Fire Ant Mandibles",
+                "es": "Mandíbulas de hormiga de fuego",
+                "pt-BR": "Mandíbulas de Formiga-de-fogo"
+              },
               "count": 2
             }
           ],
@@ -8982,18 +11309,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:IngotMint",
+              "name": {
+                "en": "Mint Glob",
+                "es": "Pedazo de menta",
+                "pt-BR": "Gota de Menta"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:PIneconePiece",
+              "name": {
+                "en": "Pinecone Piece",
+                "es": "Pieza de piña",
+                "pt-BR": "Pedaço de Pinha"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:BugGloop",
+              "name": {
+                "en": "Tough Gunk",
+                "es": "Suciedad dura",
+                "pt-BR": "Gosma Dura"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:FeatherCrow",
+              "name": {
+                "en": "Crow Feather Piece",
+                "es": "Pieza de pluma de cuervo",
+                "pt-BR": "Pedaço de Pena de Corvo"
+              },
               "count": 5
             }
           ],
@@ -9030,18 +11377,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:IngotSour",
+              "name": {
+                "en": "Sour Glob",
+                "es": "Pedazo agrio",
+                "pt-BR": "Gota Azeda"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:PIneconePiece",
+              "name": {
+                "en": "Pinecone Piece",
+                "es": "Pieza de piña",
+                "pt-BR": "Pedaço de Pinha"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:BugGloop",
+              "name": {
+                "en": "Tough Gunk",
+                "es": "Suciedad dura",
+                "pt-BR": "Gosma Dura"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:PondMoss",
+              "name": {
+                "en": "Pond Moss",
+                "es": "Musgo de estanque",
+                "pt-BR": "Musgo da Lagoa"
+              },
               "count": 5
             }
           ],
@@ -9078,18 +11445,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:IngotSpicy",
+              "name": {
+                "en": "Spicy Glob",
+                "es": "Pedazo picante",
+                "pt-BR": "Gota Picante"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:PIneconePiece",
+              "name": {
+                "en": "Pinecone Piece",
+                "es": "Pieza de piña",
+                "pt-BR": "Pedaço de Pinha"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:BugGloop",
+              "name": {
+                "en": "Tough Gunk",
+                "es": "Suciedad dura",
+                "pt-BR": "Gosma Dura"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:AntMandiblesFire",
+              "name": {
+                "en": "Fire Ant Mandibles",
+                "es": "Mandíbulas de hormiga de fuego",
+                "pt-BR": "Mandíbulas de Formiga-de-fogo"
+              },
               "count": 5
             }
           ],
@@ -9126,14 +11513,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AntMandiblesBlack",
+              "name": {
+                "en": "Black Ant Mandibles",
+                "es": "Mandíbulas de hormiga negra",
+                "pt-BR": "Mandíbulas de Formiga Negra"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:AntPartBlack",
+              "name": {
+                "en": "Black Ant Part",
+                "es": "Parte de hormiga negra",
+                "pt-BR": "Parte de Formiga Negra"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:Fabric",
+              "name": {
+                "en": "Berry Leather",
+                "es": "Piel de mora",
+                "pt-BR": "Couro de Baga"
+              },
               "count": 4
             }
           ],
@@ -9170,14 +11572,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:LarvaSpike",
+              "name": {
+                "en": "Larva Spike",
+                "es": "Punta de gorgojo",
+                "pt-BR": "Espinho de Larva"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:GrubHide",
+              "name": {
+                "en": "Grub Hide",
+                "es": "Membrana larva",
+                "pt-BR": "Pele de Lagarta"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:AcidGland",
+              "name": {
+                "en": "Acid Gland",
+                "es": "Glándula ácida",
+                "pt-BR": "Glândula Ácida"
+              },
               "count": 1
             }
           ],
@@ -9240,18 +11657,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:MiteTickFang",
+              "name": {
+                "en": "Tick Fang",
+                "es": "Colmillo de garrapata",
+                "pt-BR": "Presa de Carrapato"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:PIneconePiece",
+              "name": {
+                "en": "Pinecone Piece",
+                "es": "Pieza de piña",
+                "pt-BR": "Pedaço de Pinha"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:MosquitoBloodSack",
+              "name": {
+                "en": "Mosquito Blood Sack",
+                "es": "Bolsa de sangre de mosquito",
+                "pt-BR": "Bolsa de Sangue de Mosquito"
+              },
               "count": 3
             }
           ],
@@ -9288,18 +11725,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Toenail",
+              "name": {
+                "en": "Toenail",
+                "es": "Uña del pie",
+                "pt-BR": "Unha do Dedo do Pé"
+              },
               "count": 10
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:PupaHide",
+              "name": {
+                "en": "Pupa Hide",
+                "es": "Pellejo de crisálida",
+                "pt-BR": "Pele de Pupa"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Rust",
+              "name": {
+                "en": "Rust",
+                "es": "Óxido",
+                "pt-BR": "Ferrugem"
+              },
               "count": 3
             }
           ],
@@ -9336,18 +11793,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Twig",
+              "name": {
+                "en": "Sprig",
+                "es": "Ramita",
+                "pt-BR": "Raminhos"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Sap",
+              "name": {
+                "en": "Sap",
+                "es": "Savia",
+                "pt-BR": "Seiva"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:FiberWoven",
+              "name": {
+                "en": "Crude Rope",
+                "es": "Cuerda natural",
+                "pt-BR": "Corda de Fibra"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FiberDry",
+              "name": {
+                "en": "Dry Grass Chunk",
+                "es": "Pedazo de césped seco",
+                "pt-BR": "Pedaço de Grama Seca"
+              },
               "count": 3
             }
           ],
@@ -9372,13 +11849,14 @@
       ],
       "tier": 1,
       "slot": "EEquipmentSlot::OffHand",
-      "icon": null,
-      "iconStatus": "unresolved_or_material_not_rendered",
-      "iconSha256": null,
+      "icon": "assets/g1/equipment/icons_v2/Torch+.png",
+      "iconStatus": "native_material_icon_base_verified_not_render",
+      "iconSha256": "26c117732e3069fafe2cbda8d0590c4f1ae0929378f938d74c11c36ad41b3ae1",
       "identityStatus": "community_corroborated_native_identity",
       "runtimeAvailability": "unknown",
       "recipeCandidates": [],
-      "mapSiteIds": []
+      "mapSiteIds": [],
+      "iconBadge": "+"
     },
     {
       "id": "TorchCharcoal",
@@ -9408,18 +11886,38 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:CharcoalChunk",
+              "name": {
+                "en": "EverChar Coal Chunk",
+                "es": "Trozo de carbón EverChar",
+                "pt-BR": "Pedaço de Carvão da EverChar"
+              },
               "count": 1
             },
             {
               "itemId": "grounded1:item:BugGloop",
+              "name": {
+                "en": "Tough Gunk",
+                "es": "Suciedad dura",
+                "pt-BR": "Gosma Dura"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:StinkbugPartGreenShield",
+              "name": {
+                "en": "Green Shield Bug Parts",
+                "es": "Partes de chinche verde",
+                "pt-BR": "Partes de Maria-fedida"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:LintWoven",
+              "name": {
+                "en": "Lint Rope",
+                "es": "Cuerda de pelusa",
+                "pt-BR": "Corda de Fiapos"
+              },
               "count": 2
             }
           ],
@@ -9456,14 +11954,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Bone",
+              "name": {
+                "en": "Sunken Bone",
+                "es": "Hueso hundido",
+                "pt-BR": "Osso Afundado"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:DivingBellSpiderChunk",
+              "name": {
+                "en": "Diving Bell Spider Chunk",
+                "es": "Trozo de araña campana buceadora",
+                "pt-BR": "Pedaço de Aranha-d'água"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:WebWoven",
+              "name": {
+                "en": "Silk Rope",
+                "es": "Cuerda de seda",
+                "pt-BR": "Corda de Seda"
+              },
               "count": 3
             }
           ],
@@ -9500,14 +12013,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Burr",
+              "name": {
+                "en": "Spiky Bur",
+                "es": "Espinas afiladas",
+                "pt-BR": "Carrapicho Espinhoso"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:GunpowderClump",
+              "name": {
+                "en": "Gunpowder Clump",
+                "es": "Cúmulo de pólvora",
+                "pt-BR": "Amontoado de Pólvora"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:EvilGland",
+              "name": {
+                "en": "Fungal Growth",
+                "es": "Crecimiento de hongos",
+                "pt-BR": "Crescimento Fúngico"
+              },
               "count": 1
             }
           ],
@@ -9544,14 +12072,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:CharcoalChunk",
+              "name": {
+                "en": "EverChar Coal Chunk",
+                "es": "Trozo de carbón EverChar",
+                "pt-BR": "Pedaço de Carvão da EverChar"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:Rust",
+              "name": {
+                "en": "Rust",
+                "es": "Óxido",
+                "pt-BR": "Ferrugem"
+              },
               "count": 3
             },
             {
               "itemId": "grounded1:item:BombardierExpGland",
+              "name": {
+                "en": "Boiling Gland",
+                "es": "Glándula hirviente",
+                "pt-BR": "Glândula Fervente"
+              },
               "count": 1
             }
           ],
@@ -9588,14 +12131,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:AcornShell",
+              "name": {
+                "en": "Acorn Shell",
+                "es": "Cáscara de bellota",
+                "pt-BR": "Casca da Noz"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:GunpowderClump",
+              "name": {
+                "en": "Gunpowder Clump",
+                "es": "Cúmulo de pólvora",
+                "pt-BR": "Amontoado de Pólvora"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:EvilGland",
+              "name": {
+                "en": "Fungal Growth",
+                "es": "Crecimiento de hongos",
+                "pt-BR": "Crescimento Fúngico"
+              },
               "count": 2
             }
           ],
@@ -9632,10 +12190,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Web",
+              "name": {
+                "en": "Web Fiber",
+                "es": "Fibra de telaraña",
+                "pt-BR": "Fibra de Teia"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:Pollen",
+              "name": {
+                "en": "Pollen",
+                "es": "Polen",
+                "pt-BR": "Pólen"
+              },
               "count": 2
             }
           ],
@@ -9672,10 +12240,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:StoneShale",
+              "name": {
+                "en": "Pebblet",
+                "es": "Piedrita",
+                "pt-BR": "Pedrita"
+              },
               "count": 25
             },
             {
               "itemId": "grounded1:item:AcidGland",
+              "name": {
+                "en": "Acid Gland",
+                "es": "Glándula ácida",
+                "pt-BR": "Glândula Ácida"
+              },
               "count": 3
             }
           ],
@@ -9712,10 +12290,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:Sap",
+              "name": {
+                "en": "Sap",
+                "es": "Savia",
+                "pt-BR": "Seiva"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:StoneSalt",
+              "name": {
+                "en": "Salt Shard",
+                "es": "Fragmento de sal",
+                "pt-BR": "Fragmento de Sal"
+              },
               "count": 2
             }
           ],
@@ -9752,10 +12340,20 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:ThistleNeedle",
+              "name": {
+                "en": "Thistle Needle",
+                "es": "Aguja de cardo",
+                "pt-BR": "Agulha de Cardo"
+              },
               "count": 20
             },
             {
               "itemId": "grounded1:item:FeatherCrow",
+              "name": {
+                "en": "Crow Feather Piece",
+                "es": "Pieza de pluma de cuervo",
+                "pt-BR": "Pedaço de Pena de Corvo"
+              },
               "count": 1
             }
           ],
@@ -9868,14 +12466,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:JewelSour",
+              "name": {
+                "en": "Sour Jewel",
+                "es": "Joya amarga",
+                "pt-BR": "Joia Azeda"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FlowerPetal",
+              "name": {
+                "en": "Flower Petal",
+                "es": "Pétalo de una flor",
+                "pt-BR": "Pétala"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 2
             }
           ],
@@ -9912,14 +12525,29 @@
           "ingredients": [
             {
               "itemId": "grounded1:item:JewelSpicy",
+              "name": {
+                "en": "Spicy Jewel",
+                "es": "Joya picante",
+                "pt-BR": "Joia Picante"
+              },
               "count": 2
             },
             {
               "itemId": "grounded1:item:FlowerPetal",
+              "name": {
+                "en": "Flower Petal",
+                "es": "Pétalo de una flor",
+                "pt-BR": "Pétala"
+              },
               "count": 5
             },
             {
               "itemId": "grounded1:item:ScienceDust",
+              "name": {
+                "en": "DeDuper Jelly",
+                "es": "Gelatina de baratijas",
+                "pt-BR": "Geleia de Bugiganga"
+              },
               "count": 2
             }
           ],

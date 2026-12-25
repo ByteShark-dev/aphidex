@@ -1,9 +1,12 @@
 import 'dart:io';
 
 import 'package:aphidex/controllers/game_selection_controller.dart';
+import 'package:aphidex/data/content_repositories.dart';
+import 'package:aphidex/data/g1_catalog_repository.dart';
 import 'package:aphidex/i18n/app_localizations.dart';
 import 'package:aphidex/models/game_pick.dart';
 import 'package:aphidex/screens/aphidex_home_shell.dart';
+import 'package:aphidex/screens/g1_equipment_map_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -12,6 +15,9 @@ void main() {
   late Directory hiveDirectory;
 
   setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await G1CatalogRepository.load();
+    await MapRepository.loadG1();
     hiveDirectory = await Directory.systemTemp.createTemp('aphidex-nav-test');
     Hive.init(hiveDirectory.path);
     await Hive.openBox('aphidex');
@@ -65,7 +71,7 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('Grounded 1 equipment uses an availability screen', (
+  testWidgets('Grounded 1 equipment opens the candidate catalog', (
     tester,
   ) async {
     GameSelectionController.instance.syncFromApp(GamePick.g1);
@@ -80,9 +86,43 @@ void main() {
         ),
       ),
     );
+    await tester.runAsync(() async {
+      await G1CatalogRepository.load();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
     await tester.pump();
-    expect(find.text('Equipo no disponible para Grounded 1'), findsOneWidget);
+    await tester.pump();
+    expect(find.text('Equipo de Grounded 1'), findsOneWidget);
+    expect(find.byType(G1EquipmentLibraryScreen), findsOneWidget);
     expect(find.text('G2 content loaded'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Grounded 1 map routes to the schematic screen', (
+    tester,
+  ) async {
+    GameSelectionController.instance.syncFromApp(GamePick.g1);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: GroundedTwoOnlySection(
+          equipment: false,
+          builder: () => const Text('G2 map loaded'),
+        ),
+      ),
+    );
+    await tester.runAsync(() async {
+      await MapRepository.loadG1();
+      await G1CatalogRepository.load();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Mapa esquemático de Grounded 1'), findsOneWidget);
+    expect(find.byType(G1MapScreen), findsOneWidget);
+    expect(find.text('G2 map loaded'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

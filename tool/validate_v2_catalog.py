@@ -9,6 +9,7 @@ from pathlib import Path
 
 from generate_v2_g2_recipe_candidates import build as build_g2_recipe_candidates
 from integrate_unique_item_sources import build as build_unique_item_sources
+from build_g1_schematic_map import build as build_g1_schematic_map
 
 
 def read_json(path):
@@ -268,18 +269,34 @@ def validate(app_root, handoff_path, g1_glossary_path, g1_card_evidence_path,
     g1_icons = {row["itemId"]: row for row in icon_evidence["g1"]["records"]}
     g2_icons = {row["itemId"]: row for row in icon_evidence["g2"]["records"]}
     assert len(g1_icons) == 257
-    missing_g1 = {"DivingLantern+", "Flippers+", "Torch+"}
+    plus_path = handoff_path.parent / "onix-g1-plus-icon-base-evidence-20261225.json"
+    assert hashlib.sha256(plus_path.read_bytes()).hexdigest() == (
+        "a02949dcccaa1c5967d87f7b4b08a1c9b52925866dee6f218738b93b10e86cf6")
+    plus = read_json(plus_path)
+    assert plus["snapshot"]["id"] == handoff["sources"]["g1"]
+    plus_icons = {row["itemId"]: row for row in plus["records"]}
+    assert len(plus_icons) == 3
     for item in catalog_items:
         assert item["runtimeAvailability"] == "unknown"
         assert item["nativeId"] in native_g1_ids
         icon = g1_icons.get(item["nativeId"])
-        if icon is None:
-            assert item["id"] in missing_g1 and item["icon"] is None
+        if item["nativeId"] in plus_icons:
+            base = plus_icons[item["nativeId"]]
+            assert item["iconBadge"] == "+"
+            assert item["iconStatus"] == "native_material_icon_base_verified_not_render"
+            assert item["iconSha256"] == base["baseTextureSha256"]
+            assert hashlib.sha256((app_root / item["icon"]).read_bytes()).hexdigest() == base["baseTextureSha256"]
             continue
+        if icon is None:
+            raise AssertionError(item["id"])
         assert item["iconStatus"] == icon["status"]
         assert item["iconSha256"] == icon["sha256"]
         assert hashlib.sha256((app_root / item["icon"]).read_bytes()).hexdigest() == icon["sha256"]
-    assert {row["id"] for row in catalog_items if row["icon"] is None} == missing_g1
+    assert all(row["icon"] is not None for row in catalog_items)
+    schematic_evidence = handoff_path.parent / "onix-g1-native-schematic-map-evidence-20261225.json"
+    schematic = build_g1_schematic_map(
+        app_root, app_root / "assets/g1/native_schematic_v2.png", schematic_evidence)
+    assert read_json(app_root / "assets/data/g1_map_v2.json") == schematic
     assert sum(len(row["recipeCandidates"]) for row in catalog_items) == 179
     app_g2_ids = {row["id"] for row in app_items}
     new_g2_ids = {row["nativeId"] for row in read_json(corroboration_path)["games"]["g2"]["records"]

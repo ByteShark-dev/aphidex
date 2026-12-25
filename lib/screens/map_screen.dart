@@ -637,8 +637,7 @@ List<LocationRecord> visibleMapMarkersForRequest(
 
 String _presentationKey(MapTargetType type, String id) => '${type.name}:$id';
 
-@visibleForTesting
-Widget buildMapCanvasForTesting({
+Widget buildMapCanvas({
   required MapDefinition definition,
   required List<LocationRecord> markers,
   required ValueChanged<LocationRecord> onMarkerTap,
@@ -649,6 +648,19 @@ Widget buildMapCanvasForTesting({
   presentations: const <String, _MarkerPresentation>{},
   focusResults: focusResults,
   onMarkerTap: onMarkerTap,
+);
+
+@visibleForTesting
+Widget buildMapCanvasForTesting({
+  required MapDefinition definition,
+  required List<LocationRecord> markers,
+  required ValueChanged<LocationRecord> onMarkerTap,
+  bool focusResults = true,
+}) => buildMapCanvas(
+  definition: definition,
+  markers: markers,
+  onMarkerTap: onMarkerTap,
+  focusResults: focusResults,
 );
 
 class _MarkerPresentation {

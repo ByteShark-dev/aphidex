@@ -46,9 +46,9 @@ void main() {
     final items = (data['items'] as List).cast<Map<String, dynamic>>();
     expect(items, hasLength(260));
     expect(items.map((row) => row['nativeId']).toSet(), hasLength(260));
-    expect(items.where((row) => row['icon'] != null), hasLength(257));
+    expect(items.where((row) => row['icon'] != null), hasLength(260));
     expect(
-      items.where((row) => row['icon'] == null).map((row) => row['id']).toSet(),
+      items.where((row) => row['iconBadge'] == '+').map((row) => row['id']).toSet(),
       {'DivingLantern+', 'Flippers+', 'Torch+'},
     );
     expect(
@@ -84,6 +84,33 @@ void main() {
       expect(item.locations.single.u, closeTo(marker.u, 1e-9));
       expect(item.locations.single.v, closeTo(marker.v, 1e-9));
     }
+  });
+
+  test('G1 schematic map loads 35 approximate sites and five visual controls',
+      () async {
+    MapRepository.clearCache();
+    final map = await MapRepository.loadG1();
+    expect(map.maps.keys, contains(MapLayer.surface));
+    expect(map.markers, hasLength(40));
+    expect(
+      map.markers.where((marker) => marker.type == 'approximate_native_source'),
+      hasLength(35),
+    );
+    expect(
+      map.markers.where((marker) => marker.type == 'static_visual_reference'),
+      hasLength(5),
+    );
+    expect(
+      map.markers.map((marker) => marker.id).toSet(),
+      hasLength(40),
+    );
+    expect(
+      map.markers.every(
+        (marker) => marker.u >= 0 && marker.u <= 1 &&
+            marker.v >= 0 && marker.v <= 1,
+      ),
+      isTrue,
+    );
   });
 
   test('G2 new candidate IDs have official names and verified icon paths', () async {

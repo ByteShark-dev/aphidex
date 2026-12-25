@@ -7,6 +7,7 @@ import '../models/game_pick.dart';
 import '../startup/startup_bootstrap.dart';
 import 'enemy_list_screen.dart';
 import 'equipment_library_screen.dart';
+import 'g1_equipment_map_screen.dart';
 import 'map_screen.dart';
 
 class AphidexHomeShell extends StatefulWidget {
@@ -136,60 +137,9 @@ class GroundedTwoOnlySection extends StatelessWidget {
     valueListenable: GameSelectionController.instance.gamePick,
     builder: (context, game, _) {
       if (game != GamePick.g1) return builder();
-      final language = Localizations.localeOf(context).languageCode;
-      String text(String en, String es, String ru) => switch (language) {
-        'es' => es,
-        'ru' => ru,
-        _ => en,
-      };
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(
-            equipment
-                ? text('Equipment', 'Equipo', 'Снаряжение')
-                : text('Map', 'Mapa', 'Карта'),
-          ),
-        ),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  equipment ? Icons.shield_outlined : Icons.map_outlined,
-                  size: 56,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  equipment
-                      ? text(
-                          'Equipment is not available for Grounded 1',
-                          'Equipo no disponible para Grounded 1',
-                          'Снаряжение недоступно для Grounded 1',
-                        )
-                      : text(
-                          'Map is not available for Grounded 1',
-                          'Mapa no disponible para Grounded 1',
-                          'Карта недоступна для Grounded 1',
-                        ),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  text(
-                    'This feature is currently available for Grounded 2.',
-                    'Esta función está disponible actualmente para Grounded 2.',
-                    'Эта функция сейчас доступна для Grounded 2.',
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
+      return equipment
+          ? const G1EquipmentLibraryScreen(embedded: true)
+          : const G1MapScreen(embedded: true);
     },
   );
 }

@@ -49,11 +49,13 @@ class CombatRecommendationRepository {
 
 class MapRepository {
   static Future<MapCatalog>? _cache;
+  static Future<MapCatalog>? _g1Cache;
 
-  static Future<MapCatalog> load() => _cache ??= _load();
+  static Future<MapCatalog> load() => _cache ??= _load('assets/data/g2/map.json');
+  static Future<MapCatalog> loadG1() => _g1Cache ??= _load('assets/data/g1_map_v2.json');
 
-  static Future<MapCatalog> _load() async {
-    final raw = await rootBundle.loadString('assets/data/g2/map.json');
+  static Future<MapCatalog> _load(String asset) async {
+    final raw = await rootBundle.loadString(asset);
     final json = jsonDecode(raw) as Map<String, dynamic>;
     final rawMaps = (json['maps'] as Map).cast<String, dynamic>();
     final maps = {
@@ -106,7 +108,10 @@ class MapRepository {
       .where((marker) => visibleBounds.contains(Offset(marker.u, marker.v)))
       .toList(growable: false);
 
-  static void clearCache() => _cache = null;
+  static void clearCache() {
+    _cache = null;
+    _g1Cache = null;
+  }
 }
 
 class MixrRepository {
