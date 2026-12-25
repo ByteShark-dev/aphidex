@@ -50,6 +50,8 @@ flutter:
     - assets/data/creatures/es/details/
     - assets/data/creatures/ru/
     - assets/data/creatures/ru/details/
+    - assets/data/g1_v2_identity_links.json
+    - assets/data/g1_map_reference_anchors.json
     - assets/data/g2/
     - assets/g2/equipment/icons/
     - assets/g2/equipment/projectiles/

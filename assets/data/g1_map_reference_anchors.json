@@ -1,0 +1,39 @@
+{
+  "schema": "aphidex-g1-map-reference-anchors-v1",
+  "sourceSnapshot": "d913de0a5dd25e17b6a66605",
+  "status": "static_visual_reference_only",
+  "maxErrorPixelsOn512Texture": 4.618,
+  "runtimeAvailability": "unknown",
+  "anchors": [
+    {
+      "id": "grounded1:location:/Game/Levels/AR_00_World/AR_01_Grass_01/AR_01_Design_Actors:BP_DefensePointEarlyGrass",
+      "u": 0.38172079,
+      "v": 0.520313323,
+      "status": "independent_historical_visual_control_supported"
+    },
+    {
+      "id": "grounded1:location:/Game/Levels/AR_00_World/AR_01_Grass_01/AR_01_Design_Actors:BP_DefensePointHaze",
+      "u": 0.3947732,
+      "v": 0.74617735,
+      "status": "independent_historical_visual_control_supported"
+    },
+    {
+      "id": "grounded1:location:/Game/Levels/AR_00_World/AR_01_Grass_01/AR_01_Design_Actors:BP_DefensePointHedge",
+      "u": 0.89293285,
+      "v": 0.70695334,
+      "status": "independent_historical_visual_control_supported"
+    },
+    {
+      "id": "grounded1:location:/Game/Levels/AR_00_World/AR_01_Grass_01/AR_01_Design_Actors:BP_DefensePointSandbox",
+      "u": 0.11820402499999996,
+      "v": 0.733253575,
+      "status": "independent_historical_visual_control_supported"
+    },
+    {
+      "id": "grounded1:location:/Game/Levels/AR_00_World/AR_01_Grass_01/AR_01_Design_Actors:BP_TestDefensePointBuilding_2",
+      "u": 0.09806165000000001,
+      "v": 0.38897916,
+      "status": "independent_historical_visual_control_supported"
+    }
+  ]
+}

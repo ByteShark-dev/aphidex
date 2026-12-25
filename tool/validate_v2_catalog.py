@@ -12,7 +12,8 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def validate(app_root, handoff_path, g1_glossary_path):
+def validate(app_root, handoff_path, g1_glossary_path, g1_card_evidence_path,
+             map_evidence_path):
     handoff = read_json(handoff_path)
     assert handoff["schema"] == "aphidex-extractor-v2-cutover-handoff-v1"
     artifacts = {entry["relative"]: entry for entry in handoff["artifacts"]}
@@ -40,12 +41,61 @@ def validate(app_root, handoff_path, g1_glossary_path):
         assert item.get("tier") == row["fields"].get("Tier"), native_id
         assert item.get("slot") == row["fields"].get("Slot"), native_id
         assert row["availability"]["status"] == "unknown", native_id
+        assert (app_root / item["icon"]).is_file(), native_id
         categories[item["domain"]] += 1
+    recipe_outputs = {record["record"].get("outputItemId", "").split(":")[-1]
+                      for record in evidence["recipes"]
+                      if record["record"].get("outputItemId")}
+    app_recipe_items = {item["id"] for item in app_items
+                        if item.get("acquisition", {}).get("recipes")}
+    assert len(app_recipe_items) == 168
+    assert app_recipe_items <= recipe_outputs
+    source_only_recipe_items = sorted(recipe_outputs & seen - app_recipe_items)
+    assert len(source_only_recipe_items) == 10
+    assert all(record["record"]["availability"] == "unknown"
+               for record in evidence["recipes"]
+               if (record["record"].get("outputItemId") or "").split(":")[-1]
+               in source_only_recipe_items)
+    assert len(evidence["creatureLoot"]) == 152
     map_plan_name = "g2-current-map-migration-plan-v2.json"
     map_path = handoff_path.parent / map_plan_name
     assert hashlib.sha256(map_path.read_bytes()).hexdigest() == artifacts[map_plan_name]["sha256"]
     map_plan = read_json(map_path)
     assert map_plan["status"] == "candidate_only"
+    assert hashlib.sha256(map_evidence_path.read_bytes()).hexdigest() == (
+        "b7062e8437abea3c70320ab9715fc048c5cf003e91665f66c39987b010696bde")
+    projection = read_json(map_evidence_path)
+    assert projection["g1"]["snapshot"] == handoff["sources"]["g1"]
+    assert projection["g2"]["snapshot"] == handoff["sources"]["g2"]
+    g1_controls = projection["g1"]["independentVisualControls"]
+    assert g1_controls["status"] == "static_orientation_supported"
+    assert len(g1_controls["training"]) == 3 and len(g1_controls["holdout"]) == 2
+    assert g1_controls["holdoutRmsePixels"] < 2
+    assert g1_controls["maxErrorPixels"] < 5.12
+    assert len(projection["g1"]["records"]) == 652
+    assert Counter(record["status"] for record in projection["g1"]["records"]) == {
+        "independent_historical_visual_control_supported": 5,
+        "level_relative_static_candidate": 647}
+    assert all(0 <= record["u"] <= 1 and 0 <= record["v"] <= 1
+               for record in projection["g1"]["records"])
+    anchor_asset = read_json(app_root / "assets/data/g1_map_reference_anchors.json")
+    assert anchor_asset["sourceSnapshot"] == handoff["sources"]["g1"]
+    assert anchor_asset["status"] == "static_visual_reference_only"
+    assert anchor_asset["runtimeAvailability"] == "unknown"
+    expected_anchors = {record["id"]: record for record in projection["g1"]["records"]
+                        if record["status"] == "independent_historical_visual_control_supported"}
+    assert len(anchor_asset["anchors"]) == len(expected_anchors) == 5
+    for anchor in anchor_asset["anchors"]:
+        source = expected_anchors[anchor["id"]]
+        assert anchor["u"] == source["u"] and anchor["v"] == source["v"]
+        assert anchor["status"] == source["status"]
+    assert projection["g2"]["appMarkersValidated"] == 4556
+    assert projection["g2"]["maxExistingNormalizedError"] == 0
+    assert len(projection["g2"]["updateAndSplitProjections"]) == 62
+    assert len(projection["g2"]["newCandidateProjections"]) == 198
+    assert all(entry["status"] == "projection_consistent_static_candidate_not_runtime_verified"
+               for group in ("updateAndSplitProjections", "newCandidateProjections")
+               for entry in projection["g2"][group])
     app_map = read_json(app_root / "assets/data/g2/map.json")
     map_ids = {marker["id"] for marker in app_map["markers"]}
     assert len(app_map["markers"]) == len(map_ids) == map_plan["summary"]["appMarkers"]
@@ -84,6 +134,7 @@ def validate(app_root, handoff_path, g1_glossary_path):
     app_g1 = read_json(app_root / "assets/data/enemies_g1.json")
     assert len(app_g1) == 80 and len({entry["id"] for entry in app_g1}) == 80
     assert len(g1["creatures"]) == 69
+    assert len(g1["recipes"]) == 803 and len(g1["creatureLoot"]) == 69
     glossary = read_json(g1_glossary_path)
     assert glossary["summary"]["snapshot"] == handoff["sources"]["g1"]
     supported = [link for link in glossary["app_cross_snapshot_anchor_links"]
@@ -100,20 +151,44 @@ def validate(app_root, handoff_path, g1_glossary_path):
     assert ladybird["source_en-US"] == "Ladybird"
     assert ladybird["app_id"] == "g1_ladybug"
     assert "g1_ladybird" in app_g1_ids
+    assert hashlib.sha256(g1_card_evidence_path.read_bytes()).hexdigest() == (
+        "611aab94b654717694aaea48baa4f55e0de155fe979f8b62adb16c82981b4208")
+    card_evidence = read_json(g1_card_evidence_path)
+    assert card_evidence["snapshot"] == handoff["sources"]["g1"]
+    card_records = {entry["appId"]: entry for entry in card_evidence["records"]}
+    assert len(card_records) == 80
     public_links = read_json(app_root / "assets/data/g1_v2_identity_links.json")
     assert public_links["sourceSnapshot"] == handoff["sources"]["g1"]
     assert len(public_links["links"]) == 80
     assert {entry["appId"] for entry in public_links["links"]} == app_g1_ids
     expected = {link["app_id"]: link["source_id"] for link in supported}
+    counts = Counter()
     for entry in public_links["links"]:
         app_id = entry["appId"]
-        assert entry["nativeId"] == expected.get(app_id)
-        assert entry["status"] == ("verified_source_anchor" if app_id in expected
-                                   else "review_required" if app_id in
-                                   {link["app_id"] for link in glossary["app_cross_snapshot_anchor_links"]
-                                    if link["status"] == "requires_review"}
-                                   else "unlinked")
+        source = card_records[app_id]
+        assert entry["nativeId"] == source["nativeId"]
+        if app_id in expected:
+            assert entry["nativeId"] == expected[app_id]
+            assert entry["status"] == "verified_source_anchor"
+        elif source["nativeId"] is None:
+            assert entry["status"] == "editorial_no_native_card"
+        elif source["nativeBestiaryKind"] == "gold_only_no_combat_profile_inferred":
+            assert entry["status"] == "verified_card_identity_no_combat_profile"
+            assert entry["nativeId"] in g1["bestiaryIdentityGaps"]
+        else:
+            assert entry["status"] == "verified_native_card"
+            assert entry["nativeId"] in g1["creatures"]
+        counts[entry["status"]] += 1
+    assert counts == {"verified_source_anchor": 64, "verified_native_card": 5,
+                      "verified_card_identity_no_combat_profile": 5,
+                      "editorial_no_native_card": 6}
     return {"matched_equipment_ids": len(seen), "source_equipment_rows": len(rows),
+            "g2_existing_recipes_with_v2_output": len(app_recipe_items),
+            "g2_source_only_recipe_candidates_held": source_only_recipe_items,
+            "g2_existing_icons_present": len(app_items),
+            "g1_source_recipes_held": len(g1["recipes"]),
+            "g1_source_loot_profiles_held": len(g1["creatureLoot"]),
+            "g2_source_loot_profiles_held": len(evidence["creatureLoot"]),
             "domains": dict(sorted(categories.items())), "map_updates_held": len(map_plan["updates"]),
             "map_splits_held": len(map_plan["candidateSplits"]),
             "historical_markers_held": len(map_plan["historicalNotLocated"]),
@@ -122,7 +197,11 @@ def validate(app_root, handoff_path, g1_glossary_path):
             "g1_editorial_entries_preserved": len(app_g1),
             "g1_native_profiles_available": len(g1["creatures"]),
             "g1_supported_cross_snapshot_anchors": len(supported),
-            "g1_unlinked_editorial_ids": len(app_g1) - len(supported),
+            "g1_card_identity_links": 74,
+            "g1_editorial_without_native_card": 6,
+            "g1_map_visual_controls": 5,
+            "g1_map_level_relative_candidates_held": 647,
+            "g2_static_map_candidates_held": 260,
             "matched_creatures": len(matched_creatures),
             "unmatched_creatures": sorted(unmatched_creatures),
             "creatures_without_native_id": sorted(without_native_id)}
@@ -133,8 +212,11 @@ def main():
     parser.add_argument("app_root", type=Path)
     parser.add_argument("handoff", type=Path)
     parser.add_argument("g1_glossary", type=Path)
+    parser.add_argument("g1_card_evidence", type=Path)
+    parser.add_argument("map_evidence", type=Path)
     args = parser.parse_args()
-    print(json.dumps(validate(args.app_root, args.handoff, args.g1_glossary), sort_keys=True))
+    print(json.dumps(validate(args.app_root, args.handoff, args.g1_glossary,
+                              args.g1_card_evidence, args.map_evidence), sort_keys=True))
 
 
 if __name__ == "__main__":
