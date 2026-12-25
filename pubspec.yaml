@@ -59,6 +59,8 @@ flutter:
     - assets/data/g1_map_v2.json
     - assets/data/unique_item_source_coverage_v2.json
     - assets/data/g2/
+    - assets/data/recommendations_v2/g1/
+    - assets/data/recommendations_v2/g2/
     - assets/g2/equipment/icons/
     - assets/g2/equipment/icons_v2/
     - assets/g2/equipment/projectiles/

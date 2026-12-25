@@ -23,7 +23,7 @@ import '../models/location.dart';
 import '../widgets/fallback_asset_image.dart';
 import '../widgets/icon_badge.dart';
 import '../widgets/inline_banner_ad_card.dart';
-import '../widgets/combat_recommendations_section.dart';
+import '../widgets/weapon_recommendations_section_v2.dart';
 import '../widgets/overflow_marquee_text.dart';
 import '../widgets/state_panels.dart';
 import 'defense_detail_screen.dart';
@@ -792,11 +792,10 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
               ),
               const SizedBox(height: 18),
             ],
-            if (enemy.game == 'g2' && !enemy.hideHealth) ...[
-              CombatRecommendationsSection(
+            if ((enemy.game == 'g1' || enemy.game == 'g2') && !enemy.hideHealth) ...[
+              WeaponRecommendationsSection(
                 enemy: enemy,
-                selectedInfusion: selectedInfusion,
-                tutorialTargetScope: widget.tutorialTargetScope,
+                unresolvedContext: selectedEncounter != null || selectedInfusion != null,
               ),
               const SizedBox(height: 18),
             ],
