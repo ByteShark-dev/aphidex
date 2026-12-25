@@ -100,6 +100,19 @@ def validate(app_root, handoff_path, g1_glossary_path):
     assert ladybird["source_en-US"] == "Ladybird"
     assert ladybird["app_id"] == "g1_ladybug"
     assert "g1_ladybird" in app_g1_ids
+    public_links = read_json(app_root / "assets/data/g1_v2_identity_links.json")
+    assert public_links["sourceSnapshot"] == handoff["sources"]["g1"]
+    assert len(public_links["links"]) == 80
+    assert {entry["appId"] for entry in public_links["links"]} == app_g1_ids
+    expected = {link["app_id"]: link["source_id"] for link in supported}
+    for entry in public_links["links"]:
+        app_id = entry["appId"]
+        assert entry["nativeId"] == expected.get(app_id)
+        assert entry["status"] == ("verified_source_anchor" if app_id in expected
+                                   else "review_required" if app_id in
+                                   {link["app_id"] for link in glossary["app_cross_snapshot_anchor_links"]
+                                    if link["status"] == "requires_review"}
+                                   else "unlinked")
     return {"matched_equipment_ids": len(seen), "source_equipment_rows": len(rows),
             "domains": dict(sorted(categories.items())), "map_updates_held": len(map_plan["updates"]),
             "map_splits_held": len(map_plan["candidateSplits"]),

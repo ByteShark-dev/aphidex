@@ -1,0 +1,406 @@
+{
+  "schema": "aphidex-g1-v2-identity-links-v1",
+  "sourceSnapshot": "d913de0a5dd25e17b6a66605",
+  "links": [
+    {
+      "appId": "g1_red_worker_ant",
+      "nativeId": "AntRedWorker",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_black_worker_ant",
+      "nativeId": "AntBlackWorker",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_ladybug",
+      "nativeId": "Ladybug",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_bee",
+      "nativeId": null,
+      "status": "review_required"
+    },
+    {
+      "appId": "g1_firefly",
+      "nativeId": "Firefly",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_sickly_roly_poly",
+      "nativeId": "RolyPolySickly",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_roly_poly",
+      "nativeId": "RolyPoly",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_moth",
+      "nativeId": "Moth",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_red_soldier_ant",
+      "nativeId": "AntRedSoldier",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_lawn_mite",
+      "nativeId": "Mite",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_larva",
+      "nativeId": "Larva",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_ruz_t",
+      "nativeId": "TaztRuzT",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_water_flea",
+      "nativeId": "WaterFlea",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_orb_weaver_jr",
+      "nativeId": "SpiderOrbJr",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_spiderling",
+      "nativeId": "Spiderling",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_black_soldier_ant",
+      "nativeId": "AntBlackSoldier",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_tayz_t",
+      "nativeId": "Tazt",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_arc_r",
+      "nativeId": "ArcR",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_mosquito",
+      "nativeId": "Mosquito",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_infected_weevil",
+      "nativeId": "WeevilInfected",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_infected_mite",
+      "nativeId": "MiteInfected",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_infected_ladybug",
+      "nativeId": "LadybugInfected",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_infected_larva",
+      "nativeId": "LarvaInfected",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_infected_gnat",
+      "nativeId": "GnatInfected",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_stinkbug",
+      "nativeId": "Stinkbug",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_orb_weaver",
+      "nativeId": "SpiderOrb",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_diving_bell_spider",
+      "nativeId": "SpiderDivingBell",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_wolf_spider",
+      "nativeId": "SpiderWolf",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_bombardier_beetle",
+      "nativeId": "Bombardier",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_fire_worker_ant",
+      "nativeId": "AntFireWorker",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_fire_soldier_ant",
+      "nativeId": "AntFireSoldier",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_dust_mite",
+      "nativeId": "MiteDust",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_ladybird_larva",
+      "nativeId": "LarvaCharcoal",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_antlion",
+      "nativeId": "Antlion",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_termite_worker",
+      "nativeId": "TermiteWorker",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_termite_soldier",
+      "nativeId": "TermiteSoldier",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_termite_king",
+      "nativeId": "TermiteKing",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_black_ox_beetle",
+      "nativeId": "BlackOx",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_ladybird",
+      "nativeId": null,
+      "status": "unlinked"
+    },
+    {
+      "appId": "g1_green_shield_bug",
+      "nativeId": "StinkbugGreenShield",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_infected_wolf_spider",
+      "nativeId": "SpiderWolfInfected",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_black_widow",
+      "nativeId": "SpiderBlackWidow",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_spiny_water_flea",
+      "nativeId": "WaterFleaSpiny",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_tiger_mosquito",
+      "nativeId": "MosquitoTiger",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_tick",
+      "nativeId": "MiteTick",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_black_widowling",
+      "nativeId": "SpiderlingWidow",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_wasp",
+      "nativeId": "Wasp",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_wasp_drone",
+      "nativeId": "WaspDrone",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_assistant_manager",
+      "nativeId": "ArcRBoss",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_hedge_broodmother",
+      "nativeId": null,
+      "status": "review_required"
+    },
+    {
+      "appId": "g1_mant",
+      "nativeId": "Mant",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_mantis",
+      "nativeId": null,
+      "status": "review_required"
+    },
+    {
+      "appId": "g1_director_schmector",
+      "nativeId": "Schmector",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_wasp_queen",
+      "nativeId": "WaspQueen",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_infected_broodmother",
+      "nativeId": "SpiderBossBroodmotherIBM",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_koi_fish",
+      "nativeId": "Koi",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_aphid",
+      "nativeId": null,
+      "status": "review_required"
+    },
+    {
+      "appId": "g1_weevil",
+      "nativeId": "Weevil",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_grub",
+      "nativeId": "Grub",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_gnat",
+      "nativeId": "Gnat",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_meaty_gnat",
+      "nativeId": "GnatMeaty",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_tadpole",
+      "nativeId": "Tadpole",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_water_boatman",
+      "nativeId": "WaterBoatman",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_scarab",
+      "nativeId": "Scarab",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_red_ant_queen",
+      "nativeId": null,
+      "status": "unlinked"
+    },
+    {
+      "appId": "g1_baby_red_ant",
+      "nativeId": "AntBabyRed",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_baby_black_ant",
+      "nativeId": "AntBabyBlack",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_baby_fire_ant",
+      "nativeId": "AntBabyFire",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_black_ant_queen",
+      "nativeId": null,
+      "status": "unlinked"
+    },
+    {
+      "appId": "g1_fire_ant_queen",
+      "nativeId": null,
+      "status": "unlinked"
+    },
+    {
+      "appId": "g1_crow",
+      "nativeId": null,
+      "status": "unlinked"
+    },
+    {
+      "appId": "g1_infected_ant",
+      "nativeId": "AntInfectedWorker",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_infected_soldier_ant",
+      "nativeId": "AntInfectedSoldier",
+      "status": "verified_source_anchor"
+    },
+    {
+      "appId": "g1_infected_ant_queen",
+      "nativeId": null,
+      "status": "unlinked"
+    },
+    {
+      "appId": "g1_enemy_infused",
+      "nativeId": null,
+      "status": "unlinked"
+    },
+    {
+      "appId": "g1_enemy_orc",
+      "nativeId": null,
+      "status": "unlinked"
+    },
+    {
+      "appId": "g1_factional_raids",
+      "nativeId": null,
+      "status": "unlinked"
+    },
+    {
+      "appId": "g1_mixr_defenses",
+      "nativeId": null,
+      "status": "unlinked"
+    },
+    {
+      "appId": "g1_spicy_coaltana_event",
+      "nativeId": null,
+      "status": "unlinked"
+    },
+    {
+      "appId": "g1_javamatic_cable_defense",
+      "nativeId": null,
+      "status": "unlinked"
+    }
+  ]
+}
