@@ -1,0 +1,199 @@
+{
+  "schema": "aphidex-g2-v2-recipe-candidates-v1",
+  "sourceSnapshot": "193ce52578e722d175075c5b",
+  "runtimeAvailability": "unknown",
+  "recipes": [
+    {
+      "itemId": "SplinterCannon",
+      "recipeId": "grounded2:recipe:crafting:SplinterCannon",
+      "outputCount": 1,
+      "ingredients": [
+        {
+          "itemId": "grounded2:item:TermitePartKing",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:WoodSplinter",
+          "count": 4
+        },
+        {
+          "itemId": "grounded2:item:Rust",
+          "count": 2
+        },
+        {
+          "itemId": "grounded2:item:LeatherPupa",
+          "count": 2
+        }
+      ],
+      "status": "static_recipe_corroborated_unlock_unknown"
+    },
+    {
+      "itemId": "PaintGun",
+      "recipeId": "grounded2:recipe:crafting:PaintGun",
+      "outputCount": 1,
+      "ingredients": [
+        {
+          "itemId": "grounded2:item:CockroachPart",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:GnatMeat",
+          "count": 2
+        },
+        {
+          "itemId": "grounded2:item:PineNeedle",
+          "count": 2
+        },
+        {
+          "itemId": "grounded2:item:WebWoven",
+          "count": 2
+        }
+      ],
+      "status": "static_recipe_corroborated_unlock_unknown"
+    },
+    {
+      "itemId": "StaffCentipede",
+      "recipeId": "grounded2:recipe:crafting:StaffCentipede",
+      "outputCount": 1,
+      "ingredients": [
+        {
+          "itemId": "grounded2:item:BossCentipedeVenom",
+          "count": 2
+        },
+        {
+          "itemId": "grounded2:item:BossCentipedeAntenna",
+          "count": 1
+        },
+        {
+          "itemId": "grounded2:item:BossCentipedeLeg",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:LeatherPupa",
+          "count": 2
+        }
+      ],
+      "status": "static_recipe_corroborated_unlock_unknown"
+    },
+    {
+      "itemId": "HeadCentipede",
+      "recipeId": "grounded2:recipe:crafting:HeadCentipede",
+      "outputCount": 1,
+      "ingredients": [
+        {
+          "itemId": "grounded2:item:BossCentipedeAntenna",
+          "count": 2
+        },
+        {
+          "itemId": "grounded2:item:BossCentipedeChunk",
+          "count": 1
+        },
+        {
+          "itemId": "grounded2:item:LintWoven",
+          "count": 3
+        }
+      ],
+      "status": "static_recipe_corroborated_unlock_unknown"
+    },
+    {
+      "itemId": "ChestCentipede",
+      "recipeId": "grounded2:recipe:crafting:ChestCentipede",
+      "outputCount": 1,
+      "ingredients": [
+        {
+          "itemId": "grounded2:item:BossCentipedeLeg",
+          "count": 4
+        },
+        {
+          "itemId": "grounded2:item:BossCentipedeChunk",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:LeatherPupa",
+          "count": 4
+        }
+      ],
+      "status": "static_recipe_corroborated_unlock_unknown"
+    },
+    {
+      "itemId": "LegsCentipede",
+      "recipeId": "grounded2:recipe:crafting:LegsCentipede",
+      "outputCount": 1,
+      "ingredients": [
+        {
+          "itemId": "grounded2:item:BossCentipedeLeg",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:BossCentipedeChunk",
+          "count": 2
+        },
+        {
+          "itemId": "grounded2:item:LeatherPupa",
+          "count": 2
+        }
+      ],
+      "status": "static_recipe_corroborated_unlock_unknown"
+    },
+    {
+      "itemId": "HeadTermite",
+      "recipeId": "grounded2:recipe:crafting:HeadTermite",
+      "outputCount": 1,
+      "ingredients": [
+        {
+          "itemId": "grounded2:item:TermiteChompers",
+          "count": 2
+        },
+        {
+          "itemId": "grounded2:item:TermitePart",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:LeatherPupa",
+          "count": 2
+        }
+      ],
+      "status": "static_recipe_corroborated_unlock_unknown"
+    },
+    {
+      "itemId": "ChestTermite",
+      "recipeId": "grounded2:recipe:crafting:ChestTermite",
+      "outputCount": 1,
+      "ingredients": [
+        {
+          "itemId": "grounded2:item:TermitePartKing",
+          "count": 4
+        },
+        {
+          "itemId": "grounded2:item:WoodSplinter",
+          "count": 5
+        },
+        {
+          "itemId": "grounded2:item:LeatherPupa",
+          "count": 4
+        }
+      ],
+      "status": "static_recipe_corroborated_unlock_unknown"
+    },
+    {
+      "itemId": "LegsTermite",
+      "recipeId": "grounded2:recipe:crafting:LegsTermite",
+      "outputCount": 1,
+      "ingredients": [
+        {
+          "itemId": "grounded2:item:TermitePart",
+          "count": 4
+        },
+        {
+          "itemId": "grounded2:item:WoodSplinter",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:LintWoven",
+          "count": 3
+        }
+      ],
+      "status": "static_recipe_corroborated_unlock_unknown"
+    }
+  ]
+}

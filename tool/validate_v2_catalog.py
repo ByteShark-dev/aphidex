@@ -7,13 +7,66 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from generate_v2_g2_recipe_candidates import build as build_g2_recipe_candidates
+
 
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def validate_corroboration(path, handoff, g1, g2, app_items, source_only_recipes,
+                           app_root):
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == (
+        "ed99d745265519bcc73ff66f8a667b65042aee2ddb2342e2f67f8cdfb5b3155a")
+    document = read_json(path)
+    result = {}
+    app_ids = {item["id"] for item in app_items}
+    for game, native in (("g1", g1), ("g2", g2)):
+        section = document["games"][game]
+        assert section["snapshot"]["id"] == handoff["sources"][game]
+        expected_hash = ("a21fdb41df09d2e4f2e12cd4295cc56b1dfbb0c7570f7bbf5cf475e7ebeb54e6"
+                         if game == "g1" else
+                         "c055e9897698176bac41a452503dc774b9ec194bb28caea365e46da1f71386c1")
+        assert section["nativeHandoffSha256"] == expected_hash
+        native_items = {row["id"]: row for row in native["equipment"]}
+        native_recipes = {row["id"] for row in native["recipes"]}
+        records = section["records"]
+        ids = {row["nativeId"] for row in records}
+        assert len(ids) == len(records) == (227 if game == "g1" else 236)
+        assert len(section["review"]) == (24 if game == "g1" else 1)
+        for row in records:
+            assert row["nativeId"] in native_items
+            assert row["status"] == "community_corroborated_native_identity"
+            assert row["runtimeConfirmed"] is False and row["hasNativeIcon"] is True
+            assert native_items[row["nativeId"]]["graphics"].get("Icon")
+            assert set(row["recipeExactCorroboratedIds"]) <= set(row["nativeRecipeIds"])
+            assert set(row["recipeExactCorroboratedIds"]) <= native_recipes
+        assert sum(bool(row["recipeExactCorroboratedIds"]) for row in records) == (
+            178 if game == "g1" else 200)
+        result[f"{game}_corroborated_ids"] = len(records)
+        if game == "g2":
+            new_ids = {row["nativeId"].split(":")[-1] for row in records} - app_ids
+            assert len(new_ids) == 36
+            new_ammo = {item_id for item_id in new_ids if
+                        "ammo_reference_candidate" in
+                        native_items[f"grounded2:item:{item_id}"]["categories"]}
+            assert len(new_ammo) == 35
+            projectile_root = app_root / "assets/g2/equipment/projectiles"
+            with_icon = {item_id for item_id in new_ammo if any(
+                (projectile_root / f"{item_id}{suffix}").is_file()
+                for suffix in (".png", ".webp"))}
+            assert len(with_icon) == 28
+            result["g2_new_ammo_with_local_icon"] = len(with_icon)
+            result["g2_new_ammo_without_local_icon"] = sorted(new_ammo - with_icon)
+            recipe_ids = {row["nativeId"].split(":")[-1] for row in records
+                          if row["recipeExactCorroboratedIds"]}
+            assert len(source_only_recipes & recipe_ids) == 9
+            result["g2_source_only_recipes_corroborated"] = 9
+    return result
+
+
 def validate(app_root, handoff_path, g1_glossary_path, g1_card_evidence_path,
-             map_evidence_path):
+             map_evidence_path, corroboration_path):
     handoff = read_json(handoff_path)
     assert handoff["schema"] == "aphidex-extractor-v2-cutover-handoff-v1"
     artifacts = {entry["relative"]: entry for entry in handoff["artifacts"]}
@@ -182,7 +235,15 @@ def validate(app_root, handoff_path, g1_glossary_path, g1_card_evidence_path,
     assert counts == {"verified_source_anchor": 64, "verified_native_card": 5,
                       "verified_card_identity_no_combat_profile": 5,
                       "editorial_no_native_card": 6}
+    corroborated = validate_corroboration(corroboration_path, handoff, g1,
+                                           evidence, app_items,
+                                           set(source_only_recipe_items), app_root)
+    recipe_candidates = read_json(app_root / "assets/data/g2/recipe_candidates_v2.json")
+    assert recipe_candidates == build_g2_recipe_candidates(
+        app_root, evidence_path, corroboration_path)
     return {"matched_equipment_ids": len(seen), "source_equipment_rows": len(rows),
+            **corroborated,
+            "g2_corroborated_recipe_candidates": len(recipe_candidates["recipes"]),
             "g2_existing_recipes_with_v2_output": len(app_recipe_items),
             "g2_source_only_recipe_candidates_held": source_only_recipe_items,
             "g2_existing_icons_present": len(app_items),
@@ -214,9 +275,11 @@ def main():
     parser.add_argument("g1_glossary", type=Path)
     parser.add_argument("g1_card_evidence", type=Path)
     parser.add_argument("map_evidence", type=Path)
+    parser.add_argument("corroboration", type=Path)
     args = parser.parse_args()
     print(json.dumps(validate(args.app_root, args.handoff, args.g1_glossary,
-                              args.g1_card_evidence, args.map_evidence), sort_keys=True))
+                              args.g1_card_evidence, args.map_evidence,
+                              args.corroboration), sort_keys=True))
 
 
 if __name__ == "__main__":
