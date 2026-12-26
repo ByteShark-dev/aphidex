@@ -1,10 +1,19 @@
+import 'pt_br_overlay.dart';
+
 class DataManagementStrings {
   const DataManagementStrings._(this.values);
   final Map<String, String> values;
   String operator [](String key) => values[key] ?? key;
 
-  static DataManagementStrings forLanguage(String code) =>
-      DataManagementStrings._(_values[code] ?? _values['en']!);
+  static DataManagementStrings forLanguage(String code) {
+    if (PtBrOverlay.isPreview(code)) {
+      return DataManagementStrings._({
+        for (final key in _values['en']!.keys)
+          key: PtBrOverlay.format('dataManagement/$key'),
+      });
+    }
+    return DataManagementStrings._(_values[code] ?? _values['en']!);
+  }
 
   static const _values = <String, Map<String, String>>{
     'es': {

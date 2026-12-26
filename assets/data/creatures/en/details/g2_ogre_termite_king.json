@@ -495,5 +495,9 @@
         "Fresh is the cleanest elemental answer if the creature lets you hold the tempo."
       ]
     }
-  ]
+  ],
+  "behavior": "The O.G.R.R. version replaces the regular king in the current content. It retains his attack pattern, but the infusion makes the fight considerably more demanding. It turns an orderly duel into a test of discipline and damage selection.",
+  "interactionWithPlayer": "It applies pressure with the king’s familiar moves while its resistances reduce convenient damage options.",
+  "interactionWithCreatures": "It commands termites under O.G.R.R. control, separately from the ordinary colony.",
+  "strategy": "Treat it like the king, but avoid trading hits: clear its companions, respect its openings and avoid the final sacrifice. Bring an alternative damage type; persisting against its resistances only prolongs the fight and creates more chances for mistakes."
 }

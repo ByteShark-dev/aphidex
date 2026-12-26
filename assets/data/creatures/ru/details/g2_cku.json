@@ -187,7 +187,7 @@
     "stunThreshold": 60,
     "stunCooldownSeconds": 2
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Изношенная и менее совершенная версия TAYZ.T. Можно встретить на верхушках живых изгородей, где он патрулирует. При победе над ним можно получить сырую науку.",
   "localizationStatus": "ru_automatic_pending_review",
   "listIconAsset": "",
   "hasCreatureCard": true,

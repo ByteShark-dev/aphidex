@@ -1,3 +1,4 @@
+import '../i18n/pt_br_overlay.dart';
 import 'effect_catalog.dart';
 
 class EquipmentPresentation {
@@ -114,7 +115,7 @@ class EquipmentPresentation {
   static String effectLabel(String technical, String language) {
     final normalized = normalizedTechnicalEffectId(technical);
     final catalog = effectCatalogEntryById(normalized);
-    if (catalog != null) return catalog.name.resolve(language);
+    if (catalog != null) return catalog.nameFor(language);
     final lower = technical.toLowerCase();
     final prefix = lower.contains('tarantula')
         ? _t(language, 'Tarantula', 'Tarántula', 'Тарантул')
@@ -193,9 +194,7 @@ class EquipmentPresentation {
   }
 
   static String _t(String language, String en, String es, String ru) =>
-      switch (language) {
-        'es' => es,
-        'ru' => ru,
-        _ => en,
-      };
+      PtBrOverlay.surfacePresentation('lib/data/equipment_presentation.dart', language, en, switch (language) {
+        'es' => es, 'ru' => ru, _ => en,
+      });
 }

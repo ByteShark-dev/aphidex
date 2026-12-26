@@ -18,6 +18,7 @@ import '../data/enemy_repository.dart';
 import '../data/entity_asset_resolver.dart';
 import '../data/enemy_variants.dart';
 import '../data/local_storage.dart';
+import '../data/search_text.dart';
 import '../data/ui_mapper.dart';
 import '../i18n/app_localizations.dart';
 import '../layout/app_breakpoints.dart';
@@ -27,7 +28,7 @@ import '../models/game_pick.dart';
 import '../startup/startup_profiler.dart';
 import '../widgets/icon_badge.dart';
 import '../widgets/fallback_asset_image.dart';
-import '../widgets/game_brand_mark.dart';
+import '../widgets/game_selector.dart';
 import '../widgets/inline_banner_ad_card.dart';
 import '../widgets/overflow_marquee_text.dart';
 import '../widgets/state_panels.dart';
@@ -926,30 +927,7 @@ class _EnemyListScreenState extends State<EnemyListScreen>
     List<EnemyDisplayGroup> order,
   ) => order.indexOf(temperament);
 
-  int _dangerRank(String danger) {
-    switch (_canonicalDanger(danger)) {
-      case 'baja':
-        return 1;
-      case 'media':
-        return 2;
-      case 'intermedia':
-        return 3;
-      case 'alta':
-        return 4;
-      case 'muy_alta':
-        return 5;
-      case 'imposible':
-        return 6;
-      case 'imposible_superior':
-        return 7;
-      case 'extrema':
-        return 8;
-      case 'proximamente':
-        return 9;
-      default:
-        return 99;
-    }
-  }
+  int _dangerRank(String danger) => UiMapper.dangerRank(danger);
 
   List<String> _availableDangers(List<EnemyIndexEntry> enemies) {
     final values = enemies
@@ -1414,7 +1392,7 @@ class _EnemyListScreenState extends State<EnemyListScreen>
       enemies,
       mergeSharedSpecies: mergeSharedSpecies,
     );
-    final normalizedQuery = query.trim().toLowerCase();
+    final normalizedQuery = normalizeSearchText(query);
     final resolved = <ResolvedEnemyEntry>[];
 
     for (final entry in entries) {
@@ -1430,7 +1408,7 @@ class _EnemyListScreenState extends State<EnemyListScreen>
 
       if (normalizedQuery.isNotEmpty) {
         final matchesQuery = visibleVariants.any(
-          (enemy) => enemy.name.toLowerCase().contains(normalizedQuery),
+          (enemy) => matchesSearch(normalizedQuery, [enemy.name, enemy.id, enemy.speciesKey, if (enemy.technicalId != null) enemy.technicalId!]),
         );
         if (!matchesQuery) {
           continue;
@@ -1680,11 +1658,11 @@ class _EnemyListScreenState extends State<EnemyListScreen>
         elevation: 0,
         flexibleSpace: _GameHeaderGlow(gamePick: gamePick),
         titleSpacing: 8,
-        title: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 220),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Center(child: GameBrandMark(gamePick: gamePick, height: 32)),
+        title: Container(
+          key: TutorialController.instance.keyFor(tutorialAnchorListGame),
+          child: GameSelector(
+            selected: gamePick,
+            onSelected: (pick) => unawaited(GameSelectionController.instance.select(pick)),
           ),
         ),
         centerTitle: true,
@@ -1718,16 +1696,6 @@ class _EnemyListScreenState extends State<EnemyListScreen>
                     icon: const Icon(Icons.menu_book),
                     tooltip: l10n.effectCodexTooltip,
                     onPressed: () => openEffectCodex(context),
-                  ),
-                ),
-                Container(
-                  key: TutorialController.instance.keyFor(
-                    tutorialAnchorListGame,
-                  ),
-                  child: IconButton(
-                    icon: const Icon(Icons.videogame_asset),
-                    tooltip: l10n.chooseGameTooltip,
-                    onPressed: () => _openGamePicker(context),
                   ),
                 ),
                 Container(
@@ -2346,25 +2314,6 @@ class _EnemyListScreenState extends State<EnemyListScreen>
     );
   }
 
-  Future<void> _openGamePicker(BuildContext context) async {
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: false,
-      useSafeArea: false,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      builder: (_) => _GamePickerSheet(
-        selected: gamePick,
-        onPick: (pick) {
-          unawaited(GameSelectionController.instance.select(pick));
-          Navigator.pop(context);
-        },
-      ),
-    );
-  }
-
   Future<void> _openScanner(BuildContext context) async {
     if (!scannerEnabled) {
       await Navigator.push(
@@ -2700,8 +2649,8 @@ class EnemyTile extends StatelessWidget {
         key: ValueKey('enemy-tile-${entry.entry.speciesKey}'),
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
-        child: SizedBox(
-          height: 92,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 92),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
@@ -3079,81 +3028,6 @@ class _SectionedEnemyRow {
   const _SectionedEnemyRow.entry(this.entry) : headerLabel = null, isAd = false;
 
   const _SectionedEnemyRow.ad() : headerLabel = null, entry = null, isAd = true;
-}
-
-class _GamePickerSheet extends StatelessWidget {
-  final GamePick selected;
-  final ValueChanged<GamePick> onPick;
-
-  const _GamePickerSheet({required this.selected, required this.onPick});
-
-  Color _gameColor(GamePick value) {
-    return gameColorForPick(value);
-  }
-
-  Widget _button(String text, GamePick value) {
-    final isSelected = selected == value;
-    final baseColor = _gameColor(value);
-    return SizedBox(
-      height: 46,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isSelected
-              ? baseColor
-              : baseColor.withValues(alpha: 0.75),
-          foregroundColor: Colors.white,
-        ),
-        onPressed: () => onPick(value),
-        child: Text(text),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.only(bottom: 16),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Center(
-              child: Container(
-                width: 44,
-                height: 5,
-                margin: const EdgeInsets.only(bottom: 14),
-                decoration: BoxDecoration(
-                  color: Colors.black26,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-            ),
-            Text(
-              l10n.selectEditionTitle,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: _button(l10n.bothGames, GamePick.all),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(child: _button(l10n.groundedOne, GamePick.g1)),
-                const SizedBox(width: 8),
-                Expanded(child: _button(l10n.groundedTwo, GamePick.g2)),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class ResolvedEnemyEntry {

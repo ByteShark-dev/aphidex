@@ -574,5 +574,9 @@
     "gold": "T_UI_Tier4_TermiteLarva_G",
     "goldChance": 0.01,
     "status": "source_texture_resolved_asset_not_distributed"
-  }
+  },
+  "behavior": "It stays on the ground, spinning and glowing in small groups; no linked attacks have been demonstrated. Its immobility does not make it irrelevant: it matters as a resource and is connected to termite-nest events.",
+  "interactionWithPlayer": "It does not flee or retaliate, making it easy prey and a resource source.",
+  "interactionWithCreatures": "Larvae appear with termites and serve as food for Skritch. Finding them often indicates activity in the termite nest.",
+  "strategy": "A charged strike is enough. Against groups, the Black Soldier Ant Buggy’s acid shot can help clear them from a distance. During a fight, eliminate the larvae Skritch can reach before collecting the resources."
 }

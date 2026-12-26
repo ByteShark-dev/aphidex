@@ -85,8 +85,10 @@ void main() {
         );
         expect(
           markers.where((item) => item['targetType'] == 'equipment'),
-          hasLength(13),
+          hasLength(22),
         );
+        expect(markers.where((m) => m['targetType'] == 'equipment' && m['type'] == 'native_static_pickup'), hasLength(13));
+        expect(markers.where((m) => m['targetType'] == 'equipment' && m['type'] == 'native_static_loot_source'), hasLength(9));
         for (final marker in markers) {
           expect(marker['u'] as num, inInclusiveRange(0, 1));
           expect(marker['v'] as num, inInclusiveRange(0, 1));

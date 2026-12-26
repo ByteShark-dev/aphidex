@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Aphidex";
+"CFBundleName" = "Aphidex";
+"NSCameraUsageDescription" = "O Aphidex Scanner Beta usa a câmera apenas para analisar uma imagem de criatura neste dispositivo.";
+"NSPhotoLibraryUsageDescription" = "O Aphidex Scanner Beta usa as imagens selecionadas apenas para analisar uma imagem de criatura neste dispositivo.";

@@ -343,5 +343,9 @@
     "gold": "T_UI_Tier3_KingTermite_G",
     "goldChance": 0.01,
     "status": "source_texture_resolved_asset_not_distributed"
-  }
+  },
+  "behavior": "It remains in its chamber and answers intruders with a rotation of bites, strikes and ranged dirt attacks. It releases an explosion on death. It behaves as a chamber guardian rather than a wandering creature, defending its territory until the intruder falls or retreats.",
+  "interactionWithPlayer": "It attacks immediately with bites, pushes and dirt projectiles. Its ranged moves make healing or recovering stamina outside melee range more difficult.",
+  "interactionWithCreatures": "Although separated from the queen, it retains authority over the termite nest and fights surrounded by its subjects.",
+  "strategy": "Clear nearby termites first, then learn the rhythm of its attack chain. Move away when it falls to avoid the explosive sacrifice. Do not trap yourself against a wall: leave a way out of its combo and death explosion."
 }

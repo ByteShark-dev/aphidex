@@ -287,7 +287,7 @@
     "stunThreshold": 120,
     "stunCooldownSeconds": 60
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Этот водяной клоп вырос самым обычным способом: много ел и не умирал. При гибели оставляет панцирь, коготь и собственную голову.",
   "localizationStatus": "ru_automatic_pending_review",
   "listIconAsset": "",
   "hasCreatureCard": true,

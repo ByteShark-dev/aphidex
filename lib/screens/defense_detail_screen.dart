@@ -5,7 +5,13 @@ import '../data/enemy_repository.dart';
 import '../data/entity_asset_resolver.dart';
 import '../data/local_storage.dart';
 import '../data/ui_mapper.dart';
+import '../i18n/pt_br_overlay.dart';
 import '../models/defense_event.dart';
+import '../widgets/scheduled_group_timeline.dart';
+import '../widgets/defense_loadout_section.dart';
+import '../services/defense_loadout_coverage.dart';
+import '../services/weapon_recommendations_v2.dart';
+import '../i18n/ui_text.dart';
 import '../models/enemy_index_entry.dart';
 import '../models/location.dart';
 import '../widgets/fallback_asset_image.dart';
@@ -19,12 +25,16 @@ class DefenseDetailScreen extends StatefulWidget {
     this.embedded = false,
     this.defenseOverride,
     this.enemiesOverride,
+    this.coverageLoaderOverride,
+    this.coverageOptionsOverride,
   });
 
   final String defenseId;
   final bool embedded;
   final DefenseDetail? defenseOverride;
   final List<EnemyIndexEntry>? enemiesOverride;
+  final DefenseCoverageLoader? coverageLoaderOverride;
+  final WeaponOptions? coverageOptionsOverride;
 
   @override
   State<DefenseDetailScreen> createState() => _DefenseDetailScreenState();
@@ -33,8 +43,10 @@ class DefenseDetailScreen extends StatefulWidget {
 class _DefenseDetailScreenState extends State<DefenseDetailScreen>
     with AutomaticKeepAliveClientMixin {
   late Future<(DefenseDetail?, List<EnemyIndexEntry>)> _future;
+  String? _language;
   late final ScrollController _scrollController;
   int _variant = 0;
+  int _section = 0;
   final Map<int, int> _groupByVariant = {};
 
   String get _variantKey => 'defense_${widget.defenseId}_selected_variant_v1';
@@ -44,21 +56,32 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
   @override
   void initState() {
     super.initState();
-    _variant = LocalStorage.getInt(_variantKey);
+    _variant = widget.defenseOverride == null
+        ? LocalStorage.getInt(_variantKey)
+        : 0;
     _scrollController = ScrollController();
-    _future = _load();
   }
 
-  Future<(DefenseDetail?, List<EnemyIndexEntry>)> _load() async {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final language = Localizations.localeOf(context).languageCode;
+    if (_language != language) {
+      _language = language;
+      _future = _load(language);
+    }
+  }
+
+  Future<(DefenseDetail?, List<EnemyIndexEntry>)> _load(String language) async {
     if (widget.defenseOverride != null && widget.enemiesOverride != null) {
       return (widget.defenseOverride, widget.enemiesOverride!);
     }
     return (
-      await DefenseRepository.find(widget.defenseId),
-      await EnemyRepository.loadGame(
-        'g2',
-        WidgetsBinding.instance.platformDispatcher.locale.languageCode,
+      await DefenseRepository.find(
+        widget.defenseId,
+        ptBrPreview: PtBrOverlay.isPreview(language),
       ),
+      await EnemyRepository.loadGame('g2', language),
     );
   }
 
@@ -92,7 +115,9 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
         final variant = defense.variants[_variant];
         final selectedGroup =
             (_groupByVariant[_variant] ??
-                    LocalStorage.getInt(_groupKey(_variant)))
+                    (widget.defenseOverride == null
+                        ? LocalStorage.getInt(_groupKey(_variant))
+                        : 0))
                 .clamp(
                   0,
                   variant.groups.isEmpty ? 0 : variant.groups.length - 1,
@@ -132,8 +157,13 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                               ),
                               selected: _variant == index,
                               onSelected: (_) {
-                                setState(() => _variant = index);
-                                LocalStorage.setInt(_variantKey, index);
+                                setState(() {
+                                  _variant = index;
+                                  _section = 0;
+                                });
+                                if (widget.defenseOverride == null) {
+                                  LocalStorage.setInt(_variantKey, index);
+                                }
                               },
                             ),
                         ],
@@ -192,78 +222,153 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    Text(
-                      _t(
-                        language,
-                        'Scheduled groups',
-                        'Grupos/oleadas programadas',
-                        'Запланированные группы',
-                      ),
-                      style: Theme.of(context).textTheme.titleLarge,
+                    const SizedBox(height: 16),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        for (final (index, label) in [
+                          (
+                            0,
+                            uiText(
+                              language,
+                              'Summary',
+                              'Resumen',
+                              'Обзор',
+                              'Resumo',
+                            ),
+                          ),
+                          (
+                            1,
+                            uiText(
+                              language,
+                              'Enemies',
+                              'Enemigos',
+                              'Враги',
+                              'Inimigos',
+                            ),
+                          ),
+                          if (variant.groups.isNotEmpty)
+                            (
+                              2,
+                              uiText(
+                                language,
+                                'Groups',
+                                'Grupos',
+                                'Группы',
+                                'Grupos',
+                              ),
+                            ),
+                          (
+                            3,
+                            uiText(
+                              language,
+                              'Equipment',
+                              'Equipo',
+                              'Снаряжение',
+                              'Equipamento',
+                            ),
+                          ),
+                        ])
+                          ChoiceChip(
+                            label: Text(label),
+                            selected: _section == index,
+                            onSelected: (_) => setState(() => _section = index),
+                          ),
+                      ],
                     ),
-                    Text(
-                      _t(
-                        language,
-                        'Source schedule groups; they are not official phases.',
-                        'Grupos del calendario de la fuente; no son fases oficiales.',
-                        'Группы расписания источника; это не официальные фазы.',
-                      ),
-                    ),
-                    if (variant.groups.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        height: 42,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: variant.groups.length,
-                          separatorBuilder: (_, _) => const SizedBox(width: 6),
-                          itemBuilder: (context, index) => ChoiceChip(
-                            label: Text('${index + 1}'),
-                            selected: selectedGroup == index,
-                            onSelected: (_) {
-                              setState(() => _groupByVariant[_variant] = index);
-                              LocalStorage.setInt(_groupKey(_variant), index);
-                            },
-                          ),
+                    const SizedBox(height: 12),
+                    if (_section == 0) ...[
+                      Text(
+                        uiText(
+                          language,
+                          'Identified attackers',
+                          'Atacantes identificados',
+                          'Опознанные противники',
+                          'Atacantes identificados',
                         ),
                       ),
-                      if (variant.groups[selectedGroup].timeSeconds != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            '${_t(language, 'Time', 'Tiempo', 'Время')}: ${variant.groups[selectedGroup].timeSeconds}s',
-                          ),
-                        ),
-                      if (variant
-                              .groups[selectedGroup]
-                              .declaredScheduledCreatures !=
-                          null)
-                        Text(
-                          '${_t(language, 'Scheduled quantity', 'Cantidad programada', 'Запланировано')}: ${variant.groups[selectedGroup].declaredScheduledCreatures}',
-                        ),
-                      if (variant.groups[selectedGroup].compositionStatus ==
-                          'partial_source_anchors')
-                        Text(
-                          _t(
-                            language,
-                            'The source proves the total and visible spawn anchors, but not their complete distribution.',
-                            'La fuente demuestra el total y los puntos de aparición visibles, pero no su distribución completa.',
-                            'Источник подтверждает итог и видимые точки появления, но не полное распределение.',
-                          ),
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      const SizedBox(height: 8),
-                      for (final creature
-                          in variant.groups[selectedGroup].creatures)
-                        _DefenseAttackerCard(
-                          creature: creature,
-                          enemy: byId[creature.publicId],
-                          groups: _groupsFor(variant, creature.publicId),
-                        ),
+                      Text(
+                        '${variant.attackers.fold<int>(0, (sum, a) => sum + a.count)} / ${variant.totalCreatures}',
+                      ),
                     ],
+                    if (_section == 1)
+                      for (final attacker in variant.attackers)
+                        _DefenseAttackerCard(
+                          creature: ScheduledCreature(
+                            technicalId: attacker.technicalId,
+                            publicId: attacker.publicId,
+                            count: attacker.count,
+                          ),
+                          enemy: byId[attacker.publicId],
+                          groups: _groupsFor(variant, attacker.publicId),
+                        ),
+                    if (_section == 2) ...[
+                      Text(
+                        uiText(
+                          language,
+                          'Source schedule groups; these are not official phases.',
+                          'Grupos del calendario de la fuente; no son fases oficiales.',
+                          'Группы расписания источника, это не официальные фазы.',
+                          'Grupos da programação da fonte, não são fases oficiais.',
+                        ),
+                      ),
+                      ScheduledGroupTimeline(
+                        storageScope: '${widget.defenseId}:${variant.id}',
+                        groups: variant.groups,
+                        selected: selectedGroup,
+                        language: language,
+                        onSelected: (index) {
+                          setState(() => _groupByVariant[_variant] = index);
+                          if (widget.defenseOverride == null) {
+                            LocalStorage.setInt(_groupKey(_variant), index);
+                          }
+                        },
+                        childrenFor: (group) => [
+                          if (group.compositionStatus ==
+                              'partial_source_anchors')
+                            Text(
+                              uiText(
+                                language,
+                                'Composition is incomplete in the source.',
+                                'La composición está incompleta en la fuente.',
+                                'Состав в источнике неполный.',
+                                'A composição está incompleta na fonte.',
+                              ),
+                            ),
+                          for (final creature in group.creatures)
+                            _DefenseAttackerCard(
+                              creature: creature,
+                              enemy: byId[creature.publicId],
+                              groups: _groupsFor(variant, creature.publicId),
+                            ),
+                        ],
+                      ),
+                    ],
+                    if (_section == 3)
+                      DefenseLoadoutSection(
+                        key: ValueKey(variant.id),
+                        loader:
+                            widget.coverageLoaderOverride ??
+                            loadDefenseCoverage,
+                        displayOptions: widget.coverageOptionsOverride,
+                        eventId: variant.id,
+                        game: 'g2',
+                        attackers: variant.attackers,
+                        groups: variant.groups,
+                        declared: variant.totalCreatures > 0
+                            ? variant.totalCreatures
+                            : null,
+                        names: {
+                          for (final entry in enemies) entry.id: entry.name,
+                        },
+                      ),
                     const SizedBox(height: 20),
-                    _RewardsCard(rewards: variant.rewards, language: language),
+                    if (_section == 0 || _section == 3)
+                      _RewardsCard(
+                        rewards: variant.rewards,
+                        language: language,
+                      ),
                   ],
                 ),
               ),
@@ -277,26 +382,51 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
   }
 
   List<int> _groupsFor(DefenseVariant variant, String? publicId) => [
-    for (var index = 0; index < variant.groups.length; index++)
-      if (variant.groups[index].creatures.any(
-        (row) => row.publicId == publicId,
-      ))
-        index + 1,
+    if (publicId != null)
+      for (final group in variant.groups)
+        if (group.creatures.any((row) => row.publicId == publicId))
+          group.displayOrdinal,
   ];
 
   String _difficulty(String raw, String language) {
-    final hard = raw.toLowerCase().contains('veryhard')
-        ? _t(language, 'Very hard', 'Muy difícil', 'Очень сложно')
-        : _t(language, 'Hard', 'Difícil', 'Сложно');
-    return hard;
+    final normalized = raw
+        .split('::')
+        .last
+        .toLowerCase()
+        .replaceAll('_', '')
+        .replaceAll(' ', '');
+    if (normalized == 'veryhard') {
+      return _t(language, 'Very hard', 'Muy difícil', 'Очень сложно');
+    }
+    if (normalized == 'hard') {
+      return _t(language, 'Hard', 'Difícil', 'Сложно');
+    }
+    if (normalized == 'easy') {
+      return uiText(language, 'Easy', 'Fácil', 'Легко', 'Fácil');
+    }
+    if (normalized == 'normal' || normalized == 'medium') {
+      return uiText(language, 'Normal', 'Normal', 'Нормально', 'Normal');
+    }
+    return uiText(
+      language,
+      'Unknown',
+      'Desconocido',
+      'Неизвестно',
+      'Desconhecido',
+    );
   }
 
   String _t(String language, String en, String es, String ru) =>
-      switch (language) {
-        'es' => es,
-        'ru' => ru,
-        _ => en,
-      };
+      PtBrOverlay.surfacePresentation(
+        'lib/screens/defense_detail_screen.dart',
+        language,
+        en,
+        switch (language) {
+          'es' => es,
+          'ru' => ru,
+          _ => en,
+        },
+      );
 }
 
 class _DefenseAttackerCard extends StatelessWidget {
@@ -342,16 +472,15 @@ class _DefenseAttackerCard extends StatelessWidget {
     );
   }
 
-  String _unknown(String language) => switch (language) {
-    'es' => 'Criatura sin identificar',
-    'ru' => 'Неопознанное существо',
-    _ => 'Unidentified creature',
-  };
-  String _groupsLabel(String language) => switch (language) {
-    'es' => 'Grupos',
-    'ru' => 'Группы',
-    _ => 'Groups',
-  };
+  String _unknown(String language) => uiText(
+    language,
+    'Unidentified creature',
+    'Criatura sin identificar',
+    'Неопознанное существо',
+    'Criatura não identificada',
+  );
+  String _groupsLabel(String language) =>
+      uiText(language, 'Groups', 'Grupos', 'Группы', 'Grupos');
 }
 
 class _RewardsCard extends StatelessWidget {
@@ -398,7 +527,23 @@ class _RewardsCard extends StatelessWidget {
           for (final mutation in rewards.mutationProgress)
             ListTile(
               leading: const Icon(Icons.pets_outlined),
-              title: Text('Guard Dog'),
+              title: Text(
+                mutation.id == 'guard_dog'
+                    ? uiText(
+                        language,
+                        'Guard Dog',
+                        'Perro guardián',
+                        'Сторожевой пёс',
+                        'Cão de Guarda',
+                      )
+                    : uiText(
+                        language,
+                        'Unknown mutation',
+                        'Mutación desconocida',
+                        'Неизвестная мутация',
+                        'Mutação desconhecida',
+                      ),
+              ),
               subtitle: mutation.amount == null
                   ? Text(
                       _t(
@@ -414,11 +559,16 @@ class _RewardsCard extends StatelessWidget {
     ),
   );
 
-  String _t(String en, String es, String ru) => switch (language) {
-    'es' => es,
-    'ru' => ru,
-    _ => en,
-  };
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
+    'lib/screens/defense_detail_screen.dart',
+    language,
+    en,
+    switch (language) {
+      'es' => es,
+      'ru' => ru,
+      _ => en,
+    },
+  );
 
   String _rewardName(String id) => switch (id) {
     'EarwigSicklesUnique' => _t(

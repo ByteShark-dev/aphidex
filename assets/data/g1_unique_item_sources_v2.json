@@ -1,0 +1,676 @@
+{
+  "schema": "aphidex-g1-unique-item-source-references-v1",
+  "sourceSnapshot": "d913de0a5dd25e17b6a66605",
+  "coordinateConfidence": "level_relative_approximate",
+  "runtimeAvailability": "unknown",
+  "notice": "Approximate native source positions; level transforms and runtime activation are unverified.",
+  "sites": [
+    {
+      "id": "2a2a5869c8e7241b",
+      "baseItemId": "AccessoryBlockStrength",
+      "map": "backyard",
+      "u": 0.596891095,
+      "v": 0.06973220000000001,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "AccessoryBlockStrength",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "2a2a5869c8e7241b"
+        },
+        {
+          "itemId": "AccessoryBlockStrengthNG+",
+          "method": "world_pickup",
+          "ngPlusOnly": true,
+          "locationEvidenceId": "6f7e0d1a8f4f2f3c"
+        }
+      ]
+    },
+    {
+      "id": "ec9262c25f7e6db7",
+      "baseItemId": "AccessoryDeuces",
+      "map": "backyard",
+      "u": 0.5018625261,
+      "v": 0.7431701,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "AccessoryDeuces",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "ec9262c25f7e6db7"
+        }
+      ]
+    },
+    {
+      "id": "25a1697a0064ddfe",
+      "baseItemId": "AccessoryLeftHalf",
+      "map": "backyard",
+      "u": 0.60805,
+      "v": 0.37139,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "AccessoryLeftHalf",
+          "method": "container_loot",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "25a1697a0064ddfe"
+        }
+      ]
+    },
+    {
+      "id": "6be6724fedf23ab9",
+      "baseItemId": "AccessoryPendant",
+      "map": "backyard",
+      "u": 0.7321486,
+      "v": 0.14385415000000001,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "AccessoryPendant",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "6be6724fedf23ab9"
+        },
+        {
+          "itemId": "AccessoryPendantNG+",
+          "method": "world_pickup",
+          "ngPlusOnly": true,
+          "locationEvidenceId": "712be108a27a108a"
+        }
+      ]
+    },
+    {
+      "id": "4370624d225c5214",
+      "baseItemId": "AccessoryRightHalf",
+      "map": "backyard",
+      "u": 0.83464595,
+      "v": 0.1013264,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "AccessoryRightHalf",
+          "method": "container_loot",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "4370624d225c5214"
+        }
+      ]
+    },
+    {
+      "id": "0f8263423dcdd3de",
+      "baseItemId": "AccessoryRotten",
+      "map": "backyard",
+      "u": 0.812989725,
+      "v": 0.49895494505000004,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "AccessoryRotten",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "0f8263423dcdd3de"
+        },
+        {
+          "itemId": "AccessoryRottenNG+",
+          "method": "world_pickup",
+          "ngPlusOnly": true,
+          "locationEvidenceId": "9d0113c7d9df1d86"
+        }
+      ]
+    },
+    {
+      "id": "a8ca371a5d578583",
+      "baseItemId": "AccessoryUnarmed",
+      "map": "backyard",
+      "u": 0.61185662,
+      "v": 0.025209700000000012,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "AccessoryUnarmed",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "a8ca371a5d578583"
+        },
+        {
+          "itemId": "AccessoryUnarmedNG+",
+          "method": "world_pickup",
+          "ngPlusOnly": true,
+          "locationEvidenceId": "edeacbee14b8ec00"
+        }
+      ]
+    },
+    {
+      "id": "9cfcea5074b917e7",
+      "baseItemId": "AntClubRotten",
+      "map": "backyard",
+      "u": 0.85743992,
+      "v": 0.67846145,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "AntClubRotten",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "9cfcea5074b917e7"
+        }
+      ]
+    },
+    {
+      "id": "63bf9367ed01ecdb",
+      "baseItemId": "ChestBeeRotten",
+      "map": "backyard",
+      "u": 0.40920705,
+      "v": 0.5527240800000001,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "ChestBeeRotten",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "63bf9367ed01ecdb"
+        }
+      ]
+    },
+    {
+      "id": "6682c9b437769fd8",
+      "baseItemId": "DivingLanternRotten",
+      "map": "backyard",
+      "u": 0.584063475,
+      "v": 0.3381939,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "DivingLanternRotten",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "6682c9b437769fd8"
+        }
+      ]
+    },
+    {
+      "id": "b7fd3d7df5b547fd",
+      "baseItemId": "DivingLanternRotten",
+      "map": "backyard",
+      "u": 0.590101,
+      "v": 0.467565823,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "DivingLanternRotten",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "b7fd3d7df5b547fd"
+        }
+      ]
+    },
+    {
+      "id": "1d71e2443f8a8378",
+      "baseItemId": "FlippersRotten",
+      "map": "backyard",
+      "u": 0.56330381,
+      "v": 0.30821353500000004,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "FlippersRotten",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "1d71e2443f8a8378"
+        }
+      ]
+    },
+    {
+      "id": "d69e41354375e08a",
+      "baseItemId": "GliderClover",
+      "map": "backyard",
+      "u": 0.86051675,
+      "v": 0.7411762700000001,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "GliderClover",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "d69e41354375e08a"
+        }
+      ]
+    },
+    {
+      "id": "772afeca21af8a59",
+      "baseItemId": "GliderClover",
+      "map": "backyard",
+      "u": 0.7952783999999999,
+      "v": 0.7855011500000001,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "GliderClover",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "772afeca21af8a59"
+        }
+      ]
+    },
+    {
+      "id": "6e43999b5a54100a",
+      "baseItemId": "GliderClover",
+      "map": "backyard",
+      "u": 0.8848680499999999,
+      "v": 0.720791365,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "GliderClover",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "6e43999b5a54100a"
+        }
+      ]
+    },
+    {
+      "id": "cdcba2fc5fae536b",
+      "baseItemId": "GliderClover",
+      "map": "backyard",
+      "u": 0.74876925,
+      "v": 0.77717242,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "GliderClover",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "cdcba2fc5fae536b"
+        }
+      ]
+    },
+    {
+      "id": "accbc4750b387e23",
+      "baseItemId": "GliderClover",
+      "map": "backyard",
+      "u": 0.83959955,
+      "v": 0.74778752,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "GliderClover",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "accbc4750b387e23"
+        }
+      ]
+    },
+    {
+      "id": "8ce4036071f441e2",
+      "baseItemId": "GliderClover",
+      "map": "backyard",
+      "u": 0.50111803675,
+      "v": 0.5324663749999999,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "GliderClover",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "8ce4036071f441e2"
+        }
+      ]
+    },
+    {
+      "id": "254d12fe94d0ae54",
+      "baseItemId": "GliderClover",
+      "map": "backyard",
+      "u": 0.80776385,
+      "v": 0.72071041,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "GliderClover",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "254d12fe94d0ae54"
+        }
+      ]
+    },
+    {
+      "id": "e2320b3780d92512",
+      "baseItemId": "HeadBeeRotten",
+      "map": "backyard",
+      "u": 0.401404725,
+      "v": 0.5300730175,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "HeadBeeRotten",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "e2320b3780d92512"
+        }
+      ]
+    },
+    {
+      "id": "d0b951202f0c7d8e",
+      "baseItemId": "KeyZiplineAscender",
+      "map": "backyard",
+      "u": 0.59837173,
+      "v": 0.45119886,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "KeyZiplineAscender",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "d0b951202f0c7d8e"
+        }
+      ]
+    },
+    {
+      "id": "e1b16e0355975ab8",
+      "baseItemId": "LegsBeeRotten",
+      "map": "backyard",
+      "u": 0.41227676999999996,
+      "v": 0.557977845,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "LegsBeeRotten",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "e1b16e0355975ab8"
+        }
+      ]
+    },
+    {
+      "id": "462fb9e9cbe7af25",
+      "baseItemId": "OminentBadgeWaspDen",
+      "map": "backyard",
+      "u": 0.55308857,
+      "v": 0.041678949999999965,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "OminentBadgeWaspDen",
+          "method": "container_loot",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "462fb9e9cbe7af25"
+        },
+        {
+          "itemId": "OminentBadgeWaspDenNG+",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": true,
+          "locationEvidenceId": "462fb9e9cbe7af25"
+        }
+      ]
+    },
+    {
+      "id": "5d245666c0fe40ea",
+      "baseItemId": "SpearTier2Rotten",
+      "map": "backyard",
+      "u": 0.69013791,
+      "v": 0.386344335,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "SpearTier2Rotten",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "5d245666c0fe40ea"
+        }
+      ]
+    },
+    {
+      "id": "19fcbd3628a979e5",
+      "baseItemId": "SwordLarvaRotten",
+      "map": "backyard",
+      "u": 0.58690331,
+      "v": 0.701805,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "SwordLarvaRotten",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "19fcbd3628a979e5"
+        }
+      ]
+    },
+    {
+      "id": "d48c81d577473a18",
+      "baseItemId": "UniqueTaztTaser",
+      "map": "backyard",
+      "u": 0.28944584,
+      "v": 0.848314725,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "UniqueTaztTaser",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "d48c81d577473a18"
+        }
+      ]
+    },
+    {
+      "id": "6ff814de8a63c106",
+      "baseItemId": "UnqiueTazTArm",
+      "map": "backyard",
+      "u": 0.80600145,
+      "v": 0.4981672377,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "UnqiueTazTArm",
+          "method": "world_pickup",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "6ff814de8a63c106"
+        }
+      ]
+    },
+    {
+      "id": "3e558809c2bbc6af",
+      "baseItemId": "OminentBadgeOfficeSupplies",
+      "map": "backyard",
+      "u": 0.16017815000000002,
+      "v": 0.383705205,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "OminentBadgeOfficeSupplies",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "3e558809c2bbc6af"
+        },
+        {
+          "itemId": "OminentBadgeOfficeSuppliesNG+",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": true,
+          "locationEvidenceId": "3e558809c2bbc6af"
+        }
+      ]
+    },
+    {
+      "id": "15585d7fd3fd2f35",
+      "baseItemId": "OminentBadgeCustomerSatisfaction",
+      "map": "backyard",
+      "u": 0.383322315,
+      "v": 0.7306758,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "OminentBadgeCustomerSatisfaction",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "15585d7fd3fd2f35"
+        },
+        {
+          "itemId": "OminentBadgeCustomerSatisfactionNG+",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": true,
+          "locationEvidenceId": "15585d7fd3fd2f35"
+        }
+      ]
+    },
+    {
+      "id": "3ca870259b64d095",
+      "baseItemId": "OminentBadgeLegal",
+      "map": "backyard",
+      "u": 0.6367680649999999,
+      "v": 0.81035629,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "OminentBadgeLegal",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "3ca870259b64d095"
+        },
+        {
+          "itemId": "OminentBadgeLegalNG+",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": true,
+          "locationEvidenceId": "3ca870259b64d095"
+        }
+      ]
+    },
+    {
+      "id": "0f2593e26c684b96",
+      "baseItemId": "OminentBadgeHouseholdCleaning",
+      "map": "backyard",
+      "u": 0.553653655,
+      "v": 0.363053975,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "OminentBadgeHouseholdCleaning",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "0f2593e26c684b96"
+        },
+        {
+          "itemId": "OminentBadgeHouseholdCleaningNG+",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": true,
+          "locationEvidenceId": "0f2593e26c684b96"
+        }
+      ]
+    },
+    {
+      "id": "cc11275bbd976b3b",
+      "baseItemId": "OminentBadgeMouthFeel",
+      "map": "backyard",
+      "u": 0.7181655250000001,
+      "v": 0.292397285,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "OminentBadgeMouthFeel",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "cc11275bbd976b3b"
+        },
+        {
+          "itemId": "OminentBadgeMouthFeelNG+",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": true,
+          "locationEvidenceId": "cc11275bbd976b3b"
+        }
+      ]
+    },
+    {
+      "id": "1a24787e6072c2be",
+      "baseItemId": "OminentBadgeLuggage",
+      "map": "backyard",
+      "u": 0.21317782999999998,
+      "v": 0.6813992,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "OminentBadgeLuggage",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "1a24787e6072c2be"
+        },
+        {
+          "itemId": "OminentBadgeLuggageNG+",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": true,
+          "locationEvidenceId": "1a24787e6072c2be"
+        }
+      ]
+    },
+    {
+      "id": "d0d7944e630e6d99",
+      "baseItemId": "AccessorySteal",
+      "map": "backyard",
+      "u": 0.64897305,
+      "v": 0.13415495000000002,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "AccessorySteal",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "d0d7944e630e6d99"
+        },
+        {
+          "itemId": "AccessoryStealNG+",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": true,
+          "locationEvidenceId": "d0d7944e630e6d99"
+        }
+      ]
+    },
+    {
+      "id": "098a3039ed0d39f3",
+      "baseItemId": "AccessoryWidowling",
+      "map": "backyard",
+      "u": 0.551872115,
+      "v": 0.06480275000000002,
+      "coordinateConfidence": "level_relative_approximate",
+      "runtimeAvailability": "unknown",
+      "sources": [
+        {
+          "itemId": "AccessoryWidowling",
+          "method": "explicit_blueprint_loot",
+          "ngPlusOnly": false,
+          "locationEvidenceId": "098a3039ed0d39f3"
+        }
+      ]
+    }
+  ]
+}

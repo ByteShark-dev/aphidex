@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import '../models/enemy.dart';
+import '../i18n/pt_br_overlay.dart';
 import '../models/enemy_index_entry.dart';
 import '../startup/startup_profiler.dart';
 
@@ -26,12 +27,12 @@ class EnemyRepository {
       case 'g1':
         return _gameFutures.putIfAbsent(
           '$language/g1',
-          () => _loadIndexFile('assets/data/creatures/$language/index_g1.json'),
+          () => _loadIndexFile('g1', language),
         );
       case 'g2':
         return _gameFutures.putIfAbsent(
           '$language/g2',
-          () => _loadIndexFile('assets/data/creatures/$language/index_g2.json'),
+          () => _loadIndexFile('g2', language),
         );
       default:
         return loadAll(language);
@@ -54,9 +55,13 @@ class EnemyRepository {
 
     return _detailFutures.putIfAbsent(cacheKey, () async {
       try {
-        final path = 'assets/data/creatures/$language/details/$id.json';
+        final assetLanguage = PtBrOverlay.isPreview(language) ? 'en' : language;
+        final path = 'assets/data/creatures/$assetLanguage/details/$id.json';
         final raw = await rootBundle.loadString(path);
         final decoded = await compute(_decodeEnemyDetailJsonMap, raw);
+        if (PtBrOverlay.isPreview(language)) {
+          (await PtBrOverlay.load()).creature(id, decoded);
+        }
         final enemy = Enemy.fromJson(decoded);
         if (enemy.game != game || enemy.id != id) {
           throw StateError(
@@ -92,10 +97,18 @@ class EnemyRepository {
     return [...g1, ...g2];
   }
 
-  static Future<List<EnemyIndexEntry>> _loadIndexFile(String path) async {
+  static Future<List<EnemyIndexEntry>> _loadIndexFile(String game, String language) async {
+    final assetLanguage = PtBrOverlay.isPreview(language) ? 'en' : language;
+    final path = 'assets/data/creatures/$assetLanguage/index_$game.json';
     try {
       final raw = await rootBundle.loadString(path);
       final decoded = await compute(_decodeEnemyJsonMaps, raw);
+      if (PtBrOverlay.isPreview(language)) {
+        final overlay = await PtBrOverlay.load();
+        for (final entry in decoded) {
+          overlay.indexEntry(entry);
+        }
+      }
       StartupProfiler.instance.mark('G1/G2 index read/parse ready: $path');
       StartupProfiler.instance.markOnce('repository/data init ready');
       return decoded.map(EnemyIndexEntry.fromJson).toList(growable: false);
@@ -108,6 +121,7 @@ class EnemyRepository {
     final code = languageCode.toLowerCase();
     return switch (code) {
       'es' || 'en' || 'ru' => code,
+      'pt' || 'pt-br' || 'pt_br' => 'pt-BR',
       _ => 'en',
     };
   }

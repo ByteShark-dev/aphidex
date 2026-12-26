@@ -74,3 +74,6 @@ cloudflare/aphidex-scanner-worker/.wrangler/
 
 # Local image-source backups
 /assets/images_backup_community/
+
+# Signed release artifacts and local QA evidence
+/releases/

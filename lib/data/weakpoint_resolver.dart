@@ -44,6 +44,7 @@ class AphidexWeakpointResolver implements WeakpointResolver {
     'rump',
     'stinger',
     'tail',
+    'tongue',
     'vent',
   };
 

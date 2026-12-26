@@ -4,18 +4,26 @@ import '../controllers/tutorial_controller.dart';
 import '../data/content_repositories.dart';
 import '../data/entity_asset_resolver.dart';
 import '../data/effect_catalog.dart';
+import '../data/search_text.dart';
+import '../i18n/ui_text.dart';
 import '../data/equipment_effect_index.dart';
 import '../data/equipment_presentation.dart';
 import '../data/ui_mapper.dart';
 import '../i18n/app_localizations.dart';
+import '../i18n/pt_br_overlay.dart';
 import '../models/equipment.dart';
+import '../widgets/combat_information.dart';
+import '../widgets/creature_effect_relations_section.dart';
 import 'equipment_library_screen.dart';
 
 Future<void> openEffectCodex(BuildContext context, {String? initialEffectId}) {
   return Navigator.push(
     context,
     MaterialPageRoute(
-      builder: (_) => EffectCodexScreen(initialEffectId: initialEffectId),
+      builder: (_) => EffectCodexScreen(
+        initialEffectId: initialEffectId,
+        detailOnly: initialEffectId != null,
+      ),
     ),
   );
 }
@@ -40,6 +48,7 @@ Future<void> showEffectInfoSheet(
 class EffectCodexScreen extends StatefulWidget {
   final String? initialEffectId;
   final bool autoScrollToInitialEffect;
+  final bool detailOnly;
   final Future<EquipmentEffectIndex>? equipmentIndex;
   final void Function(BuildContext context, EquipmentItem item)?
   onOpenEquipment;
@@ -48,6 +57,7 @@ class EffectCodexScreen extends StatefulWidget {
     super.key,
     this.initialEffectId,
     this.autoScrollToInitialEffect = true,
+    this.detailOnly = false,
     this.equipmentIndex,
     this.onOpenEquipment,
   });
@@ -60,10 +70,23 @@ class _EffectCodexScreenState extends State<EffectCodexScreen> {
   late final String? _highlightedId;
   late final Map<String, GlobalKey> _entryKeys;
   late final Future<EquipmentEffectIndex> _equipmentIndex;
+  String _query = '';
+  EffectCategory? _category;
+
+  void _tutorialChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    TutorialController.instance.removeListener(_tutorialChanged);
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
+    TutorialController.instance.addListener(_tutorialChanged);
     _highlightedId = widget.initialEffectId == null
         ? null
         : effectCatalogEntryById(widget.initialEffectId!)?.id;
@@ -72,7 +95,10 @@ class _EffectCodexScreenState extends State<EffectCodexScreen> {
     };
     _equipmentIndex =
         widget.equipmentIndex ??
-        EquipmentRepository.load().then(EquipmentEffectIndex.fromCatalog);
+        EquipmentRepository.load().then(
+          (catalog) =>
+              EquipmentEffectIndex.fromCatalog(catalog, extended: true),
+        );
 
     if (_highlightedId != null && widget.autoScrollToInitialEffect) {
       WidgetsBinding.instance.addPostFrameCallback(
@@ -100,44 +126,201 @@ class _EffectCodexScreenState extends State<EffectCodexScreen> {
     );
   }
 
+  Widget _index(BuildContext context) {
+    final language = context.l10n.languageCode;
+    final l10n = context.l10n;
+    final entries =
+        effectCatalogEntries
+            .where(
+              (entry) =>
+                  (_category == null || entry.category == _category) &&
+                  matchesSearch(_query, [
+                    entry.id,
+                    for (final lang in ['en', 'es', 'ru', 'pt-BR'])
+                      entry.nameFor(lang),
+                  ]),
+            )
+            .toList()
+          ..sort((a, b) => a.nameFor(language).compareTo(b.nameFor(language)));
+    return SafeArea(
+      top: false,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: TextField(
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: uiText(
+                  language,
+                  'Search effects',
+                  'Buscar efectos',
+                  'Поиск эффектов',
+                  'Buscar efeitos',
+                ),
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (value) => setState(() => _query = value),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: DropdownButton<EffectCategory>(
+              isExpanded: true,
+              hint: Text(l10n.filterAll),
+              value: _category,
+              items: [
+                DropdownMenuItem<EffectCategory>(
+                  value: null,
+                  child: Text(l10n.filterAll),
+                ),
+                for (final category in EffectCategory.values)
+                  DropdownMenuItem(
+                    value: category,
+                    child: Text(l10n.effectCategoryLabel(category.name)),
+                  ),
+              ],
+              onChanged: (value) => setState(() => _category = value),
+            ),
+          ),
+          Expanded(
+            child: entries.isEmpty
+                ? Center(child: Text(l10n.emptySearchTitle))
+                : ListView.builder(
+                    itemCount: entries.length,
+                    itemBuilder: (context, index) {
+                      final entry = entries[index];
+                      return ListTile(
+                        key: ValueKey('effect-index-${entry.id}'),
+                        leading: Image.asset(
+                          UiMapper.effectIcon(entry.id),
+                          width: 30,
+                          height: 30,
+                        ),
+                        title: Text(entry.nameFor(language)),
+                        subtitle: Text(
+                          l10n.effectCategoryLabel(entry.category.name),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => EffectCodexScreen(
+                              initialEffectId: entry.id,
+                              detailOnly: true,
+                              autoScrollToInitialEffect: false,
+                              equipmentIndex: _equipmentIndex,
+                              onOpenEquipment: widget.onOpenEquipment,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.effectCodexTitle)),
+      appBar: AppBar(
+        title: Text(l10n.effectCodexTitle),
+        actions: [
+          if (widget.initialEffectId == null)
+            IconButton(
+              tooltip: uiText(
+                l10n.languageCode,
+                'Combat information',
+                'Información de combate',
+                'Информация о бое',
+                'Informações de combate',
+              ),
+              icon: const Icon(Icons.info_outline),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => Scaffold(
+                    appBar: AppBar(
+                      title: Text(
+                        uiText(
+                          l10n.languageCode,
+                          'Combat information',
+                          'Información de combate',
+                          'Информация о бое',
+                          'Informações de combate',
+                        ),
+                      ),
+                    ),
+                    body: const SingleChildScrollView(
+                      padding: EdgeInsets.all(16),
+                      child: CombatInformationSection(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
       body: FutureBuilder<EquipmentEffectIndex>(
         future: _equipmentIndex,
-        builder: (context, snapshot) => SafeArea(
-          top: false,
-          minimum: const EdgeInsets.only(bottom: 12),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.effectCodexSubtitle,
-                  style: TextStyle(color: Theme.of(context).hintColor),
-                ),
-                const SizedBox(height: 18),
-                for (final category in EffectCategory.values) ...[
-                  _EffectSection(
-                    title: l10n.effectCategoryLabel(category.name),
-                    entries: effectCatalogEntries
-                        .where((entry) => entry.category == category)
-                        .toList(),
-                    highlightedId: _highlightedId,
-                    entryKeys: _entryKeys,
-                    equipmentIndex: snapshot.data,
-                    onOpenEquipment: widget.onOpenEquipment,
+        builder: (context, snapshot) =>
+            widget.initialEffectId == null &&
+                !TutorialController.instance.isActive
+            ? _index(context)
+            : SafeArea(
+                top: false,
+                minimum: const EdgeInsets.only(bottom: 12),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.effectCodexSubtitle,
+                        style: TextStyle(color: Theme.of(context).hintColor),
+                      ),
+                      const SizedBox(height: 18),
+                      if (!widget.detailOnly) ...[
+                        const CombatInformationSection(),
+                        const SizedBox(height: 18),
+                      ],
+                      for (final category in EffectCategory.values)
+                        if (!widget.detailOnly ||
+                            effectCatalogEntryById(
+                                  widget.initialEffectId!,
+                                )?.category ==
+                                category) ...[
+                          _EffectSection(
+                            title: l10n.effectCategoryLabel(category.name),
+                            entries: effectCatalogEntries
+                                .where(
+                                  (entry) =>
+                                      entry.category == category &&
+                                      (!widget.detailOnly ||
+                                          entry.id == _highlightedId),
+                                )
+                                .toList(),
+                            highlightedId: _highlightedId,
+                            entryKeys: _entryKeys,
+                            equipmentIndex: snapshot.data,
+                            equipmentLoading:
+                                snapshot.connectionState !=
+                                ConnectionState.done,
+                            equipmentError: snapshot.hasError,
+                            onOpenEquipment: widget.onOpenEquipment,
+                          ),
+                          const SizedBox(height: 18),
+                        ],
+                      if (widget.detailOnly && _highlightedId != null)
+                        CreatureEffectRelationsSection(effectId: _highlightedId),
+                    ],
                   ),
-                  const SizedBox(height: 18),
-                ],
-              ],
-            ),
-          ),
-        ),
+                ),
+              ),
       ),
     );
   }
@@ -149,6 +332,8 @@ class _EffectSection extends StatelessWidget {
   final String? highlightedId;
   final Map<String, GlobalKey> entryKeys;
   final EquipmentEffectIndex? equipmentIndex;
+  final bool equipmentLoading;
+  final bool equipmentError;
   final void Function(BuildContext context, EquipmentItem item)?
   onOpenEquipment;
 
@@ -158,6 +343,8 @@ class _EffectSection extends StatelessWidget {
     required this.highlightedId,
     required this.entryKeys,
     required this.equipmentIndex,
+    required this.equipmentLoading,
+    required this.equipmentError,
     required this.onOpenEquipment,
   });
 
@@ -185,6 +372,8 @@ class _EffectSection extends StatelessWidget {
                 entry: entry,
                 isHighlighted: highlightedId == entry.id,
                 equipment: equipmentIndex?.forEffect(entry.id) ?? const [],
+                equipmentLoading: equipmentLoading,
+                equipmentError: equipmentError,
                 onOpenEquipment: onOpenEquipment,
               ),
             ),
@@ -201,6 +390,8 @@ class _EffectCard extends StatelessWidget {
   final GlobalKey tutorialCardKey;
   final GlobalKey tutorialEquipmentKey;
   final List<EquipmentEffectMatch> equipment;
+  final bool equipmentLoading;
+  final bool equipmentError;
   final void Function(BuildContext context, EquipmentItem item)?
   onOpenEquipment;
 
@@ -210,6 +401,8 @@ class _EffectCard extends StatelessWidget {
     required this.tutorialCardKey,
     required this.tutorialEquipmentKey,
     required this.equipment,
+    required this.equipmentLoading,
+    required this.equipmentError,
     required this.onOpenEquipment,
   });
 
@@ -250,7 +443,7 @@ class _EffectCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        entry.name.resolve(languageCode),
+                        entry.nameFor(languageCode),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
@@ -267,7 +460,7 @@ class _EffectCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Text(entry.description.resolve(languageCode)),
+            Text(entry.descriptionFor(languageCode)),
             const SizedBox(height: 14),
             Container(
               key: tutorialEquipmentKey,
@@ -285,22 +478,54 @@ class _EffectCard extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 4),
-                  if (equipment.isEmpty)
+                  if (equipmentLoading)
                     Text(
-                      _effectText(
+                      uiText(
                         languageCode,
-                        'No weapons or shields are currently linked to this effect.',
-                        'Aún no hay armas ni escudos vinculados a este efecto.',
-                        'С этим эффектом пока не связаны оружие или щиты.',
+                        'Loading equipment…',
+                        'Cargando equipo…',
+                        'Загрузка снаряжения…',
+                        'Carregando equipamento…',
+                      ),
+                    )
+                  else if (equipmentError)
+                    Text(
+                      uiText(
+                        languageCode,
+                        'Could not load equipment relations.',
+                        'No se pudieron cargar las relaciones del equipo.',
+                        'Не удалось загрузить связи снаряжения.',
+                        'Não foi possível carregar as relações de equipamento.',
+                      ),
+                    )
+                  else if (equipment.isEmpty)
+                    Text(
+                      uiText(
+                        languageCode,
+                        'No verified equipment relations for this effect.',
+                        'Sin relaciones de equipo verificadas para este efecto.',
+                        'Нет подтверждённых связей снаряжения с этим эффектом.',
+                        'Nenhuma relação de equipamento verificada para este efeito.',
                       ),
                     )
                   else ...[
                     const SizedBox(height: 4),
-                    _RelatedEquipmentList(
-                      equipment: equipment,
-                      languageCode: languageCode,
-                      onOpenEquipment: onOpenEquipment,
-                    ),
+                    for (final origin in ['equipped', 'attack', 'upgrade'])
+                      if (equipment.any(
+                        (match) => match.origins.contains(origin),
+                      )) ...[
+                        Text(
+                          _effectOriginLabel(origin, languageCode),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        _RelatedEquipmentList(
+                          equipment: equipment
+                              .where((match) => match.origins.contains(origin))
+                              .toList(),
+                          languageCode: languageCode,
+                          onOpenEquipment: onOpenEquipment,
+                        ),
+                      ],
                   ],
                 ],
               ),
@@ -400,22 +625,11 @@ class _RelatedEquipmentTile extends StatelessWidget {
           ),
         ),
         title: Text(item.name.resolve(languageCode)),
-        subtitle: Wrap(
-          spacing: 4,
-          runSpacing: 2,
-          children: [
-            Text(
-              EquipmentPresentation.subtypeLabel(
-                item.normalizedSubtype,
-                languageCode,
-              ),
-            ),
-            for (final origin in match.origins)
-              Chip(
-                visualDensity: VisualDensity.compact,
-                label: Text(_effectOriginLabel(origin, languageCode)),
-              ),
-          ],
+        subtitle: Text(
+          EquipmentPresentation.subtypeLabel(
+            item.normalizedSubtype,
+            languageCode,
+          ),
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () {
@@ -437,17 +651,22 @@ class _RelatedEquipmentTile extends StatelessWidget {
 }
 
 String _effectOriginLabel(String origin, String language) => switch (origin) {
-  'upgrade' => _effectText(language, 'Upgrade', 'Mejora', 'Улучшение'),
-  'attack' => _effectText(language, 'Attack', 'Ataque', 'Атака'),
-  _ => _effectText(language, 'Equipped', 'Equipado', 'Экипировано'),
+  'upgrade' => uiText(language, 'Upgrade', 'Mejora', 'Улучшение', 'Melhoria'),
+  'attack' => uiText(language, 'Attack', 'Ataque', 'Атака', 'Ataque'),
+  _ => uiText(language, 'Equipped', 'Equipado', 'Экипировано', 'Equipado'),
 };
 
 String _effectText(String language, String en, String es, String ru) =>
-    switch (language) {
-      'es' => es,
-      'ru' => ru,
-      _ => en,
-    };
+    PtBrOverlay.surfacePresentation(
+      'lib/screens/effect_codex_screen.dart',
+      language,
+      en,
+      switch (language) {
+        'es' => es,
+        'ru' => ru,
+        _ => en,
+      },
+    );
 
 class _EffectInfoSheet extends StatelessWidget {
   final EffectCatalogEntry entry;
@@ -491,7 +710,7 @@ class _EffectInfoSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      entry.name.resolve(languageCode),
+                      entry.nameFor(languageCode),
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -508,7 +727,7 @@ class _EffectInfoSheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Text(entry.description.resolve(languageCode)),
+          Text(entry.descriptionFor(languageCode)),
           const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,

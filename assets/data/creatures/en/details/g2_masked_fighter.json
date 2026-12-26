@@ -168,7 +168,7 @@
     {
       "id": "phase4",
       "label": "Phase 4",
-      "trigger": "Begins when the O.R.C. Broodmother reaches 40% total health.",
+      "trigger": "Once the O.R.C. Broodmother has two-fifths of its health left (40%), prepare for the simultaneous-combat phase.",
       "summary": "It dismounts again, but now both bosses attack at the same time. Duo pressure rises and both gain 70% general damage resistance.",
       "newPatterns": [
         "The upgraded Reposition leaves tang behind, and you can no longer rely on a safe pause after breaking her guard."

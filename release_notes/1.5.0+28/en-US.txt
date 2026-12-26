@@ -1,0 +1,4 @@
+New weapon recommendations for your equipment and defense coverage.
+Explore recipe unlocks, NG+ progression, effects and combat profiles in creature details and maps.
+Improved creature variants, navigation and accessibility.
+Added Brazilian Portuguese and corrected labels and translations.

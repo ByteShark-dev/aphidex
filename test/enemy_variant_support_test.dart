@@ -287,6 +287,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Officer Tang'), findsWidgets);
+    await tester.tap(find.text('Combat'));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('1350 HP'),
       300,
@@ -444,6 +446,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.tap(find.text('Combat'));
+      await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('inflicts-effect-stabbing')),
         findsOneWidget,
@@ -453,7 +457,6 @@ void main() {
 
       await tester.tap(find.text('Loot'));
       await tester.pumpAndSettle();
-
       expect(find.text('Cricket Drumstick'), findsOneWidget);
       expect(find.text('Fabulous Femur'), findsOneWidget);
     },
@@ -467,6 +470,8 @@ void main() {
     await tester.pumpWidget(_buildTestApp(EnemyDetailScreen(enemy: boss)));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Combat'));
+    await tester.pumpAndSettle();
     expect(find.text('Boss Phases'), findsOneWidget);
     expect(find.text('Phase 1'), findsOneWidget);
     expect(find.text('Phase 2'), findsOneWidget);

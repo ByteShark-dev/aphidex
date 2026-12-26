@@ -251,5 +251,9 @@
     "gold": "T_UI_Tier3_TermiteWorker_ORC_G",
     "goldChance": 0.01,
     "status": "source_texture_resolved_asset_not_distributed"
-  }
+  },
+  "behavior": "A worker diverted from the colony to serve O.R.C. It retains the normal worker’s group behavior and specializes in numbers and controlling space.",
+  "interactionWithPlayer": "It attacks in groups with bites, lunges and ranged dirt shots.",
+  "interactionWithCreatures": "It accompanies O.R.C. forces rather than the termite colony.",
+  "strategy": "Area damage is still the most efficient response; do not let multiple dirt projectiles cut off your room to move. Split up the group before committing to higher-ranked enemies: its simple attacks become dangerous in numbers."
 }

@@ -922,7 +922,7 @@
     "stunThreshold": 120,
     "stunCooldownSeconds": 5
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Агрессивный полосатый древесный скорпион с дистанционным управлением и особыми способностями. При гибели может оставить приёмник O.R.C. и части существа.",
   "localizationStatus": "ru_automatic_pending_review",
   "listIconAsset": "",
   "hasCreatureCard": true,

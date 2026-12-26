@@ -164,7 +164,7 @@
     "stunThreshold": 70,
     "stunCooldownSeconds": 5
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Водный паук, который плетёт под поверхностью пруда шёлковые укрытия с воздушными пузырями. При гибели может оставить часть паука-серебрянки и паутину.",
   "localizationStatus": "ru_automatic_pending_review",
   "listIconAsset": "",
   "hasCreatureCard": true,

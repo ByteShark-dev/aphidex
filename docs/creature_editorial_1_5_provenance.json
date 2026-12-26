@@ -1,0 +1,1630 @@
+{
+  "schema": "aphidex-editorial-provenance-v1",
+  "hashEncoding": "SHA256 of UTF-8 compact JSON value, unescaped Unicode",
+  "evidenceSha256": {
+    "onix-editorial-translations-20261225.json": "e364c29146a40181822e24723d7a9fe10cdcc7eec392a2825e88e103ad63f781",
+    "onix-wiki-rewrites-20261225.json": "8af11ba2d4e999b038b87dc37a2981e326e9598420f3d0010749227edcf4ca5e",
+    "onix-danger-scale-candidate-20261225.json": "1ec7767be8641450268e374f626f0e687f82690f17869d1cc84c98cf011c09c0",
+    "onix-g1-respawn-native-evidence-20261225.json": "3f0a7760711b7a3174f8627b67a3f862b2b08801a3674b157052f4f396062e4b",
+    "onix-combat-editorial-native-evidence-20261225.json": "c99cedda808a87e56c5615064ee7519fc47aef3da138600b084d78576c39d9ed",
+    "onix-wiki-provenance-audit-20261225.json": "098797d87e792c1df1b9efe16af5b96e79d2cc7f3fce03e3151e6751902e0805"
+  },
+  "entries": [
+    {
+      "id": "g2_ancient_pond_jockey",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "bcf260ab4863e7ecfe310583eec1074222548f3229656cd334bcc09542a317d6",
+      "sourceLocale": "es",
+      "sourceValueSha256": "cd03795ac8c2de51023f0aef65a19000afcce1c802f2045f42b93b572ed771af"
+    },
+    {
+      "id": "g2_buggy_potato_beetle",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "43b345422891989539dc50ef6d0c605dd533f7deca6885972495a0ffe95d4002",
+      "afterSha256": "9d10d5fd37b78c75741bfdbcede43761dbee04ec9162075af74298c6f6a66667",
+      "sourceLocale": "es",
+      "sourceValueSha256": "c8f57ff238434b8b1cdec44ae57790956637fbe878ac1a272f14bfc634ee87aa"
+    },
+    {
+      "id": "g2_chop_r",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation_native_tooltip",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "7bf3cbedc02c2209a468a39205a7981d2dfc0553011e35b75edf00d13171b954",
+      "sourceLocale": "es",
+      "sourceValueSha256": "d2cf0f4e35325166afe5662750e53d9ab9a67ab47a16b288a41f40e1eec6ca4b"
+    },
+    {
+      "id": "g2_cku",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation_native_tooltip",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "b143cd17b99d3f2ded16240aab035bc49b37d5de1318fb3db404f43a7f65bfec",
+      "sourceLocale": "es",
+      "sourceValueSha256": "a59e3b3779a8b7c185b0deeb18d43492bde8257d46ef5f5c5012ee97866e1d60"
+    },
+    {
+      "id": "g2_diving_bell_spider",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "4f0c11f4e583e095f60d87da01f51e2c143b4f0898f7ef14969b9b8df3a8b8a5",
+      "sourceLocale": "es",
+      "sourceValueSha256": "54710de1d1de287f8367d3444a2165a07f1b9641a56ae876c0320557640b0899"
+    },
+    {
+      "id": "g2_green_shield_bug",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation_native_tooltip",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "069779ac7d81a7807d732ac2165ded124368a9fa4bac2ea8bca7e942fb7d3846",
+      "sourceLocale": "es",
+      "sourceValueSha256": "568ead024bb03a54861515bf5dc5d926b9f28abae1c1a5585fae64ff43bd46c1"
+    },
+    {
+      "id": "g2_koi_calico",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "fd14bb9a2152fe86573049573aec9c142f07b442304ca1261cc6c5f2eaeba504",
+      "sourceLocale": "es",
+      "sourceValueSha256": "f08a2c2e3a00c2af5aa6a16c1c477b749d8a15e350400effe430ad752033e0ea"
+    },
+    {
+      "id": "g2_koi_dagon",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "09ea61ddce64ac4d76bf3aa45f2668e56e01efa9d93bf4d92227077c1ad4777c",
+      "sourceLocale": "es",
+      "sourceValueSha256": "dac31e88c435a6d8b275259a2647634ab746f35aa04c6a35a5ec67938f741b8d"
+    },
+    {
+      "id": "g2_koi_oriole",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "27b9a82684e0eaf70a5a5fa2af4ce1f6e1e2cea34980cf331847e317d51e55cd",
+      "sourceLocale": "es",
+      "sourceValueSha256": "51d165b59ed2e30418ee4d9935a6f027c2d87df11199d0ad2672c20475cd6541"
+    },
+    {
+      "id": "g2_koi_sunny",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "c8f67944106c22aea0ae0bc48a32b6fe4d1b7f6f9d5c868cf2eb693946c3caac",
+      "sourceLocale": "es",
+      "sourceValueSha256": "16463fe402172c82f11ec37317e3185632cf15be9d303bfaa7440d8ce97f0a68"
+    },
+    {
+      "id": "g2_ogrr_green_shield_bug",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "5543ee71b219d01465eb6f55cb8a637c0b4e4f5d5d5a9cedc3ea4d62ff2efe16",
+      "sourceLocale": "es",
+      "sourceValueSha256": "f0fe02c3bc6e706433d84e22d6e629228cd68d53fe6c34257d7fdcf80e7dd1ec"
+    },
+    {
+      "id": "g2_ogrr_striped_bark_scorpion",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "025c25b9a2b1ea94007984b092d7c15fb2504c5cf11475339b74ebd125803a75",
+      "sourceLocale": "es",
+      "sourceValueSha256": "85f2bfa51151645ed070dd2facb818a80f89f3fd63d78dc365ef39f3fcb1c3bd"
+    },
+    {
+      "id": "g2_ogrr_tiger_mosquito",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "9636aeba58caf51a05cdf7244c654bb58246b2e9251b05ddb0c8a0297452765b",
+      "sourceLocale": "es",
+      "sourceValueSha256": "de8db0f625b8a233e4f607702237a5fccdabb1e02023ac8c7ad5128352f9c134"
+    },
+    {
+      "id": "g2_ogrr_toe_biter",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "8f63800e83854ee2e02b9098740b2af1761eb6c850b2a84965bd80c9ecfce31d",
+      "sourceLocale": "es",
+      "sourceValueSha256": "b2f7581ecaa6d6e1d256c8521df769e46216a848823740bdf37d8852c6f22496"
+    },
+    {
+      "id": "g2_ogrr_toe_biter_leviathan",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "68f8e97bbd9cebbb7a31e7d71dd0947682df651aacc94914bcc33ae951599583",
+      "sourceLocale": "es",
+      "sourceValueSha256": "a011ad1ec5d0f3a60e295c8324bd53a76c59114a2f54f7544bfd4e9e29f37057"
+    },
+    {
+      "id": "g2_orc_green_shield_bug",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "8c72e9ca4c5c603494a9f82b8b5a687cce3a369a2c8dc1ea06c1db56e516dd3c",
+      "sourceLocale": "es",
+      "sourceValueSha256": "d18c3cfb957b007cd3453e823d7731f5cab12a976d4252d670c515bcb9e93457"
+    },
+    {
+      "id": "g2_orc_striped_bark_scorpion",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "1234072b1cd5a7100acce833e6262142d963988a8ee6337b14f0a047eff3f8b2",
+      "sourceLocale": "es",
+      "sourceValueSha256": "e0c0fbca90bb44997514338a83e91c758784bf35e6f3001219154a359036eb43"
+    },
+    {
+      "id": "g2_orc_striped_bark_scorpion_jr",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "78f376db7d746e220d380abb03f9f280f220b41f68649e1e5057dcd52e446784",
+      "sourceLocale": "es",
+      "sourceValueSha256": "f2ba0168e09a91e1f6264f36d1c59f890350a4fb315bdc8db258111f655b0b4c"
+    },
+    {
+      "id": "g2_orc_striped_bark_scorpling",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "1d858620b2c4a77d1f04dc1f628d7b9411e0490ded61c37ce8d4aab45902ef00",
+      "sourceLocale": "es",
+      "sourceValueSha256": "d6bdb9355c3fa4ed639472e05434e154bf13bf3ec09ce030de36044fc8dd7ed1"
+    },
+    {
+      "id": "g2_orc_tiger_mosquito",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "b31cf836ccf68c60b958a4299ecf1ed93d8c27fbc46c6d71811c2aa421fb33e8",
+      "sourceLocale": "es",
+      "sourceValueSha256": "451a87d2dd5e22c60c8d5d45f13c199c3772d7031b2285eb208a578ab75e1c92"
+    },
+    {
+      "id": "g2_orc_toe_biter",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "fa35e139f86d673cd84617270c66fa9b246764b943e74480be5197f82aaf3c6c",
+      "sourceLocale": "es",
+      "sourceValueSha256": "89526bd5338acfa57ef5070f2bbb16a072c5a8c0b943f5052cd66097f7f60155"
+    },
+    {
+      "id": "g2_orc_toe_biter_leviathan",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "484aac6b1e7297083928fc907cf6a3ab10447492f426803abbcbe6d1ef8080f1",
+      "sourceLocale": "es",
+      "sourceValueSha256": "1067fb7fd30b829db9faff3b37b094302d4018ae871825022f4fa00b47ba876b"
+    },
+    {
+      "id": "g2_orc_toe_biter_nymph",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "c7a9b695c166419bd1375142f6e6aec9cfad8252a182a2416396174e7c997d60",
+      "sourceLocale": "es",
+      "sourceValueSha256": "b9f01f99ba396fade68140d1ec3291afb42c7bf438d9d274c8ffff0e0bd082a4"
+    },
+    {
+      "id": "g2_papa_toe_biter",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "eccca70b2f8b76642c0bda16068723979f334e83406d8bcf9a55a60f4d24c763",
+      "sourceLocale": "es",
+      "sourceValueSha256": "c5294dc5d3818562af27affef240a1f47ff7d646f5257f489366a14c8c1d00be"
+    },
+    {
+      "id": "g2_pond_jockey",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "1f35bef78f183f2a75952783c04d160b1d257e652863be21446e3ac3e7519dae",
+      "sourceLocale": "es",
+      "sourceValueSha256": "6f26ff66e7bf44cd3807bec44de1b6c87316181ece5c3e5946a12845f2d7c5e2"
+    },
+    {
+      "id": "g2_sauc_r",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation_native_tooltip",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "08ffc232845b326c6a1106351aae756608c686ed0e97e6c7520b964ab3ade18b",
+      "sourceLocale": "es",
+      "sourceValueSha256": "2037fde207ac7590e378af00d917b412470449b98335e71ce6030bb286f53b65"
+    },
+    {
+      "id": "g2_spiny_water_flea",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation_native_tooltip",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "044e03c3523a2ba438701af59074950ac949a788d3aa393fabd98553c252ab3c",
+      "sourceLocale": "es",
+      "sourceValueSha256": "8077131700b4b452a6253188785ceb1e67084c8c01d08921597b722b298b996d"
+    },
+    {
+      "id": "g2_striped_bark_scorpion",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "1d33f2d7f127071e683a0ab71ec2a648af8c6c3ac3ee414409b9e374500ab66d",
+      "sourceLocale": "es",
+      "sourceValueSha256": "e884d3fe5051a97c4cd439607176fd8529592e276d5517642f878ac250fbedc9"
+    },
+    {
+      "id": "g2_striped_bark_scorpion_jr",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "6fad45cad4f726e60cdd8b8b631e6611931a9cc88064762716582323f38193fd",
+      "sourceLocale": "es",
+      "sourceValueSha256": "3625e59c6380d011a9a91306e1ccebf810123bfdae392645b01164e3dca0decb"
+    },
+    {
+      "id": "g2_striped_bark_scorpling",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "1d3bb3a76f56abe9a1023609d99b7794b3fa29c36731059a8ab342cf25cb82b5",
+      "sourceLocale": "es",
+      "sourceValueSha256": "4bef6c62030395426489c5b723b453453c1b4eb342eee3daebb90b1329dbdf27"
+    },
+    {
+      "id": "g2_tadpole",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "8bc763a89e8160167babe79276e99ddea6f7077cc3641818452f6160b0c4fc33",
+      "sourceLocale": "es",
+      "sourceValueSha256": "a95974526f7c1e348efcf63676f36af55ba86587d7f4faf8a257fa5508851792"
+    },
+    {
+      "id": "g2_tick",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation_native_tooltip",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "74a8f812357ee65bef6c6920e80563ded8c848f7dc06ed12a55aa25ab7d3c5dc",
+      "sourceLocale": "es",
+      "sourceValueSha256": "81ad250bf8ca533b528ffd56a39ec48237dc611ac63d9acde0e0c508bff4c95e"
+    },
+    {
+      "id": "g2_tiger_mosquito",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation_native_tooltip",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "9f1c632f71923141306a85b774b0381fec6c197e1a45f038eeace6a6113a3258",
+      "sourceLocale": "es",
+      "sourceValueSha256": "4ca225a720d023c3d8ac6ec9e774bc77a8dba4c5809692037c628c6fd3f3e91c"
+    },
+    {
+      "id": "g2_toe_biter",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "db53954b1457b67adc4240d79f896f726773c83a63804bb2a3c233c8b3013474",
+      "sourceLocale": "es",
+      "sourceValueSha256": "068c034785525c856a706a5555eb5618d495c24e09bd51d4c1dcd42472cd641f"
+    },
+    {
+      "id": "g2_toe_biter_leviathan",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "fe17be965adaa114f81bdf900eeac9f473a32bdc311f29592171a23408b73ab5",
+      "sourceLocale": "es",
+      "sourceValueSha256": "4bad092a81196ce1e2d6f82eea44e22dc8743bf89e237af902645022c52c175a"
+    },
+    {
+      "id": "g2_toe_biter_nymph",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "e475032c27724d388cdbdcec32ec31e6a1ef030e373f9b1c7d208326879c46dd",
+      "sourceLocale": "es",
+      "sourceValueSha256": "ecef1ac8aadf1d773dc68a77212de668169f52bc3b0c35d816d72935354ad063"
+    },
+    {
+      "id": "g2_water_boatman",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "2195b4f1ba200a0b92ecda88e6f58248489e41ab933d9ed3c825a568fa15146b",
+      "sourceLocale": "es",
+      "sourceValueSha256": "7b4cf3176735c4008b822af1f98423b060ddd4710d48c8439d5343ea29fa9241"
+    },
+    {
+      "id": "g2_water_flea",
+      "locale": "ru",
+      "field": "description",
+      "kind": "translation",
+      "beforeSha256": "c3de5bf5f4db05aaed1a47829f0d27c692b4a71a9a99d4ded64fee7c9724d602",
+      "afterSha256": "3301e8407235dda00f12a4bd34e6f196e93166a0176351f83a36655767da0951",
+      "sourceLocale": "es",
+      "sourceValueSha256": "7c8853c89c6375426f65c88831243241571dce1f30e076faadfd1c318316045b"
+    },
+    {
+      "id": "g2_buggy_potato_beetle",
+      "locale": "en",
+      "field": "description",
+      "kind": "correction_wrong_creature",
+      "beforeSha256": "8d8c95191e78f94d11d010dea1744d93c795fddf7ead0f13ca4fd81fee435d8b",
+      "afterSha256": "723675aeae58295b2f700e90bcdf0de8bd9d0042afa03206a8d423a90e6c1953",
+      "sourceLocale": "es",
+      "sourceValueSha256": "c8f57ff238434b8b1cdec44ae57790956637fbe878ac1a272f14bfc634ee87aa"
+    },
+    {
+      "id": "g2_buggy_toe_biter",
+      "locale": "es",
+      "field": "description",
+      "kind": "complete_from_existing_buggy_behavior",
+      "beforeSha256": "dd84c18147a504a738042cc086d08c9ff833d65e55c4f17b9044829a429470a6",
+      "afterSha256": "8d6849661587861eacc09176400ed05c782ae63f259bfbc10c5b8413b33c6450",
+      "sourceLocale": "es",
+      "sourceValueSha256": "dd84c18147a504a738042cc086d08c9ff833d65e55c4f17b9044829a429470a6"
+    },
+    {
+      "id": "g2_buggy_toe_biter",
+      "locale": "en",
+      "field": "description",
+      "kind": "complete_from_existing_buggy_behavior",
+      "beforeSha256": "8d8c95191e78f94d11d010dea1744d93c795fddf7ead0f13ca4fd81fee435d8b",
+      "afterSha256": "2c928dec44c090fb1235b703eea310abb4dd1a7ceec327fa60e25ab9f8d2f988",
+      "sourceLocale": "es",
+      "sourceValueSha256": "dd84c18147a504a738042cc086d08c9ff833d65e55c4f17b9044829a429470a6"
+    },
+    {
+      "id": "g2_buggy_toe_biter",
+      "locale": "ru",
+      "field": "description",
+      "kind": "complete_from_existing_buggy_behavior",
+      "beforeSha256": "43b345422891989539dc50ef6d0c605dd533f7deca6885972495a0ffe95d4002",
+      "afterSha256": "1acacc10e8d9ada2d2822c9ab55da31c6ef647f97ea7fc5ad3f1853aa6433de0",
+      "sourceLocale": "es",
+      "sourceValueSha256": "dd84c18147a504a738042cc086d08c9ff833d65e55c4f17b9044829a429470a6"
+    },
+    {
+      "id": "g2_centipede",
+      "locale": "en",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "6f4adbc00cc89ac87c763bc8c0572e24995d109e8f61c0064e1d9ad68bd267df",
+      "sourceLocale": "es",
+      "sourceValueSha256": "970e60427a5c2c96aa968dfa60b56a89044020ac16c98623a45eef04d2b12b3d"
+    },
+    {
+      "id": "g2_centipede",
+      "locale": "en",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "bd52e5798c41fbd259755a8801e4b6d02565ef7ff8a9238fc2cda94b14a3b155",
+      "sourceLocale": "es",
+      "sourceValueSha256": "5b4582b425a0ed75dcba7139d8a158fab08138a92728ae1ad31590557ad6b235"
+    },
+    {
+      "id": "g2_centipede",
+      "locale": "en",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "9948f1d1f61b4f6b7ea4b97fd631798236ca441b836e40174282ab978c94639e",
+      "sourceLocale": "es",
+      "sourceValueSha256": "76bb0f9a5d57302564ceb1ffa3f4851476b8ea2747e9e51cdea29bde6b9befc3"
+    },
+    {
+      "id": "g2_centipede",
+      "locale": "en",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "ee366a815a61c3372ddd8c871819ee0011e81d9eb47790335e5b65518b05df0d",
+      "sourceLocale": "es",
+      "sourceValueSha256": "bd94f47ed14bcf1391ccbe6042718a78a6b64e7a2579a4daa90e3e53ce79ed54"
+    },
+    {
+      "id": "g2_centipede",
+      "locale": "ru",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "034a82beb758a0c828a298575c0e1ef688ed34615e429b89cf2bf0d76b2d69dc",
+      "sourceLocale": "es",
+      "sourceValueSha256": "970e60427a5c2c96aa968dfa60b56a89044020ac16c98623a45eef04d2b12b3d"
+    },
+    {
+      "id": "g2_centipede",
+      "locale": "ru",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "6e60de63c364efa5b830f067b6b001735499d4f8f8f3347516c3de7dfe026123",
+      "sourceLocale": "es",
+      "sourceValueSha256": "5b4582b425a0ed75dcba7139d8a158fab08138a92728ae1ad31590557ad6b235"
+    },
+    {
+      "id": "g2_centipede",
+      "locale": "ru",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "19bbf1b1b3d3167ec74fbeca624125269801fffac1e72269818648a8d59b645d",
+      "sourceLocale": "es",
+      "sourceValueSha256": "76bb0f9a5d57302564ceb1ffa3f4851476b8ea2747e9e51cdea29bde6b9befc3"
+    },
+    {
+      "id": "g2_centipede",
+      "locale": "ru",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "6b74a344a265593cf2a9ce371494cb1dcb39d0db308367d4031140d2f5e73ba2",
+      "sourceLocale": "es",
+      "sourceValueSha256": "bd94f47ed14bcf1391ccbe6042718a78a6b64e7a2579a4daa90e3e53ce79ed54"
+    },
+    {
+      "id": "g2_ogre_termite_king",
+      "locale": "en",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "2aa706ee803dc0d4faeffbbdd3a67922803a00882418aeff079cf21c41c75afc",
+      "sourceLocale": "es",
+      "sourceValueSha256": "f4c0117fde33d20861589b221d2d795872bff25fc99b4836696cb5eeca051340"
+    },
+    {
+      "id": "g2_ogre_termite_king",
+      "locale": "en",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "aedf1c00995b29638f11cf11681440cd2bf68c279e951c8c2e8e5ebad1bf2384",
+      "sourceLocale": "es",
+      "sourceValueSha256": "dde0d98bd0221a1dea9d1dc6c51cdb88213f0d8dd6488c22e7de90b11c54961e"
+    },
+    {
+      "id": "g2_ogre_termite_king",
+      "locale": "en",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "5e7000b047b242209861ed732280645177372e3d3a88038d645ad4834851ed48",
+      "sourceLocale": "es",
+      "sourceValueSha256": "e50f946f8e7ee347ee22cc43c0e8521a67cd4299883225104a78c2c77b99a2b8"
+    },
+    {
+      "id": "g2_ogre_termite_king",
+      "locale": "en",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "eb1aeb343547a82e89f8c301dc60026b65c7a134ed11573c2bc9387401092ea7",
+      "sourceLocale": "es",
+      "sourceValueSha256": "70c2a3fef11233cca46a16d31927055f3b4f289bb64fb8712236efeaaee57b03"
+    },
+    {
+      "id": "g2_ogre_termite_king",
+      "locale": "ru",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "cd3be69e36e1ccc538a20718a45625985695e4451759ac3cb81de6a4e7724fe5",
+      "sourceLocale": "es",
+      "sourceValueSha256": "f4c0117fde33d20861589b221d2d795872bff25fc99b4836696cb5eeca051340"
+    },
+    {
+      "id": "g2_ogre_termite_king",
+      "locale": "ru",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "692679c5686b6525b7a5d83a2df64b878196f667632925039d5f9733efed775a",
+      "sourceLocale": "es",
+      "sourceValueSha256": "dde0d98bd0221a1dea9d1dc6c51cdb88213f0d8dd6488c22e7de90b11c54961e"
+    },
+    {
+      "id": "g2_ogre_termite_king",
+      "locale": "ru",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "2073154a0d9ce01dd9038faca21c3dee13cadfbd102bb44cba385c9c6b4f6af9",
+      "sourceLocale": "es",
+      "sourceValueSha256": "e50f946f8e7ee347ee22cc43c0e8521a67cd4299883225104a78c2c77b99a2b8"
+    },
+    {
+      "id": "g2_ogre_termite_king",
+      "locale": "ru",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "a2106c0f990e2ca1d0a7b2cef1f816040ecb90c23194409f60270df153788386",
+      "sourceLocale": "es",
+      "sourceValueSha256": "70c2a3fef11233cca46a16d31927055f3b4f289bb64fb8712236efeaaee57b03"
+    },
+    {
+      "id": "g2_orc_termite_soldier",
+      "locale": "en",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "9b9dd00b93d1b01e84de6b59ac947b5eda5e8fc20d9622c1d0b2fc5bd6cce495",
+      "sourceLocale": "es",
+      "sourceValueSha256": "706126994ddf004d600f141f24c85ea298c5840adcc82e375579514546e82ac0"
+    },
+    {
+      "id": "g2_orc_termite_soldier",
+      "locale": "en",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "4bc87713b053ace13ceed4696d1c6e5d8190320e0e5334a190334d78da785adf",
+      "sourceLocale": "es",
+      "sourceValueSha256": "2e91f3c869b08356e71a78e95275af678b1b66c9b8d24b986162b616dc4cecb2"
+    },
+    {
+      "id": "g2_orc_termite_soldier",
+      "locale": "en",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "b6d4f7c002500b51e7510f59bd58420a93448562828c96659178f83429f51e9c",
+      "sourceLocale": "es",
+      "sourceValueSha256": "5e9269c85324865fed8f71da253d393888034f44397f48f04de6503b0125be38"
+    },
+    {
+      "id": "g2_orc_termite_soldier",
+      "locale": "en",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "d13e128b28b9440b2a43c491fc3f63cae7666264d694932907f7694b842416d6",
+      "sourceLocale": "es",
+      "sourceValueSha256": "030084ca2867fd132e4f232aacdf6291edcebe4577de2015de6621e571cd5cc0"
+    },
+    {
+      "id": "g2_orc_termite_soldier",
+      "locale": "ru",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "539146fd8ab19396a750fd0f6ed51139e9f872293e39fa0f79e63c2db50dcbdf",
+      "sourceLocale": "es",
+      "sourceValueSha256": "706126994ddf004d600f141f24c85ea298c5840adcc82e375579514546e82ac0"
+    },
+    {
+      "id": "g2_orc_termite_soldier",
+      "locale": "ru",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "7c795c89900699069d6eebb86e758cd3cb3608385be9009528df14047e8f2dac",
+      "sourceLocale": "es",
+      "sourceValueSha256": "2e91f3c869b08356e71a78e95275af678b1b66c9b8d24b986162b616dc4cecb2"
+    },
+    {
+      "id": "g2_orc_termite_soldier",
+      "locale": "ru",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "b7b6dd77748f53665c4ca1a4f5a594e37cb68503762d9918a25a0010fd4c7b6b",
+      "sourceLocale": "es",
+      "sourceValueSha256": "5e9269c85324865fed8f71da253d393888034f44397f48f04de6503b0125be38"
+    },
+    {
+      "id": "g2_orc_termite_soldier",
+      "locale": "ru",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "3b1d3186870e91ff73c86715df858f568910388b03586100b3b81f7f6ae91cd6",
+      "sourceLocale": "es",
+      "sourceValueSha256": "030084ca2867fd132e4f232aacdf6291edcebe4577de2015de6621e571cd5cc0"
+    },
+    {
+      "id": "g2_orc_termite_worker",
+      "locale": "en",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "5ede5926b2e944a42ae508be6680b5475b4543b79f541226d33e32cdecea3d79",
+      "sourceLocale": "es",
+      "sourceValueSha256": "fba8ce9a35808699d6e3bd91b5fccff57fdcf80a3f6968d8308d9a24bec48b6a"
+    },
+    {
+      "id": "g2_orc_termite_worker",
+      "locale": "en",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "9f99acbd158f70a19778139681e9b0d3693a5455d706bf85105f5b840e914459",
+      "sourceLocale": "es",
+      "sourceValueSha256": "76155a47a8af96dea5ba2d33eff927fdb947b13adab1bd6dc335cb154af02640"
+    },
+    {
+      "id": "g2_orc_termite_worker",
+      "locale": "en",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "85b8462c28ccae9787536d7ea325f24d198abff5d447e6b683d070c5b3f7fa3d",
+      "sourceLocale": "es",
+      "sourceValueSha256": "3dad9c01a16535521eefb9435b2bc3787a704cafaebfa34b3437f0cf8bf57ff1"
+    },
+    {
+      "id": "g2_orc_termite_worker",
+      "locale": "en",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "f4370802dfc898dd8adde6d3ac83b5ef2db8a59e6f3309d7428ee390cb71ac39",
+      "sourceLocale": "es",
+      "sourceValueSha256": "87b2e8a75839f6eb18791a185c0009bfd4d74e3c2d3c173befb1a5023ea22f20"
+    },
+    {
+      "id": "g2_orc_termite_worker",
+      "locale": "ru",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "53d1ccbcddb88f890b1a2cbd64ae8465f5d7c158306f350caf98db68d97cb084",
+      "sourceLocale": "es",
+      "sourceValueSha256": "fba8ce9a35808699d6e3bd91b5fccff57fdcf80a3f6968d8308d9a24bec48b6a"
+    },
+    {
+      "id": "g2_orc_termite_worker",
+      "locale": "ru",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "846c8a6415376240f6338faf74eaad2d6f16d69520ccc70b8ec0767dd3817a48",
+      "sourceLocale": "es",
+      "sourceValueSha256": "76155a47a8af96dea5ba2d33eff927fdb947b13adab1bd6dc335cb154af02640"
+    },
+    {
+      "id": "g2_orc_termite_worker",
+      "locale": "ru",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "acb5b9d183e7c506627fd61c470804d12840b06efb2d98d0e6ac81864a42f963",
+      "sourceLocale": "es",
+      "sourceValueSha256": "3dad9c01a16535521eefb9435b2bc3787a704cafaebfa34b3437f0cf8bf57ff1"
+    },
+    {
+      "id": "g2_orc_termite_worker",
+      "locale": "ru",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "93061966e2f55121d90066d5e9cf5387572dd842f4af8f6f0ad2a97bed4c9ed3",
+      "sourceLocale": "es",
+      "sourceValueSha256": "87b2e8a75839f6eb18791a185c0009bfd4d74e3c2d3c173befb1a5023ea22f20"
+    },
+    {
+      "id": "g2_termite_king",
+      "locale": "en",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "be64db301f3d445e34d49c7eff02486ef835062ff60e439abf6bcdb737771c20",
+      "sourceLocale": "es",
+      "sourceValueSha256": "afe1c2c26de059741d74b23a54be2be5908094bbbed6d0ff9f00860da31e8451"
+    },
+    {
+      "id": "g2_termite_king",
+      "locale": "en",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "1114168aa551589178073e45d295a3e8454037d5ea0bc02b4bf6fa9d9773cfcc",
+      "sourceLocale": "es",
+      "sourceValueSha256": "4a77882d94ba57db6ea4414fa327b8d032b9e593fef041a914e0121e4f435aae"
+    },
+    {
+      "id": "g2_termite_king",
+      "locale": "en",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "8baa094eda3597b1aa9a19a45be4e220caced2411893a825a0f9b92bbaad47f4",
+      "sourceLocale": "es",
+      "sourceValueSha256": "f8f4e6feb1c9b80ac34c799d89adebeb8ee4b092e0caf4efefbca5ed3d20f7e1"
+    },
+    {
+      "id": "g2_termite_king",
+      "locale": "en",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "d7e60ea4794935699c6ba1b509df8891f7aafc2ac467d45c3fcf5576fb296646",
+      "sourceLocale": "es",
+      "sourceValueSha256": "fa918c7fbc262f44f7dc4f73b7222c803b7023d843c573155483068ae371a80b"
+    },
+    {
+      "id": "g2_termite_king",
+      "locale": "ru",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "cc0ade0518ea61efee028fc6e1daf9e70207e63b3ca89f47ebe685e2a5e57273",
+      "sourceLocale": "es",
+      "sourceValueSha256": "afe1c2c26de059741d74b23a54be2be5908094bbbed6d0ff9f00860da31e8451"
+    },
+    {
+      "id": "g2_termite_king",
+      "locale": "ru",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "c0fa9f2badd9a8ccefcf9a8bb9c2577fa5bda4b156570fb74e8a928df913997d",
+      "sourceLocale": "es",
+      "sourceValueSha256": "4a77882d94ba57db6ea4414fa327b8d032b9e593fef041a914e0121e4f435aae"
+    },
+    {
+      "id": "g2_termite_king",
+      "locale": "ru",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "995372c606dc109fd3b892f306ad5b3864ecb16c2d76f28644552cf8d751fb86",
+      "sourceLocale": "es",
+      "sourceValueSha256": "f8f4e6feb1c9b80ac34c799d89adebeb8ee4b092e0caf4efefbca5ed3d20f7e1"
+    },
+    {
+      "id": "g2_termite_king",
+      "locale": "ru",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "c3f670f12b9b2d6eb793eb66421412cb4812662f1cfa4f2436cb71ce369c26b5",
+      "sourceLocale": "es",
+      "sourceValueSha256": "fa918c7fbc262f44f7dc4f73b7222c803b7023d843c573155483068ae371a80b"
+    },
+    {
+      "id": "g2_termite_nymph",
+      "locale": "en",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "8f8ff44082858fd3547b22bfdf6517896e17a2737fa73aa1c79e7826b4d9259f",
+      "sourceLocale": "es",
+      "sourceValueSha256": "63be281147341e94b0277cea745cf595bdc9c5564b0cc39c2fc0f8768bdafb4f"
+    },
+    {
+      "id": "g2_termite_nymph",
+      "locale": "en",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "382412f0a2d33a83f7a8f961abefecffe1cbf0cc5e1ab3d138a616d88f5efd3e",
+      "sourceLocale": "es",
+      "sourceValueSha256": "b68afd8a11e0b399cf5f66063899f3a7791bce25d33d2201993bb4aa9d0c1f52"
+    },
+    {
+      "id": "g2_termite_nymph",
+      "locale": "en",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "1df797a6cc7fa7b550edd3f7f33d30a424bca44eb4f313598e5a72bb157a9e5d",
+      "sourceLocale": "es",
+      "sourceValueSha256": "20e06a24fd2b28a842b2d65c1832727a5c2109e6a48505f947721759b500e638"
+    },
+    {
+      "id": "g2_termite_nymph",
+      "locale": "en",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "5f69bc314467e4d4e59d5a832bbbbd50afa02ffeb26ba9298c9db25db4651701",
+      "sourceLocale": "es",
+      "sourceValueSha256": "227a95c8a14858184ad6032b09177dd42c8df5d649aa063a9bf37b2aa3b57c65"
+    },
+    {
+      "id": "g2_termite_nymph",
+      "locale": "ru",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "4557d59b80e98351ba37f5ccedff4c16ddba2c24c10add613d278d309165e5bd",
+      "sourceLocale": "es",
+      "sourceValueSha256": "63be281147341e94b0277cea745cf595bdc9c5564b0cc39c2fc0f8768bdafb4f"
+    },
+    {
+      "id": "g2_termite_nymph",
+      "locale": "ru",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "b4160762ea59c1edfae64ef8884ff7a33edca24417925477c915926ca5fe1752",
+      "sourceLocale": "es",
+      "sourceValueSha256": "b68afd8a11e0b399cf5f66063899f3a7791bce25d33d2201993bb4aa9d0c1f52"
+    },
+    {
+      "id": "g2_termite_nymph",
+      "locale": "ru",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "6dbe979e73564e4abfe641f461047c41baddd5762c0d3f5cc471c7c6f42a4372",
+      "sourceLocale": "es",
+      "sourceValueSha256": "20e06a24fd2b28a842b2d65c1832727a5c2109e6a48505f947721759b500e638"
+    },
+    {
+      "id": "g2_termite_nymph",
+      "locale": "ru",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "f873f40797a86dc5e4f4c76991a58973ccfc4a1bb1736fb23a909fe48eff226c",
+      "sourceLocale": "es",
+      "sourceValueSha256": "227a95c8a14858184ad6032b09177dd42c8df5d649aa063a9bf37b2aa3b57c65"
+    },
+    {
+      "id": "g2_termite_queen",
+      "locale": "en",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "4f099b82f3fe7b20b2906c6ce48f52f24d269e704f08552e9b1a2e048e76b394",
+      "sourceLocale": "es",
+      "sourceValueSha256": "b7638f298bdf943dad3c67b128c3339fe4f864d92805d17102c62aabf41e9a88"
+    },
+    {
+      "id": "g2_termite_queen",
+      "locale": "en",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "00fd2f300ccab34290ea877ace175589c32ad3c65e554cefc156c7d01c700811",
+      "sourceLocale": "es",
+      "sourceValueSha256": "57300e71244a03ead639aeb250b9fcc68effc0415d99750184ca8e32cd03743c"
+    },
+    {
+      "id": "g2_termite_queen",
+      "locale": "en",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "5df7e9ce55ef6b44dac62f129e75f3ca1deff95ff727f6b9141c8b4286251d9e",
+      "sourceLocale": "es",
+      "sourceValueSha256": "ca1b99948778efd421a6ad8264ab21c01495eb563d69e7610b32f75b3355203a"
+    },
+    {
+      "id": "g2_termite_queen",
+      "locale": "en",
+      "field": "strategy",
+      "kind": "noncombat_advice",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "cce92e66c291c1054be14290a1cc66bd6d466191faf5e6409867461684c4f637",
+      "sourceLocale": "es",
+      "sourceValueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "id": "g2_termite_queen",
+      "locale": "ru",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "821b3ac6cabb9b7012c4b46de88193e5b59c0c184d30b07b6aa78455657b1dc2",
+      "sourceLocale": "es",
+      "sourceValueSha256": "b7638f298bdf943dad3c67b128c3339fe4f864d92805d17102c62aabf41e9a88"
+    },
+    {
+      "id": "g2_termite_queen",
+      "locale": "ru",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "f3efddb4a8acfac49f87bb014f36f798bec5d531aa0b3148d29e405eea5c4f09",
+      "sourceLocale": "es",
+      "sourceValueSha256": "57300e71244a03ead639aeb250b9fcc68effc0415d99750184ca8e32cd03743c"
+    },
+    {
+      "id": "g2_termite_queen",
+      "locale": "ru",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "ce4b23b3d7e7f3cf2886c19f163526ccdbc6498b1443e228640ed66c9dc6d081",
+      "sourceLocale": "es",
+      "sourceValueSha256": "ca1b99948778efd421a6ad8264ab21c01495eb563d69e7610b32f75b3355203a"
+    },
+    {
+      "id": "g2_termite_queen",
+      "locale": "ru",
+      "field": "strategy",
+      "kind": "noncombat_advice",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "550ee27a6d528d7bdda187eb5d9884477857ab4e4f30767e99b8817de0337d86",
+      "sourceLocale": "es",
+      "sourceValueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "id": "g2_termite_soldier",
+      "locale": "en",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "7048e6d8d337db454aac2753601537c5eb13fd6d6570473c899bae064eea712a",
+      "sourceLocale": "es",
+      "sourceValueSha256": "a34e94a361d31e2abccb1d0e2ba74158e4deaeebb8be9c50fc94fa3a681a62a3"
+    },
+    {
+      "id": "g2_termite_soldier",
+      "locale": "en",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "fca79289c6b8b433d1abc4897545be975061a8281a6a422b361a4cad845db106",
+      "sourceLocale": "es",
+      "sourceValueSha256": "ad3074b07173bd2a766f3a44bda4808e78366b3fbf573b643c3991366a3f86b4"
+    },
+    {
+      "id": "g2_termite_soldier",
+      "locale": "en",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "85efb953d5db898dc62fcdaec11e1c430a392bf6c221c6721e962c6da089797d",
+      "sourceLocale": "es",
+      "sourceValueSha256": "03d2f034331a0a7f341cf90f2597aca07ba9d920a2d3093384523bffbe45f644"
+    },
+    {
+      "id": "g2_termite_soldier",
+      "locale": "en",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "5ee071eefad553526c78aa41441465bd839e484b0e84be9d0f19ff26978a0aa5",
+      "sourceLocale": "es",
+      "sourceValueSha256": "3a864d6354bfe724ee0d2480ea8c972de8965e65f42c95deacc43e684211d3d3"
+    },
+    {
+      "id": "g2_termite_soldier",
+      "locale": "ru",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "2450e2ed89a231484231508f9f732a0ae346bb7f2bc0138281c7b527ed8212ca",
+      "sourceLocale": "es",
+      "sourceValueSha256": "a34e94a361d31e2abccb1d0e2ba74158e4deaeebb8be9c50fc94fa3a681a62a3"
+    },
+    {
+      "id": "g2_termite_soldier",
+      "locale": "ru",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "02f3f25a003cf26170b7e544a2b7283c398401237587b6e811cc5364ee502373",
+      "sourceLocale": "es",
+      "sourceValueSha256": "ad3074b07173bd2a766f3a44bda4808e78366b3fbf573b643c3991366a3f86b4"
+    },
+    {
+      "id": "g2_termite_soldier",
+      "locale": "ru",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "5ee9e7c2245a886dd5c56c9b081595451f2541108f2e0aae0be07267f193a541",
+      "sourceLocale": "es",
+      "sourceValueSha256": "03d2f034331a0a7f341cf90f2597aca07ba9d920a2d3093384523bffbe45f644"
+    },
+    {
+      "id": "g2_termite_soldier",
+      "locale": "ru",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "4a998f9e3bd5e9f221617e10d23f28dda714b83e8d2f0c73995b6150eea77c1b",
+      "sourceLocale": "es",
+      "sourceValueSha256": "3a864d6354bfe724ee0d2480ea8c972de8965e65f42c95deacc43e684211d3d3"
+    },
+    {
+      "id": "g2_termite_worker",
+      "locale": "en",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "57d4bb313e7078fa364c4f4f2726e04f586aa3d68e74196365a19efe9119b5a3",
+      "sourceLocale": "es",
+      "sourceValueSha256": "eb1d4bd022e26fce26e112b0f4c95379adbc4ea6dd72af355ac1d4c3093f190d"
+    },
+    {
+      "id": "g2_termite_worker",
+      "locale": "en",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "a1c34f0ad8e0ead3fee0ef344e07c8d7aeda7f24eccbef8a14f051ff792d120b",
+      "sourceLocale": "es",
+      "sourceValueSha256": "33cd4a5a4e71ab0c46468b87fa7bc7a1d9a02dfe72ae8d240c1ee74d77956154"
+    },
+    {
+      "id": "g2_termite_worker",
+      "locale": "en",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "79fa01f1d9136fcc5991262a53b6eeb95a7f32598d422325014c75d674e45c13",
+      "sourceLocale": "es",
+      "sourceValueSha256": "cca30d8d35d2166b746b1989f5f923aaa0c2e04d771197e67c072b22ba74b7ae"
+    },
+    {
+      "id": "g2_termite_worker",
+      "locale": "en",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "011d166dd9a263f4e12f62f86c00c9e677c1ba0384d947e197d3f94c5491bda0",
+      "sourceLocale": "es",
+      "sourceValueSha256": "0967126502ae6be22c4310c66b51d2519a8532cf6d415a3be79495932bd1ecac"
+    },
+    {
+      "id": "g2_termite_worker",
+      "locale": "ru",
+      "field": "behavior",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "13405e413ad1b86f1ff86e8b7d75292c02983e9f24c1673453313e2b62ccf386",
+      "sourceLocale": "es",
+      "sourceValueSha256": "eb1d4bd022e26fce26e112b0f4c95379adbc4ea6dd72af355ac1d4c3093f190d"
+    },
+    {
+      "id": "g2_termite_worker",
+      "locale": "ru",
+      "field": "interactionWithPlayer",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "1481d09ae18523238cb0c42c310df46942f2e7842c41065c30b41ab9129212c9",
+      "sourceLocale": "es",
+      "sourceValueSha256": "33cd4a5a4e71ab0c46468b87fa7bc7a1d9a02dfe72ae8d240c1ee74d77956154"
+    },
+    {
+      "id": "g2_termite_worker",
+      "locale": "ru",
+      "field": "interactionWithCreatures",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "b1dcb37a892dd4ad072323edd82077c0b9d9739a9b8f4e5f541d7f65e918efb3",
+      "sourceLocale": "es",
+      "sourceValueSha256": "cca30d8d35d2166b746b1989f5f923aaa0c2e04d771197e67c072b22ba74b7ae"
+    },
+    {
+      "id": "g2_termite_worker",
+      "locale": "ru",
+      "field": "strategy",
+      "kind": "translation",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "fc22bc45eec29666378c9860daa737e58ee74fa951c1d3b52e75525d3049cd99",
+      "sourceLocale": "es",
+      "sourceValueSha256": "0967126502ae6be22c4310c66b51d2519a8532cf6d415a3be79495932bd1ecac"
+    },
+    {
+      "id": "g2_termite_queen",
+      "locale": "es",
+      "field": "strategy",
+      "kind": "noncombat_advice",
+      "beforeSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "afterSha256": "ed61f226c2492f143e98610480e885421693784c164751334556a931058135cd",
+      "sourceLocale": "es",
+      "sourceValueSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "id": "g2_rust_beetle",
+      "locale": "es",
+      "field": "description",
+      "kind": "native_current_build_correction",
+      "beforeSha256": "06870e11a54ca264bda6170163bbee6f49cd3fe9392254c10f6131ad06945e64",
+      "afterSha256": "f09edb341dfd64d5075f47b168daf6efa907c06443db9866e0a000742511643e",
+      "sourceLocale": "es",
+      "sourceValueSha256": "06870e11a54ca264bda6170163bbee6f49cd3fe9392254c10f6131ad06945e64",
+      "nativeEvidence": {
+        "source_row": "BestiaryRustBeetle",
+        "field_path": "Rows.BestiaryRustBeetle.LocalizedDescription",
+        "source_package": "/Game/Blueprints/Items/ItemTables/Table_Items_KeyItems",
+        "table_id": "2",
+        "string_id": "2485",
+        "resource_sha256": "891cfafa97eab1c677a0ee7163ffcec04e49f553afc8151c0b5d6c9df81453bd"
+      }
+    },
+    {
+      "id": "g2_rust_beetle",
+      "locale": "en",
+      "field": "description",
+      "kind": "native_current_build_correction",
+      "beforeSha256": "a8f78ff671b5d05ed56720f239617f6bbf39d5b6200a2bb42ae068f9f4ed9b10",
+      "afterSha256": "d0f52105024c51faa0a304cb4959f695c5b3eab133cd6220db49fd78b42ef521",
+      "sourceLocale": "es",
+      "sourceValueSha256": "06870e11a54ca264bda6170163bbee6f49cd3fe9392254c10f6131ad06945e64",
+      "nativeEvidence": {
+        "source_row": "BestiaryRustBeetle",
+        "field_path": "Rows.BestiaryRustBeetle.LocalizedDescription",
+        "source_package": "/Game/Blueprints/Items/ItemTables/Table_Items_KeyItems",
+        "table_id": "2",
+        "string_id": "2485",
+        "resource_sha256": "891cfafa97eab1c677a0ee7163ffcec04e49f553afc8151c0b5d6c9df81453bd"
+      }
+    },
+    {
+      "id": "g2_rust_beetle",
+      "locale": "ru",
+      "field": "description",
+      "kind": "native_current_build_correction",
+      "beforeSha256": "2a469943d2f7a4bc9cdaeee12b7fb09a748d702d6d3a7b4bab458589e5dc25c2",
+      "afterSha256": "7fde57203c77435297c76baeb4c05da71cae0b6f2002ad2602d4630eb6d23792",
+      "sourceLocale": "es",
+      "sourceValueSha256": "06870e11a54ca264bda6170163bbee6f49cd3fe9392254c10f6131ad06945e64",
+      "nativeEvidence": {
+        "source_row": "BestiaryRustBeetle",
+        "field_path": "Rows.BestiaryRustBeetle.LocalizedDescription",
+        "source_package": "/Game/Blueprints/Items/ItemTables/Table_Items_KeyItems",
+        "table_id": "2",
+        "string_id": "2485",
+        "resource_sha256": "891cfafa97eab1c677a0ee7163ffcec04e49f553afc8151c0b5d6c9df81453bd"
+      }
+    },
+    {
+      "id": "g2_buggy_potato_beetle",
+      "locale": "ru",
+      "field": "name",
+      "kind": "editorial_name_translation",
+      "beforeSha256": "bfc17eb4245f12af138ab638040e6fb11d4e7b0808c9fa9221d32a0356725d67",
+      "afterSha256": "6adbcc2f6a82a851846fd121d7bc89c6146dafbb8544fd6fdc989d429e0e441c",
+      "sourceLocale": "es",
+      "sourceValueSha256": "3ed940cee861706412b9b70a4c259f97be80caa82806d73573df5c4e7f2c4b3b",
+      "indexAlso": true
+    },
+    {
+      "id": "g2_masked_stranger_orc_waves",
+      "locale": "ru",
+      "field": "name",
+      "kind": "editorial_name_translation",
+      "beforeSha256": "ee6205f5ebef88e32d407612cc8e13f29a959879f6b2ce4e8f04495fcf4a6ee1",
+      "afterSha256": "8b9021dcc3f17c14d57c35bafbccccac5f256cb37da43214270097572bedbd63",
+      "sourceLocale": "es",
+      "sourceValueSha256": "a4c93efd8fa4db04d06fd95613ff91cfa7907665f64c5c745098296791ea97e3",
+      "indexAlso": true
+    },
+    {
+      "id": "g1_ruz_t",
+      "locale": "es",
+      "field": "description",
+      "kind": "rewrite",
+      "beforeSha256": "c89d57350cedcebc3c1bf85165a68fefed773903565cf6a06df219af67d69f22",
+      "afterSha256": "073c449b75a13a4cdd022b41fc8dee6d880132c0ab82c472c51be5de36b5c338",
+      "evidence": "G1 TaztRuzT base health 120 and native TazT attack rows"
+    },
+    {
+      "id": "g1_ruz_t",
+      "locale": "en",
+      "field": "description",
+      "kind": "rewrite",
+      "beforeSha256": "7426e9d7e558acb93233e0c5ea21841e595856477e8f028640db1fddde66ead8",
+      "afterSha256": "0c5b611e87240a66accc4cdc4ae8931a6f732b7669dbb1b59dfb04a698d54f94",
+      "evidence": "G1 TaztRuzT base health 120 and native TazT attack rows"
+    },
+    {
+      "id": "g1_ruz_t",
+      "locale": "ru",
+      "field": "description",
+      "kind": "rewrite",
+      "beforeSha256": "f72ffa5bd9a120b2e1d4e6668112a91bba30d02570c082e86aa5d548f4a6d2ac",
+      "afterSha256": "149161c55e8842e78ad6389925e2cd0d2c216d22f860ec4d11b9a0cc306891c5",
+      "evidence": "G1 TaztRuzT base health 120 and native TazT attack rows"
+    },
+    {
+      "id": "g1_arc_r",
+      "locale": "es",
+      "field": "description",
+      "kind": "rewrite",
+      "beforeSha256": "67a396b981815289c326d3a08f448e578d50d81a234eb968595d7d88e4fa7471",
+      "afterSha256": "37f0e6ce7b0ca94738cad85904007c20f757a22ed3e953f4e03f37f667278df5",
+      "evidence": "G1 ArcR ranged, charged and overload with StaminaRegenPenaltyMinor, TazTMeleePincher"
+    },
+    {
+      "id": "g1_arc_r",
+      "locale": "en",
+      "field": "description",
+      "kind": "rewrite",
+      "beforeSha256": "0dcc683eab3c5605f9dda2f5f66969ad9466977d685098a442a8993375514a7a",
+      "afterSha256": "35d9751971fa3a9dc30a75730d2676f0e42d7b3dd2985df549f8655387433ca7",
+      "evidence": "G1 ArcR ranged, charged and overload with StaminaRegenPenaltyMinor, TazTMeleePincher"
+    },
+    {
+      "id": "g1_arc_r",
+      "locale": "ru",
+      "field": "description",
+      "kind": "rewrite",
+      "beforeSha256": "1c8dd41b8636c50315565361fe93b39d55b2100cfeb080c6622390855c845093",
+      "afterSha256": "8b60645eecc8e3c1a0625212d8918164034e60268e4fdf32ec47d6f446505d30",
+      "evidence": "G1 ArcR ranged, charged and overload with StaminaRegenPenaltyMinor, TazTMeleePincher"
+    },
+    {
+      "id": "g1_assistant_manager",
+      "locale": "es",
+      "field": "description",
+      "kind": "rewrite",
+      "beforeSha256": "c6cdbaf496031123a1560131cdbdca2f358a722d126789a3a59eeb2cd772357e",
+      "afterSha256": "12862b09dc6c152ecf43895d6cfe2d9dbf9b2b19745280a73ee181754c9be877",
+      "evidence": "ArcRBoss base HP 1400 and ArcRMKII ranged attacks, existing editorial arena description"
+    },
+    {
+      "id": "g1_assistant_manager",
+      "locale": "en",
+      "field": "description",
+      "kind": "rewrite",
+      "beforeSha256": "a5740759ab0f4f83b127c6e2481f04a60b07e8fdaca5a4552ceb9494b3cd39ce",
+      "afterSha256": "4b210d878aa4431ba650dee009edd8b15e82a552a5982be5c255999363e7cd8e",
+      "evidence": "ArcRBoss base HP 1400 and ArcRMKII ranged attacks, existing editorial arena description"
+    },
+    {
+      "id": "g1_assistant_manager",
+      "locale": "ru",
+      "field": "description",
+      "kind": "rewrite",
+      "beforeSha256": "0fa43ff7510e60fca669a27e73ab7b4ff6d6d1827c52a583fe31196313e5f53d",
+      "afterSha256": "e1f8ad9f4010b13bd00541727ce64da21e663df4968b05dbcfc4053f9e43434d",
+      "evidence": "ArcRBoss base HP 1400 and ArcRMKII ranged attacks, existing editorial arena description"
+    },
+    {
+      "id": "g1_orb_weaver_jr",
+      "locale": "es",
+      "field": "respawnInfo",
+      "kind": "rewrite",
+      "beforeSha256": "a8e32072d9f0fdd84abf59846f44fcbf9cfd1a6b2a53e9390cc46bdbd38856aa",
+      "afterSha256": "4078c9a34777d3c16583f7309dc6c34b00f320b803493ae5d3f72b86105079d7",
+      "evidence": "G1 exact SpawnList class BP_Spider_Small_C: 11×48, 3×72, 2 HedgeLab at 72; generic 42h not confirmed"
+    },
+    {
+      "id": "g1_orb_weaver_jr",
+      "locale": "en",
+      "field": "respawnInfo",
+      "kind": "rewrite",
+      "beforeSha256": "f168a2ecc585b6b3f7a9e2f6b8af12ffab3244f953a80ff81daf3a242449e061",
+      "afterSha256": "5b2699fae59bfddd8221a1ddfd83edd9b92a12679465e62c298a93f9d89d72f4",
+      "evidence": "G1 exact SpawnList class BP_Spider_Small_C: 11×48, 3×72, 2 HedgeLab at 72; generic 42h not confirmed"
+    },
+    {
+      "id": "g1_orb_weaver_jr",
+      "locale": "ru",
+      "field": "respawnInfo",
+      "kind": "rewrite",
+      "beforeSha256": "bf5c53f1d7b9e6f89aca62efbe0b7bb5c7c4d0bb0b6d8ddfcb9d782f600e0ead",
+      "afterSha256": "0defbe096433b79645dad1ac7f7dc6410bde7b80bc63d38ac18f3d52e75862a2",
+      "evidence": "G1 exact SpawnList class BP_Spider_Small_C: 11×48, 3×72, 2 HedgeLab at 72; generic 42h not confirmed"
+    },
+    {
+      "id": "g1_orb_weaver",
+      "locale": "es",
+      "field": "respawnInfo",
+      "kind": "rewrite",
+      "beforeSha256": "541410263bfbd346feb78428889758c6f550a3fedb50cfda3c743346a2e6c6b7",
+      "afterSha256": "ce029f47eb405e42a7a0f325e9438f8f1cf613496397514a703598ae97373df1",
+      "evidence": "G1 exact BP_Spider_Web_C 25×48, 4×42 Upper Yard, 4×72; Undershed reviewed points 48"
+    },
+    {
+      "id": "g1_orb_weaver",
+      "locale": "en",
+      "field": "respawnInfo",
+      "kind": "rewrite",
+      "beforeSha256": "95eecfbbbd29dcbc827494ea5df375840bc746f79596c4a08386c7a2c4710ff7",
+      "afterSha256": "5ec6ddb515cf02a190ba1a88713878fa152c8ce9f22ff7a1ffff1eeb5f69763a",
+      "evidence": "G1 exact BP_Spider_Web_C 25×48, 4×42 Upper Yard, 4×72; Undershed reviewed points 48"
+    },
+    {
+      "id": "g1_orb_weaver",
+      "locale": "ru",
+      "field": "respawnInfo",
+      "kind": "rewrite",
+      "beforeSha256": "f16b325269414b223e89ddd70559e42ea78a7dfe0940d2910eee6f726ac20e49",
+      "afterSha256": "03aa8f93700c618871b31b6b0b183ff5458375bd2bd8f7bf75abebcf1c4de6b6",
+      "evidence": "G1 exact BP_Spider_Web_C 25×48, 4×42 Upper Yard, 4×72; Undershed reviewed points 48"
+    },
+    {
+      "id": "g1_spiderling",
+      "locale": "es",
+      "field": "respawnInfo",
+      "kind": "rewrite",
+      "beforeSha256": "4a9f46fdee07d2adae94228cdc9934d49e2b15bbcac3198d7cbf37067371a7c7",
+      "afterSha256": "cbb2ed3834d2cd7660b40d53cf315ae524571364aca2ba668c9e9de833f35692",
+      "evidence": "G1 exact BP_Spiderling_C 13×24, 4×48, 1 Frisbee×72"
+    },
+    {
+      "id": "g1_spiderling",
+      "locale": "en",
+      "field": "respawnInfo",
+      "kind": "rewrite",
+      "beforeSha256": "71f5389a3ff029661f65ce964127bfec8c66db0a1bd83c40c09e0b7b54555995",
+      "afterSha256": "793f3d74703e2b2a6b03ec196660c5536888aab3c85090b1175e3abba800fe4d",
+      "evidence": "G1 exact BP_Spiderling_C 13×24, 4×48, 1 Frisbee×72"
+    },
+    {
+      "id": "g1_spiderling",
+      "locale": "ru",
+      "field": "respawnInfo",
+      "kind": "rewrite",
+      "beforeSha256": "eaa771b9cb4aae1e63610c0d2d6ea4613e1f1a5d55d5fc0919b54d30c2c9c93a",
+      "afterSha256": "aefedf20e6977a10df35cf804f847419c8dea9cb175146f677fbee22bce94eea",
+      "evidence": "G1 exact BP_Spiderling_C 13×24, 4×48, 1 Frisbee×72"
+    },
+    {
+      "id": "g1_termite_king",
+      "locale": "es",
+      "field": "respawnInfo",
+      "kind": "rewrite",
+      "beforeSha256": "abf1f1fc036904f75a807363e061dea1b8a57c5b6d7e334d441aa07686818d3c",
+      "afterSha256": "68e53ce117d8b54be3a259a20afb281e4244f8a393d7f7ef3394a7df09472d89",
+      "evidence": "G1 BP_Termite_King_C exact 2×72; proximity condition remains unverified"
+    },
+    {
+      "id": "g1_termite_king",
+      "locale": "en",
+      "field": "respawnInfo",
+      "kind": "rewrite",
+      "beforeSha256": "71cf5c6059f261310b5f3cedd59b9ec0d4344f78a329f884e11dbb3453143585",
+      "afterSha256": "624e1d29ade0bcb793b4fb9c2a6d3ed96ebbfccf5b9900d33ef703eda94cef06",
+      "evidence": "G1 BP_Termite_King_C exact 2×72; proximity condition remains unverified"
+    },
+    {
+      "id": "g1_termite_king",
+      "locale": "ru",
+      "field": "respawnInfo",
+      "kind": "rewrite",
+      "beforeSha256": "3e3552453929fce116eb783a826ad01e72560cb439c3fbc1ef36a0c14849e838",
+      "afterSha256": "9cafd6cb6005e984ba64a5a43da53890c6009e5a701bf9c046139cde4e610927",
+      "evidence": "G1 BP_Termite_King_C exact 2×72; proximity condition remains unverified"
+    },
+    {
+      "id": "g1_mant",
+      "locale": "es",
+      "field": "attacks[0].notes",
+      "kind": "rewrite",
+      "beforeSha256": "b5870a12e3d9548d2413b0cd398b7c4b81caffb6d1cf18c6170aedd6357ef1a9",
+      "afterSha256": "1efb63c8443ac46ed0572244cf4807410343094a88b817c7dc84a925f70a96b5",
+      "evidence": "MantOverheadSmash Damage=80 ForcedHitReaction=Stagger, MovementSlowTinyShort ×0.8 5s DamageOnly"
+    },
+    {
+      "id": "g1_mant",
+      "locale": "en",
+      "field": "attacks[0].notes",
+      "kind": "rewrite",
+      "beforeSha256": "401eee11d2558cc0a075f045082faa30b71704e43331497c7399de1e2acf0055",
+      "afterSha256": "25a19c9507095c7be59118199bd9df8b1e4dab32c12965a3645bdcc9f4b87527",
+      "evidence": "MantOverheadSmash Damage=80 ForcedHitReaction=Stagger, MovementSlowTinyShort ×0.8 5s DamageOnly"
+    },
+    {
+      "id": "g1_mant",
+      "locale": "ru",
+      "field": "attacks[0].notes",
+      "kind": "rewrite",
+      "beforeSha256": "2e000cb9f90449498a09afaf2a2d51f2f6f67aabbb551fac1ed8473000081a7d",
+      "afterSha256": "c55587d594115b2a2f5a533efe0b8c1b8896d23171576c37b0a4c5e17faa6fb6",
+      "evidence": "MantOverheadSmash Damage=80 ForcedHitReaction=Stagger, MovementSlowTinyShort ×0.8 5s DamageOnly"
+    },
+    {
+      "id": "g1_infected_broodmother",
+      "locale": "es",
+      "field": "attacks[7].notes",
+      "kind": "rewrite",
+      "beforeSha256": "008135a4e81deaa7fa8a490187783f5865804d419a736e48ad91b8218cb0cc40",
+      "afterSha256": "a078e6e69fe833c2d1684376f11fe926ab5afcde5f7d87fd326fcc7bb67d9035",
+      "evidence": "CreatureAttacks_IBM SpiderIBMMeteors and SpiderIBMMeteorsAndGnats → AttackDownMediumShort 0.5×30s and IBMHealDownStacking 0.98 infinite, DamageOnly"
+    },
+    {
+      "id": "g1_infected_broodmother",
+      "locale": "en",
+      "field": "attacks[7].notes",
+      "kind": "rewrite",
+      "beforeSha256": "1db1ef8fdf382fce5b9acb69cf2df7c9339ef14b7b410fccbb7f0a5224a70b63",
+      "afterSha256": "f605041c7f08af81de0e39242ac5208b4b0413930f2d123ca4e5ee28eca55ab6",
+      "evidence": "CreatureAttacks_IBM SpiderIBMMeteors and SpiderIBMMeteorsAndGnats → AttackDownMediumShort 0.5×30s and IBMHealDownStacking 0.98 infinite, DamageOnly"
+    },
+    {
+      "id": "g1_infected_broodmother",
+      "locale": "ru",
+      "field": "attacks[7].notes",
+      "kind": "rewrite",
+      "beforeSha256": "3bcbe616bbc018e75b3bc394fce37cda30161bb560b20e76c80db3fd7d823d06",
+      "afterSha256": "b2ec75ac02c00d12e352a2c0410fc997fab95a802a5c15bbfb400c422062c885",
+      "evidence": "CreatureAttacks_IBM SpiderIBMMeteors and SpiderIBMMeteorsAndGnats → AttackDownMediumShort 0.5×30s and IBMHealDownStacking 0.98 infinite, DamageOnly"
+    },
+    {
+      "id": "g2_masked_fighter",
+      "locale": "es",
+      "field": "bossPhases[phase4].trigger",
+      "kind": "rewrite",
+      "beforeSha256": "575873d9f18fc91db8cee3539bd78caf54c2e1b31a2b3b165f0c1a62c4ee1074",
+      "afterSha256": "7ddd875faa720ad08199ccb8eb57998027ff9545f6e67470cbc3eebf7fa5a92a",
+      "evidence": "G2 build 26399478 native boss manager HPPercentThreshold_Brood_Phase4=0.4; scripted runtime availability not asserted"
+    },
+    {
+      "id": "g2_masked_fighter",
+      "locale": "en",
+      "field": "bossPhases[phase4].trigger",
+      "kind": "rewrite",
+      "beforeSha256": "8adc4e1d6b761867918b701c5a317f7dd30f8dbdf56ac987f177cd804f04c658",
+      "afterSha256": "5d4a4bd72a8cdab1ea4839ae88f9f72ba2803fec16f9b933e0dc793dbeda577c",
+      "evidence": "G2 build 26399478 native boss manager HPPercentThreshold_Brood_Phase4=0.4; scripted runtime availability not asserted"
+    },
+    {
+      "id": "g2_masked_fighter",
+      "locale": "ru",
+      "field": "bossPhases[phase4].trigger",
+      "kind": "rewrite",
+      "beforeSha256": "aa4bf84b6384f87a74bfd340acebda479dac6d792be103b9f2543800aa0e02ea",
+      "afterSha256": "c0808e87b6f6771d48137e70c0d664f3b877e4b0194157f3753c619a8dc68f4f",
+      "evidence": "G2 build 26399478 native boss manager HPPercentThreshold_Brood_Phase4=0.4; scripted runtime availability not asserted"
+    },
+    {
+      "id": "g2_larva",
+      "locale": "es",
+      "field": "danger",
+      "kind": "danger",
+      "beforeSha256": "49a35a29b5df25bdc100e378f47d5d6a5fb1d9f28ee799b61e391d9f655e7292",
+      "afterSha256": "5fbf5fe3cf5130cccf09ad8a4756c543922faca46f38483ff40d215047a22595",
+      "basis": "restore_editorial_level_before_286a306_collapsed_scale",
+      "indexAlso": true
+    },
+    {
+      "id": "g2_larva",
+      "locale": "en",
+      "field": "danger",
+      "kind": "danger",
+      "beforeSha256": "49a35a29b5df25bdc100e378f47d5d6a5fb1d9f28ee799b61e391d9f655e7292",
+      "afterSha256": "5fbf5fe3cf5130cccf09ad8a4756c543922faca46f38483ff40d215047a22595",
+      "basis": "restore_editorial_level_before_286a306_collapsed_scale",
+      "indexAlso": true
+    },
+    {
+      "id": "g2_larva",
+      "locale": "ru",
+      "field": "danger",
+      "kind": "danger",
+      "beforeSha256": "49a35a29b5df25bdc100e378f47d5d6a5fb1d9f28ee799b61e391d9f655e7292",
+      "afterSha256": "5fbf5fe3cf5130cccf09ad8a4756c543922faca46f38483ff40d215047a22595",
+      "basis": "restore_editorial_level_before_286a306_collapsed_scale",
+      "indexAlso": true
+    },
+    {
+      "id": "g2_orb_weaver_jr",
+      "locale": "es",
+      "field": "danger",
+      "kind": "danger",
+      "beforeSha256": "49a35a29b5df25bdc100e378f47d5d6a5fb1d9f28ee799b61e391d9f655e7292",
+      "afterSha256": "5fbf5fe3cf5130cccf09ad8a4756c543922faca46f38483ff40d215047a22595",
+      "basis": "restore_editorial_level_before_286a306_collapsed_scale",
+      "indexAlso": true
+    },
+    {
+      "id": "g2_orb_weaver_jr",
+      "locale": "en",
+      "field": "danger",
+      "kind": "danger",
+      "beforeSha256": "49a35a29b5df25bdc100e378f47d5d6a5fb1d9f28ee799b61e391d9f655e7292",
+      "afterSha256": "5fbf5fe3cf5130cccf09ad8a4756c543922faca46f38483ff40d215047a22595",
+      "basis": "restore_editorial_level_before_286a306_collapsed_scale",
+      "indexAlso": true
+    },
+    {
+      "id": "g2_orb_weaver_jr",
+      "locale": "ru",
+      "field": "danger",
+      "kind": "danger",
+      "beforeSha256": "49a35a29b5df25bdc100e378f47d5d6a5fb1d9f28ee799b61e391d9f655e7292",
+      "afterSha256": "5fbf5fe3cf5130cccf09ad8a4756c543922faca46f38483ff40d215047a22595",
+      "basis": "restore_editorial_level_before_286a306_collapsed_scale",
+      "indexAlso": true
+    },
+    {
+      "id": "g2_spiderling",
+      "locale": "es",
+      "field": "danger",
+      "kind": "danger",
+      "beforeSha256": "49a35a29b5df25bdc100e378f47d5d6a5fb1d9f28ee799b61e391d9f655e7292",
+      "afterSha256": "5fbf5fe3cf5130cccf09ad8a4756c543922faca46f38483ff40d215047a22595",
+      "basis": "restore_editorial_level_before_286a306_collapsed_scale",
+      "indexAlso": true
+    },
+    {
+      "id": "g2_spiderling",
+      "locale": "en",
+      "field": "danger",
+      "kind": "danger",
+      "beforeSha256": "49a35a29b5df25bdc100e378f47d5d6a5fb1d9f28ee799b61e391d9f655e7292",
+      "afterSha256": "5fbf5fe3cf5130cccf09ad8a4756c543922faca46f38483ff40d215047a22595",
+      "basis": "restore_editorial_level_before_286a306_collapsed_scale",
+      "indexAlso": true
+    },
+    {
+      "id": "g2_spiderling",
+      "locale": "ru",
+      "field": "danger",
+      "kind": "danger",
+      "beforeSha256": "49a35a29b5df25bdc100e378f47d5d6a5fb1d9f28ee799b61e391d9f655e7292",
+      "afterSha256": "5fbf5fe3cf5130cccf09ad8a4756c543922faca46f38483ff40d215047a22595",
+      "basis": "restore_editorial_level_before_286a306_collapsed_scale",
+      "indexAlso": true
+    },
+    {
+      "id": "g2_woolly_aphid",
+      "locale": "es",
+      "field": "danger",
+      "kind": "danger",
+      "beforeSha256": "49400be0c07ab7a5599d8bfbaebd290220b3ed8d772ecca6581b6965683c4788",
+      "afterSha256": "5fbf5fe3cf5130cccf09ad8a4756c543922faca46f38483ff40d215047a22595",
+      "basis": "owner_confirmed_2026-12-25",
+      "indexAlso": true
+    },
+    {
+      "id": "g2_woolly_aphid",
+      "locale": "en",
+      "field": "danger",
+      "kind": "danger",
+      "beforeSha256": "49400be0c07ab7a5599d8bfbaebd290220b3ed8d772ecca6581b6965683c4788",
+      "afterSha256": "5fbf5fe3cf5130cccf09ad8a4756c543922faca46f38483ff40d215047a22595",
+      "basis": "owner_confirmed_2026-12-25",
+      "indexAlso": true
+    },
+    {
+      "id": "g2_woolly_aphid",
+      "locale": "ru",
+      "field": "danger",
+      "kind": "danger",
+      "beforeSha256": "49400be0c07ab7a5599d8bfbaebd290220b3ed8d772ecca6581b6965683c4788",
+      "afterSha256": "5fbf5fe3cf5130cccf09ad8a4756c543922faca46f38483ff40d215047a22595",
+      "basis": "owner_confirmed_2026-12-25",
+      "indexAlso": true
+    }
+  ]
+}

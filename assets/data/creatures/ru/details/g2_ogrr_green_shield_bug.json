@@ -227,7 +227,7 @@
     "stunThreshold": 120,
     "stunCooldownSeconds": 60
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Зелёный щитник, преследующий в кошмарах создавших его учёных. Устойчив к стихии, связанной с его мутацией.",
   "localizationStatus": "ru_automatic_pending_review",
   "infusions": [
     {

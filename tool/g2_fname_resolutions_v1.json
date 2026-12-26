@@ -1,0 +1,141 @@
+{
+  "baselineSha256": "43a99680cfb4a6791a42e7ca2140888c164e8537e4070929b0911a23cafc1362",
+  "build": "26399478",
+  "evidenceSha256": "09be346b51343582c3231ab58c25e5aeac6c5d3ac8d4e3141c95cb9aad8ef850",
+  "records": [
+    {
+      "attack": {
+        "duration": 0.0,
+        "primary": {
+          "damage": 75.0,
+          "hazardCount": 0,
+          "statusCount": 0,
+          "type": "chopping",
+          "typeKnown": true
+        },
+        "range": 240.0,
+        "ranged": false,
+        "secondary": []
+      },
+      "canonical": "LadyBugMelee",
+      "original": "LadybugMelee",
+      "rowSha256": "936edbf2501146e954d4f02f0e46fdfd5bc02f121a6b6b66131a0570fd111c1f",
+      "targets": [
+        [
+          "encounters",
+          "g2_orc_ladybug:g2_wave_ladybug_augusta_orc_wave"
+        ],
+        [
+          "infusions",
+          "g2_ogrr_ladybug:fresh"
+        ],
+        [
+          "infusions",
+          "g2_ogrr_ladybug:sour"
+        ],
+        [
+          "infusions",
+          "g2_ogrr_ladybug:spicy"
+        ]
+      ]
+    },
+    {
+      "attack": {
+        "duration": 0.0,
+        "primary": {
+          "damage": 100.0,
+          "hazardCount": 0,
+          "statusCount": 0,
+          "type": "general",
+          "typeKnown": true
+        },
+        "range": 240.0,
+        "ranged": false,
+        "secondary": []
+      },
+      "canonical": "LadyBugPowerAttack",
+      "original": "LadybugPowerAttack",
+      "rowSha256": "30f95f2dc146984593cb71e8402b9c512c9bacc6a8d6b8701095ab74ae0fa23a",
+      "targets": [
+        [
+          "encounters",
+          "g2_orc_ladybug:g2_wave_ladybug_augusta_orc_wave"
+        ],
+        [
+          "infusions",
+          "g2_ogrr_ladybug:fresh"
+        ],
+        [
+          "infusions",
+          "g2_ogrr_ladybug:sour"
+        ],
+        [
+          "infusions",
+          "g2_ogrr_ladybug:spicy"
+        ]
+      ]
+    },
+    {
+      "attack": {
+        "duration": 0.0,
+        "primary": {
+          "damage": 100.0,
+          "hazardCount": 0,
+          "statusCount": 0,
+          "type": "choppingSlashing",
+          "typeKnown": true
+        },
+        "range": 850.0,
+        "ranged": false,
+        "secondary": []
+      },
+      "canonical": "PrayingMantisPowerAttack_Named",
+      "original": "PrayingMantisPowerattack_Named",
+      "rowSha256": "4ec2a6e40c69af998d401b688d04036019992fc257b796b9e85544fd28c30ff7",
+      "targets": [
+        [
+          "encounters",
+          "g2_orc_praying_mantis_nymph:GreenMantis_ORC_Named"
+        ]
+      ]
+    },
+    {
+      "attack": {
+        "duration": 0.0,
+        "primary": {
+          "damage": 100.0,
+          "hazardCount": 0,
+          "statusCount": 0,
+          "type": "choppingSlashing",
+          "typeKnown": true
+        },
+        "range": 850.0,
+        "ranged": false,
+        "secondary": []
+      },
+      "canonical": "PrayingMantisPowerAttack",
+      "original": "PrayingMantisPowerattack",
+      "rowSha256": "4ec2a6e40c69af998d401b688d04036019992fc257b796b9e85544fd28c30ff7",
+      "targets": [
+        [
+          "encounters",
+          "g2_orc_praying_mantis_nymph:g2_wave_green_mantis_orc_wave"
+        ],
+        [
+          "infusions",
+          "g2_ogrr_praying_mantis_nymph:fresh"
+        ],
+        [
+          "infusions",
+          "g2_ogrr_praying_mantis_nymph:sour"
+        ],
+        [
+          "infusions",
+          "g2_ogrr_praying_mantis_nymph:spicy"
+        ]
+      ]
+    }
+  ],
+  "snapshot": "4ebd58b853427e6a11db6077",
+  "table": "/Game/Blueprints/Attacks/AllAttacks"
+}

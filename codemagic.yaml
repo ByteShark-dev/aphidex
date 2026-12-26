@@ -46,7 +46,7 @@ workflows:
 
       - name: Flutter pub get
         script: |
-          flutter pub get
+          flutter pub get --enforce-lockfile
 
       - name: Flutter analyze
         script: |
@@ -64,64 +64,29 @@ workflows:
 
       - name: Install CocoaPods
         script: |
-          rm -rf ios/Pods
-          rm -f ios/Podfile.lock
+          set -e
           cd ios
-          pod deintegrate || true
           pod install --repo-update
           cd ..
 
-      - name: Prepare optional iOS signing
+      - name: Prepare existing iOS distribution signing
         script: |
           set -e
+          : "${APP_STORE_CONNECT_KEY_IDENTIFIER:?Missing signing configuration}"
+          : "${APP_STORE_CONNECT_ISSUER_ID:?Missing signing configuration}"
+          : "${APP_STORE_CONNECT_PRIVATE_KEY:?Missing signing configuration}"
+          : "${CERTIFICATE_PRIVATE_KEY:?Missing signing configuration}"
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE
+          keychain add-certificates
+          xcode-project use-profiles
 
-          if [[ -n "$APP_STORE_CONNECT_KEY_IDENTIFIER" && \
-                -n "$APP_STORE_CONNECT_ISSUER_ID" && \
-                -n "$APP_STORE_CONNECT_PRIVATE_KEY" && \
-                -n "$CERTIFICATE_PRIVATE_KEY" ]]; then
-            echo "iOS signing secrets detected. Preparing automatic signing."
-            keychain initialize
-            app-store-connect fetch-signing-files "$BUNDLE_ID" \
-              --type IOS_APP_STORE \
-              --create
-            keychain add-certificates
-            xcode-project use-profiles
-          else
-            echo "Signing secrets are missing. The workflow will continue without code signing."
-            echo "Automatic signing with this workflow requires CERTIFICATE_PRIVATE_KEY in addition to the App Store Connect API variables."
-            echo "A signed IPA usually requires automatic signing or uploaded certificates/profiles."
-          fi
-
-      - name: Flutter build ipa --release
+      - name: Build signed commercial IPA
         script: |
           set -e
-
-          if [[ -n "$APP_STORE_CONNECT_KEY_IDENTIFIER" && \
-                -n "$APP_STORE_CONNECT_ISSUER_ID" && \
-                -n "$APP_STORE_CONNECT_PRIVATE_KEY" && \
-                -n "$CERTIFICATE_PRIVATE_KEY" ]]; then
-            flutter build ipa --release
-          else
-            # TODO: To enable signed IPA generation in Codemagic:
-            # 1. Configure APPLE_DEVELOPER_TEAM_ID
-            # 2. Configure APP_STORE_CONNECT_KEY_IDENTIFIER
-            # 3. Configure APP_STORE_CONNECT_ISSUER_ID
-            # 4. Configure APP_STORE_CONNECT_PRIVATE_KEY
-            # 5. Configure CERTIFICATE_PRIVATE_KEY
-            # 6. Keep bundle identifier aligned with com.byteshark.aphidex
-            #
-            # This fallback is useful for the first cloud attempt when signing is not ready yet.
-            flutter build ipa --release --no-codesign
-          fi
-
-    publishing:
-      app_store_connect:
-        # Upload the signed IPA to App Store Connect using the API key stored in
-        # Codemagic environment variables.
-        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
-        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
-        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
-        submit_to_testflight: true
+          flutter build ipa --release \
+            --dart-define=APHIDEX_SCANNER_ENABLED=false \
+            --dart-define=APHIDEX_SCANNER_REMOTE_ENABLED=false
 
     artifacts:
       - build/ios/ipa/*.ipa

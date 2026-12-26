@@ -128,12 +128,14 @@ void main() {
         UiMapper.canonicalDangerLevel(legacyAlta.danger),
         'imposible_superior',
       );
-      expect(UiMapper.canonicalDangerLevel('media'), 'intermedia');
+      expect(UiMapper.canonicalDangerLevel('media'), 'media');
     });
 
     test('maps every score band to the formal danger scale', () {
       expect(UiMapper.dangerLevelForScore(0), 'baja');
-      expect(UiMapper.dangerLevelForScore(19), 'baja');
+      expect(UiMapper.dangerLevelForScore(9), 'baja');
+      expect(UiMapper.dangerLevelForScore(10), 'media');
+      expect(UiMapper.dangerLevelForScore(19), 'media');
       expect(UiMapper.dangerLevelForScore(20), 'intermedia');
       expect(UiMapper.dangerLevelForScore(39), 'intermedia');
       expect(UiMapper.dangerLevelForScore(40), 'alta');
@@ -146,6 +148,36 @@ void main() {
       expect(UiMapper.dangerLevelForScore(89), 'imposible_superior');
       expect(UiMapper.dangerLevelForScore(90), 'extrema');
       expect(UiMapper.dangerLevelForScore(100), 'extrema');
+      expect(() => UiMapper.dangerLevelForScore(-1), throwsRangeError);
+      expect(() => UiMapper.dangerLevelForScore(101), throwsRangeError);
+    });
+
+    test('keeps eight distinct levels for sorting, filters and icons', () {
+      const levels = [
+        'baja',
+        'media',
+        'intermedia',
+        'alta',
+        'muy_alta',
+        'imposible',
+        'imposible_superior',
+        'extrema',
+      ];
+      expect(
+        levels.map(UiMapper.dangerRank),
+        orderedEquals([1, 2, 3, 4, 5, 6, 7, 8]),
+      );
+      expect(levels.map(UiMapper.dangerIcon).toSet(), hasLength(8));
+      expect(UiMapper.dangerIcon('media'), 'assets/global/Media.png');
+      expect(UiMapper.dangerIcon('intermedia'), 'assets/global/Intermedia.png');
+      expect(UiMapper.dangerRank('imposible_alt'), 7);
+      expect(UiMapper.dangerRank('imposible_alta'), 7);
+      expect(UiMapper.canonicalDangerLevel('unknown'), 'unknown');
+      expect(UiMapper.canonicalDangerLevel('proximamente'), 'proximamente');
+      for (final language in ['es', 'en', 'ru']) {
+        final l10n = AppLocalizations(Locale(language));
+        expect(levels.map(l10n.dangerLevelLabel).toSet(), hasLength(8));
+      }
     });
 
     test('maps hard-to-see dangers to existing assets', () {

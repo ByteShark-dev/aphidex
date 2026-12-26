@@ -784,5 +784,9 @@
     "gold": "T_UI_Tier3_TermiteWorker",
     "goldChance": 0.01,
     "status": "source_texture_resolved_asset_not_distributed"
-  }
+  },
+  "behavior": "Unlike in G1, it remains inside the nest to protect its colony and rulers. A single worker is manageable, but several mixing bites and dirt shots in a narrow passage create a serious risk.",
+  "interactionWithPlayer": "It shoots dirt and bites when it detects the player.",
+  "interactionWithCreatures": "It forms dense groups with other termites and often shares space with Skritch.",
+  "strategy": "Use area damage to control groups before their bites and projectiles trap you. Do not keep backing away in a straight line; break up the group using area damage and move around its flanks."
 }

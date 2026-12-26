@@ -107,5 +107,6 @@
     "Interacción de conversación",
     "Ofrendas: OfferingTermiteQueenCentipede; OfferingTermiteQueenPoisoned",
     "Recompensa por interacción: 1 parte de termita"
-  ]
+  ],
+  "strategy": "No se trata de un combate. Revisa las dos opciones de ofrenda antes de interactuar; considera las recompensas como resultados de la interacción, no como botín por derrotarla."
 }

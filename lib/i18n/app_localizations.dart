@@ -4,13 +4,15 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import '../controllers/locale_controller.dart';
 import '../data/creature_card_state.dart';
 import 'legacy_text_repair.dart';
+import 'pt_br_overlay.dart';
+import 'pt_br_preview_values.dart';
 
 class AppLocalizations {
   AppLocalizations(this.locale);
 
   final Locale locale;
 
-  static const supportedLocales = [Locale('es'), Locale('en'), Locale('ru')];
+  static const supportedLocales = [Locale('es'), Locale('en'), Locale('ru'), Locale('pt', 'BR')];
 
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = [
     AppLocalizationsDelegate(),
@@ -28,11 +30,14 @@ class AppLocalizations {
     return localization!;
   }
 
-  String get languageCode =>
-      LocaleController.resolveSupportedLocale(locale).languageCode;
+  String get languageCode => locale.languageCode == 'pt'
+      ? 'pt-BR'
+      : LocaleController.resolveSupportedLocale(locale).languageCode;
 
   String _t(String key) =>
-      _normalizeText(_localizedValues[languageCode]![key]!);
+      _normalizeText(languageCode == 'pt-BR'
+          ? PtBrPreviewValues.ui[key] ?? _localizedValues['en']![key]!
+          : _localizedValues[languageCode]![key]!);
 
   String _normalizeText(String value) => repairLegacyLocalizedText(value);
 
@@ -106,6 +111,13 @@ class AppLocalizations {
     String? displayName,
   }) {
     final hasName = displayName != null && displayName.isNotEmpty;
+    if (languageCode == 'pt-BR') {
+      return PtBrOverlay.format(
+        hasName ? 'playerProfileShareMessage/withName' : 'playerProfileShareMessage/withoutName',
+        {'game': game, 'creatureCards': creatureCards, 'goldCards': goldCards,
+         'kills': kills, 'website': website, if (hasName) 'displayName': displayName},
+      );
+    }
     return switch (languageCode) {
       'en' =>
         '${hasName ? "$displayName's Aphidex profile" : 'My Aphidex profile'} for $game:\n'
@@ -180,6 +192,7 @@ class AppLocalizations {
   String get groupAnomalies => _t('groupAnomalies');
   String get groupOthers => _t('groupOthers');
   String get groupOrc {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('groupOrc');
     switch (languageCode) {
       case 'en':
         return 'O.R.C.';
@@ -191,6 +204,7 @@ class AppLocalizations {
   }
 
   String get groupAngry {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('groupAngry');
     final value = switch (languageCode) {
       'en' => 'Angry',
       'ru' =>
@@ -201,6 +215,7 @@ class AppLocalizations {
   }
 
   String get groupHarmless {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('groupHarmless');
     final value = switch (languageCode) {
       'en' => 'Harmless',
       'ru' => '\u0411\u0435\u0437\u043E\u0431\u0438\u0434\u043D\u044B\u0435',
@@ -210,6 +225,7 @@ class AppLocalizations {
   }
 
   String get groupOgrr {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('groupOgrr');
     switch (languageCode) {
       case 'en':
         return 'O.G.R.R.';
@@ -221,6 +237,7 @@ class AppLocalizations {
   }
 
   String get groupBuggies {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('groupBuggies');
     final value = switch (languageCode) {
       'en' => 'Buggies',
       'ru' => '\u0411\u0430\u0433\u0433\u0438',
@@ -306,6 +323,7 @@ class AppLocalizations {
   String get reviewNotYetAction => _t('reviewNotYetAction');
   String get reviewReviewedAction => _t('reviewReviewedAction');
   String get adsSettingsTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('adsSettingsTitle');
     switch (languageCode) {
       case 'en':
         return 'Ads and Ad-Free';
@@ -317,6 +335,7 @@ class AppLocalizations {
   }
 
   String adsEnabledSubtitle(String price) {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('adsEnabledSubtitle', {'price': price});
     switch (languageCode) {
       case 'en':
         return 'Aphidex uses discreet ads to support development. Remove them permanently for $price.';
@@ -328,6 +347,7 @@ class AppLocalizations {
   }
 
   String get adsRemovedSubtitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('adsRemovedSubtitle');
     switch (languageCode) {
       case 'en':
         return 'Ads are disabled on this account.';
@@ -339,6 +359,7 @@ class AppLocalizations {
   }
 
   String get adsStorePendingSubtitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('adsStorePendingSubtitle');
     switch (languageCode) {
       case 'en':
         return 'Connecting to Google Play to load the ad-free option.';
@@ -350,6 +371,7 @@ class AppLocalizations {
   }
 
   String get removeAdsAction {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('removeAdsAction');
     switch (languageCode) {
       case 'en':
         return 'Remove ads';
@@ -361,6 +383,7 @@ class AppLocalizations {
   }
 
   String removeAdsPriceAction(String price) {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('removeAdsPriceAction', {'price': price});
     switch (languageCode) {
       case 'en':
         return 'Remove ads · $price';
@@ -372,6 +395,7 @@ class AppLocalizations {
   }
 
   String get restorePurchasesAction {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('restorePurchasesAction');
     switch (languageCode) {
       case 'en':
         return 'Restore purchase';
@@ -383,6 +407,7 @@ class AppLocalizations {
   }
 
   String get adsAlreadyRemovedMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('adsAlreadyRemovedMessage');
     switch (languageCode) {
       case 'en':
         return 'Ads are already disabled.';
@@ -394,6 +419,7 @@ class AppLocalizations {
   }
 
   String get adsStoreUnavailableMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('adsStoreUnavailableMessage');
     switch (languageCode) {
       case 'en':
         return 'Google Play is not available right now.';
@@ -405,6 +431,7 @@ class AppLocalizations {
   }
 
   String get adsProductUnavailableMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('adsProductUnavailableMessage');
     switch (languageCode) {
       case 'en':
         return 'The ad-free product is not configured yet.';
@@ -416,6 +443,7 @@ class AppLocalizations {
   }
 
   String get adsPurchaseFailedMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('adsPurchaseFailedMessage');
     switch (languageCode) {
       case 'en':
         return 'The purchase could not be started.';
@@ -427,6 +455,7 @@ class AppLocalizations {
   }
 
   String get adsRestoreStartedMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('adsRestoreStartedMessage');
     switch (languageCode) {
       case 'en':
         return 'Checking previous purchases...';
@@ -438,6 +467,7 @@ class AppLocalizations {
   }
 
   String get interstitialPitchTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('interstitialPitchTitle');
     switch (languageCode) {
       case 'en':
         return 'Keep Aphidex ad-free';
@@ -449,6 +479,11 @@ class AppLocalizations {
   }
 
   String interstitialPitchMessage(String? price) {
+    if (languageCode == 'pt-BR') {
+      return price == null || price.isEmpty
+          ? PtBrOverlay.format('interstitialPitchMessage/noPrice')
+          : PtBrOverlay.format('interstitialPitchMessage/withPrice', {'price': price});
+    }
     switch (languageCode) {
       case 'en':
         if (price == null || price.isEmpty) {
@@ -469,6 +504,7 @@ class AppLocalizations {
   }
 
   String get interstitialPitchKeepAdsAction {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('interstitialPitchKeepAdsAction');
     switch (languageCode) {
       case 'en':
         return 'Keep ads';
@@ -480,6 +516,7 @@ class AppLocalizations {
   }
 
   String get adLabel {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('adLabel');
     switch (languageCode) {
       case 'en':
         return 'Ad';
@@ -491,6 +528,7 @@ class AppLocalizations {
   }
 
   String get scannerTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerTitle');
     switch (languageCode) {
       case 'en':
         return 'Creature Scanner';
@@ -502,6 +540,7 @@ class AppLocalizations {
   }
 
   String get scannerTakePhotoAction {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerTakePhotoAction');
     switch (languageCode) {
       case 'en':
         return 'Take photo';
@@ -513,6 +552,7 @@ class AppLocalizations {
   }
 
   String get scannerPickImageAction {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerPickImageAction');
     switch (languageCode) {
       case 'en':
         return 'Choose image';
@@ -524,6 +564,7 @@ class AppLocalizations {
   }
 
   String get scannerNeedsInternet {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerNeedsInternet');
     switch (languageCode) {
       case 'en':
         return 'This feature works on-device and does not need internet.';
@@ -535,6 +576,7 @@ class AppLocalizations {
   }
 
   String get scannerPermissionDeniedMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerPermissionDeniedMessage');
     switch (languageCode) {
       case 'en':
         return 'Camera or photo access was denied. Enable it in system settings to use Scanner Beta.';
@@ -561,6 +603,7 @@ class AppLocalizations {
   }
 
   String get scannerAnalyzing {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerAnalyzing');
     switch (languageCode) {
       case 'en':
         return 'Analyzing creature…';
@@ -572,6 +615,7 @@ class AppLocalizations {
   }
 
   String get scannerPossibleCreaturesTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerPossibleCreaturesTitle');
     switch (languageCode) {
       case 'en':
         return 'Possible creatures';
@@ -583,6 +627,7 @@ class AppLocalizations {
   }
 
   String get scannerDetectedLabelsTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerDetectedLabelsTitle');
     switch (languageCode) {
       case 'en':
         return 'Detected labels';
@@ -594,6 +639,7 @@ class AppLocalizations {
   }
 
   String get scannerDetectedWebTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerDetectedWebTitle');
     switch (languageCode) {
       case 'en':
         return 'Detected web entities';
@@ -605,6 +651,7 @@ class AppLocalizations {
   }
 
   String get scannerNoDetectedLabels {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerNoDetectedLabels');
     switch (languageCode) {
       case 'en':
         return 'No labels returned.';
@@ -616,6 +663,7 @@ class AppLocalizations {
   }
 
   String get openAction {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('openAction');
     switch (languageCode) {
       case 'en':
         return 'Open';
@@ -627,6 +675,7 @@ class AppLocalizations {
   }
 
   String get scannerNoMatchMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerNoMatchMessage');
     switch (languageCode) {
       case 'en':
         return 'I could not identify this creature. Try again with a clearer image.';
@@ -638,6 +687,7 @@ class AppLocalizations {
   }
 
   String get scannerSetupRequiredMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerSetupRequiredMessage');
     switch (languageCode) {
       case 'en':
         return 'Creature Scanner is not configured yet.';
@@ -649,6 +699,7 @@ class AppLocalizations {
   }
 
   String get scannerTimeoutMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerTimeoutMessage');
     switch (languageCode) {
       case 'en':
         return 'The scan took too long. Try again in a moment.';
@@ -660,6 +711,7 @@ class AppLocalizations {
   }
 
   String get scannerImageTooLargeMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerImageTooLargeMessage');
     switch (languageCode) {
       case 'en':
         return 'That image is still too large. Try a simpler capture.';
@@ -671,6 +723,7 @@ class AppLocalizations {
   }
 
   String get scannerNetworkErrorMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerNetworkErrorMessage');
     switch (languageCode) {
       case 'en':
         return 'I could not reach the scanner service. Check your internet and try again.';
@@ -682,6 +735,7 @@ class AppLocalizations {
   }
 
   String get scannerServerBusyMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerServerBusyMessage');
     switch (languageCode) {
       case 'en':
         return 'The scanner service is busy. Try again in a moment.';
@@ -693,6 +747,7 @@ class AppLocalizations {
   }
 
   String get scannerAnalysisTemporaryMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerAnalysisTemporaryMessage');
     switch (languageCode) {
       case 'en':
         return 'The smart analysis failed temporarily. No token was charged.';
@@ -704,6 +759,7 @@ class AppLocalizations {
   }
 
   String scannerRequestIdMessage(String requestId) {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerRequestIdMessage', {'requestId': requestId});
     switch (languageCode) {
       case 'en':
         return 'Diagnostic ID: $requestId';
@@ -715,6 +771,7 @@ class AppLocalizations {
   }
 
   String get scannerRemoteTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerRemoteTitle');
     switch (languageCode) {
       case 'en':
         return 'Smart Scanner Beta';
@@ -726,6 +783,7 @@ class AppLocalizations {
   }
 
   String get scannerRemoteAnalyzeAction {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerRemoteAnalyzeAction');
     switch (languageCode) {
       case 'en':
         return 'Smart beta analysis';
@@ -737,6 +795,7 @@ class AppLocalizations {
   }
 
   String get scannerRemotePrivacyNotice {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerRemotePrivacyNotice');
     switch (languageCode) {
       case 'en':
         return 'Smart analysis sends the image to a ByteShark server to identify possible creatures.';
@@ -748,6 +807,7 @@ class AppLocalizations {
   }
 
   String get scannerRemoteBetaNotice {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerRemoteBetaNotice');
     switch (languageCode) {
       case 'en':
         return 'Beta: it can be wrong.';
@@ -759,6 +819,7 @@ class AppLocalizations {
   }
 
   String get scannerApproximateResult {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerApproximateResult');
     switch (languageCode) {
       case 'en':
         return 'Approximate result';
@@ -770,6 +831,7 @@ class AppLocalizations {
   }
 
   String get scannerMultipleCreaturesMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerMultipleCreaturesMessage');
     switch (languageCode) {
       case 'en':
         return 'The image may contain multiple creatures. Choose the correct match.';
@@ -781,6 +843,7 @@ class AppLocalizations {
   }
 
   String get scannerAvailableInBothGames {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerAvailableInBothGames');
     switch (languageCode) {
       case 'en':
         return 'Available in G1/G2';
@@ -792,6 +855,7 @@ class AppLocalizations {
   }
 
   String scannerTokensRemaining(int tokens, int dailyLimit, int usedToday) {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerTokensRemaining', {'tokens': tokens, 'dailyLimit': dailyLimit, 'usedToday': usedToday});
     switch (languageCode) {
       case 'en':
         return 'Tokens: $tokens remaining. Daily: $usedToday/$dailyLimit.';
@@ -803,6 +867,7 @@ class AppLocalizations {
   }
 
   String get scannerNoTokensMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerNoTokensMessage');
     switch (languageCode) {
       case 'en':
         return 'No scanner tokens remaining.';
@@ -814,6 +879,7 @@ class AppLocalizations {
   }
 
   String get scannerDailyLimitReachedMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerDailyLimitReachedMessage');
     switch (languageCode) {
       case 'en':
         return 'Daily scanner limit reached. Try again tomorrow.';
@@ -825,6 +891,7 @@ class AppLocalizations {
   }
 
   String get scannerManualSearchAction {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerManualSearchAction');
     switch (languageCode) {
       case 'en':
         return 'Search manually';
@@ -836,6 +903,7 @@ class AppLocalizations {
   }
 
   String get scannerTryAnotherImageAction {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerTryAnotherImageAction');
     switch (languageCode) {
       case 'en':
         return 'Try another image';
@@ -847,6 +915,7 @@ class AppLocalizations {
   }
 
   String get scannerRetryAction {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerRetryAction');
     switch (languageCode) {
       case 'en':
         return 'Try again';
@@ -858,6 +927,7 @@ class AppLocalizations {
   }
 
   String get scannerGenericErrorMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerGenericErrorMessage');
     switch (languageCode) {
       case 'en':
         return 'Something went wrong while analyzing the creature.';
@@ -869,6 +939,7 @@ class AppLocalizations {
   }
 
   String get scannerChooseGameTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerChooseGameTitle');
     switch (languageCode) {
       case 'en':
         return 'Which version should I open?';
@@ -880,6 +951,7 @@ class AppLocalizations {
   }
 
   String get scannerComingSoonTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerComingSoonTitle');
     switch (languageCode) {
       case 'en':
         return 'Available soon';
@@ -891,6 +963,7 @@ class AppLocalizations {
   }
 
   String get scannerComingSoonMessage {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerComingSoonMessage');
     switch (languageCode) {
       case 'en':
         return 'Creature Scanner is being refined and will return in a future update.';
@@ -902,6 +975,7 @@ class AppLocalizations {
   }
 
   String scannerChooseGameMessage(String name) {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('scannerChooseGameMessage', {'name': name});
     switch (languageCode) {
       case 'en':
         return '$name exists in both games. Do you want Grounded 1 or Grounded 2?';
@@ -923,6 +997,7 @@ class AppLocalizations {
   String get tutorialPromptStartAction => _t('tutorialPromptStartAction');
   String get tutorialPromptSkipAction => _t('tutorialPromptSkipAction');
   String get bossPhasesTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('bossPhasesTitle');
     final value = switch (languageCode) {
       'en' => 'Boss Phases',
       'ru' => '\u0424\u0430\u0437\u044B \u0431\u043E\u0441\u0441\u0430',
@@ -932,6 +1007,7 @@ class AppLocalizations {
   }
 
   String get phaseTriggerLabel {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('phaseTriggerLabel');
     final value = switch (languageCode) {
       'en' => 'Trigger',
       'ru' => '\u0422\u0440\u0438\u0433\u0433\u0435\u0440',
@@ -941,6 +1017,7 @@ class AppLocalizations {
   }
 
   String get phaseSummaryLabel {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('phaseSummaryLabel');
     final value = switch (languageCode) {
       'en' => 'Summary',
       'ru' => '\u041A\u0440\u0430\u0442\u043A\u043E',
@@ -950,6 +1027,7 @@ class AppLocalizations {
   }
 
   String get phaseAggressionLabel {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('phaseAggressionLabel');
     final value = switch (languageCode) {
       'en' => 'Aggression',
       'ru' => '\u0410\u0433\u0440\u0435\u0441\u0441\u0438\u044F',
@@ -959,6 +1037,7 @@ class AppLocalizations {
   }
 
   String get phaseStartsAtLabel {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('phaseStartsAtLabel');
     final value = switch (languageCode) {
       'en' => 'Starts At',
       'ru' =>
@@ -969,6 +1048,7 @@ class AppLocalizations {
   }
 
   String get newPatternsTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('newPatternsTitle');
     final value = switch (languageCode) {
       'en' => 'New Patterns',
       'ru' =>
@@ -979,6 +1059,7 @@ class AppLocalizations {
   }
 
   String get descriptionTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('descriptionTitle');
     switch (languageCode) {
       case 'en':
         return 'Description';
@@ -990,6 +1071,7 @@ class AppLocalizations {
   }
 
   String get environmentRespawnTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('environmentRespawnTitle');
     switch (languageCode) {
       case 'en':
         return 'Environment / Respawn';
@@ -1001,6 +1083,7 @@ class AppLocalizations {
   }
 
   String get environmentsTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('environmentsTitle');
     switch (languageCode) {
       case 'en':
         return 'Environments';
@@ -1012,6 +1095,7 @@ class AppLocalizations {
   }
 
   String get respawnTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('respawnTitle');
     switch (languageCode) {
       case 'en':
         return 'Respawn';
@@ -1023,6 +1107,7 @@ class AppLocalizations {
   }
 
   String get statsTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('statsTitle');
     switch (languageCode) {
       case 'en':
         return 'Stats';
@@ -1034,6 +1119,7 @@ class AppLocalizations {
   }
 
   String get stunThresholdLabel {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('stunThresholdLabel');
     switch (languageCode) {
       case 'en':
         return 'Stun Threshold';
@@ -1045,6 +1131,7 @@ class AppLocalizations {
   }
 
   String get stunCooldownLabel {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('stunCooldownLabel');
     switch (languageCode) {
       case 'en':
         return 'Stun Cooldown';
@@ -1056,6 +1143,7 @@ class AppLocalizations {
   }
 
   String get secondsShortLabel {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('secondsShortLabel');
     switch (languageCode) {
       case 'ru':
         return '\u0441';
@@ -1065,6 +1153,7 @@ class AppLocalizations {
   }
 
   String get attackDamageLabel {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('attackDamageLabel');
     switch (languageCode) {
       case 'en':
         return 'Attack Damage';
@@ -1076,6 +1165,7 @@ class AppLocalizations {
   }
 
   String get lootTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('lootTitle');
     switch (languageCode) {
       case 'ru':
         return '\u0414\u043e\u0431\u044b\u0447\u0430';
@@ -1085,6 +1175,7 @@ class AppLocalizations {
   }
 
   String get rewardsUnlocksTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('rewardsUnlocksTitle');
     switch (languageCode) {
       case 'en':
         return 'Rewards and unlocks';
@@ -1096,6 +1187,7 @@ class AppLocalizations {
   }
 
   String get advancedLootTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('advancedLootTitle');
     switch (languageCode) {
       case 'en':
         return 'Advanced Loot Table';
@@ -1146,6 +1238,7 @@ class AppLocalizations {
   }
 
   String get inflictsTraitsTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('inflictsTraitsTitle');
     switch (languageCode) {
       case 'en':
         return 'Inflicts / Special Traits';
@@ -1157,6 +1250,7 @@ class AppLocalizations {
   }
 
   String get abilitiesTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('abilitiesTitle');
     switch (languageCode) {
       case 'en':
         return 'Abilities';
@@ -1168,6 +1262,7 @@ class AppLocalizations {
   }
 
   String get blockableLabel {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('blockableLabel');
     switch (languageCode) {
       case 'en':
         return 'Blockable';
@@ -1179,6 +1274,7 @@ class AppLocalizations {
   }
 
   String get breaksGuardLabel {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('breaksGuardLabel');
     switch (languageCode) {
       case 'en':
         return 'Breaks Guard';
@@ -1190,6 +1286,7 @@ class AppLocalizations {
   }
 
   String get staggersLabel {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('staggersLabel');
     switch (languageCode) {
       case 'en':
         return 'Staggers';
@@ -1201,6 +1298,7 @@ class AppLocalizations {
   }
 
   String boolLabel(bool? value) {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('boolLabel/${value?.toString() ?? 'null'}');
     if (value == null) {
       switch (languageCode) {
         case 'en':
@@ -1232,6 +1330,7 @@ class AppLocalizations {
   }
 
   String get behaviorTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('behaviorTitle');
     switch (languageCode) {
       case 'en':
         return 'Behavior';
@@ -1243,6 +1342,7 @@ class AppLocalizations {
   }
 
   String get interactionWithPlayerTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('interactionWithPlayerTitle');
     switch (languageCode) {
       case 'en':
         return 'Interaction With Player';
@@ -1254,6 +1354,7 @@ class AppLocalizations {
   }
 
   String get interactionWithCreaturesTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('interactionWithCreaturesTitle');
     switch (languageCode) {
       case 'en':
         return 'Interaction With Creatures';
@@ -1265,6 +1366,7 @@ class AppLocalizations {
   }
 
   String get strategyTitle {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('strategyTitle');
     switch (languageCode) {
       case 'en':
         return 'Strategy';
@@ -1310,6 +1412,9 @@ class AppLocalizations {
         return englishLanguage;
       case 'ru':
         return russianLanguage;
+      case 'pt':
+      case 'pt-BR':
+        return 'Português (Brasil)';
       default:
         return spanishLanguage;
     }
@@ -1338,6 +1443,8 @@ class AppLocalizations {
         return _t('weakPointBack');
       case 'eyes':
         return _t('weakPointEyes');
+      case 'tongue':
+        return _t('weakPointTongue');
       case 'gut':
         return _t('weakPointGut');
       case 'legs':
@@ -1362,6 +1469,7 @@ class AppLocalizations {
   }
 
   String weakPointDamageMultiplier(double multiplier) {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('weakPointDamageMultiplier', {'multiplier': multiplier});
     return _weakPointMultiplierLabel(
       multiplier,
       esLabel: 'Daño',
@@ -1371,6 +1479,7 @@ class AppLocalizations {
   }
 
   String weakPointStunMultiplier(double multiplier) {
+    if (languageCode == 'pt-BR') return PtBrOverlay.format('weakPointStunMultiplier', {'multiplier': multiplier});
     return _weakPointMultiplierLabel(
       multiplier,
       esLabel: 'Aturdimiento',
@@ -1397,6 +1506,9 @@ class AppLocalizations {
 
   String weakPointWeaponsLabel(List<String> families) {
     final values = families.map(weaponFamilyLabel).join(', ');
+    if (languageCode == 'pt-BR') {
+      return PtBrOverlay.format('weakPointWeaponsLabel', {'families': values});
+    }
     return switch (languageCode) {
       'en' => 'Weapons: $values',
       'ru' => 'Оружие: $values',
@@ -1405,6 +1517,9 @@ class AppLocalizations {
   }
 
   String weaponFamilyLabel(String id) {
+    if (languageCode == 'pt-BR') {
+      return PtBrPreviewValues.messages['weaponFamilyLabel/$id'] ?? id;
+    }
     return switch (id) {
       'axe' =>
         languageCode == 'ru'
@@ -1506,6 +1621,7 @@ class AppLocalizations {
   }
 
   String activeFiltersCountLabel(int count) {
+    if (languageCode == 'pt-BR') return count == 1 ? '1 filtro ativo' : '$count filtros ativos';
     switch (languageCode) {
       case 'en':
         return '$count active filters';
@@ -1517,6 +1633,12 @@ class AppLocalizations {
   }
 
   String dangerLevelLabel(String id) {
+    if (languageCode == 'pt-BR') {
+      final canonical = id == 'imposible_alt' || id == 'imposible_alta'
+          ? 'imposible_superior'
+          : id;
+      return PtBrPreviewValues.messages['dangerLevelLabel/$canonical'] ?? id;
+    }
     final value = switch (id) {
       'baja' =>
         languageCode == 'en'
@@ -1842,6 +1964,7 @@ class AppLocalizations {
       'autoLanguageDescription': 'Detectado automáticamente: {language}',
       'weakPointBack': 'Espalda',
       'weakPointEyes': 'Ojos',
+      'weakPointTongue': 'Lengua',
       'weakPointGut': 'Abdomen',
       'weakPointBelly': 'Vientre',
       'weakPointLegs': 'Patas',
@@ -2111,6 +2234,7 @@ class AppLocalizations {
       'autoLanguageDescription': 'Detected automatically: {language}',
       'weakPointBack': 'Back',
       'weakPointEyes': 'Eyes',
+      'weakPointTongue': 'Tongue',
       'weakPointGut': 'Gut',
       'weakPointBelly': 'Underbelly',
       'weakPointLegs': 'Legs',
@@ -2348,6 +2472,7 @@ class AppLocalizations {
       'autoLanguageDescription': 'Автоматически определён язык: {language}',
       'weakPointBack': 'Спина',
       'weakPointEyes': 'Глаза',
+      'weakPointTongue': 'Язык',
       'weakPointGut': 'Брюшко',
       'weakPointBelly': 'Нижняя часть брюшка',
       'weakPointLegs': 'Ноги',

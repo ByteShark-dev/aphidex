@@ -246,7 +246,7 @@
     "stunThreshold": 60,
     "stunCooldownSeconds": 5
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Молодой полосатый древесный скорпион, который зарывается в землю и нападает из засады. При гибели может оставить части скорпиона и его яд.",
   "localizationStatus": "ru_automatic_pending_review",
   "listIconAsset": "",
   "hasCreatureCard": true,

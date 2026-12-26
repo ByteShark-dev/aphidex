@@ -164,7 +164,7 @@
     "stunThreshold": 60,
     "stunCooldownSeconds": 2
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Эта усовершенствованная версия TAYZ.T с энергетическими взрывами патрулирует лабораторию пруда и выполняет приказы в чёрном муравейнике. При победе над ней можно получить сырую науку.",
   "localizationStatus": "ru_automatic_pending_review",
   "listIconAsset": "",
   "hasCreatureCard": true,

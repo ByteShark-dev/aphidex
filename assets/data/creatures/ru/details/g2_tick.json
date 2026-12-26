@@ -142,7 +142,7 @@
     "stunThreshold": 60,
     "stunCooldownSeconds": 10
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Кровожадное паукообразное, обитающее возле гнилого пня. Может оставить клык.",
   "localizationStatus": "ru_automatic_pending_review",
   "listIconAsset": "",
   "hasCreatureCard": true,

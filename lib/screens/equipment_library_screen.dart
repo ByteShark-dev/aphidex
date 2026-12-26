@@ -1,3 +1,5 @@
+import '../i18n/pt_br_overlay.dart';
+import '../i18n/app_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -6,13 +8,22 @@ import '../data/content_repositories.dart';
 import '../data/effect_catalog.dart';
 import '../data/entity_asset_resolver.dart';
 import '../data/equipment_presentation.dart';
+import '../data/search_text.dart';
+import '../data/equipment_filters.dart';
+import '../widgets/equipment_filter_sheet.dart';
+import '../widgets/weapon_recommendations_section_v2.dart';
+import '../services/weapon_recommendations_v2.dart';
+import '../i18n/ui_text.dart';
+import '../widgets/catalog_search_field.dart';
 import '../data/enemy_repository.dart';
 import '../data/ui_mapper.dart';
 import '../models/equipment.dart';
+import '../widgets/progression_sections.dart';
 import '../models/combat_recommendation.dart';
 import '../models/location.dart';
 import '../widgets/icon_badge.dart';
 import 'map_screen.dart';
+import 'owned_armor_screen.dart';
 import 'enemy_detail_screen.dart';
 
 String _projectileGroupKey(String id) {
@@ -28,11 +39,13 @@ class EquipmentLibraryScreen extends StatefulWidget {
   const EquipmentLibraryScreen({
     super.key,
     this.embedded = false,
+    this.showHeader = true,
     this.initialEquipmentId,
     this.initialProjectileId,
   });
 
   final bool embedded;
+  final bool showHeader;
   final String? initialEquipmentId;
   final String? initialProjectileId;
 
@@ -42,6 +55,8 @@ class EquipmentLibraryScreen extends StatefulWidget {
 
 class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
   int _category = 0;
+  String _query = '';
+  EquipmentFilters _filters = const EquipmentFilters();
   bool _openedInitial = false;
 
   String get _language => Localizations.localeOf(context).languageCode;
@@ -49,12 +64,16 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: !widget.embedded,
-        title: Text(_t('Equipment', 'Equipo', 'Снаряжение')),
-      ),
+      appBar: widget.showHeader
+          ? AppBar(
+              automaticallyImplyLeading: !widget.embedded,
+              title: Text(_t('Equipment', 'Equipo', 'Снаряжение')),
+            )
+          : null,
       body: FutureBuilder<EquipmentCatalog>(
-        future: EquipmentRepository.load(),
+        future: EquipmentRepository.load(
+          ptBrPreview: PtBrOverlay.isPreview(_language),
+        ),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(
@@ -72,34 +91,173 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                child: SegmentedButton<int>(
-                  segments: [
-                    ButtonSegment(
-                      value: 0,
-                      label: Text(_t('Weapons', 'Armas', 'Оружие')),
-                      icon: const Icon(Icons.gavel),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: CatalogSearchField(
+                        onChanged: (value) =>
+                            setState(() => _query = value.trim()),
+                      ),
                     ),
-                    ButtonSegment(
-                      value: 1,
-                      label: Text(_t('Armor', 'Armaduras', 'Броня')),
-                      icon: const Icon(Icons.shield),
+                    IconButton(
+                      tooltip: uiText(_language, 'My equipment', 'Mi equipo', 'Моё снаряжение', 'Meu equipamento'),
+                      icon: const Icon(Icons.inventory_2_outlined),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => const OwnedWeaponLibraryScreen(initialGame: 'g2'),
+                      )),
                     ),
-                    ButtonSegment(
-                      value: 2,
-                      label: Text(_t('Trinkets', 'Amuletos', 'Талисманы')),
-                      icon: const Icon(Icons.auto_awesome),
+                    IconButton(
+                      tooltip: context.l10n.filtersTitle,
+                      icon: Icon(
+                        _filters.active
+                            ? Icons.filter_alt
+                            : Icons.filter_alt_outlined,
+                      ),
+                      onPressed: () async {
+                        final next =
+                            await showModalBottomSheet<EquipmentFilters>(
+                              context: context,
+                              isScrollControlled: true,
+                              useSafeArea: true,
+                              builder: (_) => EquipmentFilterSheet(
+                                catalog: catalog,
+                                initial: _filters,
+                                language: _language,
+                              ),
+                            );
+                        if (mounted && next != null) {
+                          setState(() => _filters = next);
+                        }
+                      },
                     ),
                   ],
-                  selected: {_category},
-                  onSelectionChanged: (value) =>
-                      setState(() => _category = value.first),
                 ),
               ),
-              Expanded(child: _buildCategory(catalog)),
+              if (_query.isEmpty && !_filters.active)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final (index, label, icon) in [
+                        (0, _t('Weapons', 'Armas', 'Оружие'), Icons.gavel),
+                        (1, _t('Armor', 'Armaduras', 'Броня'), Icons.shield),
+                        (2, _t('Trinkets', 'Amuletos', 'Талисманы'), Icons.auto_awesome),
+                      ])
+                        ChoiceChip(
+                          avatar: Icon(icon, size: 18),
+                          label: Text(label),
+                          selected: _category == index,
+                          onSelected: (_) => setState(() => _category = index),
+                        ),
+                    ],
+                  ),
+                ),
+              Expanded(
+                child: _query.isEmpty && !_filters.active
+                    ? _buildCategory(catalog)
+                    : _searchResults(catalog),
+              ),
             ],
           );
         },
       ),
+    );
+  }
+
+  Widget _searchResults(EquipmentCatalog catalog) {
+    return FutureBuilder<CombatRecommendationCatalog>(
+      future: CombatRecommendationRepository.load(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final compatible = {
+          for (final weapon
+              in snapshot.data?.weapons ?? const <CombatWeaponProfile>[])
+            if (weapon.shieldCompatible) weapon.id,
+        };
+        final items =
+            catalog.items
+                .where(
+                  (item) =>
+                      _filters.matches(item, compatible) &&
+                      matchesSearch(_query, [
+                        item.name.resolve(_language),
+                        item.name.en,
+                        item.name.es,
+                        item.name.ru,
+                        if (item.name.ptBr != null) item.name.ptBr!,
+                        item.id,
+                      ]),
+                )
+                .toList()
+              ..sort(
+                (a, b) => a.name
+                    .resolve(_language)
+                    .compareTo(b.name.resolve(_language)),
+              );
+        final ammo = (snapshot.data?.projectiles ?? const <ProjectileItem>[])
+            .where(
+              (item) =>
+                  !_filters.active &&
+                  matchesSearch(_query, [item.id, _projectileLabel(item.id)]),
+            )
+            .toList();
+        if (items.isEmpty &&
+            ammo.isEmpty &&
+            snapshot.connectionState == ConnectionState.done) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(context.l10n.emptySearchTitle),
+                if (_filters.active)
+                  TextButton(
+                    onPressed: () =>
+                        setState(() => _filters = const EquipmentFilters()),
+                    child: Text(context.l10n.clearFiltersAction),
+                  ),
+              ],
+            ),
+          );
+        }
+        return ListView(
+          padding: const EdgeInsets.all(12),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text('${uiText(_language, 'Results', 'Resultados', 'Результаты', 'Resultados')} · ${items.length + ammo.length}'),
+            ),
+            for (final item in items)
+              _EquipmentCard(
+                title: item.name.resolve(_language),
+                subtitle: [
+                  EquipmentPresentation.slotLabel(item.slot, _language),
+                  if (item.tier != null)
+                    '${_t('Tier', 'Nivel', 'Уровень')} ${item.tier}',
+                ].where((value) => value.isNotEmpty).join(' · '),
+                icon: EntityAssetResolver.resolveEquipment(item).asset,
+                onTap: () => _showItem(item),
+              ),
+            for (final item in ammo)
+              _EquipmentCard(
+                title: _projectileLabel(item.id),
+                subtitle: '${_t('Tier', 'Nivel', 'Уровень')} ${item.tier}',
+                icon: item.icon,
+                onTap: () => _showProjectile(item),
+              ),
+            if (snapshot.hasError)
+              Text(
+                _t(
+                  'Could not load ammunition',
+                  'No se pudo cargar la munición',
+                  'Не удалось загрузить боеприпасы',
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 
@@ -593,6 +751,8 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
     builder: (context) => _EquipmentDetailSheet(
       item: item,
       language: _language,
+      onOpenItem: (value) => unawaited(_showItem(value)),
+      onOpenProjectile: (value) => unawaited(_showProjectile(value)),
       mapAction: item.locations.isEmpty
           ? null
           : () => MapNavigation.open(
@@ -615,8 +775,11 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
         showDragHandle: true,
         useSafeArea: true,
         isScrollControlled: true,
-        builder: (_) =>
-            _ProjectileDetailSheet(projectile: projectile, language: _language),
+        builder: (_) => _ProjectileDetailSheet(
+          projectile: projectile,
+          language: _language,
+          onOpenItem: (value) => unawaited(_showItem(value)),
+        ),
       );
 
   Future<void> _showSet(ArmorSet set, EquipmentCatalog catalog) {
@@ -660,11 +823,16 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
     );
   }
 
-  String _t(String en, String es, String ru) => switch (_language) {
-    'es' => es,
-    'ru' => ru,
-    _ => en,
-  };
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
+    'lib/screens/equipment_library_screen.dart',
+    _language,
+    en,
+    switch (_language) {
+      'es' => es,
+      'ru' => ru,
+      _ => en,
+    },
+  );
 }
 
 class _EquipmentCard extends StatelessWidget {
@@ -763,17 +931,26 @@ class _EquipmentDetailSheet extends StatelessWidget {
     required this.item,
     required this.language,
     this.mapAction,
+    required this.onOpenItem,
+    required this.onOpenProjectile,
   });
 
   final EquipmentItem item;
   final String language;
   final VoidCallback? mapAction;
+  final ValueChanged<EquipmentItem> onOpenItem;
+  final ValueChanged<ProjectileItem> onOpenProjectile;
 
-  String _t(String en, String es, String ru) => switch (language) {
-    'es' => es,
-    'ru' => ru,
-    _ => en,
-  };
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
+    'lib/screens/equipment_library_screen.dart',
+    language,
+    en,
+    switch (language) {
+      'es' => es,
+      'ru' => ru,
+      _ => en,
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -814,6 +991,14 @@ class _EquipmentDetailSheet extends StatelessWidget {
                 ),
               ],
             ),
+            if (item.domain == EquipmentDomain.armor)
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => OwnedArmorScreen(game: 'g2', initialItemId: item.id),
+                )),
+                icon: const Icon(Icons.add),
+                label: Text(uiText(language, 'Add to my equipment', 'Añadir a mi equipo', 'Добавить в моё снаряжение', 'Adicionar ao meu equipamento')),
+              ),
             const SizedBox(height: 16),
             for (final row in <String, String>{
               _t('Type', 'Tipo', 'Тип'): EquipmentPresentation.typeLabel(
@@ -969,6 +1154,36 @@ class _EquipmentDetailSheet extends StatelessWidget {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (weapon != null)
+                      FutureBuilder<WeaponOptions>(
+                        future: WeaponRecommendationRepository.options('g2'),
+                        builder: (context, options) {
+                          final option = options.data?.weapons[item.id];
+                          if (option == null || (option.routes('surface').isEmpty && option.routes('underwater').isEmpty)) {
+                            return const SizedBox.shrink();
+                          }
+                          return OutlinedButton.icon(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => OwnedWeaponLibraryScreen(
+                                  initialGame: 'g2',
+                                  initialWeapon: item.id,
+                                ),
+                              ),
+                            ),
+                            icon: const Icon(Icons.add),
+                            label: Text(
+                              uiText(
+                                language,
+                                'Add to my equipment',
+                                'Añadir a mi equipo',
+                                'Добавить в моё снаряжение',
+                                'Adicionar ao meu equipamento',
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     const Divider(),
                     Text(
                       _t(
@@ -1022,27 +1237,27 @@ class _EquipmentDetailSheet extends StatelessWidget {
                           'Совместимые боеприпасы',
                         ),
                       ),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: ammo
-                            .map(
-                              (value) => Chip(
-                                avatar: value.icon.isEmpty
-                                    ? const Icon(Icons.arrow_outward, size: 16)
-                                    : Image.asset(
-                                        value.icon,
-                                        width: 22,
-                                        height: 22,
-                                      ),
-                                label: Text(
-                                  EquipmentPresentation.cleanIdentifier(
-                                    value.id,
-                                  ),
-                                ),
-                              ),
-                            )
-                            .toList(),
+                      for (final value in ammo)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.arrow_outward),
+                          title: Text(
+                            EquipmentPresentation.cleanIdentifier(value.id),
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => onOpenProjectile(value),
+                        ),
+                    ],
+                    if (weapon?.shieldCompatible == true &&
+                        catalog.shields.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        uiText(language, 'Compatible shields', 'Escudos compatibles', 'Совместимые щиты', 'Escudos compatíveis'),
+                      ),
+                      _EquipmentLinks(
+                        ids: catalog.shields.map((v) => v.id).toSet(),
+                        language: language,
+                        onOpen: onOpenItem,
                       ),
                     ],
                     if (compatibleWeapons.isNotEmpty) ...[
@@ -1054,8 +1269,10 @@ class _EquipmentDetailSheet extends StatelessWidget {
                           'Совместимое оружие',
                         ),
                       ),
-                      Text(
-                        '${compatibleWeapons.length} ${_t('verified one-handed weapons', 'armas de una mano verificadas', 'подтверждённых одноручных оружий')}',
+                      _EquipmentLinks(
+                        ids: compatibleWeapons.map((v) => v.id).toSet(),
+                        language: language,
+                        onOpen: onOpenItem,
                       ),
                     ],
                   ],
@@ -1068,6 +1285,28 @@ class _EquipmentDetailSheet extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
+            RecipeUnlockSection(
+              game: 'g2',
+              itemId: 'grounded2:item:${item.id}',
+              language: language,
+              onLocation: (source) => MapNavigation.open(
+                context,
+                MapOpenRequest(
+                  target: MapTarget(
+                    MapTargetType.equipment,
+                    source['targetId'] as String,
+                  ),
+                  filter: MapFilter(
+                    type: MapTargetType.equipment,
+                    targetId: source['targetId'] as String,
+                    markerId: source['locationId'] as String,
+                  ),
+                  focus: MapFocus(
+                    preferredLayer: MapLayer.fromJson(source['layer']),
+                  ),
+                ),
+              ),
+            ),
             if (item.acquisition.unresolved)
               Text(
                 _t(
@@ -1094,7 +1333,10 @@ class _EquipmentDetailSheet extends StatelessWidget {
                     .toList(),
               ),
               ...item.acquisition.recipes.map(
-                (recipe) => _RecipeCard(recipe: recipe, language: language),
+                (recipe) => _RecipeCard(
+                  recipe: recipe, language: language,
+                  currentItemId: item.id, onOpenItem: onOpenItem,
+                ),
               ),
               if (item.acquisition.lootSourceReferences.isNotEmpty) ...[
                 const SizedBox(height: 12),
@@ -1148,6 +1390,7 @@ class _EquipmentDetailSheet extends StatelessWidget {
                 ),
               ],
             ],
+            _EquipmentRecipeUsers(itemId: item.id, language: language, onOpen: onOpenItem),
             if (item.repair.isNotEmpty) ...[
               const Divider(),
               Text(
@@ -1219,11 +1462,16 @@ class _ArmorSetDetailSheet extends StatelessWidget {
   final ValueChanged<EquipmentItem> onPieceTap;
   final VoidCallback? mapAction;
 
-  String _t(String en, String es, String ru) => switch (language) {
-    'es' => es,
-    'ru' => ru,
-    _ => en,
-  };
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
+    'lib/screens/equipment_library_screen.dart',
+    language,
+    en,
+    switch (language) {
+      'es' => es,
+      'ru' => ru,
+      _ => en,
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -1351,20 +1599,65 @@ class _ArmorSetDetailSheet extends StatelessWidget {
   }
 }
 
+class _EquipmentLinks extends StatelessWidget {
+  const _EquipmentLinks({
+    required this.ids,
+    required this.language,
+    required this.onOpen,
+  });
+  final Set<String> ids;
+  final String language;
+  final ValueChanged<EquipmentItem> onOpen;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<EquipmentCatalog>(
+    future: EquipmentRepository.load(
+      ptBrPreview: PtBrOverlay.isPreview(language),
+    ),
+    builder: (context, snapshot) {
+      if (snapshot.hasError) return Text(context.l10n.emptySearchTitle);
+      if (!snapshot.hasData) return const LinearProgressIndicator();
+      final items =
+          snapshot.data!.items.where((v) => ids.contains(v.id)).toList()..sort(
+            (a, b) =>
+                a.name.resolve(language).compareTo(b.name.resolve(language)),
+          );
+      return Column(
+        children: [
+          for (final item in items)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(item.name.resolve(language)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => onOpen(item),
+            ),
+        ],
+      );
+    },
+  );
+}
+
 class _ProjectileDetailSheet extends StatelessWidget {
   const _ProjectileDetailSheet({
     required this.projectile,
     required this.language,
+    required this.onOpenItem,
   });
 
   final ProjectileItem projectile;
   final String language;
+  final ValueChanged<EquipmentItem> onOpenItem;
 
-  String _t(String en, String es, String ru) => switch (language) {
-    'es' => es,
-    'ru' => ru,
-    _ => en,
-  };
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
+    'lib/screens/equipment_library_screen.dart',
+    language,
+    en,
+    switch (language) {
+      'es' => es,
+      'ru' => ru,
+      _ => en,
+    },
+  );
 
   String _number(double? value) => value == null
       ? _t('Unknown', 'Desconocido', 'Неизвестно')
@@ -1438,7 +1731,11 @@ class _ProjectileDetailSheet extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 6),
-              Text(projectile.launcherIds.join(' · ')),
+              _EquipmentLinks(
+                ids: projectile.launcherIds.toSet(),
+                language: language,
+                onOpen: onOpenItem,
+              ),
             ],
           ],
         ),
@@ -1476,11 +1773,16 @@ class _EquipmentEffectRelationCard extends StatelessWidget {
   final EquipmentEffectRelation relation;
   final String language;
 
-  String _t(String en, String es, String ru) => switch (language) {
-    'es' => es,
-    'ru' => ru,
-    _ => en,
-  };
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
+    'lib/screens/equipment_library_screen.dart',
+    language,
+    en,
+    switch (language) {
+      'es' => es,
+      'ru' => ru,
+      _ => en,
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -1505,7 +1807,7 @@ class _EquipmentEffectRelationCard extends StatelessWidget {
           padding: EdgeInsets.zero,
         ),
         title: Text(
-          entry?.name.resolve(language) ??
+          entry?.nameFor(language) ??
               EquipmentPresentation.effectLabel(relation.effectId, language),
         ),
         subtitle: Text(values.join(' · ')),
@@ -1539,11 +1841,16 @@ class _EquipmentAttackCard extends StatelessWidget {
   final int ordinal;
   final String language;
 
-  String _t(String en, String es, String ru) => switch (language) {
-    'es' => es,
-    'ru' => ru,
-    _ => en,
-  };
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
+    'lib/screens/equipment_library_screen.dart',
+    language,
+    en,
+    switch (language) {
+      'es' => es,
+      'ru' => ru,
+      _ => en,
+    },
+  );
 
   String _number(double value) => value == value.roundToDouble()
       ? '${value.round()}'
@@ -1633,16 +1940,28 @@ class _EquipmentAttackCard extends StatelessWidget {
 }
 
 class _RecipeCard extends StatelessWidget {
-  const _RecipeCard({required this.recipe, required this.language});
+  const _RecipeCard({
+    required this.recipe,
+    required this.language,
+    required this.currentItemId,
+    required this.onOpenItem,
+  });
 
   final EquipmentRecipe recipe;
   final String language;
+  final String currentItemId;
+  final ValueChanged<EquipmentItem> onOpenItem;
 
-  String _t(String en, String es, String ru) => switch (language) {
-    'es' => es,
-    'ru' => ru,
-    _ => en,
-  };
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
+    'lib/screens/equipment_library_screen.dart',
+    language,
+    en,
+    switch (language) {
+      'es' => es,
+      'ru' => ru,
+      _ => en,
+    },
+  );
 
   @override
   Widget build(BuildContext context) => Card(
@@ -1667,12 +1986,163 @@ class _RecipeCard extends StatelessWidget {
             )
           else
             ...recipe.requirements.map(
-              (ingredient) => Text(
-                '• ${EquipmentPresentation.cleanIdentifier(ingredient.itemId)} ×${ingredient.count}',
+              (ingredient) => _EquipmentIngredientLink(
+                ingredient: ingredient,
+                language: language,
+                currentItemId: currentItemId,
+                onOpen: onOpenItem,
               ),
             ),
         ],
       ),
     ),
+  );
+}
+
+class _EquipmentIngredientLink extends StatelessWidget {
+  const _EquipmentIngredientLink({
+    required this.ingredient,
+    required this.language,
+    required this.currentItemId,
+    required this.onOpen,
+  });
+  final EquipmentIngredient ingredient;
+  final String language;
+  final String currentItemId;
+  final ValueChanged<EquipmentItem> onOpen;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<EquipmentCatalog>(
+    future: EquipmentRepository.load(
+      ptBrPreview: PtBrOverlay.isPreview(language),
+    ),
+    builder: (context, snapshot) {
+      final matches = snapshot.data?.items.where(
+        (item) => item.id == ingredient.itemId,
+      );
+      final item = matches == null || matches.isEmpty ? null : matches.first;
+      final name =
+          item?.name.resolve(language) ??
+          EquipmentPresentation.cleanIdentifier(ingredient.itemId);
+      final label = Text('$name ×${ingredient.count}');
+      if (item == null || item.id == currentItemId) return label;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: label,
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => onOpen(item),
+          ),
+          if (item.acquisition.lootSourceReferences.isNotEmpty)
+            _IngredientCreatureLinks(
+              sources: item.acquisition.lootSourceReferences,
+              language: language,
+            ),
+        ],
+      );
+    },
+  );
+}
+
+class _IngredientCreatureLinks extends StatelessWidget {
+  const _IngredientCreatureLinks({
+    required this.sources,
+    required this.language,
+  });
+  final List<EquipmentLootSource> sources;
+  final String language;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final source in sources)
+        FutureBuilder(
+          future: EnemyRepository.loadGame(source.game, language),
+          builder: (context, snapshot) {
+            final entry = snapshot.data
+                ?.where((e) => e.id == source.creatureId)
+                .firstOrNull;
+            if (entry == null) return const SizedBox.shrink();
+            return ListTile(
+              contentPadding: const EdgeInsets.only(left: 16),
+              leading: const Icon(Icons.pets_outlined),
+              title: Text(entry.name),
+              subtitle: Text(
+                uiText(
+                  language,
+                  'Loot source',
+                  'Fuente de botín',
+                  'Источник добычи',
+                  'Fonte de saque',
+                ),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => EnemyDetailScreen(
+                    summary: entry,
+                    initialGame: source.game,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+    ],
+  );
+}
+
+class _EquipmentRecipeUsers extends StatelessWidget {
+  const _EquipmentRecipeUsers({
+    required this.itemId,
+    required this.language,
+    required this.onOpen,
+  });
+  final String itemId;
+  final String language;
+  final ValueChanged<EquipmentItem> onOpen;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<EquipmentCatalog>(
+    future: EquipmentRepository.load(
+      ptBrPreview: PtBrOverlay.isPreview(language),
+    ),
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return Text(uiText(language, 'Recipe links unavailable', 'Enlaces de recetas no disponibles',
+            'Связи рецептов недоступны', 'Links de receitas indisponíveis'));
+      }
+      if (!snapshot.hasData) return const LinearProgressIndicator();
+      final items = snapshot.data!
+          .recipeUsers(itemId)
+          .where((item) => item.id != itemId)
+          .toList();
+      if (items.isEmpty) return const SizedBox.shrink();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Divider(),
+          Text(
+            uiText(
+              language,
+              'Used in recipes',
+              'Se usa en recetas',
+              'Используется в рецептах',
+              'Usado em receitas',
+            ),
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          for (final item in items)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(item.name.resolve(language)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => onOpen(item),
+            ),
+        ],
+      );
+    },
   );
 }

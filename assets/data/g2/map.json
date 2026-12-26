@@ -76604,9 +76604,11 @@
         "y": -24007.057,
         "z": -12254.282
       },
-      "type": "physical_pickup",
+      "type": "native_static_pickup",
       "conditional": false,
-      "environmentHazards": []
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "direct_class"
     },
     {
       "id": "8821A56B-41E1BDE8-7860C387-BB2899A0",
@@ -76621,9 +76623,11 @@
         "y": 105466.1,
         "z": -4732.624
       },
-      "type": "physical_pickup",
+      "type": "native_static_pickup",
       "conditional": false,
-      "environmentHazards": []
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "direct_class"
     },
     {
       "id": "48BB96B1-49884166-015D04A2-401874DB",
@@ -76638,9 +76642,11 @@
         "y": 78277.95,
         "z": -5016.9077
       },
-      "type": "physical_pickup",
+      "type": "native_static_pickup",
       "conditional": false,
-      "environmentHazards": []
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "direct_class"
     },
     {
       "id": "03517F72-46BADC2F-5CACDA9F-24416F1A",
@@ -76655,9 +76661,11 @@
         "y": -34294.484,
         "z": 27.927092
       },
-      "type": "physical_pickup",
+      "type": "native_static_pickup",
       "conditional": false,
-      "environmentHazards": []
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "direct_class"
     },
     {
       "id": "24436456-4DCB7562-CD4CE5A4-301F1B8D",
@@ -76672,9 +76680,11 @@
         "y": -48007.03,
         "z": 1632.4629
       },
-      "type": "physical_pickup",
+      "type": "native_static_pickup",
       "conditional": false,
-      "environmentHazards": []
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "direct_class"
     },
     {
       "id": "3CB3060E-40EED96B-3116CE90-AD0F6FF1",
@@ -76689,9 +76699,11 @@
         "y": -22590.172,
         "z": 13517.712
       },
-      "type": "physical_pickup",
+      "type": "native_static_pickup",
       "conditional": false,
-      "environmentHazards": []
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "direct_class"
     },
     {
       "id": "5DA7E132-4A2F5EBE-C8E672AF-3A302AEC",
@@ -76706,9 +76718,11 @@
         "y": 13458.245,
         "z": -2784.5105
       },
-      "type": "physical_pickup",
+      "type": "native_static_pickup",
       "conditional": false,
-      "environmentHazards": []
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "direct_class"
     },
     {
       "id": "A598578D-46F03A2E-31B1C183-89967595",
@@ -76723,9 +76737,11 @@
         "y": 101757.98,
         "z": -17.91078
       },
-      "type": "physical_pickup",
+      "type": "native_static_pickup",
       "conditional": false,
-      "environmentHazards": []
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "direct_class"
     },
     {
       "id": "6FDC4CCB-4F769722-5FDDE0A7-EBBB3EDB",
@@ -76740,9 +76756,11 @@
         "y": 1172.3058,
         "z": -689.7114
       },
-      "type": "physical_pickup",
+      "type": "native_static_pickup",
       "conditional": false,
-      "environmentHazards": []
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "direct_class"
     },
     {
       "id": "31BFC159-4D3DEE4B-1CB826AD-48563E8D",
@@ -76757,9 +76775,11 @@
         "y": 84904.76,
         "z": 566.0069
       },
-      "type": "physical_pickup",
+      "type": "native_static_pickup",
       "conditional": false,
-      "environmentHazards": []
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "direct_class"
     },
     {
       "id": "C15B28BF-43138B89-3883C7B5-A5D9E5D5",
@@ -76774,9 +76794,11 @@
         "y": -35258.473,
         "z": -1809.931
       },
-      "type": "physical_pickup",
+      "type": "native_static_pickup",
       "conditional": false,
-      "environmentHazards": []
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "direct_class"
     },
     {
       "id": "C67ED3AB-4945291B-3D5BF0A8-4C4E970B",
@@ -76791,9 +76813,11 @@
         "y": 85253.09,
         "z": -2358.4211
       },
-      "type": "physical_pickup",
+      "type": "native_static_pickup",
       "conditional": false,
-      "environmentHazards": []
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "direct_class"
     },
     {
       "id": "43B41DF8-4A6DC3F4-CD807485-B69393FC",
@@ -76808,9 +76832,11 @@
         "y": -4821.0273,
         "z": 1210.7057
       },
-      "type": "physical_pickup",
+      "type": "native_static_pickup",
       "conditional": false,
-      "environmentHazards": []
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "direct_class"
     },
     {
       "id": "mixr_greenhouse",
@@ -78354,6 +78380,168 @@
       "type": "encounter_spawn",
       "conditional": false,
       "environmentHazards": []
+    },
+    {
+      "id": "8965E5DC-4F4C263E-E5563EBB-B95678C3",
+      "targetType": "equipment",
+      "targetId": "BowSpiderOrbUnique",
+      "technicalId": "BowSpiderOrbUnique",
+      "map": "surface",
+      "u": 0.19733445712613398,
+      "v": 0.9637070916603423,
+      "world": {
+        "x": -208820.95,
+        "y": 157033.25
+      },
+      "type": "native_static_loot_source",
+      "conditional": false,
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "explicit_loot_row"
+    },
+    {
+      "id": "FA2916AF-48528911-10927589-B3EAD246",
+      "targetType": "equipment",
+      "targetId": "ShieldLadybugUnique",
+      "technicalId": "ShieldLadybugUnique",
+      "map": "surface",
+      "u": 0.3724505566286216,
+      "v": 0.5313017291845856,
+      "world": {
+        "x": -162073.16,
+        "y": 56879.047
+      },
+      "type": "native_static_loot_source",
+      "conditional": false,
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "explicit_loot_row"
+    },
+    {
+      "id": "86C0AC82-4029CC4B-67D76F9E-93791100",
+      "targetType": "equipment",
+      "targetId": "OminentEcoExploitation",
+      "technicalId": "OminentEcoExploitation",
+      "map": "surface",
+      "u": 0.08663123909862457,
+      "v": 0.8152850311156085,
+      "world": {
+        "x": -238373.52,
+        "y": 122655.57
+      },
+      "type": "native_static_loot_source",
+      "conditional": false,
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "explicit_loot_row"
+    },
+    {
+      "id": "518B6FBC-49842F61-1F55C998-5A066A4B",
+      "targetType": "equipment",
+      "targetId": "OminentRanger",
+      "technicalId": "OminentRanger",
+      "map": "surface",
+      "u": 0.6799002633889377,
+      "v": 0.3838179381060798,
+      "world": {
+        "x": -79998.5,
+        "y": 22718.69
+      },
+      "type": "native_static_loot_source",
+      "conditional": false,
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "explicit_loot_row"
+    },
+    {
+      "id": "D44CC1F2-4928ABD0-1DD5558A-E01DE7D5",
+      "targetType": "equipment",
+      "targetId": "OminentToxicology",
+      "technicalId": "OminentToxicology",
+      "map": "surface",
+      "u": 0.8915956762071994,
+      "v": 0.31107293838603595,
+      "world": {
+        "x": -23485.748,
+        "y": 5869.4136
+      },
+      "type": "native_static_loot_source",
+      "conditional": false,
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "explicit_loot_row"
+    },
+    {
+      "id": "017B4528-496A751C-38C04486-1965F32B",
+      "targetType": "equipment",
+      "targetId": "OminentBioMedical",
+      "technicalId": "OminentBioMedical",
+      "map": "abyss",
+      "u": 0.8779983150584308,
+      "v": 0.04046057074626854,
+      "world": {
+        "x": 235540.16,
+        "y": 148236.33
+      },
+      "type": "native_static_loot_source",
+      "conditional": false,
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "explicit_loot_row"
+    },
+    {
+      "id": "2C01F4C2-4370590A-5F1440A6-C48631C4",
+      "targetType": "equipment",
+      "targetId": "SwordAntRedUnique",
+      "technicalId": "SwordAntRedUnique",
+      "map": "surface",
+      "u": 0.06233446414983906,
+      "v": 0.8314995517328612,
+      "world": {
+        "x": -244859.62,
+        "y": 126411.195
+      },
+      "type": "native_static_loot_source",
+      "conditional": false,
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "explicit_loot_row"
+    },
+    {
+      "id": "CF449A41-40FD1EE5-2C8B418C-A0C88AA8",
+      "targetType": "equipment",
+      "targetId": "OminentMyrmecologist",
+      "technicalId": "OminentMyrmecologist",
+      "map": "surface",
+      "u": 0.499582351770559,
+      "v": 0.8627030353318152,
+      "world": {
+        "x": -128134.93,
+        "y": 133638.58
+      },
+      "type": "native_static_loot_source",
+      "conditional": false,
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "nested_explicit_litedata_loot"
+    },
+    {
+      "id": "623589CD-4149F9E5-BE077AA2-0D87A7C1",
+      "targetType": "equipment",
+      "targetId": "AccessorySteal",
+      "technicalId": "AccessorySteal",
+      "map": "abyss",
+      "u": 0.04700019392320548,
+      "v": 0.46310288102345426,
+      "world": {
+        "x": 174777.48,
+        "y": 196629.7
+      },
+      "type": "native_static_loot_source",
+      "conditional": false,
+      "environmentHazards": [],
+      "runtimeConfirmed": false,
+      "sourceMethod": "explicit_loot_row"
     }
   ],
   "outOfBounds": []

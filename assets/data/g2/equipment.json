@@ -4301,16 +4301,18 @@
           "targetId": "UnqiueTazTArm",
           "technicalId": "UnqiueTazTArm",
           "map": "surface",
-          "u": 0.03323349253731343,
-          "v": 0.6638948059701493,
+          "u": 0.04170477494878549,
+          "v": 0.6522998323636058,
           "world": {
             "x": -250366.78,
             "y": 84904.76,
             "z": 566.0069
           },
-          "type": "physical_pickup",
+          "type": "native_static_pickup",
           "conditional": false,
-          "environmentHazards": []
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "direct_class"
         }
       ],
       "environmentHazards": [],
@@ -8335,7 +8337,26 @@
         "lootSourceReferences": [],
         "bossCachedDrops": []
       },
-      "locations": [],
+      "locations": [
+        {
+          "id": "2C01F4C2-4370590A-5F1440A6-C48631C4",
+          "targetType": "equipment",
+          "targetId": "SwordAntRedUnique",
+          "technicalId": "SwordAntRedUnique",
+          "map": "surface",
+          "u": 0.06233446414983906,
+          "v": 0.8314995517328612,
+          "world": {
+            "x": -244859.62,
+            "y": 126411.195
+          },
+          "type": "native_static_loot_source",
+          "conditional": false,
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "explicit_loot_row"
+        }
+      ],
       "environmentHazards": [],
       "normalizedType": "weapon",
       "normalizedSubtype": "sword",
@@ -8540,7 +8561,26 @@
         "lootSourceReferences": [],
         "bossCachedDrops": []
       },
-      "locations": [],
+      "locations": [
+        {
+          "id": "8965E5DC-4F4C263E-E5563EBB-B95678C3",
+          "targetType": "equipment",
+          "targetId": "BowSpiderOrbUnique",
+          "technicalId": "BowSpiderOrbUnique",
+          "map": "surface",
+          "u": 0.19733445712613398,
+          "v": 0.9637070916603423,
+          "world": {
+            "x": -208820.95,
+            "y": 157033.25
+          },
+          "type": "native_static_loot_source",
+          "conditional": false,
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "explicit_loot_row"
+        }
+      ],
       "environmentHazards": [],
       "normalizedType": "weapon",
       "normalizedSubtype": "bow",
@@ -9688,16 +9728,18 @@
           "targetId": "StaffSpicyTier2Unique",
           "technicalId": "StaffSpicyTier2Unique",
           "map": "surface",
-          "u": 0.09819925373134328,
-          "v": 0.7142029253731342,
+          "u": 0.12323043605501902,
+          "v": 0.725061858166793,
           "world": {
             "x": -228603.25,
             "y": 101757.98,
             "z": -17.91078
           },
-          "type": "physical_pickup",
+          "type": "native_static_pickup",
           "conditional": false,
-          "environmentHazards": []
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "direct_class"
         }
       ],
       "environmentHazards": [],
@@ -9923,16 +9965,18 @@
           "targetId": "SpearLarvaUnique",
           "technicalId": "SpearLarvaUnique",
           "map": "surface",
-          "u": 0.29813432835820897,
-          "v": 0.7252719402985075,
+          "u": 0.37412935323383084,
+          "v": 0.7410712808837171,
           "world": {
             "x": -161625.0,
             "y": 105466.1,
             "z": -4732.624
           },
-          "type": "physical_pickup",
+          "type": "native_static_pickup",
           "conditional": false,
-          "environmentHazards": []
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "direct_class"
         }
       ],
       "environmentHazards": [],
@@ -12694,16 +12738,18 @@
           "targetId": "StaffSourTier3Unique",
           "technicalId": "StaffSourTier3Unique",
           "map": "surface",
-          "u": 0.07424808955223876,
-          "v": 0.6649345970149254,
+          "u": 0.09317407316359373,
+          "v": 0.6538037109368413,
           "world": {
             "x": -236626.89,
             "y": 85253.09,
             "z": -2358.4211
           },
-          "type": "physical_pickup",
+          "type": "native_static_pickup",
           "conditional": false,
-          "environmentHazards": []
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "direct_class"
         }
       ],
       "environmentHazards": [],
@@ -12942,16 +12988,18 @@
           "targetId": "EarwigSicklesUnique",
           "technicalId": "EarwigSicklesUnique",
           "map": "surface",
-          "u": 0.32773513432835816,
-          "v": 0.26714319402985076,
+          "u": 0.4112754626865671,
+          "v": 0.07846699249515138,
           "world": {
             "x": -151708.73,
             "y": -48007.03,
             "z": 1632.4629
           },
-          "type": "physical_pickup",
+          "type": "native_static_pickup",
           "conditional": false,
-          "environmentHazards": []
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "direct_class"
         }
       ],
       "environmentHazards": [],
@@ -13168,16 +13216,18 @@
           "targetId": "BowCricketUnique",
           "technicalId": "BowCricketUnique",
           "map": "surface",
-          "u": 0.3918564597014925,
-          "v": 0.3430144119402985,
+          "u": 0.4917414396254024,
+          "v": 0.18820163534868034,
           "world": {
             "x": -130228.086,
             "y": -22590.172,
             "z": 13517.712
           },
-          "type": "physical_pickup",
+          "type": "native_static_pickup",
           "conditional": false,
-          "environmentHazards": []
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "direct_class"
         }
       ],
       "environmentHazards": [],
@@ -14372,16 +14422,18 @@
           "targetId": "WarhammerSpicyUnique",
           "technicalId": "WarhammerSpicyUnique",
           "map": "surface",
-          "u": 0.11368274626865672,
-          "v": 0.3960566349253732,
+          "u": 0.14266070119988294,
+          "v": 0.2649180708525172,
           "world": {
             "x": -223416.28,
             "y": -4821.0273,
             "z": 1210.7057
           },
-          "type": "physical_pickup",
+          "type": "native_static_pickup",
           "conditional": false,
-          "environmentHazards": []
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "direct_class"
         }
       ],
       "environmentHazards": [],
@@ -14882,16 +14934,18 @@
           "targetId": "FistsWoollyUnique",
           "technicalId": "FistsWoollyUnique",
           "map": "surface",
-          "u": 0.2741712835820896,
-          "v": 0.3051985880597015,
+          "u": 0.3440580813579163,
+          "v": 0.1335075623914327,
           "world": {
             "x": -169652.62,
             "y": -35258.473,
             "z": -1809.931
           },
-          "type": "physical_pickup",
+          "type": "native_static_pickup",
           "conditional": false,
-          "environmentHazards": []
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "direct_class"
         }
       ],
       "environmentHazards": [],
@@ -16840,16 +16894,18 @@
           "targetId": "SwordToenailUnique",
           "technicalId": "SwordToenailUnique",
           "map": "surface",
-          "u": 0.308413671641791,
-          "v": 0.41394718149253734,
+          "u": 0.38702892127597305,
+          "v": 0.29079366362762465,
           "world": {
             "x": -158181.42,
             "y": 1172.3058,
             "z": -689.7114
           },
-          "type": "physical_pickup",
+          "type": "native_static_pickup",
           "conditional": false,
-          "environmentHazards": []
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "direct_class"
         }
       ],
       "environmentHazards": [],
@@ -17097,16 +17153,18 @@
           "targetId": "StaffMintTier3Unique",
           "technicalId": "StaffMintTier3Unique",
           "map": "surface",
-          "u": 0.6423734029850746,
-          "v": 0.6441132835820896,
+          "u": 0.8061156429616623,
+          "v": 0.623689268909689,
           "world": {
             "x": -46304.91,
             "y": 78277.95,
             "z": -5016.9077
           },
-          "type": "physical_pickup",
+          "type": "native_static_pickup",
           "conditional": false,
-          "environmentHazards": []
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "direct_class"
         }
       ],
       "environmentHazards": [],
@@ -17326,16 +17384,18 @@
           "targetId": "TickClubUnique",
           "technicalId": "TickClubUnique",
           "map": "surface",
-          "u": 0.6063783582089552,
-          "v": 0.33878490447761195,
+          "u": 0.7609453906935909,
+          "v": 0.18208438161733706,
           "world": {
             "x": -58363.25,
             "y": -24007.057,
             "z": -12254.282
           },
-          "type": "physical_pickup",
+          "type": "native_static_pickup",
           "conditional": false,
-          "environmentHazards": []
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "direct_class"
         }
       ],
       "environmentHazards": [],
@@ -18065,7 +18125,26 @@
         "lootSourceReferences": [],
         "bossCachedDrops": []
       },
-      "locations": [],
+      "locations": [
+        {
+          "id": "FA2916AF-48528911-10927589-B3EAD246",
+          "targetType": "equipment",
+          "targetId": "ShieldLadybugUnique",
+          "technicalId": "ShieldLadybugUnique",
+          "map": "surface",
+          "u": 0.3724505566286216,
+          "v": 0.5313017291845856,
+          "world": {
+            "x": -162073.16,
+            "y": 56879.047
+          },
+          "type": "native_static_loot_source",
+          "conditional": false,
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "explicit_loot_row"
+        }
+      ],
       "environmentHazards": [],
       "normalizedType": "shield",
       "normalizedSubtype": "shield",
@@ -25845,16 +25924,18 @@
           "targetId": "AccessorySnake",
           "technicalId": "AccessorySnake",
           "map": "surface",
-          "u": 0.1511539104477612,
-          "v": 0.3080761671641791,
+          "u": 0.18968333860111208,
+          "v": 0.13766948471203308,
           "world": {
             "x": -210863.44,
             "y": -34294.484,
             "z": 27.927092
           },
-          "type": "physical_pickup",
+          "type": "native_static_pickup",
           "conditional": false,
-          "environmentHazards": []
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "direct_class"
         }
       ],
       "environmentHazards": [],
@@ -25931,16 +26012,18 @@
           "targetId": "AccessoryQuartzShard",
           "technicalId": "AccessoryQuartzShard",
           "map": "surface",
-          "u": 0.5393200298507463,
-          "v": 0.45062162686567164,
+          "u": 0.6767937629499562,
+          "v": 0.34383692925204484,
           "world": {
             "x": -80827.79,
             "y": 13458.245,
             "z": -2784.5105
           },
-          "type": "physical_pickup",
+          "type": "native_static_pickup",
           "conditional": false,
-          "environmentHazards": []
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "direct_class"
         }
       ],
       "environmentHazards": [],
@@ -26378,7 +26461,26 @@
         ],
         "bossCachedDrops": []
       },
-      "locations": [],
+      "locations": [
+        {
+          "id": "86C0AC82-4029CC4B-67D76F9E-93791100",
+          "targetType": "equipment",
+          "targetId": "OminentEcoExploitation",
+          "technicalId": "OminentEcoExploitation",
+          "map": "surface",
+          "u": 0.08663123909862457,
+          "v": 0.8152850311156085,
+          "world": {
+            "x": -238373.52,
+            "y": 122655.57
+          },
+          "type": "native_static_loot_source",
+          "conditional": false,
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "explicit_loot_row"
+        }
+      ],
       "environmentHazards": [],
       "normalizedType": "trinket",
       "normalizedSubtype": "badge",
@@ -26426,7 +26528,26 @@
         ],
         "bossCachedDrops": []
       },
-      "locations": [],
+      "locations": [
+        {
+          "id": "CF449A41-40FD1EE5-2C8B418C-A0C88AA8",
+          "targetType": "equipment",
+          "targetId": "OminentMyrmecologist",
+          "technicalId": "OminentMyrmecologist",
+          "map": "surface",
+          "u": 0.499582351770559,
+          "v": 0.8627030353318152,
+          "world": {
+            "x": -128134.93,
+            "y": 133638.58
+          },
+          "type": "native_static_loot_source",
+          "conditional": false,
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "nested_explicit_litedata_loot"
+        }
+      ],
       "environmentHazards": [],
       "normalizedType": "trinket",
       "normalizedSubtype": "badge",
@@ -26474,7 +26595,26 @@
         ],
         "bossCachedDrops": []
       },
-      "locations": [],
+      "locations": [
+        {
+          "id": "017B4528-496A751C-38C04486-1965F32B",
+          "targetType": "equipment",
+          "targetId": "OminentBioMedical",
+          "technicalId": "OminentBioMedical",
+          "map": "abyss",
+          "u": 0.8779983150584308,
+          "v": 0.04046057074626854,
+          "world": {
+            "x": 235540.16,
+            "y": 148236.33
+          },
+          "type": "native_static_loot_source",
+          "conditional": false,
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "explicit_loot_row"
+        }
+      ],
       "environmentHazards": [],
       "normalizedType": "trinket",
       "normalizedSubtype": "badge",
@@ -26561,7 +26701,26 @@
         ],
         "bossCachedDrops": []
       },
-      "locations": [],
+      "locations": [
+        {
+          "id": "D44CC1F2-4928ABD0-1DD5558A-E01DE7D5",
+          "targetType": "equipment",
+          "targetId": "OminentToxicology",
+          "technicalId": "OminentToxicology",
+          "map": "surface",
+          "u": 0.8915956762071994,
+          "v": 0.31107293838603595,
+          "world": {
+            "x": -23485.748,
+            "y": 5869.4136
+          },
+          "type": "native_static_loot_source",
+          "conditional": false,
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "explicit_loot_row"
+        }
+      ],
       "environmentHazards": [],
       "normalizedType": "trinket",
       "normalizedSubtype": "badge",
@@ -26761,7 +26920,26 @@
         ],
         "bossCachedDrops": []
       },
-      "locations": [],
+      "locations": [
+        {
+          "id": "518B6FBC-49842F61-1F55C998-5A066A4B",
+          "targetType": "equipment",
+          "targetId": "OminentRanger",
+          "technicalId": "OminentRanger",
+          "map": "surface",
+          "u": 0.6799002633889377,
+          "v": 0.3838179381060798,
+          "world": {
+            "x": -79998.5,
+            "y": 22718.69
+          },
+          "type": "native_static_loot_source",
+          "conditional": false,
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "explicit_loot_row"
+        }
+      ],
       "environmentHazards": [],
       "normalizedType": "trinket",
       "normalizedSubtype": "badge",
@@ -27566,7 +27744,26 @@
         ],
         "bossCachedDrops": []
       },
-      "locations": [],
+      "locations": [
+        {
+          "id": "623589CD-4149F9E5-BE077AA2-0D87A7C1",
+          "targetType": "equipment",
+          "targetId": "AccessorySteal",
+          "technicalId": "AccessorySteal",
+          "map": "abyss",
+          "u": 0.04700019392320548,
+          "v": 0.46310288102345426,
+          "world": {
+            "x": 174777.48,
+            "y": 196629.7
+          },
+          "type": "native_static_loot_source",
+          "conditional": false,
+          "environmentHazards": [],
+          "runtimeConfirmed": false,
+          "sourceMethod": "explicit_loot_row"
+        }
+      ],
       "environmentHazards": [],
       "normalizedType": "trinket",
       "normalizedSubtype": "accessory",

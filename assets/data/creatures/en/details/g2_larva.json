@@ -5,7 +5,7 @@
   "name": "Larva",
   "game": "g2",
   "tier": 1,
-  "danger": "intermedia",
+  "danger": "media",
   "isBoss": false,
   "order": 249,
   "defaultGold": false,
@@ -3202,5 +3202,6 @@
   "appearanceType": "natural",
   "mapMarkerAsset": "assets/g2/creatures/thumbnails/Larva.webp",
   "immunities": [],
-  "sourceStatus": "extractor_merged"
+  "sourceStatus": "extractor_merged",
+  "dangerOverrideProvenance": "editorial_scale_restored_2026_12_25"
 }

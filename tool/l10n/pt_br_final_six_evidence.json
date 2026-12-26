@@ -1,0 +1,104 @@
+{
+  "build": "18247588",
+  "evidenceSha256": "31bc2fbba3b8ea293ad8d0b652c6e90bf83461b1453702df655673a7241705e1",
+  "fungalScream": {
+    "applyType": "DamageOnly",
+    "durationType": "Infinite",
+    "effects": [
+      "AttackDownMediumShort",
+      "IBMHealDownStacking"
+    ],
+    "healingType": "HealingReceived",
+    "healingValue": 0.98,
+    "rows": [
+      "SpiderIBMMeteors",
+      "SpiderIBMMeteorsAndGnats"
+    ]
+  },
+  "mant": {
+    "abilities": {
+      "MantSummonSwarm": 180,
+      "MantSummonSwarmFast": 120
+    },
+    "bSummonBossMobsPhase": true,
+    "phaseThresholds": [
+      0.75,
+      0.5
+    ]
+  },
+  "nativeLocalizedTerms": [
+    {
+      "en-US": "Healing is reduced from all sources.",
+      "es-ES": "La sanación se reduce de todas las fuentes.",
+      "es-MX": "La curación se reduce de todas las fuentes.",
+      "field_path": "Rows.IBMHealDownStacking.DisplayData.Description",
+      "format_review_required": false,
+      "pt-BR": "A cura proveniente de todas as fontes é reduzida.",
+      "resource_sha256": "72c8a2eeab1135bcd3865fbd3567f6143e7a92bb5b3b56202c4642bd87e807f2",
+      "source_package": "/Game/Blueprints/Attacks/Table_StatusEffects",
+      "source_row": "IBMHealDownStacking",
+      "string_id": "309",
+      "table_id": "33",
+      "table_key": "game/statuseffects"
+    },
+    {
+      "en-US": "-Healing Received",
+      "es-ES": "- Sanación recibida",
+      "es-MX": "- Sanación recibida",
+      "field_path": "Rows.IBMHealDownStacking.DisplayData.Name",
+      "format_review_required": false,
+      "pt-BR": "-Cura Recebida",
+      "resource_sha256": "72c8a2eeab1135bcd3865fbd3567f6143e7a92bb5b3b56202c4642bd87e807f2",
+      "source_package": "/Game/Blueprints/Attacks/Table_StatusEffects",
+      "source_row": "IBMHealDownStacking",
+      "string_id": "308",
+      "table_id": "33",
+      "table_key": "game/statuseffects"
+    },
+    {
+      "en-US": "Gain stamina slower.",
+      "es-ES": "Obtienes resistencia más lento.",
+      "es-MX": "Obtienes resistencia más lento.",
+      "field_path": "Rows.StaminaRegenPenaltyMinor.DisplayData.Description",
+      "format_review_required": false,
+      "pt-BR": "Ganhe vigor mais lentamente.",
+      "resource_sha256": "72c8a2eeab1135bcd3865fbd3567f6143e7a92bb5b3b56202c4642bd87e807f2",
+      "source_package": "/Game/Blueprints/Attacks/Table_StatusEffects",
+      "source_row": "StaminaRegenPenaltyMinor",
+      "string_id": "32",
+      "table_id": "33",
+      "table_key": "game/statuseffects"
+    },
+    {
+      "en-US": "Microstamina",
+      "es-ES": "Minirresistencia",
+      "es-MX": "Microestamina",
+      "field_path": "Rows.StaminaRegenPenaltyMinor.DisplayData.Name",
+      "format_review_required": false,
+      "pt-BR": "Microvigor",
+      "resource_sha256": "72c8a2eeab1135bcd3865fbd3567f6143e7a92bb5b3b56202c4642bd87e807f2",
+      "source_package": "/Game/Blueprints/Attacks/Table_StatusEffects",
+      "source_row": "StaminaRegenPenaltyMinor",
+      "string_id": "153",
+      "table_id": "33",
+      "table_key": "game/statuseffects"
+    }
+  ],
+  "schmector": {
+    "directRowsHaveStatus": false,
+    "durationSeconds": 10,
+    "effect": "StaminaRegenPenaltyMinor",
+    "hazardRowsHaveStatus": true,
+    "type": "StaminaRegenRate",
+    "value": 0.8
+  },
+  "snapshot": "d913de0a5dd25e17b6a66605",
+  "sourceHashes": {
+    "Blueprints/Attacks/AllAttacks.json": "83c13b894c069471ec370f924f05b527768fed578d3d529bb13133e0d8a8ee39",
+    "Blueprints/Attacks/Table_Abilities.json": "da41d0294f63c1ad0314a6a58d74017481eca2fa2d30cf366874a196eb0c50f9",
+    "Blueprints/Attacks/Table_StatusEffects.json": "13a1218d78ba87cc05cc528b497e992d453c95b11d2e95094436292c25d40b62",
+    "Blueprints/Creatures/Mant/BP_Mant.json": "5d11c892a723ead76eedac4b46d6e0098bc5c0afc2246c61be25435f2a43259b",
+    "Blueprints/Creatures/Spider/Test01/Tables/CreatureAttacks_IBM.json": "e80f78b43b1f33791fba170f88d4de2f8b38826ce8320bb785c65a3f8fad46cc",
+    "Blueprints/Creatures/TazT/Boss/BP_Ominent_Robot.json": "b70607c236e08ca6d5bf6ee127a85567f6ebfea062106f04ff402e30c5afcf1d"
+  }
+}

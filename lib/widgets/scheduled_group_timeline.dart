@@ -1,0 +1,72 @@
+import 'package:flutter/material.dart';
+
+import '../i18n/ui_text.dart';
+import '../models/defense_event.dart';
+
+/// Source schedule groups are independent of official encounter phases.
+class ScheduledGroupTimeline extends StatelessWidget {
+  const ScheduledGroupTimeline({
+    super.key,
+    required this.storageScope,
+    required this.groups,
+    required this.selected,
+    required this.onSelected,
+    required this.language,
+    required this.childrenFor,
+  });
+  final String storageScope;
+  final List<ScheduledGroup> groups;
+  final int selected;
+  final ValueChanged<int> onSelected;
+  final String language;
+  final List<Widget> Function(ScheduledGroup group) childrenFor;
+
+  String t(String en, String es, String ru, String pt) =>
+      uiText(language, en, es, ru, pt);
+
+  @override
+  Widget build(BuildContext context) {
+    if (groups.isEmpty) return const SizedBox.shrink();
+    final groupLabel = t('Group', 'Grupo', 'Группа', 'Grupo');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DropdownButton<int>(
+          isExpanded: true,
+          value: selected.clamp(0, groups.length - 1),
+          items: [
+            for (var i = 0; i < groups.length; i++)
+              DropdownMenuItem(
+                value: i,
+                child: Text('$groupLabel ${groups[i].displayOrdinal}'),
+              ),
+          ],
+          onChanged: (value) {
+            if (value != null) onSelected(value);
+          },
+        ),
+        for (var i = 0; i < groups.length; i++)
+          ExpansionTile(
+            key: PageStorageKey<String>(
+              'schedule:$storageScope:${groups[i].sourceIndex}:$i:${selected == i}',
+            ),
+            initiallyExpanded: selected == i,
+            tilePadding: EdgeInsets.zero,
+            title: Text('$groupLabel ${groups[i].displayOrdinal}'),
+            subtitle: Text(
+              [
+                if (groups[i].timeSeconds != null)
+                  '${t('Time', 'Tiempo', 'Время', 'Tempo')} · ${groups[i].timeSeconds} s',
+                if (groups[i].declaredScheduledCreatures != null)
+                  '${t('Scheduled quantity', 'Cantidad programada', 'Запланировано', 'Quantidade programada')} · ${groups[i].declaredScheduledCreatures}',
+              ].join(' · '),
+            ),
+            onExpansionChanged: (expanded) {
+              if (expanded && selected != i) onSelected(i);
+            },
+            children: childrenFor(groups[i]),
+          ),
+      ],
+    );
+  }
+}

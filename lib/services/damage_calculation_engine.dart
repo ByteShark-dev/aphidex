@@ -1,5 +1,6 @@
 import '../models/combat_recommendation.dart';
 import '../models/enemy.dart';
+import '../models/creature_combat_context.dart';
 import '../data/effect_catalog.dart';
 
 class DamageCalculationEngine {
@@ -9,6 +10,7 @@ class DamageCalculationEngine {
 
   DamageCalculationResult calculate({
     required Enemy enemy,
+    CreatureCombatContext? context,
     required double? baseDamage,
     double? baseDamagePerSecond,
     String? physical,
@@ -29,11 +31,11 @@ class DamageCalculationEngine {
     var modifier = 1.0;
     var immune = false;
     final weaknesses = _mergeByType([
-      ...enemy.damageWeaknesses,
-      ...enemy.elementalWeaknesses,
+      ...(context?.damageWeaknesses ?? enemy.damageWeaknesses),
+      ...(context?.elementalWeaknesses ?? enemy.elementalWeaknesses),
     ], additionalWeaknesses);
     final resistances = _mergeByType(
-      enemy.resistancesV2,
+      context?.resistances ?? enemy.resistancesV2,
       additionalResistances,
     );
     for (final type in types) {

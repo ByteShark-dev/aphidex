@@ -178,7 +178,9 @@ void main() {
       reason: 'step=${TutorialController.instance.step}',
     );
     expect(find.byType(EnemyDetailScreen), findsNothing);
-    expect(find.byKey(const ValueKey('effect-card-gas')), findsOneWidget);
+    final effectId = TutorialController.instance.demoEffectId;
+    expect(effectId, isNotNull);
+    expect(find.byKey(ValueKey('effect-card-$effectId')), findsOneWidget);
   });
 
   testWidgets(

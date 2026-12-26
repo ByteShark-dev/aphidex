@@ -348,5 +348,9 @@
     "gold": "T_UI_Tier3_TermiteSoldier_ORC_G",
     "goldChance": 0.01,
     "status": "source_texture_resolved_asset_not_distributed"
-  }
+  },
+  "behavior": "Controlled by O.R.C., this soldier fights for the Masked Stranger’s army rather than defending its colony. Its O.R.C. equipment marks it as part of an organized hostile force.",
+  "interactionWithPlayer": "During Masked Stranger encounters it can be a secondary nuisance; stay out of its reach when a greater threat is present.",
+  "interactionWithCreatures": "It operates alongside O.R.C. forces instead of supporting the termite nest.",
+  "strategy": "Do not ignore it if it prepares to sacrifice itself, but prioritize the principal threat and eliminate the soldier during a safe opening. If an elite creature shares the encounter, make space first and return to the soldier when it cannot force an explosion on you."
 }

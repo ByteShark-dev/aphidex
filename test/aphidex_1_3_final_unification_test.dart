@@ -94,9 +94,14 @@ void main() {
       Map<String, dynamic> entry(String id) =>
           index.singleWhere((row) => row['id'] == id);
 
-      for (final id in ['g2_tadpole', 'g2_water_boatman', 'g2_woolly_aphid']) {
+      for (final id in ['g2_tadpole', 'g2_water_boatman']) {
         expect(entry(id)['danger'], 'baja', reason: id);
       }
+      expect(entry('g2_woolly_aphid')['danger'], 'media');
+      expect(
+        UiMapper.dangerRank(entry('g2_woolly_aphid')['danger'] as String),
+        2,
+      );
       expect(entry('g2_masked_fighter')['danger'], 'alta');
       expect(entry('g2_masked_stranger')['danger'], 'muy_alta');
       expect(entry('g2_orc_broodmother')['danger'], 'muy_alta');
@@ -390,12 +395,21 @@ void main() {
           .whereType<String>()
           .toList();
       expect(find.text('MIX.R'), findsOneWidget, reason: '$mixrText');
-      expect(find.text('Grupos/oleadas programadas'), findsOneWidget);
       expect(find.text('Recompensas'), findsOneWidget);
       expect(find.textContaining('Ciencia pura'), findsOneWidget);
       expect(find.textContaining('4000'), findsWidgets);
       expect(
         find.byKey(const ValueKey('raw-science-reward-icon')),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Grupos'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Grupos'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Grupos del calendario de la fuente; no son fases oficiales.',
+        ),
         findsOneWidget,
       );
     });
@@ -436,7 +450,7 @@ void main() {
       );
       for (
         var i = 0;
-        i < 20 && find.text('Scheduled groups').evaluate().isEmpty;
+        i < 20 && find.text('Ice Sickles').evaluate().isEmpty;
         i++
       ) {
         await tester.pump(const Duration(milliseconds: 250));
@@ -447,8 +461,15 @@ void main() {
           .whereType<String>()
           .toList();
       expect(find.text('Ice Sickles'), findsWidgets, reason: '$iceText');
-      expect(find.text('Scheduled groups'), findsOneWidget);
-      expect(find.text('Attackers: 31'), findsOneWidget);
+      expect(find.text('Identified attackers'), findsOneWidget);
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Groups'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Groups'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Source schedule groups; these are not official phases.'),
+        findsOneWidget,
+      );
       expect(find.text('EarwigSicklesUnique'), findsNothing);
     });
   });

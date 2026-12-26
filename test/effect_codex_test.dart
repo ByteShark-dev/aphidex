@@ -188,6 +188,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('Combat'));
+      await tester.tap(find.text('Combat'));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey('effect-bonus-resistance-gas')).first,
         300,
@@ -211,6 +214,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.text('Combat'));
+      await tester.tap(find.text('Combat'));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey('weakpoint-effect-chopping')).first,
         200,
@@ -237,8 +243,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.text('Effect Codex'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, 'slashing');
+      await tester.pump();
       expect(
-        find.byKey(const ValueKey('effect-card-slashing')),
+        find.byKey(const ValueKey('effect-index-slashing')),
         findsOneWidget,
       );
       await tester.pumpWidget(const SizedBox.shrink());
@@ -282,6 +290,7 @@ void main() {
         _buildTestApp(
           EffectCodexScreen(
             initialEffectId: 'generic',
+            detailOnly: true,
             autoScrollToInitialEffect: false,
             equipmentIndex: Future.value(_testEquipmentIndex),
             onOpenEquipment: (_, item) => opened = item,
