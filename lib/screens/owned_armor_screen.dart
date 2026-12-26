@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../data/content_repositories.dart';
 import '../data/g1_catalog_repository.dart';
+import '../data/g1_armor_repository.dart';
+import '../widgets/g1_armor_details.dart';
 import '../data/owned_armor_repository.dart';
 import '../data/search_text.dart';
 import '../i18n/ui_text.dart';
@@ -36,10 +38,14 @@ class _OwnedArmorScreenState extends State<OwnedArmorScreen> {
   Future<Map<String, String>> loadCatalog(String lang) async {
     if (game == 'g1') {
       final data = await G1CatalogRepository.load();
+      final armor = await G1ArmorRepository.load();
       return {
         for (final item in data.items)
-          if (item['category'] == 'armor' ||
-              (item['nativeCategories'] as List? ?? const []).contains('armor'))
+          if (armor.piece(item['id'].toString())?['petEquipment'] != true &&
+              (item['category'] == 'armor' ||
+                  (item['nativeCategories'] as List? ?? const []).contains(
+                    'armor',
+                  )))
             item['id'].toString(): G1CatalogData.name(item, lang),
       };
     }
@@ -168,71 +174,178 @@ class _OwnedArmorScreenState extends State<OwnedArmorScreen> {
             ),
             for (final group in grouped.entries)
               ExpansionTile(
-                title: Text(items[group.key] ?? t(
-                  'Unidentified armor piece',
-                  'Pieza de armadura sin identificar',
-                  'Неопознанная часть брони',
-                  'Peça de armadura não identificada',
-                )),
+                title: Text(
+                  items[group.key] ??
+                      t(
+                        'Unidentified armor piece',
+                        'Pieza de armadura sin identificar',
+                        'Неопознанная часть брони',
+                        'Peça de armadura não identificada',
+                      ),
+                ),
                 subtitle: Text('× ${group.value.length}'),
                 children: [
                   for (final copy in group.value)
-                    ListTile(
-                      leading: Checkbox(
-                        value: copy.equipped,
-                        semanticLabel: t(
-                          'Equipped',
-                          'Equipado',
-                          'Экипировано',
-                          'Equipado',
-                        ),
-                        onChanged: (value) => update([
-                          for (final row in copies)
-                            if (row.id == copy.id)
-                              row.withEquipped(value ?? false)
-                            else
-                              row,
-                        ]),
-                      ),
-                      title: Text(
-                        t(
-                          'Personal copy',
-                          'Copia propia',
-                          'Личная копия',
-                          'Cópia pessoal',
-                        ),
-                      ),
-                      trailing: PopupMenuButton<String>(
-                        onSelected: (action) => update(
-                          action == 'duplicate'
-                              ? [
-                                  ...copies,
-                                  OwnedArmorRepository.create(copy.itemId),
-                                ]
-                              : copies
-                                    .where((row) => row.id != copy.id)
-                                    .toList(),
-                        ),
-                        itemBuilder: (_) => [
-                          PopupMenuItem(
-                            value: 'duplicate',
-                            child: Text(
-                              t(
-                                'Duplicate',
-                                'Duplicar',
-                                'Дублировать',
-                                'Duplicar',
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ListTile(
+                          leading: Checkbox(
+                            value: copy.equipped,
+                            semanticLabel: t(
+                              'Equipped',
+                              'Equipado',
+                              'Экипировано',
+                              'Equipado',
+                            ),
+                            onChanged: (value) => update([
+                              for (final row in copies)
+                                if (row.id == copy.id)
+                                  row.withEquipped(value ?? false)
+                                else
+                                  row,
+                            ]),
+                          ),
+                          title: Text(
+                            t(
+                              'Personal copy',
+                              'Copia propia',
+                              'Личная копия',
+                              'Cópia pessoal',
+                            ),
+                          ),
+                          trailing: PopupMenuButton<String>(
+                            onSelected: (action) => update(
+                              action == 'duplicate'
+                                  ? [
+                                      ...copies,
+                                      copy.duplicate(
+                                        DateTime.now().microsecondsSinceEpoch
+                                            .toString(),
+                                      ),
+                                    ]
+                                  : copies
+                                        .where((row) => row.id != copy.id)
+                                        .toList(),
+                            ),
+                            itemBuilder: (_) => [
+                              PopupMenuItem(
+                                value: 'duplicate',
+                                child: Text(
+                                  t(
+                                    'Duplicate',
+                                    'Duplicar',
+                                    'Дублировать',
+                                    'Duplicar',
+                                  ),
+                                ),
                               ),
-                            ),
+                              PopupMenuItem(
+                                value: 'remove',
+                                child: Text(
+                                  t('Remove', 'Eliminar', 'Удалить', 'Remover'),
+                                ),
+                              ),
+                            ],
                           ),
-                          PopupMenuItem(
-                            value: 'remove',
-                            child: Text(
-                              t('Remove', 'Eliminar', 'Удалить', 'Remover'),
-                            ),
+                        ),
+                        if (game == 'g1')
+                          FutureBuilder<G1ArmorCatalog>(
+                            future: G1ArmorRepository.load(),
+                            builder: (context, snapshot) {
+                              final piece = snapshot.data?.piece(copy.itemId);
+                              if (piece == null ||
+                                  piece['canEnhance'] != true) {
+                                return const SizedBox.shrink();
+                              }
+                              final routes = (piece['routes'] as List)
+                                  .cast<String>();
+                              void configure(int level, String? route) =>
+                                  update([
+                                    for (final row in copies)
+                                      if (row.id == copy.id)
+                                        row.withConfiguration(level, route)
+                                      else
+                                        row,
+                                  ]);
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    DropdownButtonFormField<int>(
+                                      key: ValueKey(
+                                        'level-${copy.id}-${copy.level}',
+                                      ),
+                                      initialValue: copy.level.clamp(0, 9),
+                                      decoration: InputDecoration(
+                                        labelText: t(
+                                          'Upgrade level',
+                                          'Nivel de mejora',
+                                          'Уровень улучшения',
+                                          'Nível de melhoria',
+                                        ),
+                                      ),
+                                      items: [
+                                        for (var level = 0; level <= 9; level++)
+                                          DropdownMenuItem(
+                                            value: level,
+                                            child: Text('+$level'),
+                                          ),
+                                      ],
+                                      onChanged: (v) {
+                                        if (v != null) {
+                                          configure(
+                                            v,
+                                            v < 6 ? null : copy.route,
+                                          );
+                                        }
+                                      },
+                                    ),
+                                    if (copy.level >= 6 && routes.isNotEmpty)
+                                      DropdownButtonFormField<String>(
+                                        key: ValueKey(
+                                          'route-${copy.id}-${copy.route}',
+                                        ),
+                                        initialValue:
+                                            routes.contains(copy.route)
+                                            ? copy.route
+                                            : null,
+                                        decoration: InputDecoration(
+                                          labelText: t(
+                                            'Upgrade path',
+                                            'Ruta de mejora',
+                                            'Путь улучшения',
+                                            'Rota de melhoria',
+                                          ),
+                                        ),
+                                        items: [
+                                          for (final route in routes)
+                                            DropdownMenuItem(
+                                              value: route,
+                                              child: Text(
+                                                armorRouteName(route, language),
+                                              ),
+                                            ),
+                                        ],
+                                        onChanged: (v) =>
+                                            configure(copy.level, v),
+                                      ),
+                                    G1ArmorDetails(
+                                      id: copy.itemId,
+                                      route: copy.level >= 6
+                                          ? copy.route
+                                          : null,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
-                        ],
-                      ),
+                      ],
                     ),
                 ],
               ),

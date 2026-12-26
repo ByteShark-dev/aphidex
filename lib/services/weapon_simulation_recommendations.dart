@@ -58,6 +58,17 @@ class WeaponSimulationRepository {
 
   static Future<Map<String, dynamic>>? _coverage;
   static final _constants = <String, Future<Map<String, dynamic>>>{};
+  static Future<Map<String, dynamic>> constants(String game) =>
+      _constants.putIfAbsent(
+        game,
+        () async =>
+            jsonDecode(
+                  await rootBundle.loadString(
+                    'assets/data/weapon_models_v2/$game/constants.json',
+                  ),
+                )
+                as Map<String, dynamic>,
+      );
   static Future<Map<String, dynamic>> coverage() =>
       _coverage ??= _loadCoverage();
   static Future<Map<String, dynamic>> _loadCoverage() async =>
@@ -108,16 +119,7 @@ class WeaponSimulationRepository {
       'assets/data/weapon_models_v2/$game/$modelId.axm',
     );
     final model = decodeRecommendationModel(bytes);
-    model['constants'] = await _constants.putIfAbsent(
-      game,
-      () async =>
-          jsonDecode(
-                await rootBundle.loadString(
-                  'assets/data/weapon_models_v2/$game/constants.json',
-                ),
-              )
-              as Map<String, dynamic>,
-    );
+    model['constants'] = await constants(game);
     model.addAll(evidence);
     model['game'] = game;
     model['modelId'] = modelId;

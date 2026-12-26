@@ -1,4 +1,6 @@
 import '../widgets/g1_ng_weapon_artwork.dart';
+import '../widgets/g1_armor_details.dart';
+import '../data/g1_armor_repository.dart';
 import '../i18n/pt_br_overlay.dart';
 import 'dart:async';
 
@@ -222,6 +224,10 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
 
   Future<void> _showItem(
       Map<String, dynamic> item, G1CatalogData catalog) async {
+    final armorPiece = _g1Category(item) == 'armor'
+        ? (await G1ArmorRepository.load()).piece(item['id'].toString())
+        : null;
+    if (!mounted) return;
     final recipes = (item['recipeCandidates'] as List).cast<Map>();
     final sites = (item['mapSiteIds'] as List).cast<String>();
     final coverage = catalog.coverageById[item['id']];
@@ -249,8 +255,8 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              Text(item['nativeId'].toString(),
-                  style: Theme.of(context).textTheme.bodySmall),
+              if (_g1Category(item) == 'armor')
+                G1ArmorDetails(id: item['id'].toString()),
               if (item['tier'] != null)
                 Text('${_t('Tier', 'Nivel', 'Уровень')}: ${item['tier']}'),
               const SizedBox(height: 10),
@@ -300,7 +306,7 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                       'Ver posición aproximada', 'Показать примерное положение')),
                 ),
               ],
-              if (_g1Category(item) == 'armor')
+              if (_g1Category(item) == 'armor' && armorPiece?['petEquipment'] != true)
                 OutlinedButton.icon(
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                     builder: (_) => OwnedArmorScreen(game: 'g1', initialItemId: item['id'].toString()),

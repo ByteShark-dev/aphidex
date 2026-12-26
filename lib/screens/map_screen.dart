@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 
 import '../data/content_repositories.dart';
+import '../data/garter_snake_route_repository.dart';
 import '../data/enemy_repository.dart';
 import '../data/entity_asset_resolver.dart';
 import '../data/local_storage.dart';
@@ -55,6 +56,12 @@ class _MapScreenState extends State<MapScreen>
   late MapLayer _layer;
   late final AnimationController _pulse;
   late final Future<MapCatalog> _catalogFuture;
+  bool get _snakeRoute =>
+      widget.request?.target.type == MapTargetType.creature &&
+      widget.request?.target.id == GarterSnakeRouteRepository.targetId;
+  late final Future<List<Offset>>? _route = _snakeRoute
+      ? GarterSnakeRouteRepository.load()
+      : null;
   bool _abyssNoticeOpen = false;
   bool _mapAvailableNoticeOpen = false;
   Future<Map<String, _MarkerPresentation>>? _presentationsFuture;
@@ -198,18 +205,38 @@ class _MapScreenState extends State<MapScreen>
                   ],
                 ),
               ),
+              if (_snakeRoute && _layer == MapLayer.surface)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    uiText(
+                      _language,
+                      'Patrol spline · approximate route, not current position or travel direction',
+                      'Patrulla · recorrido aproximado, sin posición actual ni dirección de marcha',
+                      'Патруль · примерный маршрут без текущего положения и направления движения',
+                      'Patrulha · rota aproximada, sem posição atual ou direção de movimento',
+                    ),
+                  ),
+                ),
               Expanded(
                 child: FutureBuilder<Map<String, _MarkerPresentation>>(
                   future: _presentationsFuture,
-                  builder: (context, presentations) => _MapCanvas(
-                    definition: catalog.maps[_layer]!,
-                    markers: current,
-                    presentations:
-                        presentations.data ??
-                        const <String, _MarkerPresentation>{},
-                    focusResults: widget.request != null,
-                    onMarkerTap: _showMarker,
-                  ),
+                  builder: (context, presentations) =>
+                      FutureBuilder<List<Offset>>(
+                        future: _route,
+                        builder: (context, route) => _MapCanvas(
+                          route: _layer == MapLayer.surface
+                              ? route.data ?? const []
+                              : const [],
+                          definition: catalog.maps[_layer]!,
+                          markers: current,
+                          presentations:
+                              presentations.data ??
+                              const <String, _MarkerPresentation>{},
+                          focusResults: widget.request != null,
+                          onMarkerTap: _showMarker,
+                        ),
+                      ),
                 ),
               ),
             ],
@@ -227,12 +254,16 @@ class _MapScreenState extends State<MapScreen>
     final exists = catalog.maps.containsKey(layer);
     final count = filtered.where((marker) => marker.layer == layer).length;
     final button = OutlinedButton.icon(
-      onPressed: exists && (widget.request == null || count > 0)
+      onPressed:
+          exists &&
+              (widget.request == null ||
+                  count > 0 ||
+                  (_snakeRoute && layer == MapLayer.surface))
           ? () => _selectLayer(layer)
           : null,
       icon: Icon(layer == MapLayer.surface ? Icons.landscape : Icons.water),
       label: Text(
-        widget.request == null
+        widget.request == null || (_snakeRoute && layer == MapLayer.surface)
             ? _layerName(layer)
             : '${_layerName(layer)} ($count)',
       ),
@@ -689,6 +720,7 @@ Widget buildMapCanvas({
   required List<LocationRecord> markers,
   required ValueChanged<LocationRecord> onMarkerTap,
   bool focusResults = true,
+  List<Offset> route = const [],
   Map<String, ({String name, String image})> creaturePresentations = const {},
   Map<String, ({String name, String image})> equipmentPresentations = const {},
   Map<String, ({String name, String image})> defensePresentations = const {},
@@ -713,6 +745,7 @@ Widget buildMapCanvas({
       ),
   },
   focusResults: focusResults,
+  route: route,
   onMarkerTap: onMarkerTap,
 );
 
@@ -743,7 +776,9 @@ class _MapCanvas extends StatefulWidget {
     required this.presentations,
     required this.focusResults,
     required this.onMarkerTap,
+    this.route = const [],
   });
+  final List<Offset> route;
   final MapDefinition definition;
   final List<LocationRecord> markers;
   final Map<String, _MarkerPresentation> presentations;
@@ -882,6 +917,14 @@ class _MapCanvasState extends State<_MapCanvas> {
                       fit: BoxFit.contain,
                     ),
                   ),
+                  if (widget.route.length > 1)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          painter: SnakeRoutePainter(widget.route),
+                        ),
+                      ),
+                    ),
                   for (final cluster in clusters)
                     _positionedMarker(cluster, mode, texture, viewport),
                 ],
@@ -991,11 +1034,19 @@ class _MapCanvasState extends State<_MapCanvas> {
   void _scheduleFocus(Size viewport) {
     final key =
         '${viewport.width}:${viewport.height}:${widget.definition.layer.id}:'
-        '${widget.markers.map((item) => item.id).join(',')}';
+        '${widget.markers.map((item) => item.id).join(',')}:${widget.route.length}';
     if (_appliedFocus == key) return;
     _appliedFocus = key;
     final bounds = widget.focusResults && widget.markers.isNotEmpty
         ? MapViewportTransform.boundsFor(widget.markers)
+        : widget.focusResults && widget.route.isNotEmpty
+        ? widget.route
+              .skip(1)
+              .fold<Rect>(
+                Rect.fromPoints(widget.route.first, widget.route.first),
+                (bounds, point) =>
+                    bounds.expandToInclude(Rect.fromPoints(point, point)),
+              )
         : null;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -1023,17 +1074,21 @@ class _MapCanvasState extends State<_MapCanvas> {
 
   Future<void> _openCluster(MapCluster cluster, Size viewport) async {
     final markers = cluster.markers;
-    final coincident = markers.length > 1 && markers.every(
-      (m) => (m.u - markers.first.u).abs() < .000001 &&
-          (m.v - markers.first.v).abs() < .000001,
-    );
+    final coincident =
+        markers.length > 1 &&
+        markers.every(
+          (m) =>
+              (m.u - markers.first.u).abs() < .000001 &&
+              (m.v - markers.first.v).abs() < .000001,
+        );
     final framed = MapViewportTransform.frame(
       viewport: viewport,
       texture: widget.definition.textureSize,
       normalizedBounds: MapViewportTransform.boundsFor(markers),
       padding: 70,
     );
-    final canZoom = framed.getMaxScaleOnAxis() >
+    final canZoom =
+        framed.getMaxScaleOnAxis() >
         _controller.value.getMaxScaleOnAxis() * 1.05;
     if (!coincident && canZoom) {
       _zoomToCluster(cluster, viewport);
@@ -1048,16 +1103,23 @@ class _MapCanvasState extends State<_MapCanvas> {
           itemCount: markers.length,
           itemBuilder: (context, index) {
             final marker = markers[index];
-            final presentation = widget.presentations[
-              _presentationKey(marker.targetType, marker.targetId)
-            ];
+            final presentation =
+                widget.presentations[_presentationKey(
+                  marker.targetType,
+                  marker.targetId,
+                )];
             return ListTile(
               leading: const Icon(Icons.place_outlined),
-              title: Text(presentation?.name ?? uiText(
-                Localizations.localeOf(context).languageCode,
-                'Location ${index + 1}', 'Ubicación ${index + 1}',
-                'Место ${index + 1}', 'Local ${index + 1}',
-              )),
+              title: Text(
+                presentation?.name ??
+                    uiText(
+                      Localizations.localeOf(context).languageCode,
+                      'Location ${index + 1}',
+                      'Ubicación ${index + 1}',
+                      'Место ${index + 1}',
+                      'Local ${index + 1}',
+                    ),
+              ),
               onTap: () => Navigator.pop(context, marker),
             );
           },
@@ -1186,13 +1248,13 @@ class _MapMiniCardMarker extends StatelessWidget {
                       SizedBox.square(
                         dimension: 46,
                         child: data == null || data.image.isEmpty
-                          ? const Icon(Icons.location_on_outlined)
-                          : Image.asset(
-                          data.image,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) =>
-                              const Icon(Icons.pest_control),
-                        ),
+                            ? const Icon(Icons.location_on_outlined)
+                            : Image.asset(
+                                data.image,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, _, _) =>
+                                    const Icon(Icons.pest_control),
+                              ),
                       ),
                       const SizedBox(width: 6),
                       Expanded(
@@ -1224,4 +1286,36 @@ class _MapMiniCardMarker extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Dibuja la spline proyectada sin cerrar el recorrido.
+class SnakeRoutePainter extends CustomPainter {
+  const SnakeRoutePainter(this.points);
+  final List<Offset> points;
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (points.length < 2) return;
+    final path = Path()
+      ..moveTo(points.first.dx * size.width, points.first.dy * size.height);
+    for (final point in points.skip(1)) {
+      path.lineTo(point.dx * size.width, point.dy * size.height);
+    }
+    for (final paint in [
+      Paint()
+        ..color = const Color(0xff182433)
+        ..strokeWidth = 6
+        ..style = PaintingStyle.stroke,
+      Paint()
+        ..color = const Color(0xffffd54f)
+        ..strokeWidth = 3
+        ..style = PaintingStyle.stroke,
+    ]) {
+      paint.strokeJoin = StrokeJoin.round;
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant SnakeRoutePainter oldDelegate) =>
+      oldDelegate.points != points;
 }

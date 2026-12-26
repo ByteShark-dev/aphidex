@@ -25,11 +25,13 @@ import '../services/g2_variant_profile.dart';
 import '../data/loot_summary.dart';
 import '../data/loot_presentation.dart';
 import '../data/g1_encounter_repository.dart';
+import '../data/garter_snake_route_repository.dart';
 import '../widgets/native_item_label.dart';
 import 'g1_equipment_map_screen.dart';
 import '../widgets/progression_sections.dart';
 import '../widgets/global_damage_reduction.dart';
 import '../widgets/combat_information.dart';
+import '../widgets/stun_resistance_panel.dart';
 import '../models/enemy_index_entry.dart';
 import '../models/game_pick.dart';
 import '../models/location.dart';
@@ -68,6 +70,7 @@ bool _hasVisibleLocalizedList(
 /// Single navigation guard shared by the detail UI and isolation tests.
 bool canOpenCreatureMap(Enemy enemy) {
   if (enemy.game != 'g2') return false;
+  if (enemy.id == GarterSnakeRouteRepository.targetId) return true;
   if (enemy.locations.isNotEmpty) return true;
   return enemy.eventAppearances.isNotEmpty;
 }
@@ -974,6 +977,23 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   health: effectiveHealth,
                   displayMode: enemy.healthDisplay,
                 ),
+                if ((enemy.game == 'g1' || enemy.game == 'g2') &&
+                    enemy.isKillable &&
+                    enemy.entryKind == CatalogEntryKind.creature) ...[
+                  const SizedBox(height: 8),
+                  if (enemy.bossPhases.isEmpty)
+                    StunResistancePanel(combat: combatContext)
+                  else
+                    Text(
+                      uiText(
+                        languageCode,
+                        'Phase-specific stun values are unavailable.',
+                        'Los valores de aturdimiento por fase no están disponibles.',
+                        'Значения оглушения по фазам недоступны.',
+                        'Valores de atordoamento por fase indisponíveis.',
+                      ),
+                    ),
+                ],
                 const SizedBox(height: 18),
               ],
               if ((enemy.game == 'g1' || enemy.game == 'g2') &&
@@ -2891,7 +2911,7 @@ class _CreatureAppearanceSection extends StatelessWidget {
     final isOgrr =
         enemy.collectionGroup == 'ogrr' ||
         (enemy.technicalId ?? '').toLowerCase().contains('ogre');
-    final eventOnly =
+    final eventOnly = enemy.id != GarterSnakeRouteRepository.targetId &&
         enemy.locations.isEmpty && enemy.eventAppearances.isNotEmpty;
     final isGroundedTwo = enemy.game == 'g2';
     final canOpenMap = canOpenCreatureMap(enemy);
@@ -3071,7 +3091,10 @@ class _CreatureAppearanceSection extends StatelessWidget {
                         targetId: enemy.id,
                       ),
                       focus: MapFocus(
-                        preferredLayer: enemy.locations.first.layer,
+                        preferredLayer:
+                            enemy.id == GarterSnakeRouteRepository.targetId
+                            ? MapLayer.surface
+                            : enemy.locations.first.layer,
                       ),
                     ),
                   );

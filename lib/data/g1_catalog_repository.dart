@@ -1,4 +1,5 @@
 import '../i18n/pt_br_preview_values.dart';
+import 'g1_armor_repository.dart';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -60,6 +61,14 @@ class G1CatalogRepository {
     ) as Map<String, dynamic>;
     if (catalog['sourceSnapshot'] != sources['sourceSnapshot']) {
       throw const FormatException('G1 catalog/map snapshot mismatch');
+    }
+    final armor = await G1ArmorRepository.load();
+    for (final row in (catalog['items'] as List).whereType<Map>()) {
+      final names = armor.piece(row['id'].toString())?['names'] as Map?;
+      if (names != null && row['name'] is Map) {
+        final current = row['name'] as Map;
+        current['ru'] = names['ru'] ?? current['ru'];
+      }
     }
     return G1CatalogData(
       items: (catalog['items'] as List)

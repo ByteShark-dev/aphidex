@@ -74,18 +74,17 @@ void main() {
         .map(ArmorProtectionSnapshot.fromItem)
         .whereType<ArmorProtectionSnapshot>()
         .toList();
-    expect(comparable, hasLength(6));
+    expect(comparable, hasLength(103));
     final centipede = comparable.firstWhere(
       (v) => v.item.id == 'HeadCentipede',
     );
     expect(centipede.flat, 8.5);
     expect(centipede.fraction, .035);
-    expect(
-      ArmorProtectionSnapshot.fromItem(
-        items.firstWhere((v) => v.id == 'HeadMite'),
-      ),
-      isNull,
-    );
+    final mite = ArmorProtectionSnapshot.fromItem(
+      items.firstWhere((v) => v.id == 'HeadMite'),
+    )!;
+    expect(mite.flat, 3);
+    expect(mite.fraction, .04);
   });
 
   testWidgets('creature relations load on demand at a compact width', (
