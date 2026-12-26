@@ -7,6 +7,8 @@ import '../i18n/pt_br_overlay.dart';
 import '../models/combat_recommendation.dart';
 import '../models/equipment.dart';
 import '../models/location.dart';
+import 'native_item_repository.dart';
+import 'weapon_presentation.dart';
 
 class EquipmentRepository {
   static Future<EquipmentCatalog>? _cache;
@@ -19,6 +21,18 @@ class EquipmentRepository {
     final raw = await rootBundle.loadString('assets/data/g2/equipment.json');
     final json = jsonDecode(raw) as Map<String, dynamic>;
     if (ptBrPreview) (await PtBrOverlay.load()).shared('equipment', json);
+    await WeaponPresentation.load('g2');
+    final native = await NativeItemRepository.load();
+    for (final item in (json['items'] as List).whereType<Map>()) {
+      final id = item['id'].toString();
+      final entry = native.item('g2', id);
+      if (entry == null || item['name'] is! Map) continue;
+      final names = item['name'] as Map;
+      for (final language in ['en', 'es', 'ru', 'pt-BR']) {
+        final label = WeaponPresentation.preferredWeaponName('g2', id, language);
+        if (label != null && label.isNotEmpty) names[language] = label;
+      }
+    }
     return EquipmentCatalog(
       items: (json['items'] as List)
           .whereType<Map>()

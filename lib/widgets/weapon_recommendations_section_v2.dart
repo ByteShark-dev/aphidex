@@ -797,6 +797,10 @@ String _weaponName(WeaponOptions options, String id, String language) {
   if (option?.infused == true) {
     return WeaponPresentation.item(options.game, id, language);
   }
+  if (options.game == 'g2') {
+    final native = WeaponPresentation.preferredWeaponName(options.game, id, language);
+    if (native != null) return native;
+  }
   if (PtBrOverlay.isPreview(language)) {
     final label =
         PtBrPreviewValues.labels['recommendation:${options.game}/$id/name'];

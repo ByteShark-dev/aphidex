@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../i18n/pt_br_preview_values.dart';
 import '../i18n/ui_text.dart';
 import 'effect_catalog.dart';
+import 'native_item_repository.dart';
 
 /// Presentation of source IDs. Stored choices always retain their original IDs.
 class WeaponPresentation {
@@ -17,6 +18,7 @@ class WeaponPresentation {
   static final _loads = <String, Future<void>>{};
 
   static Future<void> load(String game) => _loads.putIfAbsent(game, () async {
+    if (game == 'g2') await NativeItemRepository.load();
     final path = game == 'g1'
         ? 'assets/data/g1_catalog_candidates_v2.json'
         : 'assets/data/g2/catalog_candidates_v2.json';
@@ -37,6 +39,29 @@ class WeaponPresentation {
 
   static String unknown(String l) =>
       _t(l, 'Unknown', 'Desconocido', 'Неизвестно', 'Desconhecido');
+
+  /// Only exact same-game identities may override editorial labels.
+  static String? nativeName(String game, String id, String language) {
+    final data = NativeItemRepository.cached;
+    final item = data?.item(game, id);
+    if (item == null) return null;
+    final name = data!.name(item, language);
+    return name == null || name.isEmpty ? null : name;
+  }
+
+  // These G2 entries have verified names that correct hybrid catalog labels.
+  // Other items retain their established presentation and saved-profile labels.
+  static const _g2NativeNameOverrides = {
+    'BowCricket',
+    'BowCricketUnique',
+    'BowSpiderOrb',
+    'BowSpiderOrbUnique',
+  };
+
+  static String? preferredWeaponName(String game, String id, String language) =>
+      game == 'g2' && _g2NativeNameOverrides.contains(id)
+          ? nativeName(game, id, language)
+          : null;
 
   // Catalog names are available in English, Spanish and pt-BR for these
   // ammunition IDs. These Russian labels are editorial translations.
@@ -152,6 +177,10 @@ class WeaponPresentation {
       };
       final suffix = infused.group(2)!;
       return '${names[infused.group(1)]!}${suffix.isEmpty ? '' : ' · T$suffix'}';
+    }
+    if (game == 'g2') {
+      final native = preferredWeaponName(game, id, l);
+      if (native != null) return native;
     }
     if (l == 'ru' && _ruAmmo.containsKey(id)) return _ruAmmo[id]!;
     final raw = _names[game]?[id];

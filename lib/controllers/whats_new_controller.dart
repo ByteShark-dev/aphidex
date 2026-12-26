@@ -4,6 +4,7 @@ import '../data/local_storage.dart';
 import '../data/whats_new.dart';
 import '../widgets/whats_new_screen.dart';
 import 'tutorial_controller.dart';
+import 'support_prompt_controller.dart';
 
 class WhatsNewController {
   static const _opened = 'installation_opened_v1';
@@ -33,7 +34,7 @@ class WhatsNewController {
   }
 
   static Future<void> maybeShow(BuildContext context) async {
-    if (_showing ||
+    if (_showing || PromptSession.supportVisible ||
         !context.mounted ||
         !LocalStorage.getBool(TutorialController.completionKey) ||
         TutorialController.instance.isActive ||
@@ -48,6 +49,7 @@ class WhatsNewController {
     );
     if (editions.isEmpty) return;
     _showing = true;
+    PromptSession.markBlockingPrompt();
     try {
       await showDialog<void>(
         context: context,
@@ -60,8 +62,11 @@ class WhatsNewController {
     }
   }
 
-  static Future<void> openHistory(BuildContext context) => showDialog<void>(
-    context: context,
-    builder: (_) => const WhatsNewDialog(editions: WhatsNewCatalog.editions),
-  );
+  static Future<void> openHistory(BuildContext context) {
+    PromptSession.markBlockingPrompt();
+    return showDialog<void>(
+      context: context,
+      builder: (_) => const WhatsNewDialog(editions: WhatsNewCatalog.editions),
+    );
+  }
 }

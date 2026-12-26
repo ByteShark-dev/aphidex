@@ -29,6 +29,7 @@ import '../data/g1_encounter_repository.dart';
 import '../data/content_repositories.dart';
 import '../models/defense_event.dart';
 import '../data/garter_snake_route_repository.dart';
+import '../data/creature_detail_presentation.dart';
 import '../widgets/native_item_label.dart';
 import 'g1_equipment_map_screen.dart';
 import '../widgets/progression_sections.dart';
@@ -3022,7 +3023,9 @@ class _CreatureAppearanceSection extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             if (enemy.game != 'g1') Text(
-              '${_t('Appearance', 'Aparición', 'Появление')}: ${isKoiEncounter(enemy.id)
+              '${_t('Appearance', 'Aparición', 'Появление')}: ${enemy.id == GarterSnakeRouteRepository.targetId
+                  ? CreatureDetailPresentation.patrol(languageCode)
+                  : isKoiEncounter(enemy.id)
                   ? uiText(languageCode, 'Encounter area', 'Zona de encuentro', 'Область встречи', 'Área de encontro')
                   : enemy.id == 'g2_crow'
                   ? uiText(languageCode, 'Perch locations', 'Ubicaciones de perchas', 'Места посадки', 'Locais de pouso')
@@ -3360,7 +3363,8 @@ class _CombatStatsSection extends StatelessWidget {
         languageCode,
       );
       if (attackDamage != null) {
-        rows.add(MapEntry(l10n.attackDamageLabel, attackDamage));
+        rows.add(MapEntry(l10n.attackDamageLabel,
+          CreatureDetailPresentation.attackSummary(attackDamage, languageCode)));
       }
     }
     if (rows.isEmpty) {

@@ -10,6 +10,8 @@ import '../data/content_repositories.dart';
 import '../data/effect_catalog.dart';
 import '../data/entity_asset_resolver.dart';
 import '../data/equipment_presentation.dart';
+import '../data/equipment_attack_presentation.dart';
+import '../data/weapon_presentation.dart';
 import '../data/search_text.dart';
 import '../data/equipment_filters.dart';
 import '../widgets/equipment_filter_sheet.dart';
@@ -1013,18 +1015,19 @@ class _EquipmentDetailSheet extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text('${row.key}: ${row.value}'),
               ),
-            if (item.attacks.isNotEmpty) ...[
+            if (EquipmentAttackPresentation.profiles(item.attacks).isNotEmpty) ...[
               const Divider(),
               Text(
                 _t('Attack profiles', 'Perfiles de ataque', 'Профили атаки'),
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 8),
-              ...item.attacks.asMap().entries.map(
+              ...EquipmentAttackPresentation.profiles(item.attacks).asMap().entries.map(
                 (entry) => _EquipmentAttackCard(
                   attack: entry.value,
                   ordinal: entry.key + 1,
                   language: language,
+                  ammunition: EquipmentAttackPresentation.ammunition(entry.value, item.attacks),
                 ),
               ),
             ],
@@ -1786,11 +1789,13 @@ class _EquipmentAttackCard extends StatelessWidget {
     required this.attack,
     required this.ordinal,
     required this.language,
+    this.ammunition,
   });
 
   final EquipmentAttack attack;
   final int ordinal;
   final String language;
+  final String? ammunition;
 
   String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
     'lib/screens/equipment_library_screen.dart',
@@ -1816,7 +1821,8 @@ class _EquipmentAttackCard extends StatelessWidget {
         '${_t('Charged', 'Cargado', 'Заряженный')}: ${_number(attack.chargedDamage!)}',
       if (attack.perfectChargedDamage != null)
         '${_t('Perfect charged', 'Carga perfecta', 'Идеальный заряд')}: ${_number(attack.perfectChargedDamage!)}',
-      if (attack.stun != null) 'Stun: ${_number(attack.stun!)}',
+      if (attack.stun != null)
+        '${uiText(language, 'Stun', 'Aturdimiento', 'Оглушение', 'Atordoamento')}: ${_number(attack.stun!)}',
       if (attack.poiseDamage != null)
         '${_t('Poise', 'Postura', 'Стойкость')}: ${_number(attack.poiseDamage!)}',
       if (attack.pushback != null && attack.pushback != 0)
@@ -1840,7 +1846,11 @@ class _EquipmentAttackCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${_t('Profile', 'Perfil', 'Профиль')} $ordinal',
+              ammunition != null
+                  ? '${uiText(language, 'Ammunition', 'Munición', 'Боеприпасы', 'Munição')} · ${WeaponPresentation.item('g2', ammunition!, language)}'
+                  : (attack.sourceRow ?? '').endsWith('AttackDisplay')
+                  ? uiText(language, 'Weapon reference', 'Referencia del arma', 'Справочные данные оружия', 'Referência da arma')
+                  : '${_t('Profile', 'Perfil', 'Профиль')} $ordinal',
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
             if (values.isNotEmpty) ...[

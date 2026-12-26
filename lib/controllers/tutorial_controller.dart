@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'support_prompt_controller.dart';
+
 import 'package:flutter/material.dart';
 
 import '../data/effect_catalog.dart';
@@ -430,6 +432,7 @@ class TutorialController extends ChangeNotifier {
       return;
     }
 
+    PromptSession.markBlockingPrompt();
     final shouldStart = await _showIntroPrompt(context);
     if (!shouldStart) {
       await LocalStorage.setBool(completionKey, true);
@@ -673,6 +676,7 @@ class TutorialController extends ChangeNotifier {
       return;
     }
 
+    PromptSession.markBlockingPrompt();
     _demoEnemy = enemy;
     _demoVariants = variants;
     _demoEffectId = effectIds.first;

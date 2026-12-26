@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/whats_new.dart';
+import '../controllers/support_prompt_controller.dart';
 import '../i18n/ui_text.dart';
 
 class WhatsNewDialog extends StatelessWidget {
@@ -72,6 +73,14 @@ class WhatsNewDialog extends StatelessWidget {
               ],
               const SizedBox(height: 8),
               Text(text.closing),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: () => SupportHelp.open(context),
+                child: Text(uiText(lang, 'Want to contribute to Aphidex? Visit technical help',
+                  '¿Quieres contribuir a Aphidex? Visita la ayuda técnica',
+                  'Хотите помочь Aphidex? Откройте техническую помощь',
+                  'Quer contribuir com o Aphidex? Visite a ajuda técnica')),
+              ),
             ],
           ),
         ),

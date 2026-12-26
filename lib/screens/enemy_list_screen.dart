@@ -1094,7 +1094,7 @@ class _EnemyListScreenState extends State<EnemyListScreen>
             countProgress: false,
           );
       if (context.mounted && !consumedByAdsPrompt) {
-        await ReviewPromptController.instance.registerScreenClose(context);
+        await ReviewPromptController.instance.registerScreenClose(context, useful: true);
       }
       _scheduleViewStatePersist(
         detailOpen: false,
@@ -1950,7 +1950,7 @@ class _EnemyListScreenState extends State<EnemyListScreen>
                                       );
                               if (context.mounted && !consumedByAdsPrompt) {
                                 await ReviewPromptController.instance
-                                    .registerScreenClose(context);
+                                    .registerScreenClose(context, useful: true);
                               }
                             }
                             setState(
@@ -1999,7 +1999,7 @@ class _EnemyListScreenState extends State<EnemyListScreen>
                                   );
                           if (context.mounted && !consumedByAdsPrompt) {
                             await ReviewPromptController.instance
-                                .registerScreenClose(context);
+                                .registerScreenClose(context, useful: true);
                           }
                           _scheduleViewStatePersist(
                             detailOpen: false,
