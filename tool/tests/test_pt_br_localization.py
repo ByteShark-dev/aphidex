@@ -61,6 +61,41 @@ class PtBrLocalizationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             pt.validate_native_sources(changed)
 
+    def test_verified_terms_keep_identity_and_source_provenance(self):
+        terms = pt.read_verified_terms()
+        self.assertEqual(len(terms["items"]), 9)
+        self.assertEqual(terms["terms"]["tang"]["ptBR"], "Acre")
+        self.assertEqual(terms["terms"]["tang_attack"]["ptBR"], "Ataque acre")
+        self.assertEqual(terms["terms"]["tang_reduction"]["ptBR"], "Redução de acre")
+        labels = {r["ptBR"] for r in terms["items"].values()}
+        self.assertTrue({"Vespa Morion", "Clube das Formigas-de-fogo",
+                         "Carvana Picante", "Sacolé da Morte"} <= labels)
+        for key, term in terms["items"].items():
+            row = self.memory["entries"][key]
+            self.assertEqual(row["translation"], term["ptBR"])
+            self.assertEqual(row["verifiedLabelEvidence"]["build"], term["build"])
+            self.assertEqual(row["native_ref"]["nativeId"],
+                             f"grounded{term['game'][-1]}:item:{term['sourceRow']}")
+        self.assertEqual(self.memory["entries"]["effect:sour/name"]["translation"], "Azedo")
+        self.assertEqual(self.memory["entries"]["effect:tang_buildup/name"]["translation"], "Acúmulo de acre")
+
+    def test_review_batches_are_scoped_and_idempotent(self):
+        import pt_br_review_batches as batches
+        self.assertFalse(batches.review())
+        key = "dynamic:scannerRequestIdMessage"
+        self.assertEqual(self.memory["entries"][key]["translation"], "ID de diagnóstico: {requestId}")
+        self.assertEqual(self.memory["entries"][key]["reviewBasis"], "source_context_editorial_ptbr")
+
+    def test_equipment_review_preserves_editorial_identity(self):
+        entries = self.memory["entries"]
+        key = "g2:equipment/items/@id=AccessoryMantisLowLifeCrit/name"
+        row = entries[key]
+        self.assertEqual(row["translation"], "Acessório: Crítico com pouca vida do louva-a-deus")
+        self.assertEqual(row["identityResolution"]["status"], "exact_native_id_editorial_display")
+        self.assertEqual(row["origin"], "editorial_draft")
+        self.assertEqual(row["reviewScope"], "equipment_id:AccessoryMantisLowLifeCrit")
+        self.assertEqual(row["status"], "approved")
+
     def test_item_evidence_uses_ids_and_keeps_editorial_names_separate(self):
         evidence = pt.read_item_evidence()
         self.assertEqual(len(evidence["ingredients"]), 185)
@@ -183,10 +218,13 @@ class PtBrLocalizationTests(unittest.TestCase):
         self.assertTrue(maps)
         self.assertTrue(all(r["state"] == "draft" for r in maps))
         self.assertTrue(any(r.get("native_review") == "native_base_label_editorial_suffix" for r in rows))
-        self.assertEqual(sum(r.get("identity_resolution") == "exact_native_id_editorial_display"
-                             for r in rows), 211)
-        self.assertEqual(sum(r.get("identity_resolution") == "editorial_no_exact_native_id"
-                             for r in rows), 37)
+        for status, total in (("exact_native_id_editorial_display", 211),
+                              ("editorial_no_exact_native_id", 37)):
+            identified = {k for k, r in self.memory["entries"].items()
+                          if r.get("identityResolution", {}).get("status") == status}
+            self.assertEqual(len(identified), total)
+            self.assertEqual({r["key"] for r in rows if r.get("identity_resolution") == status},
+                             {k for k in identified if self.memory["entries"][k]["status"] != "approved"})
         summary = pt.inventory_summary(rows)
         self.assertEqual(summary["missingFields"], sum(r["state"] == "missing" for r in rows))
         self.assertEqual(summary["missingFields"], 0)

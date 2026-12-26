@@ -1,4 +1,5 @@
 import '../models/enemy.dart';
+import '../i18n/pt_br_preview_values.dart';
 
 part 'generated_equipment_effect_catalog.dart';
 
@@ -16,6 +17,16 @@ class EffectCatalogEntry {
     required this.name,
     required this.description,
   });
+
+  String nameFor(String language) => language == 'pt' || language == 'pt-BR'
+      ? PtBrPreviewValues.labels['effect:$id/name'] ?? name.resolve(language)
+      : name.resolve(language);
+
+  String descriptionFor(String language) =>
+      language == 'pt' || language == 'pt-BR'
+      ? PtBrPreviewValues.labels['effect:$id/description'] ??
+            description.resolve(language)
+      : description.resolve(language);
 }
 
 String canonicalEffectId(String id) {

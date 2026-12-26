@@ -18,6 +18,9 @@ NATIVE_PROJECTION_SHA = "8eb133cf3536b4872dfa6215a69bbd064fd71f4562a46acbec82c61
 ITEM_EVIDENCE = ROOT / "tool/l10n/pt_br_item_evidence.json"
 ITEM_EVIDENCE_SHA = "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1"
 ITEM_PROJECTION_SHA = "3da84545b5f1010a4f2621fe7e6117bc7949d42a9233a3a809c26afd1775fdb8"
+VERIFIED_TERMS = ROOT / "tool/l10n/pt_br_verified_terms.json"
+VERIFIED_TERMS_SHA = "0b5911bc5759efa6e0a4d653ee8d7d71e2d2d86ad2e4c371d9f29edf4419d46c"
+NINE_LABELS_EVIDENCE_SHA = "67878665d0cd7b593d487a04edc5eb1adbcb527303ef80ff45287206a4d1f58c"
 BASE_PENDING_SHA = "fbce65467312460545b55181ec2305726fd90349e59783fd1739d8fa91b3c190"
 HANDOFF_HASHES = {
     "g1_glossary_ptbr.json": "f55ebe103c3b7a1cab3201bfd37c620e1b31145744a1f72572fdd8d81cdd23a6",
@@ -59,6 +62,20 @@ def read_item_evidence():
     if digest(ITEM_EVIDENCE.read_bytes()) != ITEM_PROJECTION_SHA:
         raise ValueError("La proyección de evidencia de ingredientes cambió")
     return read(ITEM_EVIDENCE)
+
+
+def read_verified_terms():
+    if digest(VERIFIED_TERMS.read_bytes()) != VERIFIED_TERMS_SHA:
+        raise ValueError("La proyección de términos verificados cambió")
+    data = read(VERIFIED_TERMS)
+    if data["evidenceSha256"] != NINE_LABELS_EVIDENCE_SHA:
+        raise ValueError("Evidencia de términos incompatible")
+    for row in [*data["items"].values(), *data["terms"].values()]:
+        game = row["game"]
+        if (row["build"] != BUILDS[game] or
+                row["glossarySha256"] != HANDOFF_HASHES[f"{game}_glossary_ptbr.json"]):
+            raise ValueError("Término de otro build o glosario")
+    return data
 
 
 def dump(path, data):
@@ -473,6 +490,21 @@ def combined(current):
     if editorial.keys() & native.keys() or (editorial.keys() | native.keys()) & items.keys():
         raise ValueError("Una clave aparece en varias memorias")
     entries = {**editorial, **native, **items}
+    verified = read_verified_terms()
+    for key, label in verified["items"].items():
+        row = entries.get(key)
+        identity = label["sourceRow"]
+        if (not row or row.get("origin") != "native_label"
+                or row.get("native_ref", {}).get("nativeId") !=
+                f"grounded{label['game'][-1]}:item:{identity}"
+                or current["entries"][key]["source"] != label["en"]
+                or row["translation"] != label["ptBR"]):
+            raise ValueError(f"Etiqueta oficial incompatible: {key}")
+        row["verifiedLabelEvidence"] = {
+            "sha256": NINE_LABELS_EVIDENCE_SHA, "build": label["build"],
+            "fieldPath": label["fieldPath"], "stringId": label["stringId"],
+            "resourceSha256": label["resourceSha256"],
+        }
     # La revisión lingüística no altera la etiqueta nativa ni su procedencia.
     for key, review in memory.get("nativeEditorialReviews", {}).items():
         row = entries.get(key)
@@ -481,6 +513,9 @@ def combined(current):
                 or (row["source_sha256"], row["context"], l10n.sha(row["translation"])) !=
                 (review["source_sha256"], review["context"], review["translation_sha256"])):
             raise ValueError(f"Revisión de etiqueta nativa incompatible: {key}")
+        if review.get("verifiedTerm") and (
+                review["verifiedTerm"] != key or key not in verified["items"]):
+            raise ValueError(f"Referencia de etiqueta verificada incompatible: {key}")
         row.update(status="approved", reviewed_by=review["reviewed_by"],
                    reviewBasis="native_label_editorial_language_review")
     for key, note in memory.get("nativeReviewNotes", {}).items():
@@ -505,9 +540,12 @@ def pt_br_integer_plural(count):
 
 
 def validate_texts(current, memory):
+    verified = read_verified_terms()
     for key, row in memory["entries"].items():
         if key not in current["entries"] or row.get("status") == "pending":
             continue
+        if row.get("termEvidence") and row["termEvidence"] not in verified["terms"]:
+            raise ValueError(f"{key}: término verificado desconocido")
         source = current["entries"][key]["source"]
         if row.get("reviewNote") and row.get("status") == "approved":
             raise ValueError(f"{key}: revisión pendiente sin resolver")

@@ -254,7 +254,7 @@ class _EffectCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        entry.name.resolve(languageCode),
+                        entry.nameFor(languageCode),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
@@ -271,7 +271,7 @@ class _EffectCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Text(entry.description.resolve(languageCode)),
+            Text(entry.descriptionFor(languageCode)),
             const SizedBox(height: 14),
             Container(
               key: tutorialEquipmentKey,
@@ -495,7 +495,7 @@ class _EffectInfoSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      entry.name.resolve(languageCode),
+                      entry.nameFor(languageCode),
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -512,7 +512,7 @@ class _EffectInfoSheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Text(entry.description.resolve(languageCode)),
+          Text(entry.descriptionFor(languageCode)),
           const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,

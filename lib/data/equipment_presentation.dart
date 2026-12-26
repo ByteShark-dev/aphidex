@@ -115,7 +115,7 @@ class EquipmentPresentation {
   static String effectLabel(String technical, String language) {
     final normalized = normalizedTechnicalEffectId(technical);
     final catalog = effectCatalogEntryById(normalized);
-    if (catalog != null) return catalog.name.resolve(language);
+    if (catalog != null) return catalog.nameFor(language);
     final lower = technical.toLowerCase();
     final prefix = lower.contains('tarantula')
         ? _t(language, 'Tarantula', 'Tarántula', 'Тарантул')

@@ -177,3 +177,16 @@ Las revisiones lingüísticas de etiquetas del catálogo se guardan por ID con
 las huellas del texto fuente y de la traducción. No modifican la proyección
 nativa. Las discrepancias se conservan como notas de revisión y bloquean la
 aprobación hasta verificar la denominación correspondiente.
+
+La evidencia adicional de nueve etiquetas y de Tang se conserva en
+`tool/l10n/pt_br_verified_terms.json` como una proyección de etiquetas y
+referencias por ID. El validador comprueba la huella de la proyección, el
+build y el glosario. Tang corresponde a «Acre» como estado y se distingue de
+«Azedo» para Sour. Las denominaciones editoriales conservan su identidad.
+
+`python3 -B tool/pt_br_review_batches.py` muestra los cambios de revisión
+pendientes del lote explícito. Con `--write` registra las revisiones de
+fuente y contexto, incluidas las de equipamiento por ID. Después se regeneran
+los overlays y el inventario con los comandos anteriores. La reutilización
+conserva el donante y su base de revisión. Estas aprobaciones son revisiones
+editoriales de Codex y no acreditan revisión por un hablante nativo.

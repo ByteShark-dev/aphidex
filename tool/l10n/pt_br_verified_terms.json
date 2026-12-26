@@ -1,0 +1,140 @@
+{
+  "evidenceSha256": "67878665d0cd7b593d487a04edc5eb1adbcb527303ef80ff45287206a4d1f58c",
+  "items": {
+    "item:g1/AntClubFire/name": {
+      "build": "18247588",
+      "en": "Fire Ant Club",
+      "fieldPath": "Rows.AntClubFire.LocalizedDisplayName",
+      "game": "g1",
+      "glossarySha256": "f55ebe103c3b7a1cab3201bfd37c620e1b31145744a1f72572fdd8d81cdd23a6",
+      "ptBR": "Clube das Formigas-de-fogo",
+      "resourceSha256": "72c8a2eeab1135bcd3865fbd3567f6143e7a92bb5b3b56202c4642bd87e807f2",
+      "sourceRow": "AntClubFire",
+      "stringId": "1539"
+    },
+    "item:g1/ArrowSour/name": {
+      "build": "18247588",
+      "en": "Sour Arrow",
+      "fieldPath": "Rows.ArrowSour.LocalizedDisplayName",
+      "game": "g1",
+      "glossarySha256": "f55ebe103c3b7a1cab3201bfd37c620e1b31145744a1f72572fdd8d81cdd23a6",
+      "ptBR": "Flecha Azeda",
+      "resourceSha256": "72c8a2eeab1135bcd3865fbd3567f6143e7a92bb5b3b56202c4642bd87e807f2",
+      "sourceRow": "ArrowSour",
+      "stringId": "1691"
+    },
+    "item:g1/BombStickyTier3/name": {
+      "build": "18247588",
+      "en": "Killbasa",
+      "fieldPath": "Rows.BombStickyTier3.LocalizedDisplayName",
+      "game": "g1",
+      "glossarySha256": "f55ebe103c3b7a1cab3201bfd37c620e1b31145744a1f72572fdd8d81cdd23a6",
+      "ptBR": "Sacolé da Morte",
+      "resourceSha256": "72c8a2eeab1135bcd3865fbd3567f6143e7a92bb5b3b56202c4642bd87e807f2",
+      "sourceRow": "BombStickyTier3",
+      "stringId": "2035"
+    },
+    "item:g1/ChestBlackOx/name": {
+      "build": "18247588",
+      "en": "Black Ox Harness",
+      "fieldPath": "Rows.ChestBlackOx.LocalizedDisplayName",
+      "game": "g1",
+      "glossarySha256": "f55ebe103c3b7a1cab3201bfd37c620e1b31145744a1f72572fdd8d81cdd23a6",
+      "ptBR": "Arreio de Boi Preto",
+      "resourceSha256": "72c8a2eeab1135bcd3865fbd3567f6143e7a92bb5b3b56202c4642bd87e807f2",
+      "sourceRow": "ChestBlackOx",
+      "stringId": "1598"
+    },
+    "item:g1/HeadGrub/name": {
+      "build": "18247588",
+      "en": "Grub Goggles",
+      "fieldPath": "Rows.HeadGrub.LocalizedDisplayName",
+      "game": "g1",
+      "glossarySha256": "f55ebe103c3b7a1cab3201bfd37c620e1b31145744a1f72572fdd8d81cdd23a6",
+      "ptBR": "Óculos de Lagarta",
+      "resourceSha256": "72c8a2eeab1135bcd3865fbd3567f6143e7a92bb5b3b56202c4642bd87e807f2",
+      "sourceRow": "HeadGrub",
+      "stringId": "455"
+    },
+    "item:g1/HeadWasp/name": {
+      "build": "18247588",
+      "en": "Wasp Morion",
+      "fieldPath": "Rows.HeadWasp.LocalizedDisplayName",
+      "game": "g1",
+      "glossarySha256": "f55ebe103c3b7a1cab3201bfd37c620e1b31145744a1f72572fdd8d81cdd23a6",
+      "ptBR": "Vespa Morion",
+      "resourceSha256": "72c8a2eeab1135bcd3865fbd3567f6143e7a92bb5b3b56202c4642bd87e807f2",
+      "sourceRow": "HeadWasp",
+      "stringId": "1423"
+    },
+    "item:g1/KatanaSpicy/name": {
+      "build": "18247588",
+      "en": "Spicy Coaltana",
+      "fieldPath": "Rows.KatanaSpicy.LocalizedDisplayName",
+      "game": "g1",
+      "glossarySha256": "f55ebe103c3b7a1cab3201bfd37c620e1b31145744a1f72572fdd8d81cdd23a6",
+      "ptBR": "Carvana Picante",
+      "resourceSha256": "72c8a2eeab1135bcd3865fbd3567f6143e7a92bb5b3b56202c4642bd87e807f2",
+      "sourceRow": "KatanaSpicy",
+      "stringId": "1208"
+    },
+    "item:g1/Shovel/name": {
+      "build": "18247588",
+      "en": "Acorn Shovel",
+      "fieldPath": "Rows.Shovel.LocalizedDisplayName",
+      "game": "g1",
+      "glossarySha256": "f55ebe103c3b7a1cab3201bfd37c620e1b31145744a1f72572fdd8d81cdd23a6",
+      "ptBR": "Pá de Noz",
+      "resourceSha256": "72c8a2eeab1135bcd3865fbd3567f6143e7a92bb5b3b56202c4642bd87e807f2",
+      "sourceRow": "Shovel",
+      "stringId": "236"
+    },
+    "item:g2/ArrowSour/name": {
+      "build": "26399478",
+      "en": "Sour Arrow",
+      "fieldPath": "Rows.ArrowSour.LocalizedDisplayName",
+      "game": "g2",
+      "glossarySha256": "c7046c0d1da52d531b1df0cccafd9d4637ec10fcbe1872149f947d3348a6830f",
+      "ptBR": "Flecha Azeda",
+      "resourceSha256": "3b424b5fea7c133e6af203164d397db6a44722eec217cb1deae80878bf5f1264",
+      "sourceRow": "ArrowSour",
+      "stringId": "1691"
+    }
+  },
+  "schema": 1,
+  "terms": {
+    "tang": {
+      "build": "26399478",
+      "en": "Tang",
+      "fieldPath": "Rows.CorrosionBaseEffect.DisplayData.Name",
+      "game": "g2",
+      "glossarySha256": "c7046c0d1da52d531b1df0cccafd9d4637ec10fcbe1872149f947d3348a6830f",
+      "ptBR": "Acre",
+      "resourceSha256": "891cfafa97eab1c677a0ee7163ffcec04e49f553afc8151c0b5d6c9df81453bd",
+      "sourceRow": "CorrosionBaseEffect",
+      "stringId": "334"
+    },
+    "tang_attack": {
+      "build": "26399478",
+      "en": "Tang Attack",
+      "fieldPath": "Rows.CorrosionAttackPerk.DisplayData.Name",
+      "game": "g2",
+      "glossarySha256": "c7046c0d1da52d531b1df0cccafd9d4637ec10fcbe1872149f947d3348a6830f",
+      "ptBR": "Ataque acre",
+      "resourceSha256": "891cfafa97eab1c677a0ee7163ffcec04e49f553afc8151c0b5d6c9df81453bd",
+      "sourceRow": "CorrosionAttackPerk",
+      "stringId": "1018"
+    },
+    "tang_reduction": {
+      "build": "26399478",
+      "en": "Tang Reduction",
+      "fieldPath": "Rows.CorrosionReductionSmall.DisplayData.Name",
+      "game": "g2",
+      "glossarySha256": "c7046c0d1da52d531b1df0cccafd9d4637ec10fcbe1872149f947d3348a6830f",
+      "ptBR": "Redução de acre",
+      "resourceSha256": "891cfafa97eab1c677a0ee7163ffcec04e49f553afc8151c0b5d6c9df81453bd",
+      "sourceRow": "CorrosionReductionSmall",
+      "stringId": "1020"
+    }
+  }
+}

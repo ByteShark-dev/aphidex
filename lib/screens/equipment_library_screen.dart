@@ -1524,7 +1524,7 @@ class _EquipmentEffectRelationCard extends StatelessWidget {
           padding: EdgeInsets.zero,
         ),
         title: Text(
-          entry?.name.resolve(language) ??
+          entry?.nameFor(language) ??
               EquipmentPresentation.effectLabel(relation.effectId, language),
         ),
         subtitle: Text(values.join(' · ')),
