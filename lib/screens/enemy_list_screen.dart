@@ -1512,7 +1512,7 @@ class _EnemyListScreenState extends State<EnemyListScreen>
 
   Widget _buildLoadingState(AppLocalizations l10n) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: AphidexLoadingPanel(
           gamePick: gamePick,

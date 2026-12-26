@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:aphidex/controllers/review_prompt_controller.dart';
 import 'package:aphidex/controllers/tutorial_controller.dart';
@@ -8,6 +7,7 @@ import 'package:aphidex/data/enemy_repository.dart';
 import 'package:aphidex/i18n/app_localizations.dart';
 import 'package:aphidex/models/enemy.dart';
 import 'package:aphidex/models/enemy_index_entry.dart';
+import 'package:aphidex/screens/aphidex_home_shell.dart';
 import 'package:aphidex/screens/enemy_detail_screen.dart';
 import 'package:aphidex/screens/enemy_list_screen.dart';
 import 'package:aphidex/screens/effect_codex_screen.dart';
@@ -26,72 +26,32 @@ final TestFlutterView tutorialTesterView =
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late Directory hiveDir;
-  late Future<ByteData?> Function(ByteData?) handler;
-
   setUpAll(() async {
-    hiveDir = await Directory.systemTemp.createTemp('aphidex_tutorial_test_');
-    Hive.init(hiveDir.path);
-    await Hive.openBox('aphidex');
+    await Hive.openBox('aphidex', bytes: Uint8List(0));
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMessageHandler('flutter/assets', _tutorialAssetHandler);
+    for (final language in ['en', 'es', 'ru', 'pt-BR']) {
+      await EnemyRepository.loadAll(language);
+      await EnemyRepository.loadDetail('g1', 'g1_tutorial_enemy', language);
+      await EnemyRepository.loadDetail('g2', 'g2_tutorial_enemy', language);
+    }
   });
 
   tearDownAll(() async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMessageHandler('flutter/assets', null);
+    EnemyRepository.clearCaches();
     await Hive.box('aphidex').close();
   });
 
   setUp(() async {
     await Hive.box('aphidex').clear();
-    EnemyRepository.clearCaches();
     TutorialController.instance.debugResetForTests();
-
-    handler = (message) async {
-      final key = utf8.decode(
-        message!.buffer.asUint8List(
-          message.offsetInBytes,
-          message.lengthInBytes,
-        ),
-      );
-
-      if (key == 'AssetManifest.bin') {
-        return const StandardMessageCodec().encodeMessage(<Object?, Object?>{});
-      }
-      if (key == 'AssetManifest.json') {
-        return _stringData('{}');
-      }
-      if (key == 'FontManifest.json') {
-        return _stringData('[]');
-      }
-      if (key.endsWith('.svg')) {
-        return _stringData(_TestAssetBundle._svg);
-      }
-      if (key.endsWith('assets/data/creatures/en/index_g1.json')) {
-        return _stringData(
-          jsonEncode([
-            _indexEntry(_tutorialEnemyJson),
-            _indexEntry(_invalidTutorialEnemyJson),
-          ]),
-        );
-      }
-      if (key.endsWith('assets/data/creatures/en/index_g2.json')) {
-        return _stringData(jsonEncode([_indexEntry(_tutorialEnemyG2Json)]));
-      }
-      if (key.endsWith(
-        'assets/data/creatures/en/details/g1_tutorial_enemy.json',
-      )) {
-        return _stringData(jsonEncode(_tutorialEnemyJson));
-      }
-      if (key.endsWith(
-        'assets/data/creatures/en/details/g2_tutorial_enemy.json',
-      )) {
-        return _stringData(jsonEncode(_tutorialEnemyG2Json));
-      }
-      return _transparentImage;
-    };
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMessageHandler('flutter/assets', _tutorialAssetHandler);
 
     tutorialTesterView.physicalSize = const Size(1080, 2400);
     tutorialTesterView.devicePixelRatio = 1.0;
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMessageHandler('flutter/assets', handler);
   });
 
   tearDown(() {
@@ -288,14 +248,176 @@ void main() {
       expect(TutorialController.instance.step, TutorialStep.detailSummary);
     },
   );
+
+  for (final language in ['en', 'es', 'ru', 'pt']) {
+    for (final size in [const Size(390, 844), const Size(780, 390)]) {
+      for (final game in ['g1', 'g2']) {
+        testWidgets(
+          'tutorial reaches current targets in $language / $game / $size',
+          (tester) async {
+            tutorialTesterView.physicalSize = size;
+
+            await tester.pumpWidget(
+              _buildTutorialApp(
+                AphidexHomeShell(
+                  pagesOverride: const [
+                    EnemyListScreen(persistViewStateOnDispose: false),
+                    SizedBox.shrink(),
+                    SizedBox.shrink(),
+                  ],
+                ),
+                locale: Locale(language),
+              ),
+            );
+            await _pumpAppReady(tester);
+            await _showTutorial(tester);
+            final visited = <TutorialStep>{};
+            final controller = TutorialController.instance;
+            for (var i = 0; i < 24 && controller.step != null; i++) {
+              for (var frame = 0; frame < 8; frame++) {
+                await tester.pump(const Duration(milliseconds: 150));
+              }
+              final step = controller.step;
+              if (step == null) break;
+              visited.add(step);
+              final copy = AppLocalizations(Locale(language));
+              expect(
+                find.text(copy.tutorialStepTitle(step.name)),
+                findsWidgets,
+              );
+              expect(
+                find.text(copy.tutorialStepBody(step.name)),
+                findsOneWidget,
+              );
+              if (step == TutorialStep.detailRecommendations) {
+                expect(
+                  find.byKey(
+                    controller.keyFor(
+                      tutorialAnchorDetailRecommendations,
+                      scope: TutorialTargetScope.fullscreenDetail,
+                    ),
+                  ),
+                  findsOneWidget,
+                );
+              }
+              if (step == TutorialStep.detailVariant) {
+                final switcher = find.byType(SegmentedButton<String>);
+                expect(switcher, findsOneWidget);
+                tester
+                    .widget<SegmentedButton<String>>(switcher)
+                    .onSelectionChanged!({game});
+                for (var frame = 0; frame < 8; frame++) {
+                  await tester.pump(const Duration(milliseconds: 150));
+                }
+                expect(
+                  controller.tutorialEffectIdForEnemy('${game}_tutorial_enemy'),
+                  isNotNull,
+                );
+              }
+              await _tapTutorialNext(tester);
+              await _pumpAppReady(tester);
+            }
+            for (var frame = 0; frame < 12; frame++) {
+              await tester.pump(const Duration(milliseconds: 150));
+            }
+            expect(
+              visited,
+              containsAll([
+                TutorialStep.search,
+                TutorialStep.settings,
+                TutorialStep.equipmentLibrary,
+                TutorialStep.map,
+                TutorialStep.detailSummary,
+                TutorialStep.detailVariant,
+                TutorialStep.detailCombat,
+                TutorialStep.detailRecommendations,
+                TutorialStep.detailEffects,
+                TutorialStep.detailEffect,
+                TutorialStep.detailLoot,
+                TutorialStep.detailLocation,
+                TutorialStep.codexCard,
+                TutorialStep.codexEquipment,
+              ]),
+              reason: 'visited=$visited',
+            );
+            expect(controller.step, isNull);
+          },
+        );
+      }
+    }
+  }
 }
 
-Widget _buildTutorialApp(Widget home) {
+Future<ByteData?> _tutorialAssetHandler(ByteData? message) async {
+  final key = utf8.decode(
+    message!.buffer.asUint8List(message.offsetInBytes, message.lengthInBytes),
+  );
+
+  if (key == 'AssetManifest.bin') {
+    return const StandardMessageCodec().encodeMessage(<Object?, Object?>{});
+  }
+  if (key == 'AssetManifest.json') {
+    return _stringData('{}');
+  }
+  if (key == 'FontManifest.json') {
+    return _stringData('[]');
+  }
+  if (key.endsWith('assets/data/pt_br_preview.json')) {
+    return _stringData(
+      jsonEncode({
+        'schema': 1,
+        'locale': 'pt-BR',
+        'creatures': {
+          for (final id in ['g1_tutorial_enemy', 'g2_tutorial_enemy'])
+            id: [
+              {
+                'path': ['name'],
+                'source': 'Tutorial Enemy',
+                'text': 'Inimigo tutorial',
+              },
+            ],
+          'g1_invalid_tutorial_enemy': [
+            {
+              'path': ['name'],
+              'source': 'Invalid',
+              'text': 'Inválido',
+            },
+          ],
+        },
+        'shared': {},
+        'labels': {},
+      }),
+    );
+  }
+  if (key.endsWith('.svg')) {
+    return _stringData(_TestAssetBundle._svg);
+  }
+  if (key.endsWith('/index_g1.json')) {
+    return _stringData(
+      jsonEncode([
+        _indexEntry(_tutorialEnemyJson),
+        _indexEntry(_invalidTutorialEnemyJson),
+      ]),
+    );
+  }
+  if (key.endsWith('/index_g2.json')) {
+    return _stringData(jsonEncode([_indexEntry(_tutorialEnemyG2Json)]));
+  }
+  if (key.endsWith('/details/g1_tutorial_enemy.json')) {
+    return _stringData(jsonEncode(_tutorialEnemyJson));
+  }
+  if (key.endsWith('/details/g2_tutorial_enemy.json')) {
+    return _stringData(jsonEncode(_tutorialEnemyG2Json));
+  }
+  return _transparentImage;
+}
+
+Widget _buildTutorialApp(Widget home, {Locale locale = const Locale('en')}) {
   return DefaultAssetBundle(
     bundle: _TestAssetBundle(),
     child: MaterialApp(
       navigatorKey: ReviewPromptController.navigatorKey,
-      locale: const Locale('en'),
+      locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       builder: (context, child) =>
@@ -452,6 +574,10 @@ final Map<String, dynamic> _tutorialEnemyJson = {
   'weaknesses': ['salty'],
   'resistances': ['poison'],
   'health': {'rating': 2, 'value': 100},
+  'appearanceType': 'natural',
+  'loot': [
+    {'item': 'Test item', 'minCount': 1, 'maxCount': 2},
+  ],
   'elementalWeaknesses': [
     {'type': 'salty', 'bonusPct': 50},
   ],
@@ -485,6 +611,10 @@ final Map<String, dynamic> _tutorialEnemyG2Json = {
   'weaknesses': ['fresh'],
   'resistances': ['gas'],
   'health': {'rating': 3, 'value': 150},
+  'appearanceType': 'natural',
+  'loot': [
+    {'item': 'Test item', 'minCount': 1, 'maxCount': 2},
+  ],
   'elementalWeaknesses': [
     {'type': 'fresh', 'bonusPct': 50},
   ],

@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'support_prompt_controller.dart';
-
 import 'package:flutter/material.dart';
 
 import '../data/effect_catalog.dart';
@@ -12,10 +10,12 @@ import '../data/ui_mapper.dart';
 import '../i18n/app_localizations.dart';
 import '../layout/app_breakpoints.dart';
 import '../models/enemy.dart';
+import '../models/catalog_entry_kind.dart';
 import '../models/enemy_index_entry.dart';
 import '../screens/effect_codex_screen.dart';
 import '../screens/enemy_detail_screen.dart';
 import 'review_prompt_controller.dart';
+import 'support_prompt_controller.dart';
 
 const String tutorialAnchorListSearch = 'tutorial-list-search';
 const String tutorialAnchorListGame = 'tutorial-list-game';
@@ -29,6 +29,9 @@ const String tutorialAnchorPrimaryMap = 'tutorial-primary-map';
 const String tutorialAnchorDetailSummary = 'tutorial-detail-summary';
 const String tutorialAnchorDetailVariant = 'tutorial-detail-variant';
 const String tutorialAnchorDetailEffects = 'tutorial-detail-effects';
+const String tutorialAnchorDetailCombat = 'tutorial-detail-combat';
+const String tutorialAnchorDetailLoot = 'tutorial-detail-loot';
+const String tutorialAnchorDetailLocation = 'tutorial-detail-location';
 const String tutorialAnchorDetailRecommendations =
     'tutorial-detail-recommendations';
 
@@ -53,9 +56,12 @@ enum TutorialStep {
   codex,
   detailSummary,
   detailVariant,
+  detailCombat,
   detailRecommendations,
   detailEffects,
   detailEffect,
+  detailLoot,
+  detailLocation,
   codexCard,
   codexEquipment,
 }
@@ -195,7 +201,10 @@ List<Enemy>? pickTutorialEnemyVariants(List<Enemy> enemies, {Random? random}) {
 }
 
 bool _isValidTutorialEnemySummary(EnemyIndexEntry enemy) {
-  return enemy.weaknesses.isNotEmpty &&
+  return enemy.entryKind == CatalogEntryKind.creature &&
+      !enemy.hideHealth &&
+      !enemy.isUnderConstruction &&
+      enemy.weaknesses.isNotEmpty &&
       enemy.resistances.isNotEmpty &&
       tutorialEffectIdsForEnemySummary(enemy).isNotEmpty;
 }
@@ -271,16 +280,21 @@ class TutorialController extends ChangeNotifier {
   EnemyIndexEntry? _demoEnemy;
   List<EnemyIndexEntry> _demoVariants = const [];
   String? _demoEffectId;
+  String? _activeDemoId;
   bool _syncingAnchor = false;
   bool _targetRefreshQueued = false;
   bool _isFinishing = false;
   bool _transitionLocked = false;
+  bool _movingBack = false;
   Route<void>? _tutorialDetailRoute;
   AppSurfaceSize? _currentListSurface;
   bool _currentListIsTabletLike = false;
   bool _usesInlineDetailTutorial = false;
   TutorialTargetScope _detailTargetScope = TutorialTargetScope.inlineDetail;
   bool _tutorialOverlayMounted = false;
+  TutorialStep? _readyDetailStep;
+  TutorialTargetScope? _readyDetailScope;
+  TutorialTargetScope? _failedDetailScope;
 
   TutorialStep? get step => _step;
   bool get isActive => _step != null;
@@ -304,11 +318,51 @@ class TutorialController extends ChangeNotifier {
   }
 
   String? tutorialEffectIdForEnemy(String enemyId) {
-    if (_demoEnemy?.id != enemyId) {
+    if ((_activeDemoId ?? _demoEnemy?.id) != enemyId) {
       return null;
     }
     return _demoEffectId;
   }
+
+  bool isDemoVariant(String id) =>
+      _demoEnemy?.id == id || _demoVariants.any((entry) => entry.id == id);
+
+  void selectDemoVariant(String id) {
+    if (!isActive || !isDemoVariant(id)) return;
+    final entry = _demoVariants.where((item) => item.id == id).firstOrNull;
+    if (entry == null) return;
+    final effects = tutorialEffectIdsForEnemySummary(entry);
+    _activeDemoId = id;
+    _demoEffectId = effects.isEmpty ? null : effects.first;
+    _readyDetailStep = null;
+    _failedDetailScope = null;
+    notifyListeners();
+  }
+
+  /// Called after the selected detail section has actually been laid out.
+  void markDetailReady(TutorialStep step, TutorialTargetScope scope) {
+    if (_step != step ||
+        _detailTargetScope != scope ||
+        (_readyDetailStep == step && _readyDetailScope == scope)) {
+      return;
+    }
+    _readyDetailStep = step;
+    _readyDetailScope = scope;
+    requestTargetRefresh();
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  void markDetailUnavailable(TutorialTargetScope scope) {
+    final step = _step;
+    if (step == null || _detailTargetScope != scope) return;
+    _failedDetailScope = scope;
+    markDetailReady(step, scope);
+  }
+
+  bool get _waitingForDetail =>
+      (_currentAnchorScope == TutorialTargetScope.inlineDetail ||
+          _currentAnchorScope == TutorialTargetScope.fullscreenDetail) &&
+      (_readyDetailStep != _step || _readyDetailScope != _currentAnchorScope);
 
   Rect? currentTargetRect(BuildContext overlayContext) {
     final resolvedTarget = _resolveCurrentAnchor();
@@ -384,6 +438,7 @@ class TutorialController extends ChangeNotifier {
         return;
       }
       if (resolvedTarget == null) {
+        if (_waitingForDetail) return;
         await _skipMissingStep(step);
         return;
       }
@@ -457,6 +512,7 @@ class TutorialController extends ChangeNotifier {
 
   Future<void> next() async {
     await _runLocked(() async {
+      _movingBack = false;
       switch (_step) {
         case TutorialStep.search:
           await _goToStep(TutorialStep.gamePicker);
@@ -491,9 +547,12 @@ class TutorialController extends ChangeNotifier {
             await _goToStep(TutorialStep.detailVariant);
             return;
           }
-          await _goToStep(TutorialStep.detailRecommendations);
+          await _goToStep(TutorialStep.detailCombat);
           return;
         case TutorialStep.detailVariant:
+          await _goToStep(TutorialStep.detailCombat);
+          return;
+        case TutorialStep.detailCombat:
           await _goToStep(TutorialStep.detailRecommendations);
           return;
         case TutorialStep.detailRecommendations:
@@ -503,6 +562,12 @@ class TutorialController extends ChangeNotifier {
           await _goToStep(TutorialStep.detailEffect);
           return;
         case TutorialStep.detailEffect:
+          await _goToStep(TutorialStep.detailLoot);
+          return;
+        case TutorialStep.detailLoot:
+          await _goToStep(TutorialStep.detailLocation);
+          return;
+        case TutorialStep.detailLocation:
           await _openDemoCodex();
           await _goToStep(TutorialStep.codexCard);
           return;
@@ -520,6 +585,7 @@ class TutorialController extends ChangeNotifier {
 
   Future<void> back() async {
     await _runLocked(() async {
+      _movingBack = true;
       switch (_step) {
         case TutorialStep.search:
         case null:
@@ -555,22 +621,31 @@ class TutorialController extends ChangeNotifier {
         case TutorialStep.detailVariant:
           await _goToStep(TutorialStep.detailSummary);
           return;
+        case TutorialStep.detailCombat:
+          await _goToStep(
+            _demoVariants.length > 1
+                ? TutorialStep.detailVariant
+                : TutorialStep.detailSummary,
+          );
+          return;
         case TutorialStep.detailEffects:
           await _goToStep(TutorialStep.detailRecommendations);
           return;
         case TutorialStep.detailRecommendations:
-          if (_demoVariants.length > 1) {
-            await _goToStep(TutorialStep.detailVariant);
-          } else {
-            await _goToStep(TutorialStep.detailSummary);
-          }
+          await _goToStep(TutorialStep.detailCombat);
           return;
         case TutorialStep.detailEffect:
           await _goToStep(TutorialStep.detailEffects);
           return;
+        case TutorialStep.detailLoot:
+          await _goToStep(TutorialStep.detailEffect);
+          return;
+        case TutorialStep.detailLocation:
+          await _goToStep(TutorialStep.detailLoot);
+          return;
         case TutorialStep.codexCard:
           await _popRouteIfPossible();
-          await _goToStep(TutorialStep.detailEffect);
+          await _goToStep(TutorialStep.detailLocation);
           return;
         case TutorialStep.codexEquipment:
           await _goToStep(TutorialStep.codexCard);
@@ -589,10 +664,15 @@ class TutorialController extends ChangeNotifier {
     _demoEnemy = null;
     _demoVariants = const [];
     _demoEffectId = null;
+    _activeDemoId = null;
+    _failedDetailScope = null;
+    _readyDetailStep = null;
+    _readyDetailScope = null;
     _syncingAnchor = false;
     _targetRefreshQueued = false;
     _isFinishing = false;
     _transitionLocked = false;
+    _movingBack = false;
     _tutorialDetailRoute = null;
     _currentListSurface = null;
     _currentListIsTabletLike = false;
@@ -625,6 +705,7 @@ class TutorialController extends ChangeNotifier {
   }) {
     _demoEnemy = enemy;
     _demoVariants = variants;
+    _activeDemoId = enemy.id;
     _demoEffectId = effectId;
     _autoStartChecked = true;
   }
@@ -678,6 +759,8 @@ class TutorialController extends ChangeNotifier {
 
     PromptSession.markBlockingPrompt();
     _demoEnemy = enemy;
+    _activeDemoId = enemy.id;
+    _failedDetailScope = null;
     _demoVariants = variants;
     _demoEffectId = effectIds.first;
     await _goToStep(TutorialStep.search);
@@ -714,6 +797,8 @@ class TutorialController extends ChangeNotifier {
   }
 
   void _setStep(TutorialStep value) {
+    _readyDetailStep = null;
+    _readyDetailScope = null;
     _step = value;
     notifyListeners();
   }
@@ -849,6 +934,7 @@ class TutorialController extends ChangeNotifier {
     _demoEnemy = null;
     _demoVariants = const [];
     _demoEffectId = null;
+    _activeDemoId = null;
     if (markCompleted) {
       await LocalStorage.setBool(completionKey, true);
     }
@@ -880,6 +966,8 @@ class TutorialController extends ChangeNotifier {
         return tutorialAnchorDetailSummary;
       case TutorialStep.detailVariant:
         return _demoVariants.length > 1 ? tutorialAnchorDetailVariant : null;
+      case TutorialStep.detailCombat:
+        return tutorialAnchorDetailCombat;
       case TutorialStep.detailRecommendations:
         return tutorialAnchorDetailRecommendations;
       case TutorialStep.detailEffects:
@@ -887,6 +975,10 @@ class TutorialController extends ChangeNotifier {
       case TutorialStep.detailEffect:
         final effectId = _demoEffectId;
         return effectId == null ? null : tutorialAnchorDetailEffect(effectId);
+      case TutorialStep.detailLoot:
+        return tutorialAnchorDetailLoot;
+      case TutorialStep.detailLocation:
+        return tutorialAnchorDetailLocation;
       case TutorialStep.codexCard:
         final effectId = _demoEffectId;
         return effectId == null ? null : tutorialAnchorEffectCard(effectId);
@@ -901,36 +993,53 @@ class TutorialController extends ChangeNotifier {
   }
 
   Future<void> _skipMissingStep(TutorialStep step) async {
-    if (_step != step) {
+    if (_step != step) return;
+    if (_failedDetailScope == _currentAnchorScope) {
+      await _openDemoCodex();
+      await _goToStep(TutorialStep.codexCard);
       return;
     }
-
+    final previous = <TutorialStep, TutorialStep>{
+      TutorialStep.equipmentLibrary: TutorialStep.settings,
+      TutorialStep.map: TutorialStep.equipmentLibrary,
+      TutorialStep.detailVariant: TutorialStep.detailSummary,
+      TutorialStep.detailCombat: _demoVariants.length > 1
+          ? TutorialStep.detailVariant
+          : TutorialStep.detailSummary,
+      TutorialStep.detailRecommendations: TutorialStep.detailCombat,
+      TutorialStep.detailEffects: TutorialStep.detailRecommendations,
+      TutorialStep.detailEffect: TutorialStep.detailEffects,
+      TutorialStep.detailLoot: TutorialStep.detailEffect,
+      TutorialStep.detailLocation: TutorialStep.detailLoot,
+    };
+    if (_movingBack && previous.containsKey(step)) {
+      await _goToStep(previous[step]!);
+      return;
+    }
     switch (step) {
       case TutorialStep.equipmentLibrary:
         await _goToStep(TutorialStep.map);
-        return;
       case TutorialStep.map:
         await _goToStep(TutorialStep.codex);
-        return;
       case TutorialStep.detailVariant:
+        await _goToStep(TutorialStep.detailCombat);
+      case TutorialStep.detailCombat:
         await _goToStep(TutorialStep.detailRecommendations);
-        return;
       case TutorialStep.detailRecommendations:
         await _goToStep(TutorialStep.detailEffects);
-        return;
       case TutorialStep.detailEffects:
         await _goToStep(TutorialStep.detailEffect);
-        return;
       case TutorialStep.detailEffect:
+        await _goToStep(TutorialStep.detailLoot);
+      case TutorialStep.detailLoot:
+        await _goToStep(TutorialStep.detailLocation);
+      case TutorialStep.detailLocation:
         await _openDemoCodex();
         await _goToStep(TutorialStep.codexCard);
-        return;
       case TutorialStep.codexCard:
         await _goToStep(TutorialStep.codexEquipment);
-        return;
       case TutorialStep.codexEquipment:
         await finish();
-        return;
       default:
         return;
     }
@@ -951,9 +1060,12 @@ class TutorialController extends ChangeNotifier {
     switch (_step) {
       case TutorialStep.detailSummary:
       case TutorialStep.detailVariant:
+      case TutorialStep.detailCombat:
       case TutorialStep.detailRecommendations:
       case TutorialStep.detailEffects:
       case TutorialStep.detailEffect:
+      case TutorialStep.detailLoot:
+      case TutorialStep.detailLocation:
         return _detailTargetScope;
       case TutorialStep.codexCard:
       case TutorialStep.codexEquipment:

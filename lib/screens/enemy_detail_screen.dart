@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../i18n/pt_br_overlay.dart';
 import '../i18n/ui_text.dart';
@@ -178,20 +180,26 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
     final step = tutorial.step;
     if (step == _lastTutorialStep) return;
     _lastTutorialStep = step;
-    if (tutorial.demoEnemyId != _currentId) return;
+    if (!tutorial.isDemoVariant(_currentId)) return;
     final section = switch (step) {
+      TutorialStep.detailCombat ||
       TutorialStep.detailRecommendations ||
       TutorialStep.detailEffects ||
       TutorialStep.detailEffect => _DetailSection.combat,
+      TutorialStep.detailLoot => _DetailSection.loot,
+      TutorialStep.detailLocation => _DetailSection.location,
       TutorialStep.detailSummary ||
       TutorialStep.detailVariant => _DetailSection.summary,
       _ => null,
     };
-    if (section == null || section == _detailSection) return;
+    if (section == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || tutorial.step != step) return;
+      final changedSection = _detailSection != section;
       setState(() => _detailSection = section);
-      if (_detailScrollController.hasClients) _detailScrollController.jumpTo(0);
+      if (changedSection && _detailScrollController.hasClients) {
+        _detailScrollController.jumpTo(0);
+      }
     });
   }
 
@@ -427,19 +435,13 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
     };
   }
 
-  Future<void> _selectVariant(String game) async {
+  void _selectVariant(String game) {
     final nextIndex = _variantIndexWhereGame(game);
     if (nextIndex == -1 || nextIndex == _selectedIndex) {
       return;
     }
 
-    await LocalStorage.setString(
-      _variantPreferenceKey(_currentSpeciesKey),
-      game,
-    );
-    if (!mounted) {
-      return;
-    }
+    final preferenceKey = _variantPreferenceKey(_currentSpeciesKey);
     final languageCode = _loadedLanguageCode ?? context.l10n.languageCode;
     final nextGroupSummaries = _loadGroupSummaries(
       languageCode,
@@ -460,6 +462,8 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
         );
       }
     });
+    TutorialController.instance.selectDemoVariant(_currentId);
+    unawaited(LocalStorage.setString(preferenceKey, game));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       TutorialController.instance.requestTargetRefresh();
     });
@@ -491,6 +495,15 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
             return _buildLoadingScaffold(context);
           }
           if (snapshot.hasError || !snapshot.hasData) {
+            if (TutorialController.instance.isDemoVariant(_currentId)) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) {
+                  TutorialController.instance.markDetailUnavailable(
+                    widget.tutorialTargetScope,
+                  );
+                }
+              });
+            }
             return _buildErrorScaffold(context, snapshot.error);
           }
           return _buildLoaded(context, snapshot.data!);
@@ -750,6 +763,28 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
     final activeSection = availableSections.contains(_detailSection)
         ? _detailSection
         : _DetailSection.summary;
+    final tutorialStep = tutorial.step;
+    final expectedSection = switch (tutorialStep) {
+      TutorialStep.detailSummary || TutorialStep.detailVariant =>
+        _DetailSection.summary,
+      TutorialStep.detailCombat ||
+      TutorialStep.detailRecommendations ||
+      TutorialStep.detailEffects ||
+      TutorialStep.detailEffect => _DetailSection.combat,
+      TutorialStep.detailLoot => _DetailSection.loot,
+      TutorialStep.detailLocation => _DetailSection.location,
+      _ => null,
+    };
+    if (tutorialStep != null &&
+        expectedSection != null &&
+        expectedSection == _detailSection &&
+        tutorial.isDemoVariant(enemy.id)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          tutorial.markDetailReady(tutorialStep, widget.tutorialTargetScope);
+        }
+      });
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -782,10 +817,12 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                 selected: activeSection,
                 sections: availableSections,
                 language: languageCode,
+                tutorialScope: widget.tutorialTargetScope,
                 onSelected: _selectDetailSection,
               ),
             ),
-            Expanded(child: ListView(
+            Expanded(child: _DetailScroll(
+              eager: tutorial.isActive && tutorial.isDemoVariant(enemy.id),
           controller: _detailScrollController,
           padding: EdgeInsets.fromLTRB(
             pagePadding.left,
@@ -1034,15 +1071,18 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   enemy.isKillable &&
                   !enemy.hideHealth &&
                   enemy.entryKind == CatalogEntryKind.creature) ...[
-                WeaponRecommendationsSection(
-                  enemy: enemy,
-                  combatContext: combatContext,
-                  contextLabel: [
-                    if (selectedEncounter != null)
-                      selectedEncounter.name.resolve(languageCode),
-                    if (selectedInfusion != null)
-                      selectedInfusion.name.resolve(languageCode),
-                  ].join(' · '),
+                wrapTutorialAnchor(
+                  tutorialAnchorDetailRecommendations,
+                  child: WeaponRecommendationsSection(
+                    enemy: enemy,
+                    combatContext: combatContext,
+                    contextLabel: [
+                      if (selectedEncounter != null)
+                        selectedEncounter.name.resolve(languageCode),
+                      if (selectedInfusion != null)
+                        selectedInfusion.name.resolve(languageCode),
+                    ].join(' · '),
+                  ),
                 ),
                 const SizedBox(height: 18),
               ],
@@ -1511,16 +1551,46 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
   }
 }
 
+/// During the guide, keep anchors mounted so they can be scrolled into view.
+/// Normal browsing keeps the lazy list.
+class _DetailScroll extends StatelessWidget {
+  const _DetailScroll({
+    required this.eager,
+    required this.controller,
+    required this.padding,
+    required this.children,
+  });
+
+  final bool eager;
+  final ScrollController controller;
+  final EdgeInsets padding;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => eager
+      ? SingleChildScrollView(
+          controller: controller,
+          padding: padding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        )
+      : ListView(controller: controller, padding: padding, children: children);
+}
+
 class _DetailSectionPicker extends StatelessWidget {
   const _DetailSectionPicker({
     required this.selected,
     required this.sections,
     required this.language,
+    required this.tutorialScope,
     required this.onSelected,
   });
   final _DetailSection selected;
   final List<_DetailSection> sections;
   final String language;
+  final TutorialTargetScope tutorialScope;
   final ValueChanged<_DetailSection> onSelected;
 
   String _label(_DetailSection section) {
@@ -1549,12 +1619,29 @@ class _DetailSectionPicker extends StatelessWidget {
     runSpacing: 2,
     children: [
       for (final section in sections)
-        ChoiceChip(
-          label: Text(_label(section)),
-          showCheckmark: false,
-          visualDensity: VisualDensity.compact,
-          selected: selected == section,
-          onSelected: (_) => onSelected(section),
+        KeyedSubtree(
+          key: switch (section) {
+            _DetailSection.combat => TutorialController.instance.keyFor(
+              tutorialAnchorDetailCombat,
+              scope: tutorialScope,
+            ),
+            _DetailSection.loot => TutorialController.instance.keyFor(
+              tutorialAnchorDetailLoot,
+              scope: tutorialScope,
+            ),
+            _DetailSection.location => TutorialController.instance.keyFor(
+              tutorialAnchorDetailLocation,
+              scope: tutorialScope,
+            ),
+            _DetailSection.summary => null,
+          },
+          child: ChoiceChip(
+            label: Text(_label(section)),
+            showCheckmark: false,
+            visualDensity: VisualDensity.compact,
+            selected: selected == section,
+            onSelected: (_) => onSelected(section),
+          ),
         ),
     ],
   );

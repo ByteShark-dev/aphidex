@@ -136,6 +136,14 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
+      // Loading must not skip a section before its layout is ready.
+      expect(controller.step, TutorialStep.detailEffects);
+      controller.markDetailReady(
+        TutorialStep.detailEffects,
+        TutorialTargetScope.inlineDetail,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
       expect(controller.step, TutorialStep.detailEffect);
       expect(tester.takeException(), isNull);
     },
