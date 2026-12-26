@@ -1,0 +1,123 @@
+{
+  "evidenceSha256": "41d5f758f5b55db81a13dee6c98c6b338a93ba63f476727f6dc248fabe18faec",
+  "healing": {
+    "cloudMagnitudeUnverified": true,
+    "nativeDurationSeconds": 20,
+    "nativeValue": 0.5,
+    "row": "IBMHealDownLarge",
+    "rowSha256": "8172674e804882bb4dd00f817e165932734ec2a42e7740e182fcfcef05afcc63",
+    "table": "/Game/Blueprints/Creatures/Spider/Test01/Tables/StatusEffects_IBM",
+    "type": "HealingReceived"
+  },
+  "mantis": {
+    "source": "Spanish app text",
+    "subject": "Mantis"
+  },
+  "power": {
+    "creature:g2_masked_fighter/attacks/@technicalId=SubjectV_Garden_2H_Power/name": {
+      "appId": "g2_masked_fighter",
+      "classification": "editorial",
+      "es": "Potente",
+      "source": "Power",
+      "technicalId": "SubjectV_Garden_2H_Power",
+      "translation": "Ataque potente"
+    },
+    "creature:g2_masked_stranger/attacks/@technicalId=SubjectV_2H_Power/name": {
+      "appId": "g2_masked_stranger",
+      "classification": "editorial",
+      "es": "Potente",
+      "source": "Power",
+      "technicalId": "SubjectV_2H_Power",
+      "translation": "Ataque potente"
+    },
+    "creature:g2_northern_scorpion/attacks/@technicalId=ScorpionNorthernAdultPower/name": {
+      "appId": "g2_northern_scorpion",
+      "classification": "editorial",
+      "es": "Potente",
+      "source": "Power",
+      "technicalId": "ScorpionNorthernAdultPower",
+      "translation": "Ataque potente"
+    },
+    "creature:g2_northern_scorpion_jr/attacks/@technicalId=ScorpionNorthernJrPower/name": {
+      "appId": "g2_northern_scorpion_jr",
+      "classification": "editorial",
+      "es": "Potente",
+      "source": "Power",
+      "technicalId": "ScorpionNorthernJrPower",
+      "translation": "Ataque potente"
+    },
+    "creature:g2_ogrr_northern_scorpion/attacks/@technicalId=ScorpionNorthernAdultPower/name": {
+      "appId": "g2_ogrr_northern_scorpion",
+      "classification": "editorial",
+      "es": "Potente",
+      "source": "Power",
+      "technicalId": "ScorpionNorthernAdultPower",
+      "translation": "Ataque potente"
+    },
+    "creature:g2_ogrr_striped_bark_scorpion/attacks/@technicalId=ScorpionStripedBarkAdultPower/name": {
+      "appId": "g2_ogrr_striped_bark_scorpion",
+      "classification": "editorial",
+      "es": "Potente",
+      "source": "Power",
+      "technicalId": "ScorpionStripedBarkAdultPower",
+      "translation": "Ataque potente"
+    },
+    "creature:g2_orc_broodmother/attacks/@technicalId=BroodmotherPower/name": {
+      "appId": "g2_orc_broodmother",
+      "classification": "editorial",
+      "es": "Potente",
+      "source": "Power",
+      "technicalId": "BroodmotherPower",
+      "translation": "Ataque potente"
+    },
+    "creature:g2_orc_northern_scorpion/attacks/@technicalId=ScorpionNorthernAdultPower/name": {
+      "appId": "g2_orc_northern_scorpion",
+      "classification": "editorial",
+      "es": "Potente",
+      "source": "Power",
+      "technicalId": "ScorpionNorthernAdultPower",
+      "translation": "Ataque potente"
+    },
+    "creature:g2_orc_northern_scorpion_jr/attacks/@technicalId=ScorpionNorthernJrPower/name": {
+      "appId": "g2_orc_northern_scorpion_jr",
+      "classification": "editorial",
+      "es": "Potente",
+      "source": "Power",
+      "technicalId": "ScorpionNorthernJrPower",
+      "translation": "Ataque potente"
+    },
+    "creature:g2_orc_striped_bark_scorpion/attacks/@technicalId=ScorpionStripedBarkAdultPower/name": {
+      "appId": "g2_orc_striped_bark_scorpion",
+      "classification": "editorial",
+      "es": "Potente",
+      "source": "Power",
+      "technicalId": "ScorpionStripedBarkAdultPower",
+      "translation": "Ataque potente"
+    },
+    "creature:g2_orc_striped_bark_scorpion_jr/attacks/@technicalId=ScorpionStripedBarkJrPower/name": {
+      "appId": "g2_orc_striped_bark_scorpion_jr",
+      "classification": "editorial",
+      "es": "Potente",
+      "source": "Power",
+      "technicalId": "ScorpionStripedBarkJrPower",
+      "translation": "Ataque potente"
+    },
+    "creature:g2_striped_bark_scorpion/attacks/@technicalId=ScorpionStripedBarkAdultPower/name": {
+      "appId": "g2_striped_bark_scorpion",
+      "classification": "editorial",
+      "es": "Potente",
+      "source": "Power",
+      "technicalId": "ScorpionStripedBarkAdultPower",
+      "translation": "Ataque potente"
+    },
+    "creature:g2_striped_bark_scorpion_jr/attacks/@technicalId=ScorpionStripedBarkJrPower/name": {
+      "appId": "g2_striped_bark_scorpion_jr",
+      "classification": "editorial",
+      "es": "Potente",
+      "source": "Power",
+      "technicalId": "ScorpionStripedBarkJrPower",
+      "translation": "Ataque potente"
+    }
+  },
+  "scope": "editorial"
+}

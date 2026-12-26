@@ -20,6 +20,8 @@ ITEM_EVIDENCE_SHA = "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393
 ITEM_PROJECTION_SHA = "3da84545b5f1010a4f2621fe7e6117bc7949d42a9233a3a809c26afd1775fdb8"
 VERIFIED_TERMS = ROOT / "tool/l10n/pt_br_verified_terms.json"
 VERIFIED_TERMS_SHA = "0b5911bc5759efa6e0a4d653ee8d7d71e2d2d86ad2e4c371d9f29edf4419d46c"
+ATTACK_EVIDENCE = ROOT / "tool/l10n/pt_br_attack_evidence.json"
+ATTACK_EVIDENCE_SHA = "afc1b8ef948928e0e3c11a889a80c79038ada8f886c83a57614157890a146eac"
 NINE_LABELS_EVIDENCE_SHA = "67878665d0cd7b593d487a04edc5eb1adbcb527303ef80ff45287206a4d1f58c"
 BASE_PENDING_SHA = "fbce65467312460545b55181ec2305726fd90349e59783fd1739d8fa91b3c190"
 HANDOFF_HASHES = {
@@ -76,6 +78,12 @@ def read_verified_terms():
                 row["glossarySha256"] != HANDOFF_HASHES[f"{game}_glossary_ptbr.json"]):
             raise ValueError("Término de otro build o glosario")
     return data
+
+
+def read_attack_evidence():
+    if digest(ATTACK_EVIDENCE.read_bytes()) != ATTACK_EVIDENCE_SHA:
+        raise ValueError("La proyección de evidencia de ataques cambió")
+    return read(ATTACK_EVIDENCE)
 
 
 def dump(path, data):
@@ -490,6 +498,23 @@ def combined(current):
     if editorial.keys() & native.keys() or (editorial.keys() | native.keys()) & items.keys():
         raise ValueError("Una clave aparece en varias memorias")
     entries = {**editorial, **native, **items}
+    attacks = read_attack_evidence()
+    for key, evidence in attacks["power"].items():
+        row = entries.get(key, {})
+        review = row.get("attackEvidence", {})
+        if (current["entries"][key]["source"] != evidence["source"]
+                or row.get("translation") != evidence["translation"]
+                or row.get("status") != "approved"
+                or review.get("sha256") != attacks["evidenceSha256"]
+                or review.get("technicalId") != evidence["technicalId"]
+                or review.get("classification") != "editorial"):
+            raise ValueError(f"Revisión de ataque incompatible: {key}")
+    for key, row in editorial.items():
+        review = row.get("attackEvidence", {})
+        if review and (review.get("sha256") != attacks["evidenceSha256"]
+                       or (review.get("correction") and
+                           (row.get("status") != "approved" or not review.get("previousSourceSha256")))):
+            raise ValueError(f"Evidencia de corrección incompatible: {key}")
     verified = read_verified_terms()
     for key, label in verified["items"].items():
         row = entries.get(key)

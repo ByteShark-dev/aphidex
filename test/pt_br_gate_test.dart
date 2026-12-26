@@ -14,7 +14,9 @@ void main() {
       const Locale('en'),
     );
     expect(
-      AppLocalizations(const Locale('pt', 'BR')).settingsTitle,
+      AppLocalizations(
+        LocaleController.resolveSupportedLocale(const Locale('pt', 'BR')),
+      ).settingsTitle,
       'Settings',
     );
   });

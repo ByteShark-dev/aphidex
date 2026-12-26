@@ -96,13 +96,24 @@ class PtBrLocalizationTests(unittest.TestCase):
         self.assertEqual(row["reviewScope"], "equipment_id:AccessoryMantisLowLifeCrit")
         self.assertEqual(row["status"], "approved")
 
-    def test_combat_review_keeps_ambiguous_sources_pending(self):
+    def test_attack_evidence_preserves_editorial_status_and_subject(self):
         entries = self.memory["entries"]
-        power = "creature:g2_masked_fighter/attacks/@technicalId=SubjectV_Garden_2H_Power/name"
-        jump = "creature:g1_mantis/bossPhases/@id=phase1/attacks/@name=devastating jump/howToAvoid"
-        for key in (power, jump):
-            self.assertEqual(entries[key]["status"], "draft")
-            self.assertTrue(entries[key]["reviewNote"])
+        evidence = pt.read_attack_evidence()
+        self.assertEqual(len(evidence["power"]), 13)
+        for key, term in evidence["power"].items():
+            row = entries[key]
+            self.assertEqual(row["origin"], "editorial_draft")
+            self.assertEqual(row["status"], "approved")
+            self.assertEqual(row["translation"], "Ataque potente")
+            self.assertEqual(row["attackEvidence"]["technicalId"], term["technicalId"])
+        self.assertEqual(evidence["healing"]["type"], "HealingReceived")
+        self.assertTrue(evidence["healing"]["cloudMagnitudeUnverified"])
+        for key, row in entries.items():
+            if row.get("attackEvidence", {}).get("correction") == "mantis_subject":
+                self.assertIn("o louva-a-deus aterrissa", row["translation"])
+            if row.get("attackEvidence", {}).get("correction") == "healing_received":
+                self.assertIn("cura recebida", row["translation"])
+                self.assertNotIn("0.5", row["translation"])
         for key, row in entries.items():
             if key.startswith("creature:") and "/bossPhases/" in key and key.endswith("/tell"):
                 self.assertEqual(row["status"], "approved")
@@ -223,11 +234,13 @@ class PtBrLocalizationTests(unittest.TestCase):
         rows = list(pt.pending(self.manifest, self.memory))
         self.assertEqual(len(rows), len({r["key"] for r in rows}))
         self.assertFalse(any(r["state"] == "missing_item_label" for r in rows))
-        self.assertTrue(any(r["key"].startswith("inline:recommendation/") for r in rows))
-        self.assertTrue(any(r["key"].startswith("effect:") for r in rows))
-        maps = [r for r in rows if r["key"].startswith("map:")]
-        self.assertTrue(maps)
-        self.assertTrue(all(r["state"] == "draft" for r in maps))
+        self.assertTrue(all(r["state"] == "draft" for r in rows))
+        for prefix in ("inline:recommendation/", "effect:", "map:"):
+            self.assertTrue(any(k.startswith(prefix) and r["status"] == "approved"
+                                for k, r in self.memory["entries"].items()))
+        self.assertTrue(all(r.get("review_note") or
+                            self.memory["entries"][r["key"]].get("reviewNote")
+                            for r in rows if r.get("origin") == "editorial_draft"))
         buggy = self.memory["entries"]["creature:g2_buggy_toe_biter/name"]
         self.assertEqual(buggy["suffixOrigin"], "editorial")
         self.assertEqual(buggy["reviewBasis"], "derived_source_context_editorial_ptbr")
