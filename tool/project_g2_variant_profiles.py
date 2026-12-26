@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from g2_fname_resolution import apply_resolutions
 
 SHA = "43a99680cfb4a6791a42e7ca2140888c164e8537e4070929b0911a23cafc1362"
 BUILD = "26399478"
@@ -155,8 +156,9 @@ def build(d):
                 raise ValueError("Afinidad contradictoria")
     if len(encounters) != 63 or len(infusions) != 52:
         raise ValueError("Cobertura inesperada")
-    return {"schema": 1, "build": BUILD, "snapshot": SNAPSHOT, "sourceSha256": SHA,
-            "encounters": encounters, "infusions": infusions}
+    return apply_resolutions({"schema": 1, "build": BUILD, "snapshot": SNAPSHOT,
+                              "sourceSha256": SHA, "encounters": encounters,
+                              "infusions": infusions})
 
 
 def main():

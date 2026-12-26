@@ -110,36 +110,71 @@ void main() {
     },
   );
 
-  test('LiteData actors, noncombat and unresolved attacks stay distinct', () {
-    for (final (id, variant, hp) in [
-      ('g2_termite_nymph', 'release_0_6_centipede_termitenymph', 100),
-      ('g2_termite_soldier', 'release_0_6_centipede_termitesoldier', 1300),
-      ('g2_termite_worker', 'release_0_6_centipede_termiteworker', 800),
-    ]) {
-      final p = profiles.resolve(id, encounterId: variant)!;
-      expect(p.health, hp);
-      expect(p.reaction['MaxStunValue'], isNotNull);
-      expect(p.data['lineageVerified'], isTrue);
-    }
-    final nymph = profiles.resolve(
-      'g2_termite_nymph',
-      encounterId: 'release_0_6_centipede_termitenymph',
-    )!;
-    final weevil = profiles.resolve(
-      'g2_orc_weevil',
-      encounterId: 'g2_wave_weevil_orc_wave',
-    )!;
-    expect(nymph.data['abilities'], isEmpty);
-    expect(weevil.data['abilities'], isEmpty);
-    expect(weevil.reaction, isEmpty);
-    final rows = data['encounters'] as Map;
-    expect(
-      rows.values.fold<int>(
+  test(
+    'LiteData actors and noncombat remain distinct after FName resolution',
+    () {
+      for (final (id, variant, hp) in [
+        ('g2_termite_nymph', 'release_0_6_centipede_termitenymph', 100),
+        ('g2_termite_soldier', 'release_0_6_centipede_termitesoldier', 1300),
+        ('g2_termite_worker', 'release_0_6_centipede_termiteworker', 800),
+      ]) {
+        final p = profiles.resolve(id, encounterId: variant)!;
+        expect(p.health, hp);
+        expect(p.reaction['MaxStunValue'], isNotNull);
+        expect(p.data['lineageVerified'], isTrue);
+      }
+      final nymph = profiles.resolve(
+        'g2_termite_nymph',
+        encounterId: 'release_0_6_centipede_termitenymph',
+      )!;
+      final weevil = profiles.resolve(
+        'g2_orc_weevil',
+        encounterId: 'g2_wave_weevil_orc_wave',
+      )!;
+      expect(nymph.data['abilities'], isEmpty);
+      expect(weevil.data['abilities'], isEmpty);
+      expect(weevil.reaction, isEmpty);
+      final rows = data['encounters'] as Map;
+      expect(
+        rows.values.fold<int>(
+          0,
+          (sum, p) => sum + (p['unresolvedAbilities'] as int),
+        ),
         0,
-        (sum, p) => sum + (p['unresolvedAbilities'] as int),
-      ),
-      4,
-    );
+      );
+    },
+  );
+
+  test('FName resolutions preserve exact references and source provenance', () {
+    final supplement =
+        jsonDecode(File('tool/g2_fname_resolutions_v1.json').readAsStringSync())
+            as Map;
+    final records = (supplement['records'] as List).cast<Map>();
+    expect(records, hasLength(4));
+    expect(supplement['baselineSha256'], data['sourceSha256']);
+    expect(supplement['build'], data['build']);
+    expect(supplement['snapshot'], data['snapshot']);
+    var targets = 0;
+    for (final record in records) {
+      final original = record['original'] as String;
+      final canonical = record['canonical'] as String;
+      expect(original, isNot(canonical));
+      expect(original.toLowerCase(), canonical.toLowerCase());
+      for (final target in record['targets'] as List) {
+        targets++;
+        final profile = (data[target[0]] as Map)[target[1]] as Map;
+        final abilities = (profile['abilities'] as List).cast<Map>();
+        final ability = abilities.singleWhere((a) => a['id'] == original);
+        expect(ability['attack'], record['attack']);
+        final source = ability['attackSource'] as Map;
+        expect(source['canonical'], canonical);
+        expect(source['original'], original);
+        expect(source['rowSha256'], record['rowSha256']);
+        expect(source['evidenceSha256'], supplement['evidenceSha256']);
+        expect(source['table'], supplement['table']);
+      }
+    }
+    expect(targets, 13);
   });
 
   test(
