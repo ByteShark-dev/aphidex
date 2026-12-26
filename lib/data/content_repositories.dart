@@ -164,8 +164,8 @@ class DefenseRepository {
         .toList(growable: false);
   }
 
-  static Future<DefenseDetail?> find(String id) async {
-    final entries = await load();
+  static Future<DefenseDetail?> find(String id, {bool ptBrPreview = false}) async {
+    final entries = await load(ptBrPreview: ptBrPreview);
     for (final entry in entries) {
       if (entry.id == id) return entry;
     }

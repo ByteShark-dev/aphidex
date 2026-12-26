@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../data/weapon_presentation.dart';
 import 'package:flutter/material.dart';
 
@@ -155,8 +157,10 @@ class _DefenseLoadoutSectionState extends State<DefenseLoadoutSection> {
       return (name?[language] ?? name?['en'] ?? r.weapon).toString();
     }
 
-    String attackLabel(String value) => WeaponPresentation.mode(value, language);
-    String upgradeLabel(String value) => WeaponPresentation.upgrade(value, language);
+    String attackLabel(String value) =>
+        WeaponPresentation.mode(value, language);
+    String upgradeLabel(String value) =>
+        WeaponPresentation.upgrade(value, language);
 
     String creatureName(String id) =>
         widget.names[id] ??
@@ -297,12 +301,20 @@ class _DefenseLoadoutSectionState extends State<DefenseLoadoutSection> {
             ),
           for (final choice in value.choices)
             ExpansionTile(
+              key: PageStorageKey<String>(
+                'defense-coverage:${jsonEncode([widget.game, widget.eventId, mode.name, defenseConfigurationKey(choice.estimate)])}',
+              ),
               tilePadding: EdgeInsets.zero,
               title: Text(weaponName(choice.estimate)),
               subtitle: Text(
                 [
                   '+${choice.estimate.level} · T${choice.estimate.tier} · ${upgradeLabel(choice.estimate.flavor)}',
-                  if (choice.estimate.ammo.isNotEmpty) WeaponPresentation.item(widget.game, choice.estimate.ammo, language),
+                  if (choice.estimate.ammo.isNotEmpty)
+                    WeaponPresentation.item(
+                      widget.game,
+                      choice.estimate.ammo,
+                      language,
+                    ),
                   attackLabel(choice.estimate.attackMode),
                   if (choice.ranged == true)
                     t(

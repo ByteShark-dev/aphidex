@@ -9,6 +9,8 @@ import '../i18n/pt_br_overlay.dart';
 import '../models/defense_event.dart';
 import '../widgets/scheduled_group_timeline.dart';
 import '../widgets/defense_loadout_section.dart';
+import '../services/defense_loadout_coverage.dart';
+import '../services/weapon_recommendations_v2.dart';
 import '../i18n/ui_text.dart';
 import '../models/enemy_index_entry.dart';
 import '../models/location.dart';
@@ -23,12 +25,16 @@ class DefenseDetailScreen extends StatefulWidget {
     this.embedded = false,
     this.defenseOverride,
     this.enemiesOverride,
+    this.coverageLoaderOverride,
+    this.coverageOptionsOverride,
   });
 
   final String defenseId;
   final bool embedded;
   final DefenseDetail? defenseOverride;
   final List<EnemyIndexEntry>? enemiesOverride;
+  final DefenseCoverageLoader? coverageLoaderOverride;
+  final WeaponOptions? coverageOptionsOverride;
 
   @override
   State<DefenseDetailScreen> createState() => _DefenseDetailScreenState();
@@ -50,7 +56,9 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
   @override
   void initState() {
     super.initState();
-    _variant = widget.defenseOverride == null ? LocalStorage.getInt(_variantKey) : 0;
+    _variant = widget.defenseOverride == null
+        ? LocalStorage.getInt(_variantKey)
+        : 0;
     _scrollController = ScrollController();
   }
 
@@ -69,11 +77,11 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
       return (widget.defenseOverride, widget.enemiesOverride!);
     }
     return (
-      await DefenseRepository.find(widget.defenseId),
-      await EnemyRepository.loadGame(
-        'g2',
-        language,
+      await DefenseRepository.find(
+        widget.defenseId,
+        ptBrPreview: PtBrOverlay.isPreview(language),
       ),
+      await EnemyRepository.loadGame('g2', language),
     );
   }
 
@@ -108,7 +116,8 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
         final selectedGroup =
             (_groupByVariant[_variant] ??
                     (widget.defenseOverride == null
-                        ? LocalStorage.getInt(_groupKey(_variant)) : 0))
+                        ? LocalStorage.getInt(_groupKey(_variant))
+                        : 0))
                 .clamp(
                   0,
                   variant.groups.isEmpty ? 0 : variant.groups.length - 1,
@@ -338,13 +347,20 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                     if (_section == 3)
                       DefenseLoadoutSection(
                         key: ValueKey(variant.id),
+                        loader:
+                            widget.coverageLoaderOverride ??
+                            loadDefenseCoverage,
+                        displayOptions: widget.coverageOptionsOverride,
                         eventId: variant.id,
                         game: 'g2',
                         attackers: variant.attackers,
                         groups: variant.groups,
                         declared: variant.totalCreatures > 0
-                            ? variant.totalCreatures : null,
-                        names: {for (final entry in enemies) entry.id: entry.name},
+                            ? variant.totalCreatures
+                            : null,
+                        names: {
+                          for (final entry in enemies) entry.id: entry.name,
+                        },
                       ),
                     const SizedBox(height: 20),
                     if (_section == 0 || _section == 3)
@@ -373,6 +389,8 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
 
   String _difficulty(String raw, String language) {
     final normalized = raw
+        .split('::')
+        .last
         .toLowerCase()
         .replaceAll('_', '')
         .replaceAll(' ', '');
@@ -382,7 +400,19 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
     if (normalized == 'hard') {
       return _t(language, 'Hard', 'Difícil', 'Сложно');
     }
-    return raw;
+    if (normalized == 'easy') {
+      return uiText(language, 'Easy', 'Fácil', 'Легко', 'Fácil');
+    }
+    if (normalized == 'normal' || normalized == 'medium') {
+      return uiText(language, 'Normal', 'Normal', 'Нормально', 'Normal');
+    }
+    return uiText(
+      language,
+      'Unknown',
+      'Desconocido',
+      'Неизвестно',
+      'Desconhecido',
+    );
   }
 
   String _t(String language, String en, String es, String ru) =>
@@ -496,7 +526,23 @@ class _RewardsCard extends StatelessWidget {
           for (final mutation in rewards.mutationProgress)
             ListTile(
               leading: const Icon(Icons.pets_outlined),
-              title: Text('Guard Dog'),
+              title: Text(
+                mutation.id == 'guard_dog'
+                    ? uiText(
+                        language,
+                        'Guard Dog',
+                        'Perro guardián',
+                        'Сторожевой пёс',
+                        'Cão de Guarda',
+                      )
+                    : uiText(
+                        language,
+                        'Unknown mutation',
+                        'Mutación desconocida',
+                        'Неизвестная мутация',
+                        'Mutação desconhecida',
+                      ),
+              ),
               subtitle: mutation.amount == null
                   ? Text(
                       _t(

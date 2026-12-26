@@ -1054,7 +1054,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                           final effectName =
                               effectCatalogEntryById(
                                 effectId,
-                              )?.name.resolve(languageCode) ??
+                              )?.nameFor(languageCode) ??
                               _humanizedEffectFallback(value);
                           return Chip(
                             avatar: IconBadge.asset(
@@ -2956,8 +2956,10 @@ class _CreatureAppearanceSection extends StatelessWidget {
               ),
             ],
             if (enemy.game == 'g1' &&
-                const {'g1_mixr_defenses', 'g1_javamatic_cable_defense'}
-                    .contains(enemy.id))
+                const {
+                  'g1_mixr_defenses',
+                  'g1_javamatic_cable_defense',
+                }.contains(enemy.id))
               DefenseLoadoutSection(
                 eventId: enemy.id,
                 game: 'g1',
@@ -3416,11 +3418,13 @@ class _InflictsTraitsSection extends StatelessWidget {
                             size: 22,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            effectCatalogEntryById(
-                                  effectId,
-                                )?.name.resolve(languageCode) ??
-                                canonicalEffectId(effectId),
+                          Flexible(
+                            child: Text(
+                              effectCatalogEntryById(
+                                    effectId,
+                                  )?.nameFor(languageCode) ??
+                                  canonicalEffectId(effectId),
+                            ),
                           ),
                         ],
                       ),
@@ -3736,7 +3740,9 @@ class _BonusWrap extends StatelessWidget {
         final icon = UiMapper.effectIcon(effectId);
         final effect = effectCatalogEntryById(effectId);
         final languageCode = Localizations.localeOf(context).languageCode;
-        final effectName = effect?.name.resolve(languageCode) ?? bonus.type;
+        final effectName =
+            effect?.nameFor(languageCode) ??
+            _humanizedEffectFallback(bonus.type);
         return Opacity(
           opacity: dim ? 0.75 : 1,
           child: Container(
@@ -3767,9 +3773,11 @@ class _BonusWrap extends StatelessWidget {
                   children: [
                     IconBadge.asset(assetName: icon, size: 22),
                     const SizedBox(width: 8),
-                    Text(
-                      '$effectName ${formatBonusLabel(l10n, bonus, dim: dim)}',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    Flexible(
+                      child: Text(
+                        '$effectName ${formatBonusLabel(l10n, bonus, dim: dim)}',
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
                     ),
                   ],
                 ),
@@ -4267,7 +4275,7 @@ class _AttackEffectChip extends StatelessWidget {
     final effectId = normalizedTechnicalEffectId(technicalEffect);
     final catalog = effectCatalogEntryById(effectId);
     final name =
-        catalog?.name.resolve(languageCode) ??
+        catalog?.nameFor(languageCode) ??
         _localizedEffectFallback(technicalEffect, languageCode);
     final magnitude = _effectMagnitude(technicalEffect, languageCode);
     return Chip(

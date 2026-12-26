@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../i18n/pt_br_overlay.dart';
+import '../i18n/ui_text.dart';
 import '../services/weapon_simulation_recommendations.dart';
 
 String combatText(String language, String en, String es, String ru) =>
-    PtBrOverlay.surfacePresentation('lib/widgets/combat_information.dart', language, en, switch (language) {
-      'es' => es,
-      'ru' => ru,
-      _ => en,
-    });
+    PtBrOverlay.surfacePresentation(
+      'lib/widgets/combat_information.dart',
+      language,
+      en,
+      switch (language) {
+        'es' => es,
+        'ru' => ru,
+        _ => en,
+      },
+    );
 
 /// La vista usa los perfiles V2 existentes y no ejecuta el recomendador.
 class CombatInformationSection extends StatefulWidget {
@@ -346,11 +352,12 @@ class CombatProfileLink extends StatelessWidget {
       return TextButton.icon(
         icon: const Icon(Icons.info_outline),
         label: Text(
-          combatText(
+          uiText(
             Localizations.localeOf(context).languageCode,
             'Combat profile',
             'Perfil de combate',
             'Боевой профиль',
+            'Perfil de combate',
           ),
         ),
         onPressed: () => Navigator.of(context).push(

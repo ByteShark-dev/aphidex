@@ -48,6 +48,12 @@ class _MixrDefenseSectionState extends State<MixrDefenseSection> {
   }
 
   @override
+  void didUpdateWidget(covariant MixrDefenseSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.languageCode != widget.languageCode) _future = _load();
+  }
+
+  @override
   Widget build(
     BuildContext context,
   ) => FutureBuilder<(List<DefenseEvent>, List<EnemyIndexEntry>)>(
