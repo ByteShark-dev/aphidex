@@ -15,9 +15,13 @@ class WeaponSimulationRepository {
   static final _constants = <String, Future<Map<String, dynamic>>>{};
   static Future<Map<String, dynamic>> coverage() =>
       _coverage ??= _loadCoverage();
-  static Future<Map<String, dynamic>> _loadCoverage() async => jsonDecode(
-    await rootBundle.loadString('assets/data/weapon_models_v2/coverage.json'),
-  ) as Map<String, dynamic>;
+  static Future<Map<String, dynamic>> _loadCoverage() async =>
+      jsonDecode(
+            await rootBundle.loadString(
+              'assets/data/weapon_models_v2/coverage.json',
+            ),
+          )
+          as Map<String, dynamic>;
 
   static Future<Map<String, dynamic>> encounter(
     String game,
@@ -25,9 +29,19 @@ class WeaponSimulationRepository {
     String? medium,
   ]) async {
     final all = (await coverage())[game] as Map;
+    final resolution = (await coverage())['coverageResolution'] as Map;
+    final details =
+        (resolution['${game}Gaps'] as Map)[medium == null ? id : '$id@$medium'];
+    final variant = (resolution['${game}Variants'] as Map)[id];
+    final evidence = <String, dynamic>{
+      'coverageDetails': details,
+      'variantDetails': variant,
+      'nativeEvidence': resolution[game == 'g1' ? 'g1Native' : 'g2Special'],
+    };
     final contexts = (all['contexts'] as Map)[id] as Map?;
     if (contexts != null && medium == null) {
       return {
+        ...evidence,
         'medium': 'unknown',
         'contextRequired': true,
         'availableMedia': contexts.keys.toList(),
@@ -38,6 +52,7 @@ class WeaponSimulationRepository {
         (all['gaps'] as Map).containsKey(modelId) ||
         (contexts == null && !(all['models'] as List).contains(id))) {
       return {
+        ...evidence,
         'medium': 'unknown',
         'gaps':
             (all['gaps'] as Map)[medium == null ? id : '$id@$medium'] ??
@@ -50,12 +65,15 @@ class WeaponSimulationRepository {
     final model = decodeRecommendationModel(bytes);
     model['constants'] = await _constants.putIfAbsent(
       game,
-      () async => jsonDecode(
-        await rootBundle.loadString(
-          'assets/data/weapon_models_v2/$game/constants.json',
-        ),
-      ) as Map<String, dynamic>,
+      () async =>
+          jsonDecode(
+                await rootBundle.loadString(
+                  'assets/data/weapon_models_v2/$game/constants.json',
+                ),
+              )
+              as Map<String, dynamic>,
     );
+    model.addAll(evidence);
     model['game'] = game;
     model['modelId'] = modelId;
     model['weaponGaps'] = all['weaponGaps'];

@@ -365,6 +365,68 @@ class _WeaponRecommendationsSectionState
                         Text(
                           '${_t('Missing model evidence', 'Evidencia de modelo pendiente', 'Недостаточно данных модели')} · ${(encounter['gaps'] as List).join(', ')}',
                         ),
+                      if (encounter['coverageDetails'] case final Map details)
+                        Text(
+                          '${_t('Required evidence', 'Evidencia necesaria', 'Необходимые данные')} · '
+                          '${(details['required'] as List).join('; ')}',
+                        ),
+                      if (encounter['variantDetails'] != null)
+                        Text(
+                          _t(
+                            'Variant-specific actor and attack evidence is pending.',
+                            'Falta evidencia del actor y los ataques de esta variante.',
+                            'Нет подтверждённых данных об атаках и акторе варианта.',
+                          ),
+                        ),
+                      if (encounter['nativeEvidence'] case final Map native)
+                        ExpansionTile(
+                          title: Text(
+                            _t(
+                              'Limited coverage evidence',
+                              'Evidencia de cobertura limitada',
+                              'Ограниченные данные',
+                            ),
+                          ),
+                          children: [
+                            Text(
+                              _t(
+                                'Source values only. These entries are excluded from timed rankings.',
+                                'Valores de origen. Estas opciones se excluyen del ranking temporal.',
+                                'Исходные значения. Эти записи исключены из рейтинга по времени.',
+                              ),
+                            ),
+                            for (final entry in native.entries)
+                              ListTile(
+                                title: Text(
+                                  _name(options, entry.key as String),
+                                ),
+                                subtitle: Text(
+                                  options.game == 'g1'
+                                      ? '${_t('Raw damage per confirmed hit', 'Daño base por impacto confirmado', 'Исходный урон за подтверждённое попадание')} · ${(entry.value as Map)['normalDamage']}\n'
+                                            "${_t('Charged source value, eligibility unverified', 'Valor de carga, uso sin verificar', 'Заряд, условия не проверены')} · ${(entry.value as Map)['chargedDamage']}\n"
+                                            "${((entry.value as Map)['missing'] as List).join('; ')}"
+                                      : switch ((entry.value
+                                            as Map)['classification']) {
+                                          'consumable' => _t(
+                                            'Situational consumable',
+                                            'Consumible situacional',
+                                            'Ситуативный расходник',
+                                          ),
+                                          'utility' => _t(
+                                            'Non-damage utility',
+                                            'Utilidad sin daño',
+                                            'Вспомогательный предмет без урона',
+                                          ),
+                                          _ => _t(
+                                            'Repeat cadence unverified',
+                                            'Cadencia de repetición sin validar',
+                                            'Частота повторения не проверена',
+                                          ),
+                                        },
+                                ),
+                              ),
+                          ],
+                        ),
                       Wrap(
                         spacing: 8,
                         children: [
