@@ -11,7 +11,7 @@ import '../models/location.dart';
 import 'map_screen.dart';
 
 String _g1Text(String language, String en, String es, String ru) =>
-    PtBrOverlay.presentation(language, en, switch (language) {
+    PtBrOverlay.surfacePresentation('lib/screens/g1_equipment_map_screen.dart', language, en, switch (language) {
       'es' => es, 'ru' => ru, _ => en,
     });
 

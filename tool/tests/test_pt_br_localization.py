@@ -153,6 +153,17 @@ class PtBrLocalizationTests(unittest.TestCase):
         self.assertIn('name="app_name"', android)
         self.assertIn('"NSCameraUsageDescription"', ios)
 
+    def test_inline_review_is_scoped_to_its_source_file(self):
+        import pt_br_runtime_overlay as overlay
+        generated = overlay.dart_values()
+        for path, source, translation in [
+            ("lib/screens/settings_screen.dart", "Weapons shown", "Armas exibidas"),
+            ("lib/screens/enemy_detail_screen.dart", "Immunities", "Imunidades"),
+            ("lib/widgets/combat_information.dart", "Stun threshold", "Limiar de atordoamento"),
+        ]:
+            self.assertIn(json.dumps(path + "|" + source, ensure_ascii=False), generated)
+            self.assertIn(json.dumps(translation, ensure_ascii=False), generated)
+
     def test_controlled_batches_preserve_numbers_and_unknowns(self):
         import pt_br_editorial_batches as batches
         self.assertEqual(batches.metrics_translation("Bite: 50\nGas Leap: 65"),

@@ -34,9 +34,13 @@ class PtBrOverlay {
     return text;
   }
 
-  static String presentation(String language, String en, String fallback) =>
-      isPreview(language)
-      ? PtBrPreviewValues.inlineText[en] ?? fallback
+  static String surfacePresentation(
+    String path,
+    String language,
+    String en,
+    String fallback,
+  ) => isPreview(language)
+      ? PtBrPreviewValues.inlineBySurface['$path|$en'] ?? fallback
       : fallback;
 
   static String template(String key, Map<String, Object> values) {

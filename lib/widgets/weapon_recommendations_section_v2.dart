@@ -65,7 +65,7 @@ class _WeaponRecommendationsSectionState
   }
 
   String _t(String en, String es, String ru) =>
-      PtBrOverlay.presentation(
+      PtBrOverlay.surfacePresentation('lib/widgets/weapon_recommendations_section_v2.dart',
         Localizations.localeOf(context).languageCode, en,
         switch (Localizations.localeOf(context).languageCode) {
           'es' => es, 'ru' => ru, _ => en,
@@ -669,7 +669,7 @@ class _WeaponEditorState extends State<_WeaponEditor> {
   }
 
   String _t(String en, String es, String ru) =>
-      PtBrOverlay.presentation(
+      PtBrOverlay.surfacePresentation('lib/widgets/weapon_recommendations_section_v2.dart',
         Localizations.localeOf(context).languageCode, en,
         switch (Localizations.localeOf(context).languageCode) {
           'es' => es, 'ru' => ru, _ => en,

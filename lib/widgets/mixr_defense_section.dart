@@ -185,9 +185,9 @@ class _MixrDefenseSectionState extends State<MixrDefenseSection> {
   );
 
   String _t(String language, String en, String es, String ru) =>
-      switch (language) {
+      PtBrOverlay.surfacePresentation('lib/widgets/mixr_defense_section.dart', language, en, switch (language) {
         'es' => es,
         'ru' => ru,
         _ => en,
-      };
+      });
 }

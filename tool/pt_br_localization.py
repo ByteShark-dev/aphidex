@@ -33,10 +33,18 @@ INLINE = {
                        "lib/widgets/combat_recommendations_section.dart"],
     "equipment": ["lib/data/equipment_presentation.dart", "lib/screens/equipment_library_screen.dart"],
     "map": ["lib/screens/map_screen.dart", "lib/screens/g1_equipment_map_screen.dart"],
+    "detail": ["lib/screens/enemy_detail_screen.dart"],
+    "defense": ["lib/screens/defense_detail_screen.dart"],
+    "mixr": ["lib/widgets/mixr_defense_section.dart"],
+    "effects": ["lib/screens/effect_codex_screen.dart"],
+    "combat": ["lib/widgets/combat_information.dart"],
+    "settings": ["lib/screens/settings_screen.dart"],
 }
 LITERAL = r"'(?:\\.|[^'\\\n])*'"
-TRIPLE = re.compile(r"_t\(\s*(?:language\s*,\s*)?(" + LITERAL + r")\s*,\s*(" +
+TRIPLE = re.compile(r"\b(?:_t|_effectText|combatText|t)\(\s*(?:language\s*,\s*)?(" + LITERAL + r")\s*,\s*(" +
                     LITERAL + r")\s*,\s*(" + LITERAL + r")\s*,?\s*\)")
+PRESENTATION = re.compile(r"PtBrOverlay\.surfacePresentation\(\s*'[^']+'\s*,\s*"
+                          r"(?:languageCode|l10n\.languageCode|language)\s*,\s*(" + LITERAL + r")")
 
 
 def digest(data):
@@ -176,7 +184,7 @@ def manifest():
     for area, paths in INLINE.items():
         for path in paths:
             text = (ROOT / path).read_text(encoding="utf-8")
-            for match in TRIPLE.finditer(text):
+            for match in [*TRIPLE.finditer(text), *PRESENTATION.finditer(text)]:
                 source = l10n._decode_dart(match[1][1:-1])
                 # Las cadenas con interpolación Dart conservan sus variables.
                 key = f"inline:{area}/{path}/{l10n.sha(source)[:20]}"
@@ -459,11 +467,29 @@ def editorial_reuse(current, entries):
 
 
 def combined(current):
-    editorial, native = read(MEMORY)["entries"], read(NATIVE)["entries"]
+    memory = read(MEMORY)
+    editorial, native = memory["entries"], read(NATIVE)["entries"]
     items = item_memory(current)
     if editorial.keys() & native.keys() or (editorial.keys() | native.keys()) & items.keys():
         raise ValueError("Una clave aparece en varias memorias")
     entries = {**editorial, **native, **items}
+    # La revisión lingüística no altera la etiqueta nativa ni su procedencia.
+    for key, review in memory.get("nativeEditorialReviews", {}).items():
+        row = entries.get(key)
+        if (not row or row.get("origin") != "native_label" or not row.get("native_ref")
+                or row.get("status") != "draft"
+                or (row["source_sha256"], row["context"], l10n.sha(row["translation"])) !=
+                (review["source_sha256"], review["context"], review["translation_sha256"])):
+            raise ValueError(f"Revisión de etiqueta nativa incompatible: {key}")
+        row.update(status="approved", reviewed_by=review["reviewed_by"],
+                   reviewBasis="native_label_editorial_language_review")
+    for key, note in memory.get("nativeReviewNotes", {}).items():
+        row = entries.get(key)
+        if (not row or row.get("origin") != "native_label" or row.get("status") != "draft"
+                or (row["source_sha256"], l10n.sha(row["translation"])) !=
+                (note["source_sha256"], note["translation_sha256"])):
+            raise ValueError(f"Nota de etiqueta nativa incompatible: {key}")
+        row["reviewNote"] = note["reason"]
     return {"schema": 1, "locale": "pt-BR",
             "entries": {**entries, **editorial_reuse(current, entries)}}
 
@@ -485,6 +511,18 @@ def validate_texts(current, memory):
         source = current["entries"][key]["source"]
         if row.get("reviewNote") and row.get("status") == "approved":
             raise ValueError(f"{key}: revisión pendiente sin resolver")
+        if row.get("status") == "approved":
+            if not row.get("reviewed_by") or not row.get("reviewBasis"):
+                raise ValueError(f"{key}: aprobación sin evidencia editorial")
+            if row.get("origin") == "editorial_reuse":
+                donor_key = row.get("reviewedFrom")
+                donor = memory["entries"].get(donor_key, {})
+                if (not donor_key or donor_key != row.get("reuseFrom")
+                        or not reuse_family(key) or reuse_family(key) != reuse_family(donor_key)
+                        or donor.get("status") != "approved"
+                        or donor.get("source_sha256") != row.get("source_sha256")
+                        or donor.get("translation") != row.get("translation")):
+                    raise ValueError(f"{key}: revisión reutilizada incompatible")
         texts = [row.get("translation", "")]
         forms = row.get("pluralForms")
         if forms is not None:

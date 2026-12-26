@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../i18n/pt_br_overlay.dart';
 import '../services/weapon_simulation_recommendations.dart';
 
 String combatText(String language, String en, String es, String ru) =>
-    switch (language) {
+    PtBrOverlay.surfacePresentation('lib/widgets/combat_information.dart', language, en, switch (language) {
       'es' => es,
       'ru' => ru,
       _ => en,
-    };
+    });
 
 /// La vista usa los perfiles V2 existentes y no ejecuta el recomendador.
 class CombatInformationSection extends StatefulWidget {

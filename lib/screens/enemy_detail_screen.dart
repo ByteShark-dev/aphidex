@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../i18n/pt_br_overlay.dart';
 
 import '../controllers/favorites_controller.dart';
 import '../controllers/creature_kill_count_controller.dart';
@@ -915,11 +916,11 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   ],
                   if (enemy.immunities.isNotEmpty) ...[
                     Text(
-                      languageCode == 'es'
+                      PtBrOverlay.surfacePresentation('lib/screens/enemy_detail_screen.dart', languageCode, 'Immunities', languageCode == 'es'
                           ? 'Inmunidades'
                           : languageCode == 'ru'
                           ? 'Иммунитеты'
-                          : 'Immunities',
+                          : 'Immunities'),
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 8),
@@ -2615,11 +2616,11 @@ class _CreatureAppearanceSection extends StatelessWidget {
   final Enemy enemy;
   final String languageCode;
 
-  String _t(String en, String es, String ru) => switch (languageCode) {
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/screens/enemy_detail_screen.dart', languageCode, en, switch (languageCode) {
     'es' => es,
     'ru' => ru,
     _ => en,
-  };
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -3803,29 +3804,29 @@ class _AttackTile extends StatelessWidget {
               attack.damage != null &&
               attack.damage != 0)
             _kv(
-              languageCode == 'es'
+              PtBrOverlay.surfacePresentation('lib/screens/enemy_detail_screen.dart', languageCode, 'Damage', languageCode == 'es'
                   ? 'Daño'
                   : languageCode == 'ru'
                   ? 'Урон'
-                  : 'Damage',
+                  : 'Damage'),
               _number(attack.damage!),
             ),
           if (attack.cooldownSeconds != null)
             _kv(
-              languageCode == 'es'
+              PtBrOverlay.surfacePresentation('lib/screens/enemy_detail_screen.dart', languageCode, 'Cooldown', languageCode == 'es'
                   ? 'Recarga'
                   : languageCode == 'ru'
                   ? 'Перезарядка'
-                  : 'Cooldown',
+                  : 'Cooldown'),
               '${_number(attack.cooldownSeconds!)} s',
             ),
           if (attack.actionType.isOffensive && attack.range != null)
             _kv(
-              languageCode == 'es'
+              PtBrOverlay.surfacePresentation('lib/screens/enemy_detail_screen.dart', languageCode, 'Range', languageCode == 'es'
                   ? 'Alcance'
                   : languageCode == 'ru'
                   ? 'Дальность'
-                  : 'Range',
+                  : 'Range'),
               _number(attack.range!),
             ),
           if (attack.actionType.isOffensive && attack.stun != null)
@@ -3853,11 +3854,11 @@ class _AttackTile extends StatelessWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                languageCode == 'es'
+                PtBrOverlay.surfacePresentation('lib/screens/enemy_detail_screen.dart', languageCode, 'Effects', languageCode == 'es'
                     ? 'Efectos'
                     : languageCode == 'ru'
                     ? 'Эффекты'
-                    : 'Effects',
+                    : 'Effects'),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
@@ -4002,11 +4003,11 @@ class _TacticalTagChip extends StatelessWidget {
     );
   }
 
-  String _t(String en, String es, String ru) => switch (languageCode) {
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/screens/enemy_detail_screen.dart', languageCode, en, switch (languageCode) {
     'es' => es,
     'ru' => ru,
     _ => en,
-  };
+  });
 }
 
 class _AttackEffectChip extends StatelessWidget {

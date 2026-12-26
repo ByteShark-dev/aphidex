@@ -662,7 +662,7 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
     );
   }
 
-  String _t(String en, String es, String ru) => PtBrOverlay.presentation(_language, en, switch (_language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/screens/equipment_library_screen.dart', _language, en, switch (_language) {
     'es' => es,
     'ru' => ru,
     _ => en,
@@ -771,7 +771,7 @@ class _EquipmentDetailSheet extends StatelessWidget {
   final String language;
   final VoidCallback? mapAction;
 
-  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, switch (language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/screens/equipment_library_screen.dart', language, en, switch (language) {
     'es' => es,
     'ru' => ru,
     _ => en,
@@ -1238,7 +1238,7 @@ class _ArmorSetDetailSheet extends StatelessWidget {
   final ValueChanged<EquipmentItem> onPieceTap;
   final VoidCallback? mapAction;
 
-  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, switch (language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/screens/equipment_library_screen.dart', language, en, switch (language) {
     'es' => es,
     'ru' => ru,
     _ => en,
@@ -1379,7 +1379,7 @@ class _ProjectileDetailSheet extends StatelessWidget {
   final ProjectileItem projectile;
   final String language;
 
-  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, switch (language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/screens/equipment_library_screen.dart', language, en, switch (language) {
     'es' => es,
     'ru' => ru,
     _ => en,
@@ -1495,7 +1495,7 @@ class _EquipmentEffectRelationCard extends StatelessWidget {
   final EquipmentEffectRelation relation;
   final String language;
 
-  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, switch (language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/screens/equipment_library_screen.dart', language, en, switch (language) {
     'es' => es,
     'ru' => ru,
     _ => en,
@@ -1558,7 +1558,7 @@ class _EquipmentAttackCard extends StatelessWidget {
   final int ordinal;
   final String language;
 
-  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, switch (language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/screens/equipment_library_screen.dart', language, en, switch (language) {
     'es' => es,
     'ru' => ru,
     _ => en,
@@ -1657,7 +1657,7 @@ class _RecipeCard extends StatelessWidget {
   final EquipmentRecipe recipe;
   final String language;
 
-  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, switch (language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/screens/equipment_library_screen.dart', language, en, switch (language) {
     'es' => es,
     'ru' => ru,
     _ => en,

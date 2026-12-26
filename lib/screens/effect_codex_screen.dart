@@ -8,6 +8,7 @@ import '../data/equipment_effect_index.dart';
 import '../data/equipment_presentation.dart';
 import '../data/ui_mapper.dart';
 import '../i18n/app_localizations.dart';
+import '../i18n/pt_br_overlay.dart';
 import '../models/equipment.dart';
 import '../widgets/combat_information.dart';
 import 'equipment_library_screen.dart';
@@ -446,11 +447,11 @@ String _effectOriginLabel(String origin, String language) => switch (origin) {
 };
 
 String _effectText(String language, String en, String es, String ru) =>
-    switch (language) {
+    PtBrOverlay.surfacePresentation('lib/screens/effect_codex_screen.dart', language, en, switch (language) {
       'es' => es,
       'ru' => ru,
       _ => en,
-    };
+    });
 
 class _EffectInfoSheet extends StatelessWidget {
   final EffectCatalogEntry entry;

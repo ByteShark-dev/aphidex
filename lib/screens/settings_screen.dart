@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../i18n/pt_br_overlay.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/app_links.dart';
@@ -166,30 +167,30 @@ class SettingsScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.languageCode == 'es'
+                      PtBrOverlay.surfacePresentation('lib/screens/settings_screen.dart', l10n.languageCode, 'Combat recommendations', l10n.languageCode == 'es'
                           ? 'Recomendaciones de combate'
                           : l10n.languageCode == 'ru'
                           ? 'Боевые рекомендации'
-                          : 'Combat recommendations',
+                          : 'Combat recommendations'),
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      l10n.languageCode == 'es'
+                      PtBrOverlay.surfacePresentation('lib/screens/settings_screen.dart', l10n.languageCode, 'Weapons shown', l10n.languageCode == 'es'
                           ? 'Armas mostradas'
                           : l10n.languageCode == 'ru'
                           ? 'Показано оружия'
-                          : 'Weapons shown',
+                          : 'Weapons shown'),
                     ),
                     ValueListenableBuilder<int>(
                       valueListenable:
                           recommendationPreferences.weaponRecommendationCount,
                       builder: (context, count, _) => Semantics(
-                        label: l10n.languageCode == 'es'
+                        label: PtBrOverlay.surfacePresentation('lib/screens/settings_screen.dart', l10n.languageCode, 'Weapons shown', l10n.languageCode == 'es'
                             ? 'Armas mostradas'
                             : l10n.languageCode == 'ru'
                             ? 'Показано оружия'
-                            : 'Weapons shown',
+                            : 'Weapons shown'),
                         value: '$count',
                         child: Row(
                           children: [

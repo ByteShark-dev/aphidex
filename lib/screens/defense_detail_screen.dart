@@ -5,6 +5,7 @@ import '../data/enemy_repository.dart';
 import '../data/entity_asset_resolver.dart';
 import '../data/local_storage.dart';
 import '../data/ui_mapper.dart';
+import '../i18n/pt_br_overlay.dart';
 import '../models/defense_event.dart';
 import '../models/enemy_index_entry.dart';
 import '../models/location.dart';
@@ -292,11 +293,11 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
   }
 
   String _t(String language, String en, String es, String ru) =>
-      switch (language) {
+      PtBrOverlay.surfacePresentation('lib/screens/defense_detail_screen.dart', language, en, switch (language) {
         'es' => es,
         'ru' => ru,
         _ => en,
-      };
+      });
 }
 
 class _DefenseAttackerCard extends StatelessWidget {
@@ -414,11 +415,11 @@ class _RewardsCard extends StatelessWidget {
     ),
   );
 
-  String _t(String en, String es, String ru) => switch (language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/screens/defense_detail_screen.dart', language, en, switch (language) {
     'es' => es,
     'ru' => ru,
     _ => en,
-  };
+  });
 
   String _rewardName(String id) => switch (id) {
     'EarwigSicklesUnique' => _t(

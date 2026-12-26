@@ -38,7 +38,7 @@ class _CombatRecommendationsSectionState
   int? _selectedTier;
 
   String get _language => Localizations.localeOf(context).languageCode;
-  String _t(String en, String es, String ru) => PtBrOverlay.presentation(_language, en, _language == 'es'
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/widgets/combat_recommendations_section.dart', _language, en, _language == 'es'
       ? es
       : _language == 'ru'
       ? ru
@@ -339,7 +339,7 @@ class _RecommendationCard extends StatelessWidget {
     required this.onTap,
   });
 
-  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, language == 'es'
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/widgets/combat_recommendations_section.dart', language, en, language == 'es'
       ? es
       : language == 'ru'
       ? ru
@@ -489,7 +489,7 @@ class _RecommendationDetails extends StatelessWidget {
     required this.onProjectileTap,
   });
 
-  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, language == 'es'
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/widgets/combat_recommendations_section.dart', language, en, language == 'es'
       ? es
       : language == 'ru'
       ? ru

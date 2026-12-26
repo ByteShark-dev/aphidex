@@ -160,3 +160,20 @@ fuente incompletos llevan `reviewNote: source_incomplete` y no se pueden aprobar
 mientras conserven esa marca. Hay que resolver la fuente antes de aprobarlos.
 Los estados de revisión y las comprobaciones de ejecución siguen bloqueando
 la activación de pt-BR.
+
+La vista previa resuelve texto insertado por archivo y fuente inglesa. Dos
+archivos pueden conservar traducciones distintas de una misma frase. Los
+selectores de ajustes, detalle, defensa, MIX.R, códice y combate forman parte
+del inventario. Las plantillas interpoladas se resuelven por clave.
+
+Cada aprobación editorial conserva la huella y el contexto revisados. Cuando
+se reutiliza una revisión, el validador exige el mismo texto y la misma familia
+de campo y conserva la referencia al donante aprobado. Las notas de términos
+ambiguos permanecen pendientes hasta aclarar la fuente. La validación técnica
+de una etiqueta nativa mantiene su procedencia y no concede aprobación
+lingüística automática.
+
+Las revisiones lingüísticas de etiquetas del catálogo se guardan por ID con
+las huellas del texto fuente y de la traducción. No modifican la proyección
+nativa. Las discrepancias se conservan como notas de revisión y bloquean la
+aprobación hasta verificar la denominación correspondiente.

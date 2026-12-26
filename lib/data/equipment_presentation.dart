@@ -194,7 +194,7 @@ class EquipmentPresentation {
   }
 
   static String _t(String language, String en, String es, String ru) =>
-      PtBrOverlay.presentation(language, en, switch (language) {
+      PtBrOverlay.surfacePresentation('lib/data/equipment_presentation.dart', language, en, switch (language) {
         'es' => es, 'ru' => ru, _ => en,
       });
 }
