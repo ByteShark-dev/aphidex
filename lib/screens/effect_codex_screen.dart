@@ -9,6 +9,7 @@ import '../data/equipment_presentation.dart';
 import '../data/ui_mapper.dart';
 import '../i18n/app_localizations.dart';
 import '../models/equipment.dart';
+import '../widgets/combat_information.dart';
 import 'equipment_library_screen.dart';
 
 Future<void> openEffectCodex(BuildContext context, {String? initialEffectId}) {
@@ -120,6 +121,8 @@ class _EffectCodexScreenState extends State<EffectCodexScreen> {
                   l10n.effectCodexSubtitle,
                   style: TextStyle(color: Theme.of(context).hintColor),
                 ),
+                const SizedBox(height: 18),
+                const CombatInformationSection(),
                 const SizedBox(height: 18),
                 for (final category in EffectCategory.values) ...[
                   _EffectSection(

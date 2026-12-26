@@ -18,6 +18,8 @@ import '../i18n/app_localizations.dart';
 import '../layout/app_breakpoints.dart';
 import '../models/enemy.dart';
 import '../widgets/progression_sections.dart';
+import '../widgets/global_damage_reduction.dart';
+import '../widgets/combat_information.dart';
 import '../models/enemy_index_entry.dart';
 import '../models/game_pick.dart';
 import '../models/location.dart';
@@ -566,6 +568,15 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
           : enemy.resistancesV2,
       selectedInfusion?.resistances ?? const [],
     );
+    final globalReduction = globalDamageReduction(effectiveResistances);
+    final specificResistance = specificResistances(effectiveResistances);
+    final globalCondition = selectedInfusion != null &&
+            globalDamageReduction(selectedInfusion.resistances) != null
+        ? selectedInfusion.name.resolve(languageCode)
+        : selectedEncounter != null &&
+                globalDamageReduction(selectedEncounter.resistances) != null
+            ? selectedEncounter.name.resolve(languageCode)
+            : null;
     final effectiveInflictsEffects = _mergeStringIds(
       enemy.inflictsEffects,
       selectedInfusion?.effects ?? const [],
@@ -793,6 +804,13 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
               ),
               const SizedBox(height: 18),
             ],
+            if ((enemy.game == 'g1' || enemy.game == 'g2') &&
+                selectedEncounter == null && selectedInfusion == null)
+              CombatProfileLink(
+                game: enemy.game,
+                id: enemy.id,
+                label: enemy.name.resolve(languageCode),
+              ),
             if ((enemy.game == 'g1' || enemy.game == 'g2') && !enemy.hideHealth) ...[
               WeaponRecommendationsSection(
                 enemy: enemy,
@@ -866,7 +884,15 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  if (effectiveResistances.isNotEmpty) ...[
+                  if (globalReduction != null) ...[
+                    GlobalDamageReductionNotice(
+                      bonus: globalReduction,
+                      language: languageCode,
+                      condition: globalCondition,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (specificResistance.isNotEmpty) ...[
                     wrapDetailEffectsAnchor(
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -877,7 +903,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                           ),
                           const SizedBox(height: 8),
                           _BonusWrap(
-                            bonuses: effectiveResistances,
+                            bonuses: specificResistance,
                             dim: true,
                             tutorialEffectId: tutorialEffectId,
                             tutorialEffectKeyBuilder: consumeTutorialEffectKey,
@@ -2452,13 +2478,22 @@ class _BossPhasesSection extends StatelessWidget {
                 _BonusWrap(bonuses: phase.damageWeaknesses),
                 const SizedBox(height: 10),
               ],
-              if (phase.resistancesV2.isNotEmpty) ...[
+              if (globalDamageReduction(phase.resistancesV2) case final reduction?) ...[
+                GlobalDamageReductionNotice(
+                  bonus: reduction,
+                  language: languageCode,
+                  condition: phase.label.resolve(languageCode),
+                  healthThreshold: phase.startsAtHealthPct,
+                ),
+                const SizedBox(height: 10),
+              ],
+              if (specificResistances(phase.resistancesV2).isNotEmpty) ...[
                 Text(
                   l10n.resistancesTitle,
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
-                _BonusWrap(bonuses: phase.resistancesV2, dim: true),
+                _BonusWrap(bonuses: specificResistances(phase.resistancesV2), dim: true),
                 const SizedBox(height: 10),
               ],
               if (phase.inflictsEffects.isNotEmpty ||
