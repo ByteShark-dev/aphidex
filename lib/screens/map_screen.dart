@@ -630,6 +630,9 @@ List<LocationRecord> visibleMapMarkersForRequest(
         if (filter.targetId != null && marker.targetId != filter.targetId) {
           return false;
         }
+        if (filter.markerId != null && marker.id != filter.markerId) {
+          return false;
+        }
         return true;
       })
       .toList(growable: false);
@@ -837,23 +840,70 @@ class _MapCanvasState extends State<_MapCanvas> {
       top: top,
       width: width,
       height: height,
-      child: isCluster
-          ? _MapClusterMarker(
-              count: cluster.markers.length,
-              onTap: () => _zoomToCluster(cluster, viewport),
-            )
-          : mode == _MapRenderMode.cards
-          ? _MapMiniCardMarker(
-              presentation:
-                  widget.presentations[_presentationKey(
-                    cluster.markers.single.targetType,
-                    cluster.markers.single.targetId,
-                  )],
-              onTap: () => widget.onMarkerTap(cluster.markers.single),
-            )
-          : _MapPointerMarker(
-              onTap: () => widget.onMarkerTap(cluster.markers.single),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: isCluster
+                ? _MapClusterMarker(
+                    count: cluster.markers.length,
+                    onTap: () => _zoomToCluster(cluster, viewport),
+                  )
+                : mode == _MapRenderMode.cards
+                ? _MapMiniCardMarker(
+                    presentation:
+                        widget.presentations[_presentationKey(
+                          cluster.markers.single.targetType,
+                          cluster.markers.single.targetId,
+                        )],
+                    onTap: () => widget.onMarkerTap(cluster.markers.single),
+                  )
+                : _MapPointerMarker(
+                    onTap: () => widget.onMarkerTap(cluster.markers.single),
+                  ),
+          ),
+          if (!isCluster && cluster.markers.single.ngPlusMin != null)
+            Positioned(
+              top: -5,
+              right: -5,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: cluster.markers.single.ngPlusExclusive
+                        ? const Color(0xFFCA5AFF)
+                        : const Color(0xFF45265A),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ColoredBox(
+                          color: const Color(0xFF352044),
+                          child: Image.asset(
+                            'assets/g1/ngplus_tinted_toast.png',
+                            width: 13,
+                            height: 13,
+                          ),
+                        ),
+                        Text(
+                          'NG+${cluster.markers.single.ngPlusMin}',
+                          style: TextStyle(
+                            color: cluster.markers.single.ngPlusExclusive
+                                ? Colors.black
+                                : Colors.white,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
+        ],
+      ),
     );
   }
 

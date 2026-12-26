@@ -9,6 +9,7 @@ import '../data/equipment_presentation.dart';
 import '../data/enemy_repository.dart';
 import '../data/ui_mapper.dart';
 import '../models/equipment.dart';
+import '../widgets/progression_sections.dart';
 import '../models/combat_recommendation.dart';
 import '../models/location.dart';
 import '../widgets/icon_badge.dart';
@@ -1068,6 +1069,23 @@ class _EquipmentDetailSheet extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
+            RecipeUnlockSection(
+              game: 'g2',
+              itemId: 'grounded2:item:${item.id}',
+              language: language,
+              onLocation: (source) => MapNavigation.open(
+                context,
+                MapOpenRequest(
+                  target: MapTarget(MapTargetType.equipment, source['targetId'] as String),
+                  filter: MapFilter(
+                    type: MapTargetType.equipment,
+                    targetId: source['targetId'] as String,
+                    markerId: source['locationId'] as String,
+                  ),
+                  focus: MapFocus(preferredLayer: MapLayer.fromJson(source['layer'])),
+                ),
+              ),
+            ),
             if (item.acquisition.unresolved)
               Text(
                 _t(

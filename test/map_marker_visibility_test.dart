@@ -63,6 +63,25 @@ void main() {
     expect(visibleMapMarkersForRequest(markers, request), [equipment]);
   });
 
+  test('source navigation selects the exact existing marker', () {
+    const request = MapOpenRequest(
+      target: MapTarget(MapTargetType.equipment, 'g2_equipment'),
+      filter: MapFilter(
+        type: MapTargetType.equipment,
+        targetId: 'g2_equipment',
+        markerId: 'equipment-surface',
+      ),
+      focus: MapFocus(),
+    );
+    expect(visibleMapMarkersForRequest(markers, request), [equipment]);
+    const missing = MapOpenRequest(
+      target: MapTarget(MapTargetType.equipment, 'g2_equipment'),
+      filter: MapFilter(markerId: 'unverified'),
+      focus: MapFocus(),
+    );
+    expect(visibleMapMarkersForRequest(markers, missing), isEmpty);
+  });
+
   test('defense navigation exposes its exact event location', () {
     const request = MapOpenRequest(
       target: MapTarget(MapTargetType.defense, 'mixr_greenhouse'),

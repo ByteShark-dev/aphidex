@@ -38,6 +38,8 @@ class LocationRecord {
   final Offset? worldPosition;
   final String type;
   final bool conditional;
+  final int? ngPlusMin;
+  final bool ngPlusExclusive;
   final List<EnvironmentHazard> environmentHazards;
 
   const LocationRecord({
@@ -51,8 +53,27 @@ class LocationRecord {
     this.worldPosition,
     required this.type,
     required this.conditional,
+    this.ngPlusMin,
+    this.ngPlusExclusive = false,
     this.environmentHazards = const [],
   });
+
+  LocationRecord withProgression(int minimum, {required bool exclusive}) =>
+      LocationRecord(
+        id: id,
+        targetType: targetType,
+        targetId: targetId,
+        technicalId: technicalId,
+        layer: layer,
+        u: u,
+        v: v,
+        worldPosition: worldPosition,
+        type: type,
+        conditional: conditional,
+        environmentHazards: environmentHazards,
+        ngPlusMin: minimum,
+        ngPlusExclusive: exclusive,
+      );
 
   factory LocationRecord.fromJson(
     Map<String, dynamic> json, {
@@ -280,8 +301,9 @@ class MapTarget {
 class MapFilter {
   final MapTargetType? type;
   final String? targetId;
+  final String? markerId;
 
-  const MapFilter({this.type, this.targetId});
+  const MapFilter({this.type, this.targetId, this.markerId});
 }
 
 class MapFocus {

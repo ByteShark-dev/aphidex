@@ -17,6 +17,7 @@ import '../data/weakpoint_resolver.dart';
 import '../i18n/app_localizations.dart';
 import '../layout/app_breakpoints.dart';
 import '../models/enemy.dart';
+import '../widgets/progression_sections.dart';
 import '../models/enemy_index_entry.dart';
 import '../models/game_pick.dart';
 import '../models/location.dart';
@@ -1130,6 +1131,8 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   embedded: true,
                 ),
               ),
+              if (enemy.game == 'g1')
+                G1ProgressionLoot(creatureId: enemy.id, language: languageCode),
               const SizedBox(height: 18),
             ],
             if (enemy.rewardUnlocks.isNotEmpty) ...[

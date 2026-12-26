@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../data/content_repositories.dart';
 import '../data/g1_catalog_repository.dart';
+import '../data/progression_repository.dart';
+import '../widgets/progression_sections.dart';
 import '../models/location.dart';
 import 'map_screen.dart';
 
@@ -141,9 +143,12 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
             ),
             Expanded(
               child: ListView.builder(
-                itemCount: filtered.length,
+                itemCount: filtered.length + (_category == 'weapon' ? 1 : 0),
                 itemBuilder: (context, index) {
-                  final item = filtered[index];
+                  if (_category == 'weapon' && index == 0) {
+                    return G1ProgressionOverview(language: _language);
+                  }
+                  final item = filtered[index - (_category == 'weapon' ? 1 : 0)];
                   final sites = (item['mapSiteIds'] as List).length;
                   return ListTile(
                     leading: _g1Icon(item, size: 44),
@@ -247,15 +252,26 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                       'Ver posición aproximada', 'Показать примерное положение')),
                 ),
               ],
+              G1ItemProgression(itemId: item['nativeId'].toString(), language: _language),
+              RecipeUnlockSection(
+                game: 'g1',
+                itemId: item['nativeId'].toString(),
+                language: _language,
+                knownSiteIds: catalog.sites.map((site) => site['id'].toString()).toSet(),
+                onLocation: (id) {
+                  Navigator.pop(sheetContext);
+                  Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => G1MapScreen(initialSiteId: id['locationId'] as String),
+                  ));
+                },
+              ),
               if (recipes.isNotEmpty) ...[
                 const SizedBox(height: 18),
                 Text(_t('Corroborated recipe candidates',
                         'Recetas candidatas corroboradas',
                         'Подтверждённые варианты рецептов'),
                     style: Theme.of(context).textTheme.titleMedium),
-                Text(_t('Unlock conditions are unverified.',
-                    'Condiciones de desbloqueo sin verificar.',
-                    'Условия открытия не подтверждены.')),
+                Text(_t('Ingredients', 'Ingredientes', 'Ингредиенты')),
                 for (final recipe in recipes) ...[
                   const SizedBox(height: 10),
                   Text('${_t('Output', 'Resultado', 'Результат')} ×${recipe['outputCount']}'),
@@ -314,21 +330,24 @@ Widget _g1Icon(Map<String, dynamic> item, {required double size}) {
 }
 
 class G1MapScreen extends StatefulWidget {
-  const G1MapScreen({super.key, this.embedded = false, this.initialItemId});
+  const G1MapScreen({super.key, this.embedded = false, this.initialItemId, this.initialSiteId});
 
   final bool embedded;
   final String? initialItemId;
+  final String? initialSiteId;
 
   @override
   State<G1MapScreen> createState() => _G1MapScreenState();
 }
 
 class _G1MapScreenState extends State<G1MapScreen> {
-  late final Future<(MapCatalog, G1CatalogData)> _data = _load();
+  bool _ngOnly = false;
+  late final Future<(MapCatalog, G1CatalogData, ProgressionData)> _data = _load();
 
-  Future<(MapCatalog, G1CatalogData)> _load() async => (
+  Future<(MapCatalog, G1CatalogData, ProgressionData)> _load() async => (
     await MapRepository.loadG1(),
     await G1CatalogRepository.load(),
+    await ProgressionRepository.load(),
   );
 
   String get _language => Localizations.localeOf(context).languageCode;
@@ -342,7 +361,7 @@ class _G1MapScreenState extends State<G1MapScreen> {
       title: Text(_t('Grounded 1 Schematic Map',
           'Mapa esquemático de Grounded 1', 'Схематическая карта Grounded 1')),
     ),
-    body: FutureBuilder<(MapCatalog, G1CatalogData)>(
+    body: FutureBuilder<(MapCatalog, G1CatalogData, ProgressionData)>(
       future: _data,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
@@ -355,17 +374,26 @@ class _G1MapScreenState extends State<G1MapScreen> {
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
-        final (map, catalog) = snapshot.data!;
+        final (map, catalog, progression) = snapshot.data!;
         final item = widget.initialItemId == null
             ? null
             : catalog.itemById(widget.initialItemId!);
         final selectedSiteIds =
             (item?['mapSiteIds'] as List?)?.cast<String>().toSet();
-        final markers = selectedSiteIds == null
-            ? map.markers
-            : map.markers
-                  .where((marker) => selectedSiteIds.contains(marker.id))
-                  .toList(growable: false);
+        final markers = map.markers
+            .where((marker) => (selectedSiteIds == null || selectedSiteIds.contains(marker.id)) &&
+                (widget.initialSiteId == null || marker.id == widget.initialSiteId))
+            .map((marker) {
+              final conditions = progression.site(marker.id);
+              if (conditions.isEmpty) return marker;
+              final min = conditions.map((c) => c['minNgPlus'] as int).reduce((a, b) => a < b ? a : b);
+              final site = catalog.siteById(marker.id);
+              final sources = (site?['sources'] as List? ?? const []).cast<Map>();
+              final exclusive = progression.exclusiveSite(marker.id, sources);
+              return marker.withProgression(min, exclusive: exclusive);
+            })
+            .where((marker) => !_ngOnly || marker.ngPlusMin != null)
+            .toList(growable: false);
         return Column(
           children: [
             Card(
@@ -379,12 +407,21 @@ class _G1MapScreenState extends State<G1MapScreen> {
                 )),
               ),
             ),
+            Text(_t('NG+ badge marks a possible source or component.',
+                'La insignia NG+ señala una fuente posible o un componente.',
+                'Метка NG+ обозначает возможный источник или его часть.')),
+            FilterChip(
+              avatar: Image.asset('assets/g1/ngplus_tinted_toast.png', width: 22, height: 22),
+              label: Text(_t('Possible NG+ sources', 'Fuentes NG+ posibles', 'Возможные источники NG+')),
+              selected: _ngOnly,
+              onSelected: (value) => setState(() => _ngOnly = value),
+            ),
             Expanded(
               child: buildMapCanvas(
                 definition: map.maps[MapLayer.surface]!,
                 markers: markers,
                 focusResults: true,
-                onMarkerTap: (marker) => _showMarker(marker, catalog),
+                onMarkerTap: (marker) => _showMarker(marker, catalog, progression),
               ),
             ),
           ],
@@ -394,7 +431,7 @@ class _G1MapScreenState extends State<G1MapScreen> {
   );
 
   Future<void> _showMarker(
-      LocationRecord marker, G1CatalogData catalog) async {
+      LocationRecord marker, G1CatalogData catalog, ProgressionData progression) async {
     if (marker.type == 'static_visual_reference') {
       await showModalBottomSheet<void>(
         context: context,
@@ -431,6 +468,9 @@ class _G1MapScreenState extends State<G1MapScreen> {
               'Coordenadas relativas al nivel; disponibilidad y posición exacta en el juego sin verificar.',
               'Координаты относительно уровня; доступность и точное положение не подтверждены.',
             )),
+            if (marker.ngPlusMin != null)
+              Text(ngMinimum(_language, marker.ngPlusMin),
+                  style: const TextStyle(color: Color(0xFFCA5AFF))),
             for (final source in sources)
               Builder(builder: (context) {
                 final item = catalog.itemById(source['itemId'].toString());
@@ -438,9 +478,13 @@ class _G1MapScreenState extends State<G1MapScreen> {
                 return ListTile(
                   leading: _g1Icon(item, size: 40),
                   title: Text(G1CatalogData.name(item, _language)),
-                  subtitle: Text(source['ngPlusOnly'] == true
-                      ? 'NG+'
-                      : _t('Base source', 'Fuente base', 'Базовый источник')),
+                  subtitle: Text(
+                    progression.site(marker.id).where((c) =>
+                        c['itemId']?.toString().split(':').last == source['itemId']).isNotEmpty
+                      ? ngMinimum(_language, progression.site(marker.id).firstWhere((c) =>
+                          c['itemId']?.toString().split(':').last == source['itemId'])['minNgPlus'])
+                      : _t('No verified NG+ minimum', 'Sin mínimo NG+ verificado', 'Минимум NG+ не подтверждён'),
+                  ),
                   onTap: () {
                     Navigator.pop(sheetContext);
                     Navigator.of(this.context).push(MaterialPageRoute<void>(

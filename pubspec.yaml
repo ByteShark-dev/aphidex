@@ -41,6 +41,7 @@ flutter:
     - assets/g1/creatures/photos/
     - assets/g1/equipment/icons_v2/
     - assets/g1/native_schematic_v2.png
+    - assets/g1/ngplus_tinted_toast.png
     - assets/g2/creatures/cards/
     - assets/g2/creatures/cards_golden/
     - assets/g2/creatures/photos/
@@ -52,6 +53,7 @@ flutter:
     - assets/data/creatures/es/details/
     - assets/data/creatures/ru/
     - assets/data/creatures/ru/details/
+    - assets/data/progression_v1.json
     - assets/data/g1_v2_identity_links.json
     - assets/data/g1_map_reference_anchors.json
     - assets/data/g1_unique_item_sources_v2.json
