@@ -27,3 +27,97 @@ El propietario puede aportar mediciones de cadencia, guardia, reglas de tier, al
 `python3 -B tool/validate_weapon_simulation.py` comprueba los contenedores, las rutas, los tiers y los IDs. `flutter test --no-pub test/weapon_simulation_test.dart` compara fixtures numéricos con ambos prototipos y verifica configuraciones propias. Ejecutar también `flutter test --no-pub` y `flutter analyze --no-pub` para la regresión de la aplicación.
 
 El empaquetador `tool/pack_recommendation_models.py` transforma entradas normalizadas en AXM1. Los adaptadores de exportación requieren los prototipos privados autorizados y se ejecutan con `python3 -B`. No deben incorporarse archivos fuente del juego al repositorio.
+
+## Incremento UI y variantes #24 / #26
+
+Checkpoint local de integración. El selector compartido se utiliza en criaturas y equipo. El mapa conserva un mundo activo dentro del ámbito Ambos. Las fichas separan resumen, combate, botín y ubicación cuando hay contenido, con la infusión junto a la foto. La búsqueda de equipo incluye objetos de distintas categorías y munición; la de criaturas y G1 ignora acentos y separadores.
+
+La resolución compartida conserva el comportamiento de reemplazo y combinación existente. El cálculo compatible y sus motivos reciben el mismo contexto. El simulador V2 sigue sin ejecutar variantes sin un perfil numérico validado. La identidad invalida resultados anteriores al cambiar la selección. Los perfiles de base no acreditan perfiles de variante.
+
+Pendientes de #24: filtros avanzados y enlaces bidireccionales de equipo, revisión de tarjetas de ataques y botín, índice de efectos, defensas y grupos, presentación de Mi equipo y alternativas del recomendador, revisión visual y accesibilidad en tablet/web. Los modos de equipo existentes se conservan. #26 permanece abierto hasta validar los modelos específicos y la actualización de resultados en esas variantes.
+
+### Cobertura del incremento
+
+| Criterio | Estado y límite |
+|---|---|
+| #24.1 Navegación | Selector GameBrandMark accesible en criaturas y equipo. En Ambos, el mapa permite elegir un mundo sin cambiar el ámbito global. Orden contextual y distintivos de juego en todos los resultados pendientes de revisión. |
+| #24.2 Criaturas | Secciones condicionadas por contenido e infusión junto a la foto. Búsqueda normalizada por nombre e identificadores disponibles. Pendiente revisar modos compactos, tarjetas y resumen de tiradas. |
+| #24.3 Equipo | Catálogos existentes con pestañas por juego y búsqueda transversal de objetos y munición. Filtros avanzados y relaciones bidireccionales pendientes. |
+| #24.4 Mi equipo | Se conservan los perfiles y modos existentes. Pendiente revisar cobertura de copias de piezas, comparación y acceso desde todas las fichas. |
+| #24.5 Recomendador | Se conservan motor V2 y modos. Pendiente revisar agrupación visual de alternativas y resultados específicos de variantes. |
+| #24.6 Efectos | Índice y fichas existentes sin cambios. Pendiente revisar criterios de relaciones y estados de carga. |
+| #24.7 Defensas | Sin cambios en esta entrega. Pendiente revisar secciones, grupos y enlaces de variantes. |
+| #24.8 Mapa | Selector de mundo y rutas existentes. Pendiente revisar controles, posición por mundo y recorridos de marcadores en tablet/web. |
+| #24.9 Perfil y ajustes | Perfil y ajustes conservados. Tutorial adaptado al cambio de sección de ficha. Pendiente revisión visual, accesibilidad y texto escalado. |
+| #26 Variantes | Contexto de ficha compartido y motivos del cálculo compatible probados. V2 invalida resultados al cambiar contexto y comunica falta de modelo. Sin perfiles específicos verificados, el cálculo V2 de variantes sigue bloqueado. |
+
+Los issues permanecen abiertos. Las pruebas de widgets cubren los recorridos indicados en el incremento. La aceptación visual de tablet horizontal y web queda pendiente de Onix.
+
+### Datos requeridos para los perfiles de variante
+
+Los siguientes identificadores proceden de `coverageResolution.g2Variants`. Para cada par de identidad base y variante se necesita confirmar el actor y build, salud, medio y movimiento, reacción/guardia, ataques con tiempos y patrones, mitigación por tipo y configuración de estados. Solo corresponden los campos aplicables al actor. Se requiere evidencia del vínculo entre infusión/encuentro y perfil, incluidas las reglas de reemplazo y las inmunidades cuando estén disponibles. No se deriva mitigación numérica del porcentaje editorial de debilidad.
+
+| Criatura | Encuentros | Infusiones |
+|---|---|---|
+| `g2_northern_scorpion` | `g2_wave_scorpion_northern_wave` | — |
+| `g2_northern_scorpion_jr` | `g2_wave_scorpion_jr_northern_wave` | — |
+| `g2_northern_scorpling` | `g2_wave_scorpling_northern_wave` | — |
+| `g2_ogre_diving_bell_spider` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogre_termite_king` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_blue_butterfly` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_cricket` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_green_shield_bug` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_ladybug` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_northern_scorpion` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_pincher_earwig` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_praying_mantis_nymph` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_rust_beetle` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_striped_bark_scorpion` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_tiger_mosquito` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_toe_biter` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_toe_biter_leviathan` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_wasp` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_wasp_drone` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_whipper_earwig` | — | `fresh`, `sour`, `spicy` |
+| `g2_ogrr_wolf_spider` | — | `fresh`, `sour`, `spicy` |
+| `g2_orc_bee` | `g2_wave_bee_orc_wave` | — |
+| `g2_orc_black_soldier_ant` | `Ant_Soldier_Black_Augusta_ORC_A_Named`, `Ant_Soldier_Black_Augusta_ORC_B_Named`, `g2_wave_ant_soldier_black_augusta_orc_wave` | — |
+| `g2_orc_blue_butterfly` | `BlueButterfly_ORC_A_Named`, `g2_wave_blue_butterfly_orc_wave` | — |
+| `g2_orc_cockroach` | `g2_wave_cockroach_orc_wave` | — |
+| `g2_orc_cockroach_nymph` | `g2_wave_cockroach_nymph_orc_wave` | — |
+| `g2_orc_cockroach_queen` | `Cockroach_Queen_ORC_Named`, `g2_wave_cockroach_queen_orc_wave` | — |
+| `g2_orc_cricket` | `Cricket_ORC_A_Named`, `g2_wave_cricket_orc_wave` | — |
+| `g2_orc_firefly` | `g2_wave_firefly_augusta_orc_wave`, `g2_wave_firefly_orc` | — |
+| `g2_orc_green_shield_bug` | `GreenShieldBug_Augusta_ORC_Named_A`, `g2_wave_green_shield_bug_augusta_orc_wave` | — |
+| `g2_orc_ladybug` | `g2_wave_ladybug_augusta_orc_wave` | — |
+| `g2_orc_larva` | `g2_wave_larva_orc_wave` | — |
+| `g2_orc_mosquito` | `g2_wave_mosquito_augusta_orc_wave` | — |
+| `g2_orc_northern_scorpion` | `Scorpion_Adult_Northern_ORC_A_Named`, `Scorpion_Adult_Northern_ORC_B_Named`, `g2_wave_scorpion_adult_northern_orc_wave` | — |
+| `g2_orc_northern_scorpion_jr` | `g2_wave_scorpion_jr_northern_orc_wave` | — |
+| `g2_orc_northern_scorpling` | `g2_wave_scorpling_orc_wave` | — |
+| `g2_orc_pincher_earwig` | `Earwig_Augusta_ORC_A_Named`, `g2_wave_earwig_augusta_orc_wave` | — |
+| `g2_orc_potato_beetle` | `PotatoBug_Augusta_ORC_A_Named`, `PotatoBug_Augusta_ORC_B_Named`, `g2_wave_potato_bug_augusta_orc_wave` | — |
+| `g2_orc_praying_mantis_nymph` | `GreenMantis_ORC_Named`, `g2_wave_green_mantis_orc_wave` | — |
+| `g2_orc_red_soldier_ant` | `g2_wave_ant_soldier_brown_augusta_orc_wave` | — |
+| `g2_orc_rust_beetle` | `RustBeetle_Augusta_ORC_A_Named`, `g2_wave_rust_beetle_augusta_orc_wave` | — |
+| `g2_orc_spiderling` | `g2_wave_spiderling_augusta_orc_wave` | — |
+| `g2_orc_stinkbug` | `StinkBug_ORC_Named`, `g2_wave_stink_bug_orc_wave` | — |
+| `g2_orc_striped_bark_scorpion` | `g2_wave_scorpion_adult_striped_bark_orc_wave` | — |
+| `g2_orc_striped_bark_scorpion_jr` | `g2_wave_scorpion_jr_striped_bark_orc_wave` | — |
+| `g2_orc_striped_bark_scorpling` | `g2_wave_scorpling_striped_bark_orc_wave` | — |
+| `g2_orc_tiger_mosquito` | `Mosquito_Tiger_Augusta_ORC_Named_A`, `g2_wave_mosquito_tiger_augusta_orc_wave` | — |
+| `g2_orc_toe_biter` | `ToeBiter_Land_Adult_ORC_Named_A`, `g2_wave_toe_biter_land_adult_orc_wave` | — |
+| `g2_orc_toe_biter_leviathan` | `ToeBiter_Leviathan_ORC_Named_A`, `g2_wave_toe_biter_leviathan_orc_wave` | — |
+| `g2_orc_toe_biter_nymph` | `g2_wave_toe_biter_land_nymph_orc_wave` | — |
+| `g2_orc_wasp` | `Wasp_Augusta_ORC_A_Named`, `g2_wave_wasp_augusta_orc_wave` | — |
+| `g2_orc_wasp_drone` | `g2_wave_wasp_drone_augusta_orc_wave` | — |
+| `g2_orc_weaver` | `g2_wave_spider_orb_weaver_augusta_orc_wave` | — |
+| `g2_orc_weaver_jr` | `g2_wave_spider_orb_weaver_jr_augusta_orc_wave` | — |
+| `g2_orc_weevil` | `g2_wave_weevil_orc_wave` | — |
+| `g2_orc_whipper_earwig` | `Earwig_Range_Augusta_ORC_A_Named`, `g2_wave_earwig_range_augusta_orc_wave` | — |
+| `g2_orc_wolf_spider` | `Spider_Wolf_ORC_Named`, `g2_wave_spider_wolf_orc_wave` | — |
+| `g2_termite_nymph` | `release_0_6_centipede_termitenymph` | — |
+| `g2_termite_soldier` | `release_0_6_centipede_termitesoldier` | — |
+| `g2_termite_worker` | `release_0_6_centipede_termiteworker` | — |
+
+La lista delimita las identidades pendientes conocidas, sin afirmar que cada campo exista en el juego. G1 no tiene variantes declaradas en esta sección del manifiesto.

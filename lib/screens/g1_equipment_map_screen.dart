@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../data/content_repositories.dart';
 import '../data/g1_catalog_repository.dart';
+import '../data/search_text.dart';
 import '../data/progression_repository.dart';
 import '../widgets/progression_sections.dart';
 import '../models/location.dart';
@@ -29,10 +30,12 @@ class G1EquipmentLibraryScreen extends StatefulWidget {
   const G1EquipmentLibraryScreen({
     super.key,
     this.embedded = false,
+    this.showHeader = true,
     this.initialItemId,
   });
 
   final bool embedded;
+  final bool showHeader;
   final String? initialItemId;
 
   @override
@@ -52,11 +55,11 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
+    appBar: widget.showHeader ? AppBar(
       automaticallyImplyLeading: !widget.embedded,
       title: Text(_t('Grounded 1 Equipment', 'Equipo de Grounded 1',
           'Снаряжение Grounded 1')),
-    ),
+    ) : null,
     body: FutureBuilder<G1CatalogData>(
       future: _catalog,
       builder: (context, snapshot) {
@@ -81,10 +84,9 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
           }
         }
         final filtered = catalog.items.where((item) {
-          if (_g1Category(item) != _category) return false;
-          final name = G1CatalogData.name(item, _language).toLowerCase();
-          return name.contains(_query) ||
-              item['id'].toString().toLowerCase().contains(_query);
+          if (_query.isEmpty && _category != 'all' && _g1Category(item) != _category) return false;
+          final names = item['name'] is Map ? (item['name'] as Map).values.whereType<String>() : const <String>[];
+          return matchesSearch(_query, [G1CatalogData.name(item, _language), ...names, item['id'].toString()]);
         }).toList(growable: false);
         return Column(
           children: [
@@ -124,6 +126,7 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 children: [
                   for (final (key, label) in [
+                    ('all', _t('All', 'Todos', 'Все')),
                     ('weapon', _t('Weapons', 'Armas', 'Оружие')),
                     ('armor', _t('Armor', 'Armaduras', 'Броня')),
                     ('amulet', _t('Trinkets', 'Amuletos', 'Талисманы')),
@@ -142,12 +145,12 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
             ),
             Expanded(
               child: ListView.builder(
-                itemCount: filtered.length + (_category == 'weapon' ? 1 : 0),
+                itemCount: filtered.length + (_category == 'weapon' && _query.isEmpty ? 1 : 0),
                 itemBuilder: (context, index) {
-                  if (_category == 'weapon' && index == 0) {
+                  if (_category == 'weapon' && _query.isEmpty && index == 0) {
                     return G1ProgressionOverview(language: _language);
                   }
-                  final item = filtered[index - (_category == 'weapon' ? 1 : 0)];
+                  final item = filtered[index - (_category == 'weapon' && _query.isEmpty ? 1 : 0)];
                   final sites = (item['mapSiteIds'] as List).length;
                   return ListTile(
                     leading: _g1Icon(item, size: 44),

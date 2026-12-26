@@ -63722,6 +63722,16 @@
       "status": "approved",
       "translation": "Armas compatíveis"
     },
+    "inline:equipment/lib/screens/equipment_library_screen.dart/2e36ed19a06532921f2f": {
+      "context": "equipment / lib/screens/equipment_library_screen.dart / 2e36ed19a06532921f2f",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "inline/equipment",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "2e36ed19a06532921f2f57bd5a25a353a1887c16faf1b5e5af0fb44485b0fe22",
+      "status": "approved",
+      "translation": "Não foi possível carregar a munição"
+    },
     "inline:equipment/lib/screens/equipment_library_screen.dart/2fb1356ac4831eebd102": {
       "context": "equipment / lib/screens/equipment_library_screen.dart / 2fb1356ac4831eebd102",
       "origin": "editorial_draft",
@@ -64704,6 +64714,16 @@
       "source_sha256": "a01154b277bfe1ae820810f4adc08b408ac3146cbede2634cb7c042dc782c18a",
       "status": "approved",
       "translation": "Possíveis fontes de NG+"
+    },
+    "inline:map/lib/screens/g1_equipment_map_screen.dart/a52ace420f2175d08b15": {
+      "context": "map / lib/screens/g1_equipment_map_screen.dart / a52ace420f2175d08b15",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "inline/map",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "a52ace420f2175d08b1577a1bea5445e36801229c074ef9ed6c55a73401fd9c2",
+      "status": "approved",
+      "translation": "Todos"
     },
     "inline:map/lib/screens/g1_equipment_map_screen.dart/a592855d0508d16121c4": {
       "context": "map / lib/screens/g1_equipment_map_screen.dart / a592855d0508d16121c4",

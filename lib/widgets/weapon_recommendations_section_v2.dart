@@ -3,6 +3,7 @@ import '../i18n/pt_br_preview_values.dart';
 import 'package:flutter/material.dart';
 
 import '../models/enemy.dart';
+import '../models/creature_combat_context.dart';
 import '../services/weapon_recommendations_v2.dart';
 import '../services/weapon_simulation_recommendations.dart';
 
@@ -10,12 +11,12 @@ class WeaponRecommendationsSection extends StatefulWidget {
   const WeaponRecommendationsSection({
     super.key,
     required this.enemy,
-    this.unresolvedContext = false,
-    this.contextId,
+    this.combatContext,
+    this.contextLabel,
   });
   final Enemy enemy;
-  final bool unresolvedContext;
-  final String? contextId;
+  final CreatureCombatContext? combatContext;
+  final String? contextLabel;
 
   @override
   State<WeaponRecommendationsSection> createState() =>
@@ -34,6 +35,9 @@ class _WeaponRecommendationsSectionState
   String? _resultKey;
   Future<List<WeaponEstimate>>? _results;
 
+  bool get unresolvedContext => widget.combatContext?.isVariant ?? false;
+  String get contextIdentity => widget.combatContext?.identity ?? '${widget.enemy.game}:${widget.enemy.id}';
+
   void _load() {
     final game = widget.enemy.game;
     _profiles = WeaponRecommendationRepository.profiles(game);
@@ -51,7 +55,8 @@ class _WeaponRecommendationsSectionState
   void didUpdateWidget(covariant WeaponRecommendationsSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.enemy.id != widget.enemy.id ||
-        oldWidget.enemy.game != widget.enemy.game) {
+        oldWidget.enemy.game != widget.enemy.game ||
+        oldWidget.combatContext?.identity != widget.combatContext?.identity) {
       _mediumChoice = null;
       _resultKey = null;
       _results = null;
@@ -263,6 +268,7 @@ class _WeaponRecommendationsSectionState
       );
     }
     return FutureBuilder<(WeaponOptions, Map<String, dynamic>)>(
+      key: ValueKey(contextIdentity),
       future: _data,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
@@ -280,10 +286,10 @@ class _WeaponRecommendationsSectionState
         final (options, encounter) = snapshot.data!;
         final medium = encounter['medium'] as String? ?? 'unknown';
         final key =
-            '${widget.enemy.id}:$medium:${encounter['modelId']}:$_mode:$_ng:$_perfect:'
+            '$contextIdentity:$medium:${encounter['modelId']}:$_mode:$_ng:$_perfect:'
             '${_profiles.map((p) => p.toJson().toString()).join('|')}';
         if (_expanded &&
-            !widget.unresolvedContext &&
+            !unresolvedContext &&
             medium != 'unknown' &&
             key != _resultKey) {
           _resultKey = key;
@@ -298,7 +304,8 @@ class _WeaponRecommendationsSectionState
           ));
         }
         return FutureBuilder<List<WeaponEstimate>>(
-          future: _expanded && !widget.unresolvedContext && medium != 'unknown'
+          key: ValueKey('results:$contextIdentity'),
+          future: _expanded && !unresolvedContext && medium != 'unknown'
               ? _results
               : null,
           builder: (context, resultSnapshot) {
@@ -358,7 +365,7 @@ class _WeaponRecommendationsSectionState
                               _load();
                             }),
                           ),
-                      if (_mediumChoice != null && !widget.unresolvedContext)
+                      if (_mediumChoice != null && !unresolvedContext)
                         TextButton(
                           onPressed: () => setState(() {
                             _mediumChoice = null;
@@ -508,7 +515,7 @@ class _WeaponRecommendationsSectionState
                           'Сценарии рассчитываются локально. Максимальные конфигурации и эффекты гипотетические.',
                         ),
                       ),
-                      if (widget.unresolvedContext ||
+                      if (unresolvedContext ||
                           encounter['contextRequired'] == true)
                         Text(
                           _t(
@@ -517,9 +524,9 @@ class _WeaponRecommendationsSectionState
                             'Для выбранного варианта или усиления нет проверенного расчёта.',
                           ),
                         ),
-                      if (widget.unresolvedContext && widget.contextId != null)
+                      if (unresolvedContext && widget.contextLabel != null)
                         Text(
-                          '${_t('Selected context', 'Contexto seleccionado', 'Выбранный контекст')} · ${widget.contextId}',
+                          '${_t('Selected context', 'Contexto seleccionado', 'Выбранный контекст')} · ${widget.contextLabel}',
                         ),
                       if (_mode == WeaponRecommendationMode.equipment) ...[
                         TextButton.icon(

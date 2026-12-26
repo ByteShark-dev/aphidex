@@ -1,5 +1,6 @@
 import '../models/combat_recommendation.dart';
 import '../models/enemy.dart';
+import '../models/creature_combat_context.dart';
 import '../models/equipment.dart';
 import '../data/effect_catalog.dart';
 import 'damage_calculation_engine.dart';
@@ -16,8 +17,14 @@ class RecommendationEngine {
   List<CombatRecommendation> recommend(
     Enemy enemy, {
     CreatureInfusion? infusion,
+    EncounterVariant? encounter,
   }) {
     if (enemy.game != 'g2' || _cannotBeRecommended(enemy)) return const [];
+    final context = CreatureCombatContext(
+      enemy,
+      encounter: encounter,
+      infusion: infusion,
+    );
     final underwaterOnly = _isUnderwaterTarget(enemy.id);
     final items = {for (final item in equipment.items) item.id: item};
     final bestShield = combat.shields
@@ -62,17 +69,13 @@ class RecommendationEngine {
               physical: base.physical,
               element: base.element,
               weaponFamily: family,
-              additionalWeaknesses: [
-                ...?infusion?.elementalWeaknesses,
-                ...?infusion?.damageWeaknesses,
-              ],
-              additionalResistances: infusion?.resistances ?? const [],
+              context: context,
             );
             final buildTier = [
               tier,
               projectile?.tier ?? 0,
             ].reduce((a, b) => a > b ? a : b);
-            final reasons = _reasons(enemy, damage, base.statuses);
+            final reasons = _reasons(context, damage, base.statuses);
             final plain = CombatLoadout(
               weapon: weapon,
               profile: profile,
@@ -290,21 +293,35 @@ class RecommendationEngine {
   }
 
   List<RecommendationReason> _reasons(
-    Enemy enemy,
+    CreatureCombatContext context,
     DamageCalculationResult damage,
     List<String> statuses,
   ) => [
     for (final type in damage.appliedTypes)
-      if ([
-        ...enemy.damageWeaknesses,
-        ...enemy.elementalWeaknesses,
-      ].any((value) => value.type == type))
+      if (context.isImmune(type))
+        RecommendationReason(
+          RecommendationReasonKind.resistance,
+          type,
+          positive: false,
+        )
+      else if ([
+        ...context.damageWeaknesses,
+        ...context.elementalWeaknesses,
+      ].any(
+        (value) =>
+            canonicalEffectId(value.type) == canonicalEffectId(type) &&
+            value.bonusPct > 0,
+      ))
         RecommendationReason(
           RecommendationReasonKind.weakness,
           type,
           positive: true,
         )
-      else if (enemy.resistancesV2.any((value) => value.type == type))
+      else if (context.resistances.any(
+        (value) =>
+            canonicalEffectId(value.type) == canonicalEffectId(type) &&
+            value.bonusPct > 0,
+      ))
         RecommendationReason(
           RecommendationReasonKind.resistance,
           type,
@@ -325,11 +342,13 @@ class RecommendationEngine {
         positive: true,
       ),
     for (final status in statuses)
-      if (enemy.resistancesV2.any(
-        (value) =>
-            canonicalEffectId(value.type) ==
-            normalizedTechnicalEffectId(status),
-      ))
+      if (context.isImmune(normalizedTechnicalEffectId(status)) ||
+          context.resistances.any(
+            (value) =>
+                canonicalEffectId(value.type) ==
+                    normalizedTechnicalEffectId(status) &&
+                value.bonusPct > 0,
+          ))
         RecommendationReason(
           RecommendationReasonKind.resistance,
           normalizedTechnicalEffectId(status),

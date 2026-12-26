@@ -18,6 +18,7 @@ import '../data/weakpoint_resolver.dart';
 import '../i18n/app_localizations.dart';
 import '../layout/app_breakpoints.dart';
 import '../models/enemy.dart';
+import '../models/creature_combat_context.dart';
 import '../widgets/progression_sections.dart';
 import '../widgets/global_damage_reduction.dart';
 import '../widgets/combat_information.dart';
@@ -75,22 +76,6 @@ Future<void> _openTutorialAwareEffectDetails(
   }
 
   await showEffectInfoSheet(context, effectId: effectId);
-}
-
-List<BonusInfo> _mergeBonuses(
-  Iterable<BonusInfo> base,
-  Iterable<BonusInfo> overrides,
-) {
-  final merged = [...base];
-  for (final bonus in overrides) {
-    final index = merged.indexWhere((item) => item.type == bonus.type);
-    if (index == -1) {
-      merged.add(bonus);
-    } else {
-      merged[index] = bonus;
-    }
-  }
-  return merged;
 }
 
 List<String> _mergeStringIds(
@@ -155,7 +140,39 @@ class EnemyDetailScreen extends StatefulWidget {
   State<EnemyDetailScreen> createState() => _EnemyDetailScreenState();
 }
 
+enum _DetailSection { summary, combat, loot, location }
+
 class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
+  _DetailSection _detailSection = _DetailSection.summary;
+  final _detailScrollController = ScrollController();
+  TutorialStep? _lastTutorialStep;
+
+  void _syncTutorialSection() {
+    final tutorial = TutorialController.instance;
+    final step = tutorial.step;
+    if (step == _lastTutorialStep) return;
+    _lastTutorialStep = step;
+    if (tutorial.demoEnemyId != _currentId) return;
+    final section = switch (step) {
+      TutorialStep.detailRecommendations ||
+      TutorialStep.detailEffects || TutorialStep.detailEffect => _DetailSection.combat,
+      TutorialStep.detailSummary || TutorialStep.detailVariant => _DetailSection.summary,
+      _ => null,
+    };
+    if (section == null || section == _detailSection) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() => _detailSection = section);
+      if (_detailScrollController.hasClients) _detailScrollController.jumpTo(0);
+    });
+  }
+
+  @override
+  void dispose() {
+    TutorialController.instance.removeListener(_syncTutorialSection);
+    _detailScrollController.dispose();
+    super.dispose();
+  }
   late final List<Enemy>? _legacyVariants;
   late final List<EnemyIndexEntry>? _summaryVariants;
   late int _selectedIndex;
@@ -208,6 +225,8 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
     }
     _sortVariants();
     _selectedIndex = _resolveInitialIndex();
+    TutorialController.instance.addListener(_syncTutorialSection);
+    _syncTutorialSection();
   }
 
   @override
@@ -524,10 +543,6 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
         selectedEncounter?.name.resolve(languageCode).trim().isNotEmpty == true
         ? selectedEncounter!.name.resolve(languageCode)
         : enemy.name.resolve(languageCode);
-    final effectiveHealth = selectedEncounter?.health ?? enemy.health;
-    final effectiveAttacks = selectedEncounter?.attacks.isNotEmpty == true
-        ? selectedEncounter!.attacks
-        : enemy.attacks;
     final selectedInfusion = enemy.infusions.isEmpty
         ? null
         : enemy.infusions[_selectedInfusionIndex.clamp(
@@ -548,36 +563,26 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
     final resistancesV1 = enemy.resistances
         .where((item) => item.trim().isNotEmpty)
         .toList();
-    final encounterElemental = selectedEncounter?.elementalWeaknesses;
-    final encounterDamage = selectedEncounter?.damageWeaknesses;
-    final encounterResistances = selectedEncounter?.resistances;
-    final effectiveElementalWeaknesses = _mergeBonuses(
-      encounterElemental?.isNotEmpty == true
-          ? encounterElemental!
-          : enemy.elementalWeaknesses,
-      selectedInfusion?.elementalWeaknesses ?? const [],
+    final combatContext = CreatureCombatContext(
+      enemy,
+      encounter: selectedEncounter,
+      infusion: selectedInfusion,
     );
-    final effectiveDamageWeaknesses = _mergeBonuses(
-      encounterDamage?.isNotEmpty == true
-          ? encounterDamage!
-          : enemy.damageWeaknesses,
-      selectedInfusion?.damageWeaknesses ?? const [],
-    );
-    final effectiveResistances = _mergeBonuses(
-      encounterResistances?.isNotEmpty == true
-          ? encounterResistances!
-          : enemy.resistancesV2,
-      selectedInfusion?.resistances ?? const [],
-    );
+    final effectiveHealth = combatContext.health;
+    final effectiveAttacks = combatContext.attacks;
+    final effectiveElementalWeaknesses = combatContext.elementalWeaknesses;
+    final effectiveDamageWeaknesses = combatContext.damageWeaknesses;
+    final effectiveResistances = combatContext.resistances;
     final globalReduction = globalDamageReduction(effectiveResistances);
     final specificResistance = specificResistances(effectiveResistances);
-    final globalCondition = selectedInfusion != null &&
+    final globalCondition =
+        selectedInfusion != null &&
             globalDamageReduction(selectedInfusion.resistances) != null
         ? selectedInfusion.name.resolve(languageCode)
         : selectedEncounter != null &&
-                globalDamageReduction(selectedEncounter.resistances) != null
-            ? selectedEncounter.name.resolve(languageCode)
-            : null;
+              globalDamageReduction(selectedEncounter.resistances) != null
+        ? selectedEncounter.name.resolve(languageCode)
+        : null;
     final effectiveInflictsEffects = _mergeStringIds(
       enemy.inflictsEffects,
       selectedInfusion?.effects ?? const [],
@@ -654,6 +659,34 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
       );
     }
 
+    final availableSections = <_DetailSection>[
+      _DetailSection.summary,
+      if (!enemy.hideHealth ||
+          _hasCombatMoves(enemy) ||
+          effectiveAttacks.isNotEmpty ||
+          enemy.bossPhases.isNotEmpty ||
+          enemy.combatStats != null ||
+          effectiveElementalWeaknesses.isNotEmpty ||
+          effectiveDamageWeaknesses.isNotEmpty ||
+          effectiveResistances.isNotEmpty ||
+          strategy != null)
+        _DetailSection.combat,
+      if (enemy.loot.isNotEmpty ||
+          enemy.advancedLootTable.isNotEmpty ||
+          enemy.lootTransformations.isNotEmpty ||
+          enemy.rewardUnlocks.isNotEmpty)
+        _DetailSection.loot,
+      if (_hasVisibleLocalizedList(enemy.environments, languageCode) ||
+          _hasLocalizedText(enemy.respawnInfo, languageCode) ||
+          enemy.locations.isNotEmpty ||
+          enemy.eventAppearances.isNotEmpty ||
+          enemy.appearanceType != 'unknown')
+        _DetailSection.location,
+    ];
+    final activeSection = availableSections.contains(_detailSection)
+        ? _detailSection
+        : _DetailSection.summary;
+
     return Scaffold(
       appBar: AppBar(
         title: OverflowMarqueeText(
@@ -678,6 +711,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
         top: false,
         minimum: const EdgeInsets.only(bottom: 12),
         child: ListView(
+          controller: _detailScrollController,
           padding: EdgeInsets.fromLTRB(
             pagePadding.left,
             pagePadding.top,
@@ -785,41 +819,6 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                       ),
                     ],
                   ),
-            const SizedBox(height: 18),
-            if (CreatureKillTracking.supportsEnemy(enemy)) ...[
-              _KillCountSection(enemyId: enemy.id),
-              const SizedBox(height: 18),
-            ],
-            if (description != null) ...[
-              _TextSection(title: l10n.descriptionTitle, value: description),
-              const SizedBox(height: 18),
-            ],
-            if (enemy.availabilityStatus == 'implemented_unconfirmed') ...[
-              _ExtractorAvailabilityNotice(languageCode: languageCode),
-              const SizedBox(height: 18),
-            ],
-            if (enemy.healthDisplay.shouldRender && !enemy.hideHealth) ...[
-              _HealthBar(
-                health: effectiveHealth,
-                displayMode: enemy.healthDisplay,
-              ),
-              const SizedBox(height: 18),
-            ],
-            if ((enemy.game == 'g1' || enemy.game == 'g2') &&
-                selectedEncounter == null && selectedInfusion == null)
-              CombatProfileLink(
-                game: enemy.game,
-                id: enemy.id,
-                label: enemy.name.resolve(languageCode),
-              ),
-            if ((enemy.game == 'g1' || enemy.game == 'g2') && !enemy.hideHealth) ...[
-              WeaponRecommendationsSection(
-                enemy: enemy,
-                unresolvedContext: selectedEncounter != null || selectedInfusion != null,
-                contextId: [selectedEncounter?.id, selectedInfusion?.id].whereType<String>().join(' \u00b7 '),
-              ),
-              const SizedBox(height: 18),
-            ],
             if (enemy.infusions.length > 1) ...[
               _InfusionSwitcher(
                 infusions: enemy.infusions,
@@ -831,394 +830,476 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                 onChanged: (index) =>
                     setState(() => _selectedInfusionIndex = index),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 12),
             ],
-            if (_hasV2(enemy)) ...[
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (normalizedElementalWeaknesses.isNotEmpty) ...[
-                    wrapDetailEffectsAnchor(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.elementalWeakness,
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          const SizedBox(height: 8),
-                          _BonusWrap(
-                            bonuses: normalizedElementalWeaknesses,
-                            tutorialEffectId: tutorialEffectId,
-                            tutorialEffectKeyBuilder: consumeTutorialEffectKey,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  if (normalizedDamageWeaknesses.isNotEmpty) ...[
-                    wrapDetailEffectsAnchor(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.damageWeakness,
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          const SizedBox(height: 8),
-                          _BonusWrap(
-                            bonuses: normalizedDamageWeaknesses,
-                            tutorialEffectId: tutorialEffectId,
-                            tutorialEffectKeyBuilder: consumeTutorialEffectKey,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  if (enemy.resolvedWeakPoints.isNotEmpty) ...[
-                    _WeakPointsSection(
-                      points: enemy.resolvedWeakPoints,
-                      tutorialEffectId: tutorialEffectId,
-                      tutorialEffectKeyBuilder: consumeTutorialEffectKey,
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  if (globalReduction != null) ...[
-                    GlobalDamageReductionNotice(
-                      bonus: globalReduction,
-                      language: languageCode,
-                      condition: globalCondition,
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  if (specificResistance.isNotEmpty) ...[
-                    wrapDetailEffectsAnchor(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.resistancesTitle,
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          const SizedBox(height: 8),
-                          _BonusWrap(
-                            bonuses: specificResistance,
-                            dim: true,
-                            tutorialEffectId: tutorialEffectId,
-                            tutorialEffectKeyBuilder: consumeTutorialEffectKey,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  if (enemy.immunities.isNotEmpty) ...[
-                    Text(
-                      PtBrOverlay.surfacePresentation('lib/screens/enemy_detail_screen.dart', languageCode, 'Immunities', languageCode == 'es'
-                          ? 'Inmunidades'
-                          : languageCode == 'ru'
-                          ? 'Иммунитеты'
-                          : 'Immunities'),
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: enemy.immunities.map((value) {
-                        final effectId = normalizedTechnicalEffectId(value);
-                        final effectName =
-                            effectCatalogEntryById(
-                              effectId,
-                            )?.name.resolve(languageCode) ??
-                            _humanizedEffectFallback(value);
-                        return Chip(
-                          avatar: IconBadge.asset(
-                            assetName: UiMapper.effectIcon(effectId),
-                            size: 18,
-                            padding: EdgeInsets.zero,
-                          ),
-                          label: Text('$effectName — ${l10n.immuneLabel}'),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                ],
-              ),
+            _DetailSectionPicker(
+              selected: activeSection,
+              sections: availableSections,
+              language: languageCode,
+              onSelected: (section) => setState(() => _detailSection = section),
+            ),
+            const SizedBox(height: 16),
+            if (activeSection == _DetailSection.summary) ...[
               const SizedBox(height: 18),
+              if (CreatureKillTracking.supportsEnemy(enemy)) ...[
+                _KillCountSection(enemyId: enemy.id),
+                const SizedBox(height: 18),
+              ],
+              if (description != null) ...[
+                _TextSection(title: l10n.descriptionTitle, value: description),
+                const SizedBox(height: 18),
+              ],
+              if (enemy.availabilityStatus == 'implemented_unconfirmed') ...[
+                _ExtractorAvailabilityNotice(languageCode: languageCode),
+                const SizedBox(height: 18),
+              ],
+              if (!_hasWikiContent(enemy)) ...[
+                Text(
+                  l10n.upcomingTitle,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+                Text(l10n.upcomingItems),
+              ],
             ],
-            if (!_hasV2(enemy) &&
-                (weaknessesV1.isNotEmpty ||
-                    enemy.resolvedWeakPoints.isNotEmpty ||
-                    resistancesV1.isNotEmpty)) ...[
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (weaknessesV1.isNotEmpty) ...[
-                    wrapDetailEffectsAnchor(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.weaknessesTitle,
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: weaknessesV1
-                                .map(
-                                  (weakness) => Container(
-                                    key: consumeTutorialEffectKey(weakness),
-                                    child: InkWell(
-                                      key: ValueKey(
-                                        'effect-legacy-weakness-$weakness',
-                                      ),
-                                      borderRadius: BorderRadius.circular(999),
-                                      onTap: () => _openEffectDetails(
-                                        context,
-                                        weakness,
-                                        tutorialEffectId: tutorialEffectId,
-                                      ),
-                                      child: IconBadge.asset(
-                                        assetName: UiMapper.effectIcon(
-                                          weakness,
-                                        ),
-                                        size: 26,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                          ),
-                        ],
+            if (activeSection == _DetailSection.combat) ...[
+              if (enemy.healthDisplay.shouldRender && !enemy.hideHealth) ...[
+                _HealthBar(
+                  health: effectiveHealth,
+                  displayMode: enemy.healthDisplay,
+                ),
+                const SizedBox(height: 18),
+              ],
+              if ((enemy.game == 'g1' || enemy.game == 'g2') &&
+                  selectedEncounter == null &&
+                  selectedInfusion == null)
+                CombatProfileLink(
+                  game: enemy.game,
+                  id: enemy.id,
+                  label: enemy.name.resolve(languageCode),
+                ),
+              if ((enemy.game == 'g1' || enemy.game == 'g2') &&
+                  !enemy.hideHealth) ...[
+                WeaponRecommendationsSection(
+                  enemy: enemy,
+                  combatContext: combatContext,
+                  contextLabel: [
+                    if (selectedEncounter != null)
+                      selectedEncounter.name.resolve(languageCode),
+                    if (selectedInfusion != null)
+                      selectedInfusion.name.resolve(languageCode),
+                  ].join(' · '),
+                ),
+                const SizedBox(height: 18),
+              ],
+              if (_hasV2(enemy)) ...[
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (normalizedElementalWeaknesses.isNotEmpty) ...[
+                      wrapDetailEffectsAnchor(
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.elementalWeakness,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            _BonusWrap(
+                              bonuses: normalizedElementalWeaknesses,
+                              tutorialEffectId: tutorialEffectId,
+                              tutorialEffectKeyBuilder:
+                                  consumeTutorialEffectKey,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 16),
+                    ],
+                    if (normalizedDamageWeaknesses.isNotEmpty) ...[
+                      wrapDetailEffectsAnchor(
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.damageWeakness,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            _BonusWrap(
+                              bonuses: normalizedDamageWeaknesses,
+                              tutorialEffectId: tutorialEffectId,
+                              tutorialEffectKeyBuilder:
+                                  consumeTutorialEffectKey,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    if (enemy.resolvedWeakPoints.isNotEmpty) ...[
+                      _WeakPointsSection(
+                        points: enemy.resolvedWeakPoints,
+                        tutorialEffectId: tutorialEffectId,
+                        tutorialEffectKeyBuilder: consumeTutorialEffectKey,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    if (globalReduction != null) ...[
+                      GlobalDamageReductionNotice(
+                        bonus: globalReduction,
+                        language: languageCode,
+                        condition: globalCondition,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    if (specificResistance.isNotEmpty) ...[
+                      wrapDetailEffectsAnchor(
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.resistancesTitle,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            _BonusWrap(
+                              bonuses: specificResistance,
+                              dim: true,
+                              tutorialEffectId: tutorialEffectId,
+                              tutorialEffectKeyBuilder:
+                                  consumeTutorialEffectKey,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    if (enemy.immunities.isNotEmpty) ...[
+                      Text(
+                        PtBrOverlay.surfacePresentation(
+                          'lib/screens/enemy_detail_screen.dart',
+                          languageCode,
+                          'Immunities',
+                          languageCode == 'es'
+                              ? 'Inmunidades'
+                              : languageCode == 'ru'
+                              ? 'Иммунитеты'
+                              : 'Immunities',
+                        ),
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: enemy.immunities.map((value) {
+                          final effectId = normalizedTechnicalEffectId(value);
+                          final effectName =
+                              effectCatalogEntryById(
+                                effectId,
+                              )?.name.resolve(languageCode) ??
+                              _humanizedEffectFallback(value);
+                          return Chip(
+                            avatar: IconBadge.asset(
+                              assetName: UiMapper.effectIcon(effectId),
+                              size: 18,
+                              padding: EdgeInsets.zero,
+                            ),
+                            label: Text('$effectName — ${l10n.immuneLabel}'),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                   ],
-                  if (enemy.resolvedWeakPoints.isNotEmpty) ...[
-                    _WeakPointsSection(
-                      points: enemy.resolvedWeakPoints,
-                      tutorialEffectId: tutorialEffectId,
-                      tutorialEffectKeyBuilder: consumeTutorialEffectKey,
-                    ),
-                    if (resistancesV1.isNotEmpty) const SizedBox(height: 16),
-                  ],
-                  if (resistancesV1.isNotEmpty) ...[
-                    wrapDetailEffectsAnchor(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.resistancesTitle,
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: resistancesV1
-                                .map(
-                                  (resistance) => Opacity(
-                                    opacity: 0.75,
-                                    child: Container(
-                                      key: consumeTutorialEffectKey(resistance),
+                ),
+                const SizedBox(height: 18),
+              ],
+              if (!_hasV2(enemy) &&
+                  (weaknessesV1.isNotEmpty ||
+                      enemy.resolvedWeakPoints.isNotEmpty ||
+                      resistancesV1.isNotEmpty)) ...[
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (weaknessesV1.isNotEmpty) ...[
+                      wrapDetailEffectsAnchor(
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.weaknessesTitle,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: weaknessesV1
+                                  .map(
+                                    (weakness) => Container(
+                                      key: consumeTutorialEffectKey(weakness),
                                       child: InkWell(
                                         key: ValueKey(
-                                          'effect-legacy-resistance-$resistance',
+                                          'effect-legacy-weakness-$weakness',
                                         ),
                                         borderRadius: BorderRadius.circular(
                                           999,
                                         ),
                                         onTap: () => _openEffectDetails(
                                           context,
-                                          resistance,
+                                          weakness,
                                           tutorialEffectId: tutorialEffectId,
                                         ),
                                         child: IconBadge.asset(
                                           assetName: UiMapper.effectIcon(
-                                            resistance,
+                                            weakness,
                                           ),
-                                          size: 24,
+                                          size: 26,
                                         ),
                                       ),
                                     ),
-                                  ),
-                                )
-                                .toList(),
-                          ),
-                        ],
+                                  )
+                                  .toList(),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 16),
+                    ],
+                    if (enemy.resolvedWeakPoints.isNotEmpty) ...[
+                      _WeakPointsSection(
+                        points: enemy.resolvedWeakPoints,
+                        tutorialEffectId: tutorialEffectId,
+                        tutorialEffectKeyBuilder: consumeTutorialEffectKey,
+                      ),
+                      if (resistancesV1.isNotEmpty) const SizedBox(height: 16),
+                    ],
+                    if (resistancesV1.isNotEmpty) ...[
+                      wrapDetailEffectsAnchor(
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.resistancesTitle,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: resistancesV1
+                                  .map(
+                                    (resistance) => Opacity(
+                                      opacity: 0.75,
+                                      child: Container(
+                                        key: consumeTutorialEffectKey(
+                                          resistance,
+                                        ),
+                                        child: InkWell(
+                                          key: ValueKey(
+                                            'effect-legacy-resistance-$resistance',
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
+                                          onTap: () => _openEffectDetails(
+                                            context,
+                                            resistance,
+                                            tutorialEffectId: tutorialEffectId,
+                                          ),
+                                          child: IconBadge.asset(
+                                            assetName: UiMapper.effectIcon(
+                                              resistance,
+                                            ),
+                                            size: 24,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
-                ],
-              ),
-              const SizedBox(height: 18),
-            ],
-            if (effectiveInflictsEffects.isNotEmpty ||
-                enemy.inflicts.isNotEmpty ||
-                effectiveTraits.isNotEmpty) ...[
-              _InflictsTraitsSection(
-                inflictsEffects: effectiveInflictsEffects,
-                inflicts: enemy.inflicts,
-                traits: effectiveTraits,
-                l10n: l10n,
-                languageCode: languageCode,
-              ),
-              const SizedBox(height: 18),
-            ],
-            if (infusionRecommendations != null ||
-                infusionCombatTips.isNotEmpty) ...[
-              _BulletTextSection(
-                title: l10n.infusionRecommendationsTitle,
-                value: infusionRecommendations,
-                items: infusionCombatTips,
-              ),
-              const SizedBox(height: 18),
-            ],
-            if (_hasLocalizedText(
-                  enemy.lesserMutationsDescription,
-                  languageCode,
-                ) ||
-                _hasVisibleLocalizedList(
-                  enemy.lesserMutations,
-                  languageCode,
-                )) ...[
-              _BulletTextSection(
-                title: l10n.lesserMutationsTitle,
-                value: _visibleText(
-                  enemy.lesserMutationsDescription,
-                  languageCode,
                 ),
-                items: _visibleLocalizedValues(
-                  enemy.lesserMutations,
-                  languageCode,
-                ),
-              ),
-              const SizedBox(height: 18),
-            ],
-            if (enemy.combatStats != null) ...[
-              _CombatStatsSection(
-                stats: enemy.combatStats!,
-                fallbackHealth: effectiveHealth?.value,
-                showHealth:
-                    !enemy.healthDisplay.shouldRender && !enemy.hideHealth,
-                l10n: l10n,
-                languageCode: languageCode,
-              ),
-              const SizedBox(height: 18),
-            ],
-            if (enemy.buggyProfile != null) ...[
-              _BuggyProfileSection(
-                profile: enemy.buggyProfile!,
-                languageCode: languageCode,
-              ),
-              const SizedBox(height: 18),
-            ],
-            if (enemy.bossPhases.isNotEmpty) ...[
-              _BossPhasesSection(
-                enemy: enemy,
-                l10n: l10n,
-                languageCode: languageCode,
-                selectedIndex: _selectedPhaseIndex.clamp(
-                  0,
-                  enemy.bossPhases.length - 1,
-                ),
-                onChanged: (index) =>
-                    setState(() => _selectedPhaseIndex = index),
-              ),
-              const SizedBox(height: 18),
-            ],
-            if (_hasVisibleLocalizedList(enemy.environments, languageCode) ||
-                _hasLocalizedText(enemy.respawnInfo, languageCode) ||
-                enemy.locations.isNotEmpty ||
-                enemy.eventAppearances.isNotEmpty ||
-                enemy.appearanceType != 'unknown') ...[
-              _CreatureAppearanceSection(
-                enemy: enemy,
-                languageCode: languageCode,
-              ),
-              const SizedBox(height: 18),
-            ],
-            if (enemy.loot.isNotEmpty ||
-                enemy.advancedLootTable.isNotEmpty ||
-                enemy.lootTransformations.isNotEmpty) ...[
-              _CollapsibleCardSection(
-                title: l10n.lootTitle,
-                child: _LootSection(
-                  loot: enemy.loot,
-                  advancedLoot: enemy.advancedLootTable,
-                  transformations: enemy.lootTransformations,
+                const SizedBox(height: 18),
+              ],
+              if (effectiveInflictsEffects.isNotEmpty ||
+                  enemy.inflicts.isNotEmpty ||
+                  effectiveTraits.isNotEmpty) ...[
+                _InflictsTraitsSection(
+                  inflictsEffects: effectiveInflictsEffects,
+                  inflicts: enemy.inflicts,
+                  traits: effectiveTraits,
                   l10n: l10n,
                   languageCode: languageCode,
-                  embedded: true,
                 ),
-              ),
-              if (enemy.game == 'g1')
-                G1ProgressionLoot(creatureId: enemy.id, language: languageCode),
-              const SizedBox(height: 18),
+                const SizedBox(height: 18),
+              ],
+              if (infusionRecommendations != null ||
+                  infusionCombatTips.isNotEmpty) ...[
+                _BulletTextSection(
+                  title: l10n.infusionRecommendationsTitle,
+                  value: infusionRecommendations,
+                  items: infusionCombatTips,
+                ),
+                const SizedBox(height: 18),
+              ],
+              if (_hasLocalizedText(
+                    enemy.lesserMutationsDescription,
+                    languageCode,
+                  ) ||
+                  _hasVisibleLocalizedList(
+                    enemy.lesserMutations,
+                    languageCode,
+                  )) ...[
+                _BulletTextSection(
+                  title: l10n.lesserMutationsTitle,
+                  value: _visibleText(
+                    enemy.lesserMutationsDescription,
+                    languageCode,
+                  ),
+                  items: _visibleLocalizedValues(
+                    enemy.lesserMutations,
+                    languageCode,
+                  ),
+                ),
+                const SizedBox(height: 18),
+              ],
+              if (enemy.combatStats != null) ...[
+                _CombatStatsSection(
+                  stats: enemy.combatStats!,
+                  fallbackHealth: effectiveHealth?.value,
+                  showHealth:
+                      !enemy.healthDisplay.shouldRender && !enemy.hideHealth,
+                  l10n: l10n,
+                  languageCode: languageCode,
+                ),
+                const SizedBox(height: 18),
+              ],
+              if (enemy.buggyProfile != null) ...[
+                _BuggyProfileSection(
+                  profile: enemy.buggyProfile!,
+                  languageCode: languageCode,
+                ),
+                const SizedBox(height: 18),
+              ],
+              if (enemy.bossPhases.isNotEmpty) ...[
+                _BossPhasesSection(
+                  enemy: enemy,
+                  l10n: l10n,
+                  languageCode: languageCode,
+                  selectedIndex: _selectedPhaseIndex.clamp(
+                    0,
+                    enemy.bossPhases.length - 1,
+                  ),
+                  onChanged: (index) =>
+                      setState(() => _selectedPhaseIndex = index),
+                ),
+                const SizedBox(height: 18),
+              ],
+              if ((_hasCombatMoves(enemy) || effectiveAttacks.isNotEmpty) &&
+                  enemy.bossPhases.isEmpty) ...[
+                _CollapsibleCardSection(
+                  title: enemy.abilities.isNotEmpty
+                      ? l10n.abilitiesTitle
+                      : l10n.attacksTitle,
+                  child: enemy.abilities.isNotEmpty
+                      ? _AbilitiesSection(
+                          abilities: enemy.abilities,
+                          l10n: l10n,
+                          languageCode: languageCode,
+                          embedded: true,
+                        )
+                      : _AttackListSection(
+                          attacks: effectiveAttacks,
+                          embedded: true,
+                        ),
+                ),
+                const SizedBox(height: 18),
+              ],
+              if (behavior != null) ...[
+                _TextSection(title: l10n.behaviorTitle, value: behavior),
+                const SizedBox(height: 18),
+              ],
+              if (interactionWithPlayer != null) ...[
+                _TextSection(
+                  title: l10n.interactionWithPlayerTitle,
+                  value: interactionWithPlayer,
+                ),
+                const SizedBox(height: 18),
+              ],
+              if (interactionWithCreatures != null) ...[
+                _TextSection(
+                  title: l10n.interactionWithCreaturesTitle,
+                  value: interactionWithCreatures,
+                ),
+                const SizedBox(height: 18),
+              ],
+              if (strategy != null) ...[
+                _TextSection(title: l10n.strategyTitle, value: strategy),
+                const SizedBox(height: 18),
+              ],
             ],
-            if (enemy.rewardUnlocks.isNotEmpty) ...[
-              _RewardUnlocksSection(
-                rewards: enemy.rewardUnlocks,
-                title: l10n.rewardsUnlocksTitle,
-                languageCode: languageCode,
-              ),
-              const SizedBox(height: 18),
+            if (activeSection == _DetailSection.loot) ...[
+              if (enemy.loot.isNotEmpty ||
+                  enemy.advancedLootTable.isNotEmpty ||
+                  enemy.lootTransformations.isNotEmpty) ...[
+                _CollapsibleCardSection(
+                  title: l10n.lootTitle,
+                  child: _LootSection(
+                    loot: enemy.loot,
+                    advancedLoot: enemy.advancedLootTable,
+                    transformations: enemy.lootTransformations,
+                    l10n: l10n,
+                    languageCode: languageCode,
+                    embedded: true,
+                  ),
+                ),
+                if (enemy.game == 'g1')
+                  G1ProgressionLoot(
+                    creatureId: enemy.id,
+                    language: languageCode,
+                  ),
+                const SizedBox(height: 18),
+              ],
+              if (enemy.rewardUnlocks.isNotEmpty) ...[
+                _RewardUnlocksSection(
+                  rewards: enemy.rewardUnlocks,
+                  title: l10n.rewardsUnlocksTitle,
+                  languageCode: languageCode,
+                ),
+                const SizedBox(height: 18),
+              ],
             ],
-            if ((_hasCombatMoves(enemy) || effectiveAttacks.isNotEmpty) &&
-                enemy.bossPhases.isEmpty) ...[
-              _CollapsibleCardSection(
-                title: enemy.abilities.isNotEmpty
-                    ? l10n.abilitiesTitle
-                    : l10n.attacksTitle,
-                child: enemy.abilities.isNotEmpty
-                    ? _AbilitiesSection(
-                        abilities: enemy.abilities,
-                        l10n: l10n,
-                        languageCode: languageCode,
-                        embedded: true,
-                      )
-                    : _AttackListSection(
-                        attacks: effectiveAttacks,
-                        embedded: true,
-                      ),
-              ),
-              const SizedBox(height: 18),
-            ],
-            if (behavior != null) ...[
-              _TextSection(title: l10n.behaviorTitle, value: behavior),
-              const SizedBox(height: 18),
-            ],
-            if (interactionWithPlayer != null) ...[
-              _TextSection(
-                title: l10n.interactionWithPlayerTitle,
-                value: interactionWithPlayer,
-              ),
-              const SizedBox(height: 18),
-            ],
-            if (interactionWithCreatures != null) ...[
-              _TextSection(
-                title: l10n.interactionWithCreaturesTitle,
-                value: interactionWithCreatures,
-              ),
-              const SizedBox(height: 18),
-            ],
-            if (strategy != null) ...[
-              _TextSection(title: l10n.strategyTitle, value: strategy),
-              const SizedBox(height: 18),
-            ],
-            if (!_hasWikiContent(enemy)) ...[
-              Text(
-                l10n.upcomingTitle,
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 8),
-              Text(l10n.upcomingItems),
+            if (activeSection == _DetailSection.location) ...[
+              if (_hasVisibleLocalizedList(enemy.environments, languageCode) ||
+                  _hasLocalizedText(enemy.respawnInfo, languageCode) ||
+                  enemy.locations.isNotEmpty ||
+                  enemy.eventAppearances.isNotEmpty ||
+                  enemy.appearanceType != 'unknown') ...[
+                _CreatureAppearanceSection(
+                  enemy: enemy,
+                  languageCode: languageCode,
+                ),
+                const SizedBox(height: 18),
+              ],
             ],
             const SizedBox(height: 8),
             ValueListenableBuilder<bool>(
@@ -1236,6 +1317,53 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
       ),
     );
   }
+}
+
+class _DetailSectionPicker extends StatelessWidget {
+  const _DetailSectionPicker({
+    required this.selected,
+    required this.sections,
+    required this.language,
+    required this.onSelected,
+  });
+  final _DetailSection selected;
+  final List<_DetailSection> sections;
+  final String language;
+  final ValueChanged<_DetailSection> onSelected;
+
+  String _label(_DetailSection section) {
+    final labels = switch (section) {
+      _DetailSection.summary => const ['Summary', 'Resumen', 'Обзор', 'Resumo'],
+      _DetailSection.combat => const ['Combat', 'Combate', 'Бой', 'Combate'],
+      _DetailSection.loot => const ['Loot', 'Botín', 'Добыча', 'Saque'],
+      _DetailSection.location => const [
+        'Location',
+        'Ubicación',
+        'Местоположение',
+        'Localização',
+      ],
+    };
+    return labels[switch (language) {
+      'es' => 1,
+      'ru' => 2,
+      'pt-BR' || 'pt' => 3,
+      _ => 0,
+    }];
+  }
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 4,
+    children: [
+      for (final section in sections)
+        ChoiceChip(
+          label: Text(_label(section)),
+          selected: selected == section,
+          onSelected: (_) => onSelected(section),
+        ),
+    ],
+  );
 }
 
 class _VariantSwitcher extends StatelessWidget {
@@ -2479,7 +2607,8 @@ class _BossPhasesSection extends StatelessWidget {
                 _BonusWrap(bonuses: phase.damageWeaknesses),
                 const SizedBox(height: 10),
               ],
-              if (globalDamageReduction(phase.resistancesV2) case final reduction?) ...[
+              if (globalDamageReduction(phase.resistancesV2)
+                  case final reduction?) ...[
                 GlobalDamageReductionNotice(
                   bonus: reduction,
                   language: languageCode,
@@ -2494,7 +2623,10 @@ class _BossPhasesSection extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
-                _BonusWrap(bonuses: specificResistances(phase.resistancesV2), dim: true),
+                _BonusWrap(
+                  bonuses: specificResistances(phase.resistancesV2),
+                  dim: true,
+                ),
                 const SizedBox(height: 10),
               ],
               if (phase.inflictsEffects.isNotEmpty ||
@@ -2616,11 +2748,16 @@ class _CreatureAppearanceSection extends StatelessWidget {
   final Enemy enemy;
   final String languageCode;
 
-  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/screens/enemy_detail_screen.dart', languageCode, en, switch (languageCode) {
-    'es' => es,
-    'ru' => ru,
-    _ => en,
-  });
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
+    'lib/screens/enemy_detail_screen.dart',
+    languageCode,
+    en,
+    switch (languageCode) {
+      'es' => es,
+      'ru' => ru,
+      _ => en,
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -3672,14 +3809,16 @@ class _WeakPointCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          if (presentation.damageMultiplier != null && presentation.damageMultiplier != 1 ||
+          if (presentation.damageMultiplier != null &&
+                  presentation.damageMultiplier != 1 ||
               (presentation.stunMultiplier != null &&
                   presentation.stunMultiplier != 1)) ...[
             Wrap(
               spacing: 8,
               runSpacing: 4,
               children: [
-                if (presentation.damageMultiplier != null && presentation.damageMultiplier != 1)
+                if (presentation.damageMultiplier != null &&
+                    presentation.damageMultiplier != 1)
                   Text(
                     l10n.weakPointDamageMultiplier(
                       presentation.damageMultiplier!,
@@ -3804,29 +3943,44 @@ class _AttackTile extends StatelessWidget {
               attack.damage != null &&
               attack.damage != 0)
             _kv(
-              PtBrOverlay.surfacePresentation('lib/screens/enemy_detail_screen.dart', languageCode, 'Damage', languageCode == 'es'
-                  ? 'Daño'
-                  : languageCode == 'ru'
-                  ? 'Урон'
-                  : 'Damage'),
+              PtBrOverlay.surfacePresentation(
+                'lib/screens/enemy_detail_screen.dart',
+                languageCode,
+                'Damage',
+                languageCode == 'es'
+                    ? 'Daño'
+                    : languageCode == 'ru'
+                    ? 'Урон'
+                    : 'Damage',
+              ),
               _number(attack.damage!),
             ),
           if (attack.cooldownSeconds != null)
             _kv(
-              PtBrOverlay.surfacePresentation('lib/screens/enemy_detail_screen.dart', languageCode, 'Cooldown', languageCode == 'es'
-                  ? 'Recarga'
-                  : languageCode == 'ru'
-                  ? 'Перезарядка'
-                  : 'Cooldown'),
+              PtBrOverlay.surfacePresentation(
+                'lib/screens/enemy_detail_screen.dart',
+                languageCode,
+                'Cooldown',
+                languageCode == 'es'
+                    ? 'Recarga'
+                    : languageCode == 'ru'
+                    ? 'Перезарядка'
+                    : 'Cooldown',
+              ),
               '${_number(attack.cooldownSeconds!)} s',
             ),
           if (attack.actionType.isOffensive && attack.range != null)
             _kv(
-              PtBrOverlay.surfacePresentation('lib/screens/enemy_detail_screen.dart', languageCode, 'Range', languageCode == 'es'
-                  ? 'Alcance'
-                  : languageCode == 'ru'
-                  ? 'Дальность'
-                  : 'Range'),
+              PtBrOverlay.surfacePresentation(
+                'lib/screens/enemy_detail_screen.dart',
+                languageCode,
+                'Range',
+                languageCode == 'es'
+                    ? 'Alcance'
+                    : languageCode == 'ru'
+                    ? 'Дальность'
+                    : 'Range',
+              ),
               _number(attack.range!),
             ),
           if (attack.actionType.isOffensive && attack.stun != null)
@@ -3854,11 +4008,16 @@ class _AttackTile extends StatelessWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                PtBrOverlay.surfacePresentation('lib/screens/enemy_detail_screen.dart', languageCode, 'Effects', languageCode == 'es'
-                    ? 'Efectos'
-                    : languageCode == 'ru'
-                    ? 'Эффекты'
-                    : 'Effects'),
+                PtBrOverlay.surfacePresentation(
+                  'lib/screens/enemy_detail_screen.dart',
+                  languageCode,
+                  'Effects',
+                  languageCode == 'es'
+                      ? 'Efectos'
+                      : languageCode == 'ru'
+                      ? 'Эффекты'
+                      : 'Effects',
+                ),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
@@ -4003,11 +4162,16 @@ class _TacticalTagChip extends StatelessWidget {
     );
   }
 
-  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/screens/enemy_detail_screen.dart', languageCode, en, switch (languageCode) {
-    'es' => es,
-    'ru' => ru,
-    _ => en,
-  });
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
+    'lib/screens/enemy_detail_screen.dart',
+    languageCode,
+    en,
+    switch (languageCode) {
+      'es' => es,
+      'ru' => ru,
+      _ => en,
+    },
+  );
 }
 
 class _AttackEffectChip extends StatelessWidget {

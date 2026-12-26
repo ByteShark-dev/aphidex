@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../controllers/game_selection_controller.dart';
 import '../controllers/tutorial_controller.dart';
 import '../data/local_storage.dart';
-import '../models/game_pick.dart';
 import '../i18n/pt_br_overlay.dart';
 import '../startup/startup_bootstrap.dart';
 import 'enemy_list_screen.dart';
-import 'equipment_library_screen.dart';
-import 'g1_equipment_map_screen.dart';
-import 'map_screen.dart';
+import 'equipment_game_scope_screen.dart';
+import 'map_game_scope_screen.dart';
 
 class AphidexHomeShell extends StatefulWidget {
   const AphidexHomeShell({super.key, this.startupData, this.pagesOverride})
@@ -72,14 +69,8 @@ class _AphidexHomeShellState extends State<AphidexHomeShell> {
             restorePhoneDetailOnStartup: false,
             onInitialListInteractive: StartupBootstrap.startDeferredServices,
           ),
-          GroundedTwoOnlySection(
-            equipment: true,
-            builder: () => const EquipmentLibraryScreen(embedded: true),
-          ),
-          GroundedTwoOnlySection(
-            equipment: false,
-            builder: () => MapScreen(embedded: true, active: _index == 2),
-          ),
+          const EquipmentGameScopeScreen(),
+          MapGameScopeScreen(active: _index == 2),
         ];
     final body = IndexedStack(index: _index, children: pages);
 
@@ -133,26 +124,4 @@ class _AphidexHomeShellState extends State<AphidexHomeShell> {
     _t(language, 'Equipment', 'Equipo', 'Снаряжение'),
     _t(language, 'Map', 'Mapa', 'Карта'),
   ];
-}
-
-class GroundedTwoOnlySection extends StatelessWidget {
-  const GroundedTwoOnlySection({
-    super.key,
-    required this.equipment,
-    required this.builder,
-  });
-
-  final bool equipment;
-  final Widget Function() builder;
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<GamePick>(
-    valueListenable: GameSelectionController.instance.gamePick,
-    builder: (context, game, _) {
-      if (game != GamePick.g1) return builder();
-      return equipment
-          ? const G1EquipmentLibraryScreen(embedded: true)
-          : const G1MapScreen(embedded: true);
-    },
-  );
 }

@@ -1,4 +1,5 @@
 import '../i18n/pt_br_overlay.dart';
+import '../i18n/app_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,8 @@ import '../data/content_repositories.dart';
 import '../data/effect_catalog.dart';
 import '../data/entity_asset_resolver.dart';
 import '../data/equipment_presentation.dart';
+import '../data/search_text.dart';
+import '../widgets/catalog_search_field.dart';
 import '../data/enemy_repository.dart';
 import '../data/ui_mapper.dart';
 import '../models/equipment.dart';
@@ -30,11 +33,13 @@ class EquipmentLibraryScreen extends StatefulWidget {
   const EquipmentLibraryScreen({
     super.key,
     this.embedded = false,
+    this.showHeader = true,
     this.initialEquipmentId,
     this.initialProjectileId,
   });
 
   final bool embedded;
+  final bool showHeader;
   final String? initialEquipmentId;
   final String? initialProjectileId;
 
@@ -44,6 +49,7 @@ class EquipmentLibraryScreen extends StatefulWidget {
 
 class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
   int _category = 0;
+  String _query = '';
   bool _openedInitial = false;
 
   String get _language => Localizations.localeOf(context).languageCode;
@@ -51,10 +57,10 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: widget.showHeader ? AppBar(
         automaticallyImplyLeading: !widget.embedded,
         title: Text(_t('Equipment', 'Equipo', 'Снаряжение')),
-      ),
+      ) : null,
       body: FutureBuilder<EquipmentCatalog>(
         future: EquipmentRepository.load(ptBrPreview: PtBrOverlay.isPreview(_language)),
         builder: (context, snapshot) {
@@ -72,6 +78,11 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
           _openInitialOnce(catalog);
           return Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                child: CatalogSearchField(onChanged: (value) => setState(() => _query = value.trim())),
+              ),
+              if (_query.isEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                 child: SegmentedButton<int>(
@@ -97,11 +108,51 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
                       setState(() => _category = value.first),
                 ),
               ),
-              Expanded(child: _buildCategory(catalog)),
+              Expanded(child: _query.isEmpty ? _buildCategory(catalog) : _searchResults(catalog)),
             ],
           );
         },
       ),
+    );
+  }
+
+  Widget _searchResults(EquipmentCatalog catalog) {
+    final items = catalog.items.where((item) => matchesSearch(_query, [
+      item.name.resolve(_language), item.name.en, item.name.es, item.name.ru,
+      if (item.name.ptBr != null) item.name.ptBr!, item.id,
+    ])).toList()..sort((a, b) => a.name.resolve(_language).compareTo(b.name.resolve(_language)));
+    return FutureBuilder<CombatRecommendationCatalog>(
+      future: CombatRecommendationRepository.load(),
+      builder: (context, snapshot) {
+        final ammo = (snapshot.data?.projectiles ?? const <ProjectileItem>[])
+            .where((item) => matchesSearch(_query, [item.id, _projectileLabel(item.id)]))
+            .toList();
+        if (items.isEmpty && ammo.isEmpty && snapshot.connectionState == ConnectionState.done) {
+          return Center(child: Text(context.l10n.emptySearchTitle));
+        }
+        return ListView(
+          padding: const EdgeInsets.all(12),
+          children: [
+            for (final item in items)
+              _EquipmentCard(
+                title: item.name.resolve(_language),
+                subtitle: [EquipmentPresentation.slotLabel(item.slot, _language),
+                  if (item.tier != null) '${_t('Tier', 'Nivel', 'Уровень')} ${item.tier}',
+                ].where((value) => value.isNotEmpty).join(' · '),
+                icon: EntityAssetResolver.resolveEquipment(item).asset,
+                onTap: () => _showItem(item),
+              ),
+            for (final item in ammo)
+              _EquipmentCard(
+                title: _projectileLabel(item.id),
+                subtitle: '${_t('Tier', 'Nivel', 'Уровень')} ${item.tier}',
+                icon: item.icon,
+                onTap: () => _showProjectile(item),
+              ),
+            if (snapshot.hasError) Text(_t('Could not load ammunition', 'No se pudo cargar la munición', 'Не удалось загрузить боеприпасы')),
+          ],
+        );
+      },
     );
   }
 

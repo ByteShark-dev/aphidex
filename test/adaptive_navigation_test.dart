@@ -6,6 +6,8 @@ import 'package:aphidex/data/g1_catalog_repository.dart';
 import 'package:aphidex/i18n/app_localizations.dart';
 import 'package:aphidex/models/game_pick.dart';
 import 'package:aphidex/screens/aphidex_home_shell.dart';
+import 'package:aphidex/screens/equipment_game_scope_screen.dart';
+import 'package:aphidex/screens/map_game_scope_screen.dart';
 import 'package:aphidex/screens/g1_equipment_map_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,10 +82,7 @@ void main() {
         locale: const Locale('es'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: GroundedTwoOnlySection(
-          equipment: true,
-          builder: () => const Text('G2 content loaded'),
-        ),
+        home: const EquipmentGameScopeScreen(),
       ),
     );
     await tester.runAsync(() async {
@@ -92,9 +91,8 @@ void main() {
     });
     await tester.pump();
     await tester.pump();
-    expect(find.text('Equipo de Grounded 1'), findsOneWidget);
+    expect(find.text('Equipo'), findsOneWidget);
     expect(find.byType(G1EquipmentLibraryScreen), findsOneWidget);
-    expect(find.text('G2 content loaded'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -107,10 +105,7 @@ void main() {
         locale: const Locale('es'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: GroundedTwoOnlySection(
-          equipment: false,
-          builder: () => const Text('G2 map loaded'),
-        ),
+        home: const MapGameScopeScreen(),
       ),
     );
     await tester.runAsync(() async {
@@ -122,7 +117,6 @@ void main() {
     await tester.pump();
     expect(find.text('Mapa esquemático de Grounded 1'), findsOneWidget);
     expect(find.byType(G1MapScreen), findsOneWidget);
-    expect(find.text('G2 map loaded'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
