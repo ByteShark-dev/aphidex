@@ -8,7 +8,7 @@ import '../data/ui_mapper.dart';
 import '../i18n/pt_br_overlay.dart';
 import '../models/defense_event.dart';
 import '../widgets/scheduled_group_timeline.dart';
-import '../widgets/weapon_recommendations_section_v2.dart';
+import '../widgets/defense_loadout_section.dart';
 import '../i18n/ui_text.dart';
 import '../models/enemy_index_entry.dart';
 import '../models/location.dart';
@@ -37,6 +37,7 @@ class DefenseDetailScreen extends StatefulWidget {
 class _DefenseDetailScreenState extends State<DefenseDetailScreen>
     with AutomaticKeepAliveClientMixin {
   late Future<(DefenseDetail?, List<EnemyIndexEntry>)> _future;
+  String? _language;
   late final ScrollController _scrollController;
   int _variant = 0;
   int _section = 0;
@@ -49,12 +50,21 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
   @override
   void initState() {
     super.initState();
-    _variant = LocalStorage.getInt(_variantKey);
+    _variant = widget.defenseOverride == null ? LocalStorage.getInt(_variantKey) : 0;
     _scrollController = ScrollController();
-    _future = _load();
   }
 
-  Future<(DefenseDetail?, List<EnemyIndexEntry>)> _load() async {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final language = Localizations.localeOf(context).languageCode;
+    if (_language != language) {
+      _language = language;
+      _future = _load(language);
+    }
+  }
+
+  Future<(DefenseDetail?, List<EnemyIndexEntry>)> _load(String language) async {
     if (widget.defenseOverride != null && widget.enemiesOverride != null) {
       return (widget.defenseOverride, widget.enemiesOverride!);
     }
@@ -62,7 +72,7 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
       await DefenseRepository.find(widget.defenseId),
       await EnemyRepository.loadGame(
         'g2',
-        WidgetsBinding.instance.platformDispatcher.locale.languageCode,
+        language,
       ),
     );
   }
@@ -97,7 +107,8 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
         final variant = defense.variants[_variant];
         final selectedGroup =
             (_groupByVariant[_variant] ??
-                    LocalStorage.getInt(_groupKey(_variant)))
+                    (widget.defenseOverride == null
+                        ? LocalStorage.getInt(_groupKey(_variant)) : 0))
                 .clamp(
                   0,
                   variant.groups.isEmpty ? 0 : variant.groups.length - 1,
@@ -141,7 +152,9 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                                   _variant = index;
                                   _section = 0;
                                 });
-                                LocalStorage.setInt(_variantKey, index);
+                                if (widget.defenseOverride == null) {
+                                  LocalStorage.setInt(_variantKey, index);
+                                }
                               },
                             ),
                         ],
@@ -297,7 +310,9 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                         language: language,
                         onSelected: (index) {
                           setState(() => _groupByVariant[_variant] = index);
-                          LocalStorage.setInt(_groupKey(_variant), index);
+                          if (widget.defenseOverride == null) {
+                            LocalStorage.setInt(_groupKey(_variant), index);
+                          }
                         },
                         childrenFor: (group) => [
                           if (group.compositionStatus ==
@@ -321,24 +336,15 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                       ),
                     ],
                     if (_section == 3)
-                      OutlinedButton.icon(
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const OwnedWeaponLibraryScreen(
-                              initialGame: 'g2',
-                            ),
-                          ),
-                        ),
-                        icon: const Icon(Icons.inventory_2_outlined),
-                        label: Text(
-                          uiText(
-                            language,
-                            'My equipment',
-                            'Mi equipo',
-                            'Моё снаряжение',
-                            'Meu equipamento',
-                          ),
-                        ),
+                      DefenseLoadoutSection(
+                        key: ValueKey(variant.id),
+                        eventId: variant.id,
+                        game: 'g2',
+                        attackers: variant.attackers,
+                        groups: variant.groups,
+                        declared: variant.totalCreatures > 0
+                            ? variant.totalCreatures : null,
+                        names: {for (final entry in enemies) entry.id: entry.name},
                       ),
                     const SizedBox(height: 20),
                     if (_section == 0 || _section == 3)

@@ -35,6 +35,7 @@ import '../widgets/weapon_recommendations_section_v2.dart';
 import '../widgets/overflow_marquee_text.dart';
 import '../widgets/state_panels.dart';
 import 'defense_detail_screen.dart';
+import '../widgets/defense_loadout_section.dart';
 import 'effect_codex_screen.dart';
 import 'map_screen.dart';
 
@@ -2954,6 +2955,16 @@ class _CreatureAppearanceSection extends StatelessWidget {
                 label: Text(_t('View MIX.R', 'Ver MIX.R', 'Показать MIX.R')),
               ),
             ],
+            if (enemy.game == 'g1' &&
+                const {'g1_mixr_defenses', 'g1_javamatic_cable_defense'}
+                    .contains(enemy.id))
+              DefenseLoadoutSection(
+                eventId: enemy.id,
+                game: 'g1',
+                attackers: const [],
+                groups: const [],
+                declared: null,
+              ),
             if (canOpenMap) ...[
               const SizedBox(height: 10),
               FilledButton.icon(
