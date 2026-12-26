@@ -36,22 +36,22 @@ La resolución compartida conserva el comportamiento de reemplazo y combinación
 
 Pendientes de #24: filtros avanzados y enlaces bidireccionales de equipo, revisión de tarjetas de ataques y botín, índice de efectos, defensas y grupos, presentación de Mi equipo y alternativas del recomendador, revisión visual y accesibilidad en tablet/web. Los modos de equipo existentes se conservan. #26 permanece abierto hasta validar los modelos específicos y la actualización de resultados en esas variantes.
 
-### Cobertura del incremento
+### Cobertura del incremento de interfaz
 
 | Criterio | Estado y límite |
 |---|---|
-| #24.1 Navegación | Selector GameBrandMark accesible en criaturas y equipo. En Ambos, el mapa permite elegir un mundo sin cambiar el ámbito global. Orden contextual y distintivos de juego en todos los resultados pendientes de revisión. |
-| #24.2 Criaturas | Secciones condicionadas por contenido e infusión junto a la foto. Búsqueda normalizada por nombre e identificadores disponibles. Pendiente revisar modos compactos, tarjetas y resumen de tiradas. |
-| #24.3 Equipo | Catálogos existentes con pestañas por juego y búsqueda transversal de objetos y munición. Filtros avanzados y relaciones bidireccionales pendientes. |
-| #24.4 Mi equipo | Se conservan los perfiles y modos existentes. Pendiente revisar cobertura de copias de piezas, comparación y acceso desde todas las fichas. |
-| #24.5 Recomendador | Se conservan motor V2 y modos. Pendiente revisar agrupación visual de alternativas y resultados específicos de variantes. |
-| #24.6 Efectos | Índice y fichas existentes sin cambios. Pendiente revisar criterios de relaciones y estados de carga. |
-| #24.7 Defensas | Sin cambios en esta entrega. Pendiente revisar secciones, grupos y enlaces de variantes. |
-| #24.8 Mapa | Selector de mundo y rutas existentes. Pendiente revisar controles, posición por mundo y recorridos de marcadores en tablet/web. |
-| #24.9 Perfil y ajustes | Perfil y ajustes conservados. Tutorial adaptado al cambio de sección de ficha. Pendiente revisión visual, accesibilidad y texto escalado. |
-| #26 Variantes | Contexto de ficha compartido y motivos del cálculo compatible probados. V2 invalida resultados al cambiar contexto y comunica falta de modelo. Sin perfiles específicos verificados, el cálculo V2 de variantes sigue bloqueado. |
+| #24.1 Navegación | Se conserva GameBrandMark y el selector compartido. Ambos mantiene un mundo de mapa independiente. La revisión visual de resultados y orden en tablet queda pendiente. |
+| #24.2 Criaturas | Secciones existentes y búsqueda normalizada. Botín agrupado por nombre y cantidad, con tiradas originales desplegables y sin sumar probabilidades. Revisión visual de ataques y modo compacto pendiente. |
+| #24.3 Equipo | Búsqueda y categorías en ambos juegos. G2 incorpora filtros de categoría, tier, daño, manos, compatibilidad y adquisición según los datos disponibles. G1 añade filtro de tier. Enlaces G2 entre armas, munición y escudos. Quedan pendientes relaciones completas de recetas/materiales/criaturas desde todas las fichas y filtros equivalentes donde G1 carece de campos. |
+| #24.4 Mi equipo | Copias independientes de armas y piezas de armadura por juego, acceso desde perfil y fichas, duplicación, eliminación y estado equipado. Las armas reutilizan el editor de configuraciones validado. Las piezas aún no tienen mejoras validadas por nivel ni comparación de estadísticas. |
+| #24.5 Recomendador | Se conservan motor y modos. Resultados agrupados por arma con alternativas expandibles y límite configurable de armas. Las copias se presentan agrupadas. Los perfiles de variante sin evidencia siguen sin estimación. |
+| #24.6 Efectos | Índice buscable y filtrable, ficha individual, relaciones de equipo agrupadas por origen y estados de carga/error/sin relaciones. Se usan relaciones explícitas del catálogo, incluidas armaduras, amuletos y mejoras. Las relaciones de criaturas y otros sistemas siguen pendientes de un índice validado. |
+| #24.7 Defensas | Resumen, enemigos, grupos y equipo, navegación de grupos vertical y rápida compartida con MIX.R. Se distingue composición parcial y se conservan ubicaciones de la fuente. |
+| #24.8 Mapa | Mundo independiente existente y restauración de posición por capa G2 durante la sesión del mapa. QA de marcadores, zoom y retorno en tablet/web pendiente. |
+| #24.9 Perfil y ajustes | Acceso a Mi equipo desde el perfil. Nuevas etiquetas en ES/EN/RU/pt-BR. Pendiente aceptación visual con texto escalado y temas en tablet/web. |
+| #26 Variantes | Se conserva el contexto compartido de la ficha y el cálculo compatible. Onix investiga 63 encuentros y 54 infusiones. No se modificaron perfiles ni fórmulas. |
 
-Los issues permanecen abiertos. Las pruebas de widgets cubren los recorridos indicados en el incremento. La aceptación visual de tablet horizontal y web queda pendiente de Onix.
+Los issues permanecen abiertos. La aceptación visual corresponde a Onix y al propietario. La localización y las pruebas de interfaz se verifican con el gate del checkpoint. No se incluye distribución ni publicación.
 
 ### Datos requeridos para los perfiles de variante
 

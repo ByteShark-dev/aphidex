@@ -3,6 +3,8 @@ import '../i18n/pt_br_preview_values.dart';
 import 'package:flutter/material.dart';
 
 import '../models/enemy.dart';
+import '../i18n/ui_text.dart';
+import '../screens/owned_armor_screen.dart';
 import '../models/creature_combat_context.dart';
 import '../services/weapon_recommendations_v2.dart';
 import '../services/weapon_simulation_recommendations.dart';
@@ -31,12 +33,15 @@ class _WeaponRecommendationsSectionState
   int _ng = 0;
   bool _expanded = false;
   bool _perfect = false;
+  int _resultLimit = 12;
   String? _mediumChoice;
   String? _resultKey;
   Future<List<WeaponEstimate>>? _results;
 
   bool get unresolvedContext => widget.combatContext?.isVariant ?? false;
-  String get contextIdentity => widget.combatContext?.identity ?? '${widget.enemy.game}:${widget.enemy.id}';
+  String get contextIdentity =>
+      widget.combatContext?.identity ??
+      '${widget.enemy.game}:${widget.enemy.id}';
 
   void _load() {
     final game = widget.enemy.game;
@@ -80,6 +85,58 @@ class _WeaponRecommendationsSectionState
       _ => en,
     },
   );
+
+  String _ui(String en, String es, String ru, String pt) =>
+      uiText(Localizations.localeOf(context).languageCode, en, es, ru, pt);
+
+  String _estimateLabel(WeaponEstimate r, WeaponOptions options) =>
+      '+${r.level} · T${r.tier} · ${r.flavor}\n'
+      '${r.ammo.isEmpty ? '' : '${r.ammo}${options.ammoTiers[r.ammo] == null ? '' : ' T${options.ammoTiers[r.ammo]}'} · '}${r.attackMode} · '
+      '${r.group == 'unmodeled' ? _t('Unmodeled', 'Sin modelo', 'Нет модели') : '${r.wins}/${r.cases}'}';
+
+  String _timeLabel(WeaponEstimate r) => r.fastest == null
+      ? '—'
+      : r.fastest == r.slowest
+      ? '${r.fastest!.toStringAsFixed(1)} s'
+      : '${r.fastest!.toStringAsFixed(1)}–${r.slowest!.toStringAsFixed(1)} s';
+
+  Widget _resultGroups(
+    List<WeaponEstimate> results,
+    WeaponOptions options,
+    Map<String, dynamic> encounter,
+  ) {
+    final groups = <String, List<WeaponEstimate>>{};
+    for (final result in results) {
+      groups.putIfAbsent(result.weapon, () => []).add(result);
+    }
+    return Column(
+      children: [
+        for (final group in groups.entries.take(_resultLimit))
+          if (group.value.length == 1)
+            ListTile(
+              onTap: () => _details(options, encounter, group.value.first),
+              title: Text(_name(options, group.key)),
+              subtitle: Text(_estimateLabel(group.value.first, options)),
+              trailing: Text(_timeLabel(group.value.first)),
+            )
+          else
+            ExpansionTile(
+              title: Text(_name(options, group.key)),
+              subtitle: Text(
+                '${_ui('Configurations', 'Configuraciones', 'Конфигурации', 'Configurações')} · ${group.value.length}',
+              ),
+              children: [
+                for (final result in group.value)
+                  ListTile(
+                    title: Text(_estimateLabel(result, options)),
+                    trailing: Text(_timeLabel(result)),
+                    onTap: () => _details(options, encounter, result),
+                  ),
+              ],
+            ),
+      ],
+    );
+  }
 
   String _name(WeaponOptions options, String id) {
     final language = Localizations.localeOf(context).languageCode;
@@ -208,6 +265,14 @@ class _WeaponRecommendationsSectionState
         ],
       ),
     );
+  }
+
+  Map<String, List<WeaponChoice>> _groupProfiles(List<WeaponChoice> profiles) {
+    final groups = <String, List<WeaponChoice>>{};
+    for (final profile in profiles) {
+      groups.putIfAbsent(profile.weapon, () => []).add(profile);
+    }
+    return groups;
   }
 
   Future<void> _edit(WeaponOptions options, [WeaponChoice? previous]) async {
@@ -540,17 +605,28 @@ class _WeaponRecommendationsSectionState
                             ),
                           ),
                         ),
-                        for (final p in _profiles)
-                          ListTile(
-                            title: Text(_name(options, p.weapon)),
+                        for (final group in _groupProfiles(_profiles).entries)
+                          ExpansionTile(
+                            title: Text(_name(options, group.key)),
                             subtitle: Text(
-                              '+${p.level} · T${p.tier} · ${p.flavor}',
+                              '${_ui('Owned configurations', 'Configuraciones propias', 'Сохранённые конфигурации', 'Configurações próprias')} · ${group.value.length}',
                             ),
-                            onTap: () => _edit(options, p),
-                            trailing: IconButton(
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: () => _remove(p),
-                            ),
+                            children: [
+                              for (final p in group.value)
+                                ListTile(
+                                  title: Text(
+                                    '+${p.level} · T${p.tier} · ${p.flavor}',
+                                  ),
+                                  onTap: () => _edit(options, p),
+                                  trailing: IconButton(
+                                    tooltip: MaterialLocalizations.of(
+                                      context,
+                                    ).deleteButtonTooltip,
+                                    icon: const Icon(Icons.delete_outline),
+                                    onPressed: () => _remove(p),
+                                  ),
+                                ),
+                            ],
                           ),
                         if (_profiles.any(
                           (p) =>
@@ -594,21 +670,21 @@ class _WeaponRecommendationsSectionState
                             'Нет поддерживаемой оценки для этого боя и прогресса.',
                           ),
                         ),
-                      for (final r in results.take(12))
-                        ListTile(
-                          onTap: () => _details(options, encounter, r),
-                          title: Text(_name(options, r.weapon)),
-                          subtitle: Text(
-                            '+${r.level} · T${r.tier} · ${r.flavor}\n${r.ammo.isEmpty ? '' : '${r.ammo}${options.ammoTiers[r.ammo] == null ? '' : ' T${options.ammoTiers[r.ammo]}'} · '}${r.attackMode} · ${r.group == 'unmodeled' ? _t('Unmodeled', 'Sin modelo', 'Нет модели') : '${r.wins}/${r.cases}'}',
-                          ),
-                          trailing: Text(
-                            r.fastest == null
-                                ? '—'
-                                : r.fastest == r.slowest
-                                ? '${r.fastest!.toStringAsFixed(1)} s'
-                                : '${r.fastest!.toStringAsFixed(1)}–${r.slowest!.toStringAsFixed(1)} s',
-                          ),
-                        ),
+                      DropdownButton<int>(
+                        value: _resultLimit,
+                        items: [
+                          for (final count in [5, 12, 20, 50])
+                            DropdownMenuItem(
+                              value: count,
+                              child: Text(
+                                '${_ui('Weapon results', 'Resultados de armas', 'Результаты оружия', 'Resultados de armas')} · $count',
+                              ),
+                            ),
+                        ],
+                        onChanged: (value) =>
+                            setState(() => _resultLimit = value ?? 12),
+                      ),
+                      _resultGroups(results, options, encounter),
                     ],
                   ],
                 ),
@@ -621,17 +697,296 @@ class _WeaponRecommendationsSectionState
   }
 }
 
+/// The same saved configurations and editor used by combat recommendations.
+class OwnedWeaponLibraryScreen extends StatefulWidget {
+  const OwnedWeaponLibraryScreen({
+    super.key,
+    this.initialGame = 'g2',
+    this.initialWeapon,
+  });
+  final String initialGame;
+  final String? initialWeapon;
+
+  @override
+  State<OwnedWeaponLibraryScreen> createState() =>
+      _OwnedWeaponLibraryScreenState();
+}
+
+class _OwnedWeaponLibraryScreenState extends State<OwnedWeaponLibraryScreen> {
+  late String game = widget.initialGame == 'g1' ? 'g1' : 'g2';
+  int ng = 0;
+  bool openedInitial = false;
+  late List<WeaponChoice> profiles = WeaponRecommendationRepository.profiles(
+    game,
+  );
+
+  String t(String en, String es, String ru, String pt) =>
+      uiText(Localizations.localeOf(context).languageCode, en, es, ru, pt);
+
+  Future<void> edit(
+    WeaponOptions options, {
+    WeaponChoice? previous,
+    bool duplicate = false,
+  }) async {
+    final original = previous;
+    final draft = duplicate && original != null
+        ? WeaponChoice(
+            instanceId: DateTime.now().microsecondsSinceEpoch.toString(),
+            weapon: original.weapon,
+            level: original.level,
+            tier: original.tier,
+            flavor: original.flavor,
+            ammo: original.ammo,
+            attackMode: original.attackMode,
+            attackRoute: original.attackRoute,
+            rolls: original.rolls,
+            equipped: false,
+          )
+        : previous;
+    final choice = await showModalBottomSheet<WeaponChoice>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _WeaponEditor(
+        options: options,
+        ng: ng,
+        previous: draft,
+        initialWeapon: previous == null && game == widget.initialGame
+            ? widget.initialWeapon
+            : null,
+        name: (id) => options.weapons[id]?.data['name'] is Map
+            ? ((options.weapons[id]!.data['name']
+                          as Map)[Localizations.localeOf(
+                        context,
+                      ).languageCode] ??
+                      (options.weapons[id]!.data['name'] as Map)['en'] ??
+                      id)
+                  .toString()
+            : id,
+      ),
+    );
+    if (!mounted || choice == null) return;
+    final updated = [...profiles];
+    final index = updated.indexWhere((p) => p.instanceId == choice.instanceId);
+    if (index < 0) {
+      updated.add(choice);
+    } else {
+      updated[index] = choice;
+    }
+    await WeaponRecommendationRepository.save(game, updated);
+    if (mounted) setState(() => profiles = updated);
+  }
+
+  Future<void> remove(WeaponChoice choice) async {
+    final updated = profiles
+        .where((p) => p.instanceId != choice.instanceId)
+        .toList();
+    await WeaponRecommendationRepository.save(game, updated);
+    if (mounted) setState(() => profiles = updated);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(
+        t('My equipment', 'Mi equipo', 'Моё снаряжение', 'Meu equipamento'),
+      ),
+    ),
+    body: FutureBuilder<WeaponOptions>(
+      key: ValueKey(game),
+      future: WeaponRecommendationRepository.options(game),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(
+            child: Text(
+              t(
+                'Could not load equipment',
+                'No se pudo cargar el equipo',
+                'Не удалось загрузить снаряжение',
+                'Não foi possível carregar o equipamento',
+              ),
+            ),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final options = snapshot.data!;
+        if (!openedInitial && widget.initialWeapon != null) {
+          openedInitial = true;
+          final initial = options.weapons[widget.initialWeapon];
+          if (initial != null &&
+              initial.paths(ng).isNotEmpty &&
+              (initial.routes('surface').isNotEmpty ||
+                  initial.routes('underwater').isNotEmpty) &&
+              (!initial.infused || ng >= 4)) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) edit(options);
+            });
+          }
+        }
+        String name(String id) {
+          final raw = options.weapons[id]?.data['name'];
+          final lang = Localizations.localeOf(context).languageCode;
+          if (PtBrOverlay.isPreview(lang)) {
+            final label =
+                PtBrPreviewValues.labels['recommendation:$game/$id/name'];
+            if (label != null) return label;
+          }
+          return raw is Map ? (raw[lang] ?? raw['en'] ?? id).toString() : id;
+        }
+
+        final groups = <String, List<WeaponChoice>>{};
+        for (final p in profiles) {
+          groups.putIfAbsent(p.weapon, () => []).add(p);
+        }
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'g1', label: Text('Grounded')),
+                ButtonSegment(value: 'g2', label: Text('Grounded 2')),
+              ],
+              selected: {game},
+              onSelectionChanged: (value) => setState(() {
+                game = value.first;
+                ng = 0;
+                profiles = WeaponRecommendationRepository.profiles(game);
+              }),
+            ),
+            if (game == 'g1')
+              DropdownButton<int>(
+                value: ng,
+                isExpanded: true,
+                items: [
+                  for (var i = 0; i <= 4; i++)
+                    DropdownMenuItem(value: i, child: Text('NG+ $i')),
+                ],
+                onChanged: (value) => setState(() => ng = value ?? 0),
+              ),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => OwnedArmorScreen(game: game),
+                ),
+              ),
+              icon: const Icon(Icons.checkroom_outlined),
+              label: Text(
+                t(
+                  'Owned armor',
+                  'Armadura propia',
+                  'Своя броня',
+                  'Armadura possuída',
+                ),
+              ),
+            ),
+            FilledButton.icon(
+              onPressed: () => edit(options),
+              icon: const Icon(Icons.add),
+              label: Text(
+                t(
+                  'Add owned weapon',
+                  'Añadir arma propia',
+                  'Добавить оружие',
+                  'Adicionar arma possuída',
+                ),
+              ),
+            ),
+            if (profiles.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  t(
+                    'No saved weapons yet.',
+                    'Aún no hay armas guardadas.',
+                    'Оружие ещё не сохранено.',
+                    'Nenhuma arma salva ainda.',
+                  ),
+                ),
+              ),
+            for (final group in groups.entries)
+              ExpansionTile(
+                title: Text(name(group.key)),
+                subtitle: Text('× ${group.value.length}'),
+                children: [
+                  for (final p in group.value)
+                    ListTile(
+                      title: Text('+${p.level} · T${p.tier} · ${p.flavor}'),
+                      onTap: () => edit(options, previous: p),
+                      leading: Checkbox(
+                        value: p.equipped,
+                        semanticLabel: t(
+                          'Equipped',
+                          'Equipado',
+                          'Экипировано',
+                          'Equipado',
+                        ),
+                        onChanged: (value) async {
+                          final updated = profiles
+                              .map(
+                                (row) => row.instanceId == p.instanceId
+                                    ? row.withEquipped(value ?? false)
+                                    : row,
+                              )
+                              .toList();
+                          await WeaponRecommendationRepository.save(
+                            game,
+                            updated,
+                          );
+                          if (mounted) setState(() => profiles = updated);
+                        },
+                      ),
+                      trailing: PopupMenuButton<String>(
+                        onSelected: (action) {
+                          if (action == 'duplicate') {
+                            edit(options, previous: p, duplicate: true);
+                          }
+                          if (action == 'remove') remove(p);
+                        },
+                        itemBuilder: (_) => [
+                          PopupMenuItem(
+                            value: 'duplicate',
+                            child: Text(
+                              t(
+                                'Duplicate',
+                                'Duplicar',
+                                'Дублировать',
+                                'Duplicar',
+                              ),
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: 'remove',
+                            child: Text(
+                              t('Remove', 'Eliminar', 'Удалить', 'Remover'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
 class _WeaponEditor extends StatefulWidget {
   const _WeaponEditor({
     required this.options,
     required this.ng,
     required this.name,
     this.previous,
+    this.initialWeapon,
   });
   final WeaponOptions options;
   final int ng;
   final String Function(String) name;
   final WeaponChoice? previous;
+  final String? initialWeapon;
 
   @override
   State<_WeaponEditor> createState() => _WeaponEditorState();
@@ -663,14 +1018,21 @@ class _WeaponEditorState extends State<_WeaponEditor> {
   void initState() {
     super.initState();
     final p = widget.previous;
-    final previousOption = widget.options.weapons[p?.weapon];
+    final previousOption =
+        widget.options.weapons[p?.weapon ?? widget.initialWeapon];
     _weapon =
-        previousOption != null && previousOption.paths(widget.ng).isNotEmpty
+        previousOption != null &&
+            previousOption.paths(widget.ng).isNotEmpty &&
+            (previousOption.routes('surface').isNotEmpty ||
+                previousOption.routes('underwater').isNotEmpty) &&
+            (!previousOption.infused || widget.ng >= 4)
         ? previousOption.id
         : widget.options.weapons.values
               .firstWhere(
                 (w) =>
                     w.paths(widget.ng).isNotEmpty &&
+                    (w.routes('surface').isNotEmpty ||
+                        w.routes('underwater').isNotEmpty) &&
                     (!w.infused || widget.ng >= 4),
               )
               .id;
@@ -844,6 +1206,7 @@ class _WeaponEditorState extends State<_WeaponEditor> {
                           attackMode: parts[1],
                           attackRoute: parts[2],
                           rolls: _rolls,
+                          equipped: widget.previous?.equipped ?? false,
                         ),
                       );
                     },

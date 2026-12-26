@@ -22,6 +22,8 @@ import '../models/player_character.dart';
 import '../models/player_character_theme.dart';
 import '../services/player_profile_share_service.dart';
 import '../widgets/game_brand_mark.dart';
+import '../widgets/weapon_recommendations_section_v2.dart';
+import '../i18n/ui_text.dart';
 import '../widgets/player_character_avatar.dart';
 
 class PlayerProfileToolbarButton extends StatelessWidget {
@@ -216,7 +218,32 @@ class _PlayerProfileScreenState extends State<PlayerProfileScreen> {
     final gold = GoldController.instance;
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.playerProfileTitle)),
+      appBar: AppBar(
+        title: Text(context.l10n.playerProfileTitle),
+        actions: [
+          IconButton(
+            tooltip: uiText(
+              context.l10n.languageCode,
+              'My equipment',
+              'Mi equipo',
+              'Моё снаряжение',
+              'Meu equipamento',
+            ),
+            icon: const Icon(Icons.inventory_2_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => OwnedWeaponLibraryScreen(
+                  initialGame:
+                      GameSelectionController.instance.profileGame.name ==
+                          'grounded'
+                      ? 'g1'
+                      : 'g2',
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         top: false,
         child: ListenableBuilder(

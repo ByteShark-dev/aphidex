@@ -457,9 +457,6 @@ void main() {
 
       await tester.tap(find.text('Loot'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Loot').last);
-      await tester.pumpAndSettle();
-
       expect(find.text('Cricket Drumstick'), findsOneWidget);
       expect(find.text('Fabulous Femur'), findsOneWidget);
     },

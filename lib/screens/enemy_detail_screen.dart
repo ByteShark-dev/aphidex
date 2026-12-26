@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../i18n/pt_br_overlay.dart';
+import '../i18n/ui_text.dart';
 
 import '../controllers/favorites_controller.dart';
 import '../controllers/creature_kill_count_controller.dart';
@@ -19,6 +20,7 @@ import '../i18n/app_localizations.dart';
 import '../layout/app_breakpoints.dart';
 import '../models/enemy.dart';
 import '../models/creature_combat_context.dart';
+import '../data/loot_summary.dart';
 import '../widgets/progression_sections.dart';
 import '../widgets/global_damage_reduction.dart';
 import '../widgets/combat_information.dart';
@@ -155,8 +157,10 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
     if (tutorial.demoEnemyId != _currentId) return;
     final section = switch (step) {
       TutorialStep.detailRecommendations ||
-      TutorialStep.detailEffects || TutorialStep.detailEffect => _DetailSection.combat,
-      TutorialStep.detailSummary || TutorialStep.detailVariant => _DetailSection.summary,
+      TutorialStep.detailEffects ||
+      TutorialStep.detailEffect => _DetailSection.combat,
+      TutorialStep.detailSummary ||
+      TutorialStep.detailVariant => _DetailSection.summary,
       _ => null,
     };
     if (section == null || section == _detailSection) return;
@@ -173,6 +177,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
     _detailScrollController.dispose();
     super.dispose();
   }
+
   late final List<Enemy>? _legacyVariants;
   late final List<EnemyIndexEntry>? _summaryVariants;
   late int _selectedIndex;
@@ -1261,16 +1266,13 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
               if (enemy.loot.isNotEmpty ||
                   enemy.advancedLootTable.isNotEmpty ||
                   enemy.lootTransformations.isNotEmpty) ...[
-                _CollapsibleCardSection(
-                  title: l10n.lootTitle,
-                  child: _LootSection(
-                    loot: enemy.loot,
-                    advancedLoot: enemy.advancedLootTable,
-                    transformations: enemy.lootTransformations,
-                    l10n: l10n,
-                    languageCode: languageCode,
-                    embedded: true,
-                  ),
+                _LootSection(
+                  loot: enemy.loot,
+                  advancedLoot: enemy.advancedLootTable,
+                  transformations: enemy.lootTransformations,
+                  l10n: l10n,
+                  languageCode: languageCode,
+                  embedded: true,
                 ),
                 if (enemy.game == 'g1')
                   G1ProgressionLoot(
@@ -3103,6 +3105,7 @@ class _LootSection extends StatelessWidget {
       grouped.putIfAbsent(entry.section, () => <LootEntry>[]).add(entry);
     }
 
+    final summary = summarizeLoot(loot, advancedLoot);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -3113,137 +3116,146 @@ class _LootSection extends StatelessWidget {
           ),
           const SizedBox(height: 8),
         ],
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.black12),
+        for (final row in summary)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _LootItemLabel(label: row.name.resolve(languageCode)),
+                ),
+                Text(row.quantities.join(' / ')),
+              ],
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        if (grouped.isNotEmpty ||
+            advancedLoot.isNotEmpty ||
+            transformations.isNotEmpty)
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: Text(l10n.advancedLootTitle),
             children: [
-              ...grouped.entries.map(
-                (section) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.black12),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ...grouped.entries.map(
+                      (section) => Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.lootSectionLabel(section.key),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            ...section.value.map(
+                              (entry) => Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: _LootItemLabel(
+                                        label: entry.item.resolve(languageCode),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Text('${entry.minCount}-${entry.maxCount}'),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (advancedLoot.isNotEmpty) ...[
+                      if (grouped.isNotEmpty) const SizedBox(height: 4),
                       Text(
-                        l10n.lootSectionLabel(section.key),
+                        l10n.advancedLootTitle,
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      const SizedBox(height: 6),
-                      ...section.value.map(
+                      const SizedBox(height: 8),
+                      ...advancedLoot.map(
+                        (entry) => ExpansionTile(
+                          tilePadding: EdgeInsets.zero,
+                          title: _LootItemLabel(
+                            label: entry.item.resolve(languageCode),
+                          ),
+                          subtitle: Text(
+                            '${entry.countLabel} · ${entry.chancePct}%',
+                          ),
+                          children: [
+                            LinearProgressIndicator(
+                              value: entry.chancePct.clamp(0, 100) / 100,
+                              minHeight: 8,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            if (entry.rollCount > 1)
+                              Text(
+                                '${uiText(languageCode, 'Rolls', 'Tiradas', 'Броски', 'Rolagens')} · ${entry.rollCount}',
+                              ),
+                            if (entry.notes != null)
+                              Text(entry.notes!.resolve(languageCode)),
+                          ],
+                        ),
+                      ),
+                    ],
+                    if (transformations.isNotEmpty) ...[
+                      if (grouped.isNotEmpty || advancedLoot.isNotEmpty)
+                        const SizedBox(height: 8),
+                      Text(
+                        l10n.lootTransformationsTitle,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 8),
+                      ...transformations.map(
                         (entry) => Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
+                          padding: const EdgeInsets.only(bottom: 8),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              if (entry.effects.isNotEmpty) ...[
+                                Wrap(
+                                  spacing: 4,
+                                  children: entry.effects
+                                      .map(
+                                        (effectId) => IconBadge.asset(
+                                          assetName: UiMapper.effectIcon(
+                                            effectId,
+                                          ),
+                                          size: 22,
+                                        ),
+                                      )
+                                      .toList(),
+                                ),
+                                const SizedBox(width: 10),
+                              ],
                               Expanded(
-                                child: _LootItemLabel(
-                                  label: entry.item.resolve(languageCode),
+                                child: Text(
+                                  entry.description.resolve(languageCode),
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              Text('${entry.minCount}-${entry.maxCount}'),
                             ],
                           ),
                         ),
                       ),
                     ],
-                  ),
+                  ],
                 ),
               ),
-              if (advancedLoot.isNotEmpty) ...[
-                if (grouped.isNotEmpty) const SizedBox(height: 4),
-                Text(
-                  l10n.advancedLootTitle,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 8),
-                ...advancedLoot.map(
-                  (entry) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _LootItemLabel(
-                                label: entry.item.resolve(languageCode),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(entry.countLabel),
-                            if (entry.rollCount > 1) ...[
-                              const SizedBox(width: 6),
-                              Text('× ${entry.rollCount} rolls'),
-                            ],
-                            const SizedBox(width: 12),
-                            Text('${entry.chancePct}%'),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        LinearProgressIndicator(
-                          value: entry.chancePct.clamp(0, 100) / 100,
-                          minHeight: 8,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        if (entry.notes != null) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            entry.notes!.resolve(languageCode),
-                            style: TextStyle(
-                              color: Theme.of(context).hintColor,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-              if (transformations.isNotEmpty) ...[
-                if (grouped.isNotEmpty || advancedLoot.isNotEmpty)
-                  const SizedBox(height: 8),
-                Text(
-                  l10n.lootTransformationsTitle,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 8),
-                ...transformations.map(
-                  (entry) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (entry.effects.isNotEmpty) ...[
-                          Wrap(
-                            spacing: 4,
-                            children: entry.effects
-                                .map(
-                                  (effectId) => IconBadge.asset(
-                                    assetName: UiMapper.effectIcon(effectId),
-                                    size: 22,
-                                  ),
-                                )
-                                .toList(),
-                          ),
-                          const SizedBox(width: 10),
-                        ],
-                        Expanded(
-                          child: Text(entry.description.resolve(languageCode)),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
             ],
           ),
-        ),
       ],
     );
   }

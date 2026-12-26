@@ -8,6 +8,8 @@ import '../models/defense_event.dart';
 import '../models/enemy_index_entry.dart';
 import '../models/location.dart';
 import '../screens/map_screen.dart';
+import '../i18n/ui_text.dart';
+import 'scheduled_group_timeline.dart';
 
 class MixrDefenseSection extends StatefulWidget {
   const MixrDefenseSection({
@@ -38,7 +40,9 @@ class _MixrDefenseSectionState extends State<MixrDefenseSection> {
 
   Future<(List<DefenseEvent>, List<EnemyIndexEntry>)> _load() async {
     return (
-      await MixrRepository.load(ptBrPreview: PtBrOverlay.isPreview(widget.languageCode)),
+      await MixrRepository.load(
+        ptBrPreview: PtBrOverlay.isPreview(widget.languageCode),
+      ),
       await EnemyRepository.loadGame('g2', widget.languageCode),
     );
   }
@@ -54,9 +58,18 @@ class _MixrDefenseSectionState extends State<MixrDefenseSection> {
         return const Center(child: CircularProgressIndicator());
       }
       final (events, entries) = snapshot.data!;
+      if (events.isEmpty) {
+        return Text(
+          uiText(
+            widget.languageCode,
+            'No events available',
+            'No hay eventos disponibles',
+            'Нет доступных событий',
+            'Nenhum evento disponível',
+          ),
+        );
+      }
       final event = events[_variant.clamp(0, events.length - 1)];
-      final selectedGroup =
-          event.groups[_group.clamp(0, event.groups.length - 1)];
       final byId = {for (final entry in entries) entry.id: entry};
       final language = Localizations.localeOf(context).languageCode;
       return Card(
@@ -116,44 +129,44 @@ class _MixrDefenseSectionState extends State<MixrDefenseSection> {
                 ),
               ),
               const SizedBox(height: 8),
-              SizedBox(
-                height: 42,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: event.groups.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 6),
-                  itemBuilder: (context, index) => ChoiceChip(
-                    label: Text('${index + 1}'),
-                    selected: _group == index,
-                    onSelected: (_) => setState(() => _group = index),
-                  ),
-                ),
+              ScheduledGroupTimeline(
+                groups: event.groups,
+                selected: _group,
+                language: language,
+                onSelected: (index) => setState(() => _group = index),
+                childrenFor: (group) => [
+                  if (group.compositionStatus == 'partial_source_anchors')
+                    Text(
+                      uiText(
+                        language,
+                        'Composition is incomplete in the source.',
+                        'La composición está incompleta en la fuente.',
+                        'Состав в источнике неполный.',
+                        'A composição está incompleta na fonte.',
+                      ),
+                    ),
+                  for (final creature in group.creatures)
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        byId[creature.publicId]?.name ??
+                            uiText(
+                              language,
+                              'Unidentified creature',
+                              'Criatura sin identificar',
+                              'Неопознанное существо',
+                              'Criatura não identificada',
+                            ),
+                      ),
+                      trailing: Text('×${creature.count}'),
+                      onTap: byId[creature.publicId] == null
+                          ? null
+                          : () =>
+                                widget.onCreatureTap(byId[creature.publicId]!),
+                    ),
+                ],
               ),
-              if (selectedGroup.timeSeconds != null)
-                Text(
-                  '${_t(language, 'Time', 'Tiempo', 'Время')}: ${selectedGroup.timeSeconds}s',
-                ),
-              const SizedBox(height: 8),
-              for (final creature in selectedGroup.creatures)
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    byId[creature.publicId]?.name ??
-                        _t(
-                          language,
-                          'Unidentified creature',
-                          'Criatura sin identificar',
-                          'Неопознанное существо',
-                        ),
-                  ),
-                  trailing: Text('×${creature.count}'),
-                  onTap:
-                      creature.publicId == null ||
-                          byId[creature.publicId] == null
-                      ? null
-                      : () => widget.onCreatureTap(byId[creature.publicId]!),
-                ),
               const SizedBox(height: 8),
               FilledButton.icon(
                 onPressed: () => MapNavigation.open(
@@ -185,9 +198,14 @@ class _MixrDefenseSectionState extends State<MixrDefenseSection> {
   );
 
   String _t(String language, String en, String es, String ru) =>
-      PtBrOverlay.surfacePresentation('lib/widgets/mixr_defense_section.dart', language, en, switch (language) {
-        'es' => es,
-        'ru' => ru,
-        _ => en,
-      });
+      PtBrOverlay.surfacePresentation(
+        'lib/widgets/mixr_defense_section.dart',
+        language,
+        en,
+        switch (language) {
+          'es' => es,
+          'ru' => ru,
+          _ => en,
+        },
+      );
 }

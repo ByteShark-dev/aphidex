@@ -62730,24 +62730,6 @@
       "status": "approved",
       "translation": "Atacantes"
     },
-    "inline:defense/lib/screens/defense_detail_screen.dart/31966b6e98cbb4dfdc1b": {
-      "context": "defense / lib/screens/defense_detail_screen.dart / 31966b6e98cbb4dfdc1b",
-      "origin": "editorial_draft",
-      "reviewBasis": "source_context_editorial_ptbr",
-      "reviewed_by": "codex_editorial_review",
-      "source_sha256": "31966b6e98cbb4dfdc1ba7f7508032bb31c308aa960d58fe3859bee2db3bac4f",
-      "status": "approved",
-      "translation": "Grupos programados"
-    },
-    "inline:defense/lib/screens/defense_detail_screen.dart/33b93476cf597a333065": {
-      "context": "defense / lib/screens/defense_detail_screen.dart / 33b93476cf597a333065",
-      "origin": "editorial_draft",
-      "reviewBasis": "source_context_editorial_ptbr",
-      "reviewed_by": "codex_editorial_review",
-      "source_sha256": "33b93476cf597a3330653b66a658983d892ac264b5d6029a2dc642b9b1f30870",
-      "status": "approved",
-      "translation": "Tempo"
-    },
     "inline:defense/lib/screens/defense_detail_screen.dart/4912c172de0e3fc2bf00": {
       "context": "defense / lib/screens/defense_detail_screen.dart / 4912c172de0e3fc2bf00",
       "origin": "editorial_draft",
@@ -62775,24 +62757,6 @@
       "status": "approved",
       "translation": "Progresso não quantificado pela fonte"
     },
-    "inline:defense/lib/screens/defense_detail_screen.dart/864bab412ed37ec07673": {
-      "context": "defense / lib/screens/defense_detail_screen.dart / 864bab412ed37ec07673",
-      "origin": "editorial_draft",
-      "reviewBasis": "source_context_editorial_ptbr",
-      "reviewed_by": "codex_editorial_review",
-      "source_sha256": "864bab412ed37ec076732ef5db03485d795d2f567b7f696d963d58ffd0caf92e",
-      "status": "approved",
-      "translation": "Quantidade programada"
-    },
-    "inline:defense/lib/screens/defense_detail_screen.dart/8f03b83897c3c626b6da": {
-      "context": "defense / lib/screens/defense_detail_screen.dart / 8f03b83897c3c626b6da",
-      "origin": "editorial_draft",
-      "reviewBasis": "source_context_editorial_ptbr",
-      "reviewed_by": "codex_editorial_review",
-      "source_sha256": "8f03b83897c3c626b6daef4e3a85043a29fca87a2e16e701c8736c5bfcf27196",
-      "status": "approved",
-      "translation": "A fonte comprova o total e os pontos de aparição visíveis, mas não a distribuição completa entre eles."
-    },
     "inline:defense/lib/screens/defense_detail_screen.dart/9a5c2f0862efd6794a5d": {
       "context": "defense / lib/screens/defense_detail_screen.dart / 9a5c2f0862efd6794a5d",
       "origin": "editorial_draft",
@@ -62819,15 +62783,6 @@
       "source_sha256": "aec69352b5b97ce21b850a7bc1f33d93054b531e13b116f1f4ca193a33c13cbd",
       "status": "approved",
       "translation": "Receita"
-    },
-    "inline:defense/lib/screens/defense_detail_screen.dart/e8118c6db4c97d4d0ab2": {
-      "context": "defense / lib/screens/defense_detail_screen.dart / e8118c6db4c97d4d0ab2",
-      "origin": "editorial_draft",
-      "reviewBasis": "source_context_editorial_ptbr",
-      "reviewed_by": "codex_editorial_review",
-      "source_sha256": "e8118c6db4c97d4d0ab26587ddd83a536e1f00bc3d31b3d28e72f4cd67e17abb",
-      "status": "approved",
-      "translation": "São grupos do cronograma da fonte. Não correspondem a fases oficiais."
     },
     "inline:defense/lib/screens/defense_detail_screen.dart/ea708398fc39172356b3": {
       "context": "defense / lib/screens/defense_detail_screen.dart / ea708398fc39172356b3",
@@ -63134,33 +63089,6 @@
       "source_sha256": "f0d15abed6bcb93681a0b9d81a2941f3611b994d244ea017889bc05654f92c32",
       "status": "approved",
       "translation": "Condicional"
-    },
-    "inline:effects/lib/screens/effect_codex_screen.dart/4cd548f3cc29cf9c99a0": {
-      "context": "effects / lib/screens/effect_codex_screen.dart / 4cd548f3cc29cf9c99a0",
-      "origin": "editorial_draft",
-      "reviewBasis": "source_context_editorial_ptbr",
-      "reviewed_by": "codex_editorial_review",
-      "source_sha256": "4cd548f3cc29cf9c99a0134a971b1be03c8f6bf80ba8f03e174e030b0d292396",
-      "status": "approved",
-      "translation": "Ataque"
-    },
-    "inline:effects/lib/screens/effect_codex_screen.dart/7ec0261b8e8aa3e0b1af": {
-      "context": "effects / lib/screens/effect_codex_screen.dart / 7ec0261b8e8aa3e0b1af",
-      "origin": "editorial_draft",
-      "reviewBasis": "source_context_editorial_ptbr",
-      "reviewed_by": "codex_editorial_review",
-      "source_sha256": "7ec0261b8e8aa3e0b1affde5f18ca1930ae73d81a5303d667aae9ffd2803cbc7",
-      "status": "approved",
-      "translation": "Melhoria"
-    },
-    "inline:effects/lib/screens/effect_codex_screen.dart/c4dc8a3877a429eb48c2": {
-      "context": "effects / lib/screens/effect_codex_screen.dart / c4dc8a3877a429eb48c2",
-      "origin": "editorial_draft",
-      "reviewBasis": "source_context_editorial_ptbr",
-      "reviewed_by": "codex_editorial_review",
-      "source_sha256": "c4dc8a3877a429eb48c2bd0a74a52ce0c0a23674ca153d7e00cdcb487aa889a5",
-      "status": "approved",
-      "translation": "Equipado"
     },
     "inline:equipment/lib/data/equipment_presentation.dart/000b821603b6642608a4": {
       "context": "equipment / lib/data/equipment_presentation.dart / 000b821603b6642608a4",
@@ -63961,16 +63889,6 @@
       "source_sha256": "72ace5ee4d0c7509c7b2decadbb09fd14e9fb1707dd3c6e93f41bae413cc12e8",
       "status": "approved",
       "translation": "Tipo de dano"
-    },
-    "inline:equipment/lib/screens/equipment_library_screen.dart/773660a2f49d5484b9d4": {
-      "context": "equipment / lib/screens/equipment_library_screen.dart / 773660a2f49d5484b9d4",
-      "origin": "editorial_draft",
-      "reviewBasis": "source_context_editorial_ptbr",
-      "reviewScope": "inline",
-      "reviewed_by": "codex_editorial_review",
-      "source_sha256": "773660a2f49d5484b9d415efd8c65e6794dcf45e7fc11e57d39f4e73f46d0e1e",
-      "status": "approved",
-      "translation": "armas de uma mão verificadas"
     },
     "inline:equipment/lib/screens/equipment_library_screen.dart/79689782061dec13dc61": {
       "context": "equipment / lib/screens/equipment_library_screen.dart / 79689782061dec13dc61",
@@ -64871,24 +64789,6 @@
       "source_sha256": "336cddd1076b9c00ec43d8ffd7b421ff9891ccd3ed77ed7141bb57a33c735de2",
       "status": "approved",
       "translation": "São grupos do cronograma da fonte, sem correspondência com fases oficiais."
-    },
-    "inline:mixr/lib/widgets/mixr_defense_section.dart/33b93476cf597a333065": {
-      "context": "mixr / lib/widgets/mixr_defense_section.dart / 33b93476cf597a333065",
-      "origin": "editorial_draft",
-      "reviewBasis": "source_context_editorial_ptbr",
-      "reviewed_by": "codex_editorial_review",
-      "source_sha256": "33b93476cf597a3330653b66a658983d892ac264b5d6029a2dc642b9b1f30870",
-      "status": "approved",
-      "translation": "Tempo"
-    },
-    "inline:mixr/lib/widgets/mixr_defense_section.dart/79ec5bdcc2284566d3b1": {
-      "context": "mixr / lib/widgets/mixr_defense_section.dart / 79ec5bdcc2284566d3b1",
-      "origin": "editorial_draft",
-      "reviewBasis": "source_context_editorial_ptbr",
-      "reviewed_by": "codex_editorial_review",
-      "source_sha256": "79ec5bdcc2284566d3b16e83387637d5fe378846f73b644e446bbdf69b527a21",
-      "status": "approved",
-      "translation": "Criatura não identificada"
     },
     "inline:navigation/lib/screens/aphidex_home_shell.dart/7f2465ac7cefab2766e6": {
       "context": "navigation / lib/screens/aphidex_home_shell.dart / 7f2465ac7cefab2766e6",

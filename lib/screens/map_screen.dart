@@ -697,6 +697,15 @@ class _MapCanvasState extends State<_MapCanvas> {
   String? _appliedFocus;
   int _zoomBucket = 0;
   bool _renderScheduled = false;
+  final Map<MapLayer, Matrix4> _layerViewports = {};
+
+  @override
+  void didUpdateWidget(covariant _MapCanvas oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.definition.layer != widget.definition.layer) {
+      _layerViewports[oldWidget.definition.layer] = _controller.value.clone();
+    }
+  }
 
   @override
   void initState() {
@@ -919,7 +928,8 @@ class _MapCanvasState extends State<_MapCanvas> {
         : null;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _controller.value = MapViewportTransform.frame(
+      final saved = widget.focusResults ? null : _layerViewports[widget.definition.layer];
+      _controller.value = saved?.clone() ?? MapViewportTransform.frame(
         viewport: viewport,
         texture: widget.definition.textureSize,
         normalizedBounds: bounds,

@@ -21,10 +21,14 @@ class EquipmentEffectIndex {
 
   const EquipmentEffectIndex._(this._byEffect);
 
-  factory EquipmentEffectIndex.fromCatalog(EquipmentCatalog catalog) {
+  factory EquipmentEffectIndex.fromCatalog(
+    EquipmentCatalog catalog, {
+    bool extended = false,
+  }) {
     final grouped = <String, Map<String, _MutableMatch>>{};
     for (final item in catalog.items) {
-      if (item.domain != EquipmentDomain.weapon &&
+      if (!extended &&
+          item.domain != EquipmentDomain.weapon &&
           item.domain != EquipmentDomain.shield) {
         continue;
       }
@@ -33,7 +37,7 @@ class EquipmentEffectIndex {
         // attacks. Optional upgrade paths are displayed in the equipment
         // sheet, but including them here turns every elemental route into a
         // misleading wall of otherwise unrelated weapons.
-        if (relation.origin == 'upgrade') {
+        if (!extended && relation.origin == 'upgrade') {
           continue;
         }
         final effectId = effectCatalogIdForTechnicalType(relation.effectId);

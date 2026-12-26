@@ -8,8 +8,12 @@ import '../data/g1_catalog_repository.dart';
 import '../data/search_text.dart';
 import '../data/progression_repository.dart';
 import '../widgets/progression_sections.dart';
+import '../widgets/weapon_recommendations_section_v2.dart';
+import '../services/weapon_recommendations_v2.dart';
+import '../i18n/ui_text.dart';
 import '../models/location.dart';
 import 'map_screen.dart';
+import 'owned_armor_screen.dart';
 
 String _g1Text(String language, String en, String es, String ru) =>
     PtBrOverlay.surfacePresentation('lib/screens/g1_equipment_map_screen.dart', language, en, switch (language) {
@@ -47,6 +51,7 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
   late final Future<G1CatalogData> _catalog = G1CatalogRepository.load();
   String _category = 'weapon';
   String _query = '';
+  int? _tier;
   bool _openedInitial = false;
 
   String get _language => Localizations.localeOf(context).languageCode;
@@ -84,6 +89,7 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
           }
         }
         final filtered = catalog.items.where((item) {
+          if (_tier != null && item['tier'] != _tier) return false;
           if (_query.isEmpty && _category != 'all' && _g1Category(item) != _category) return false;
           final names = item['name'] is Map ? (item['name'] as Map).values.whereType<String>() : const <String>[];
           return matchesSearch(_query, [G1CatalogData.name(item, _language), ...names, item['id'].toString()]);
@@ -109,7 +115,8 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: TextField(
+              child: Row(children: [
+                Expanded(child: TextField(
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search),
                   hintText: _t('Search equipment', 'Buscar equipo', 'Поиск снаряжения'),
@@ -117,13 +124,20 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                 ),
                 onChanged: (value) =>
                     setState(() => _query = value.toLowerCase().trim()),
-              ),
+                )),
+                IconButton(
+                  tooltip: uiText(_language, 'My equipment', 'Mi equipo', 'Моё снаряжение', 'Meu equipamento'),
+                  icon: const Icon(Icons.inventory_2_outlined),
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const OwnedWeaponLibraryScreen(initialGame: 'g1'),
+                  )),
+                ),
+              ]),
             ),
-            SizedBox(
-              height: 52,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Wrap(
+                spacing: 8,
                 children: [
                   for (final (key, label) in [
                     ('all', _t('All', 'Todos', 'Все')),
@@ -132,25 +146,48 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                     ('amulet', _t('Trinkets', 'Amuletos', 'Талисманы')),
                     ('other', _t('Other', 'Otros', 'Другое')),
                   ])
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(label),
-                        selected: _category == key,
-                        onSelected: (_) => setState(() => _category = key),
-                      ),
+                    ChoiceChip(
+                      label: Text(label),
+                      selected: _category == key,
+                      onSelected: (_) => setState(() => _category = key),
                     ),
+                  ActionChip(
+                    avatar: const Icon(Icons.filter_alt_outlined, size: 18),
+                    label: Text(_tier == null
+                        ? uiText(_language, 'Tier', 'Tier', 'Уровень', 'Tier')
+                        : 'Tier $_tier'),
+                    onPressed: () async {
+                      final tiers = catalog.items.map((item) => item['tier'])
+                          .whereType<int>().toSet().toList()..sort();
+                      final choice = await showModalBottomSheet<int>(
+                        context: context,
+                        builder: (context) => SafeArea(child: ListView(
+                          shrinkWrap: true,
+                          children: [
+                            ListTile(
+                              title: Text(uiText(_language, 'Clear tier filter', 'Limpiar filtro de tier', 'Сбросить уровень', 'Limpar filtro de tier')),
+                              onTap: () => Navigator.pop(context, -1),
+                            ),
+                            for (final tier in tiers)
+                              ListTile(title: Text('Tier $tier'), onTap: () => Navigator.pop(context, tier)),
+                          ],
+                        )),
+                      );
+                      if (mounted && choice != null) setState(() => _tier = choice < 0 ? null : choice);
+                    },
+                  ),
                 ],
               ),
             ),
+            Text('${uiText(_language, 'Results', 'Resultados', 'Результаты', 'Resultados')} · ${filtered.length}'),
             Expanded(
               child: ListView.builder(
-                itemCount: filtered.length + (_category == 'weapon' && _query.isEmpty ? 1 : 0),
+                itemCount: filtered.length + (_category == 'weapon' && _query.isEmpty && _tier == null ? 1 : 0),
                 itemBuilder: (context, index) {
-                  if (_category == 'weapon' && _query.isEmpty && index == 0) {
+                  if (_category == 'weapon' && _query.isEmpty && _tier == null && index == 0) {
                     return G1ProgressionOverview(language: _language);
                   }
-                  final item = filtered[index - (_category == 'weapon' && _query.isEmpty ? 1 : 0)];
+                  final item = filtered[index - (_category == 'weapon' && _query.isEmpty && _tier == null ? 1 : 0)];
                   final sites = (item['mapSiteIds'] as List).length;
                   return ListTile(
                     leading: _g1Icon(item, size: 44),
@@ -259,6 +296,31 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                       'Ver posición aproximada', 'Показать примерное положение')),
                 ),
               ],
+              if (_g1Category(item) == 'armor')
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => OwnedArmorScreen(game: 'g1', initialItemId: item['id'].toString()),
+                  )),
+                  icon: const Icon(Icons.add),
+                  label: Text(uiText(_language, 'Add to my equipment', 'Añadir a mi equipo', 'Добавить в моё снаряжение', 'Adicionar ao meu equipamento')),
+                ),
+              if (_g1Category(item) == 'weapon')
+                FutureBuilder<WeaponOptions>(
+                  future: WeaponRecommendationRepository.options('g1'),
+                  builder: (context, snapshot) {
+                    final id = item['id'].toString();
+                    if (snapshot.data?.weapons[id] == null) {
+                      return const SizedBox.shrink();
+                    }
+                    return OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => OwnedWeaponLibraryScreen(initialGame: 'g1', initialWeapon: id),
+                      )),
+                      icon: const Icon(Icons.add),
+                      label: Text(uiText(_language, 'Add to my equipment', 'Añadir a mi equipo', 'Добавить в моё снаряжение', 'Adicionar ao meu equipamento')),
+                    );
+                  },
+                ),
               G1ItemProgression(itemId: item['nativeId'].toString(), language: _language),
               RecipeUnlockSection(
                 game: 'g1',

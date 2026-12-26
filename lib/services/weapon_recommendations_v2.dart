@@ -18,6 +18,7 @@ class WeaponChoice {
     required this.attackMode,
     required this.attackRoute,
     this.rolls = const [],
+    this.equipped = false,
   });
 
   final String instanceId;
@@ -29,6 +30,20 @@ class WeaponChoice {
   final String attackMode;
   final String attackRoute;
   final List<String> rolls;
+  final bool equipped;
+
+  WeaponChoice withEquipped(bool value) => WeaponChoice(
+    instanceId: instanceId,
+    weapon: weapon,
+    level: level,
+    tier: tier,
+    flavor: flavor,
+    ammo: ammo,
+    attackMode: attackMode,
+    attackRoute: attackRoute,
+    rolls: rolls,
+    equipped: value,
+  );
 
   Map<String, dynamic> toJson() => {
     'id': instanceId,
@@ -40,6 +55,7 @@ class WeaponChoice {
     'attackMode': attackMode,
     'attackRoute': attackRoute,
     'rolls': rolls,
+    'equipped': equipped,
   };
 
   factory WeaponChoice.fromJson(Map<String, dynamic> json) => WeaponChoice(
@@ -52,6 +68,7 @@ class WeaponChoice {
     attackMode: json['attackMode'] as String,
     attackRoute: json['attackRoute'] as String,
     rolls: List<String>.from(json['rolls'] as List? ?? const []),
+    equipped: json['equipped'] == true,
   );
 }
 
@@ -226,10 +243,11 @@ class WeaponRecommendationRepository {
     game,
     () async => WeaponOptions.fromJson(
       jsonDecode(
-        await rootBundle.loadString(
-          'assets/data/recommendations_v2/$game/options.json',
-        ),
-      ) as Map<String, dynamic>,
+            await rootBundle.loadString(
+              'assets/data/recommendations_v2/$game/options.json',
+            ),
+          )
+          as Map<String, dynamic>,
     ),
   );
 
@@ -240,10 +258,11 @@ class WeaponRecommendationRepository {
         }
         try {
           return jsonDecode(
-            await rootBundle.loadString(
-              'assets/data/recommendations_v2/$game/$id.json',
-            ),
-          ) as Map<String, dynamic>;
+                await rootBundle.loadString(
+                  'assets/data/recommendations_v2/$game/$id.json',
+                ),
+              )
+              as Map<String, dynamic>;
         } on FlutterError {
           return {'medium': 'unknown'};
         }
