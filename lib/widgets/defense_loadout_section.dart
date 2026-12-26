@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../data/weapon_presentation.dart';
+import '../data/weapon_route_eligibility.dart';
 import 'package:flutter/material.dart';
 
 import '../i18n/ui_text.dart';
@@ -190,6 +191,7 @@ class _DefenseLoadoutSectionState extends State<DefenseLoadoutSection> {
             'A cobertura conta inimigos identificados com simulação válida para a configuração exata. Não mede o dano do evento nem garante vitória.',
           ),
         ),
+        if (widget.game == 'g2') Text(g2PracticalAmmoNotice(language)),
         Text(
           t(
             'All modes use NG+0. Incompatible owned configurations are excluded.',

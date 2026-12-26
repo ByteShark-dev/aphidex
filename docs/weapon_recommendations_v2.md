@@ -121,3 +121,25 @@ Los siguientes identificadores proceden de `coverageResolution.g2Variants`. Para
 | `g2_termite_worker` | `release_0_6_centipede_termiteworker` | — |
 
 La lista delimita las identidades pendientes conocidas, sin afirmar que cada campo exista en el juego. G1 no tiene variantes declaradas en esta sección del manifiesto.
+
+### Selección práctica de munición G2
+
+La proyección de rutas prácticas excluye los siguientes IDs del ranking Base,
+Máxima, Mi equipo y la cobertura de defensas. Los datos originales, los modelos
+y las fórmulas se conservan para inspección técnica. La compatibilidad nativa
+no demuestra disponibilidad durante el juego. La evidencia corresponde al
+build estable G2 26399478 y no se extrapola desde G1.
+
+| ID | Motivo |
+|---|---|
+| `ArrowBomb` | Sin nombre de catálogo corroborado ni receta o fuente de adquisición identificada. |
+| `ArrowSalt` | Sin nombre de catálogo corroborado ni receta o fuente de adquisición identificada. |
+| `ArrowSplinterPoison` | Sin nombre de catálogo corroborado ni receta o fuente de adquisición identificada. |
+| `ArrowLips` | Receta nativa identificada, sin nombre de catálogo corroborado. |
+| `GreatArrowLips` | Receta nativa identificada, sin nombre de catálogo corroborado. |
+
+La disponibilidad en ejecución sigue sin verificarse para los cinco IDs.
+La exclusión no demuestra que los objetos estén descartados o ausentes del
+juego. Las configuraciones propias guardadas se conservan y pueden editarse.
+Para volver a incluir una ruta se requiere evidencia suficiente de identidad
+pública y obtención aplicable.

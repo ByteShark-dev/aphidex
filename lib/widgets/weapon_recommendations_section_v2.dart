@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../models/enemy.dart';
 import '../data/weapon_presentation.dart';
+import '../data/weapon_route_eligibility.dart';
 import '../controllers/combat_recommendation_preferences_controller.dart';
 import '../i18n/ui_text.dart';
 import '../screens/owned_armor_screen.dart';
@@ -300,7 +301,7 @@ class _WeaponRecommendationsSectionState
       isScrollControlled: true,
       useSafeArea: true,
       builder: (context) => _WeaponEditor(
-        options: options,
+        options: practicalWeaponOptions(options),
         ng: _ng,
         previous: previous,
         name: (id) => _name(options, id),
@@ -466,6 +467,8 @@ class _WeaponRecommendationsSectionState
                             ),
                           ),
                         ),
+                      if (options.game == 'g2')
+                        Text(g2PracticalAmmoNotice(_language)),
                       if (encounter['gaps'] is List)
                         Text(
                           '${_t('Missing model evidence', 'Evidencia de modelo pendiente', 'Недостаточно данных модели')} · ${(encounter['gaps'] as List).join(', ')}',
@@ -663,6 +666,7 @@ class _WeaponRecommendationsSectionState
                           ),
                         if (_profiles.any(
                           (p) =>
+                              isPracticalWeaponRoute(options.game, p.ammo) &&
                               !results.any((r) => r.instanceId == p.instanceId),
                         ))
                           Text(
@@ -672,7 +676,7 @@ class _WeaponRecommendationsSectionState
                               'Для некоторых сохранённых конфигураций нет расчёта этого боя. Их можно редактировать.',
                             ),
                           ),
-                        if (_profiles.isNotEmpty && results.isEmpty)
+                        if (_profiles.any((p) => isPracticalWeaponRoute(options.game, p.ammo)) && results.isEmpty)
                           Text(
                             _t(
                               'No modeled result for these configurations. Your selections are retained.',
@@ -788,7 +792,7 @@ class _OwnedWeaponLibraryScreenState extends State<OwnedWeaponLibraryScreen> {
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => _WeaponEditor(
-        options: options,
+        options: practicalWeaponOptions(options),
         ng: ng,
         previous: draft,
         initialWeapon: previous == null && game == widget.initialGame
@@ -1083,7 +1087,10 @@ class _WeaponEditorState extends State<_WeaponEditor> {
       _level = p.level;
       _tier = p.tier;
       _flavor = p.flavor;
-      _route = '${p.ammo}|${p.attackMode}|${p.attackRoute}';
+      final previousRoute = '${p.ammo}|${p.attackMode}|${p.attackRoute}';
+      _route = _routes.any((r) => _routeKey(r) == previousRoute)
+          ? previousRoute
+          : '';
       _rolls = [...p.rolls];
     }
   }
@@ -1199,7 +1206,12 @@ class _WeaponEditorState extends State<_WeaponEditor> {
             if (routeKeys.isNotEmpty)
               DropdownButton<String>(
                 isExpanded: true,
-                value: routeKeys.contains(_route) ? _route : routeKeys.first,
+                value: routeKeys.contains(_route) ? _route : null,
+                hint: Text(uiText(
+                  Localizations.localeOf(context).languageCode,
+                  'Select an attack route', 'Elige una ruta de ataque',
+                  'Выберите маршрут атаки', 'Selecione uma rota de ataque',
+                )),
                 items: [
                   for (final r in routeKeys)
                     DropdownMenuItem(
@@ -1209,6 +1221,8 @@ class _WeaponEditorState extends State<_WeaponEditor> {
                 ],
                 onChanged: (v) => setState(() => _route = v!),
               ),
+            if (widget.options.game == 'g2')
+              Text(g2PracticalAmmoNotice(Localizations.localeOf(context).languageCode)),
             if (_option.infused)
               for (var i = 0; i < 2; i++)
                 DropdownButton<String>(
@@ -1239,7 +1253,7 @@ class _WeaponEditorState extends State<_WeaponEditor> {
                   }),
                 ),
             FilledButton(
-              onPressed: !validRolls || routeKeys.isEmpty
+              onPressed: !validRolls || !routeKeys.contains(_route)
                   ? null
                   : () {
                       final parts = _route.split('|');

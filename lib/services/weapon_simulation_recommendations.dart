@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../data/weapon_route_eligibility.dart';
 import 'g1_weapon_simulator.dart';
 import 'g2_variant_profile.dart';
 import 'g2_weapon_simulator.dart';
@@ -138,7 +139,7 @@ typedef SimulationRequest = ({
 List<WeaponEstimate> simulateWeaponRecommendations(SimulationRequest request) =>
     const WeaponSimulationEngine().recommend(
       encounter: request.encounter,
-      options: request.options,
+      options: practicalWeaponOptions(request.options),
       mode: request.mode,
       medium: request.medium,
       ng: request.ng,
