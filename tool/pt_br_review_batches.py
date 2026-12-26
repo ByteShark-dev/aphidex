@@ -5,6 +5,10 @@ from collections import Counter
 import re
 
 import pt_br_localization as pt
+from pt_br_combat_reviews import COMBAT_REVIEWS
+from pt_br_creature_reviews import EDITORIAL as CREATURE_EDITORIAL, NATIVE as CREATURE_NATIVE
+from pt_br_loot_reviews import LOOT_REVIEWS
+from pt_br_item_reviews import NATIVE_ITEMS
 
 # Cada par se revisó en la familia indicada. Las coincidencias en otras
 # familias, los textos nativos y las notas pendientes quedan fuera del lote.
@@ -393,6 +397,21 @@ EQUIPMENT_ID_REVIEWS = {
     parts[0]: (parts[1], parts[2])
     for line in """
 BP_Equippable_Fuzzy_Armor|Fuzzy Armor|Armadura felpuda
+ChestPotatoBug|Chest Potato Bug|Peitoral de bicho-da-batata
+FistsNorthern|Fists Northern|Punhos do norte
+HeadPotatoBug|Head Potato Bug|Elmo de bicho-da-batata
+LegsPotatoBug|Legs Potato Bug|Perneiras de bicho-da-batata
+OminentBadgeCustomerSatisfaction|Ominent Badge Customer Satisfaction|Crachá Ominent de satisfação do cliente
+OminentBadgeLegal|Ominent Badge Legal|Crachá Ominent do departamento jurídico
+OminentBadgeMouthFeel|Ominent Badge Mouth Feel|Crachá Ominent de sensação bucal
+OminentBadgeOfficeSupplies|Ominent Badge Office Supplies|Crachá Ominent de material de escritório
+OminentBadgeWaspDen|Ominent Badge Wasp Den|Crachá Ominent do ninho de vespas
+OminentBioMedical|Ominent Bio Medical|Ominent: biomedicina
+OminentEcoExploitation|Ominent Eco Exploitation|Ominent: exploração ecológica
+OminentMyrmecologist|Ominent Myrmecologist|Ominent: mirmecologista
+OminentRanger|Ominent Ranger|Ominent: patrulheiro
+OminentToxicology|Ominent Toxicology|Ominent: toxicologia
+ShieldShellShocker|Shield Shell Shocker|Escudo Shell Shocker
 AccessoryBroodmother|Accessory Broodmother|Acessório: Mãe da Ninhada
 AccessoryCentipede|Centipede Trinket|Berloque de centopeia
 AccessoryMantisLowLifeCrit|Accessory Mantis Low Life Crit|Acessório: Crítico com pouca vida do louva-a-deus
@@ -624,10 +643,64 @@ for game in ("g1", "g2"):
     }
 
 
+for family, translations in {**COMBAT_REVIEWS, **LOOT_REVIEWS}.items():
+    REVIEWS.setdefault(family, {}).update(translations)
+
+
 def review(write=False):
     current = pt.manifest()
     memory = pt.read(pt.MEMORY)
     changes = Counter()
+    for line in CREATURE_EDITORIAL.strip().splitlines():
+        identity, expected, target = line.split("|")
+        key = f"creature:{identity}/name"
+        row = memory["entries"].get(key)
+        source = current["entries"].get(key)
+        if not row or row.get("status") != "draft":
+            continue
+        if (row.get("origin") != "editorial_draft" or row.get("reviewNote") or not source
+                or source["source"] != expected or (row["source_sha256"], row["context"]) !=
+                (source["source_sha256"], source["context"])):
+            raise ValueError(f"Nombre editorial incompatible: {key}")
+        row.update(translation=target, status="approved", reviewed_by="codex_editorial_review",
+                   reviewBasis="source_context_editorial_ptbr", reviewScope=f"creature_id:{identity}")
+        changes["creature/editorial"] += 1
+    native = {**pt.read(pt.NATIVE)["entries"], **pt.item_memory(current)}
+    native_reviews = memory.setdefault("nativeEditorialReviews", {})
+    native_batch = [(f"creature:{identity}/name", native_id, expected, target)
+                    for identity, native_id, expected, target in
+                    (line.split("|") for line in filter(None, CREATURE_NATIVE.strip().splitlines()))]
+    native_batch.extend(line.split("|") for line in filter(None, NATIVE_ITEMS.strip().splitlines()))
+    for key, native_id, expected, target in native_batch:
+        if key in native_reviews:
+            continue
+        row = native.get(key)
+        source = current["entries"].get(key)
+        if (not row or row.get("origin") != "native_label" or row.get("reviewNote") or not source
+                or row.get("native_ref", {}).get("nativeId") != native_id
+                or source["source"] != expected or row["translation"] != target
+                or (row["source_sha256"], row["context"]) != (source["source_sha256"], source["context"])
+                or key in memory.get("nativeReviewNotes", {})):
+            raise ValueError(f"Nombre nativo incompatible: {key}")
+        native_reviews[key] = {"source_sha256": row["source_sha256"], "context": row["context"],
+                               "translation_sha256": pt.l10n.sha(target),
+                               "reviewed_by": "codex_editorial_review"}
+        changes["creature/native" if key.startswith("creature:") else "item/native"] += 1
+    key = "creature:g2_buggy_toe_biter/name"
+    derived_reviews = memory.setdefault("derivedEditorialReviews", {})
+    if key not in derived_reviews:
+        row = pt.item_memory(current)[key]
+        source = current["entries"][key]
+        if (row["origin"] != "editorial_draft" or row.get("suffixOrigin") != "editorial"
+                or row["native_ref"]["nativeId"] != "ToeBiter_Nymph_Buggy"
+                or source["source"] != "Toe-biter Nymph Buggy"
+                or row["translation"] != "Filhote de Barata-d'Água (montaria)"):
+            raise ValueError("La etiqueta base o el sufijo editorial de la montura cambió")
+        derived_reviews[key] = {"nativeId": row["native_ref"]["nativeId"],
+                                "source_sha256": row["source_sha256"], "context": row["context"],
+                                "translation_sha256": pt.l10n.sha(row["translation"]),
+                                "reviewed_by": "codex_editorial_review"}
+        changes["creature/derived"] += 1
     for key, row in memory["entries"].items():
         source = current["entries"].get(key)
         match = re.fullmatch(r"g2:equipment/(?:items|armorSets)/@id=([^/]+)/name", key)

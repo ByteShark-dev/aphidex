@@ -518,6 +518,15 @@ def combined(current):
             raise ValueError(f"Referencia de etiqueta verificada incompatible: {key}")
         row.update(status="approved", reviewed_by=review["reviewed_by"],
                    reviewBasis="native_label_editorial_language_review")
+    for key, review in memory.get("derivedEditorialReviews", {}).items():
+        row = entries.get(key)
+        if (not row or row.get("origin") != "editorial_draft" or row.get("status") != "draft"
+                or not row.get("native_ref") or row["native_ref"]["nativeId"] != review["nativeId"]
+                or (row["source_sha256"], row["context"], l10n.sha(row["translation"])) !=
+                (review["source_sha256"], review["context"], review["translation_sha256"])):
+            raise ValueError(f"Revisión editorial derivada incompatible: {key}")
+        row.update(status="approved", reviewed_by=review["reviewed_by"],
+                   reviewBasis="derived_source_context_editorial_ptbr")
     for key, note in memory.get("nativeReviewNotes", {}).items():
         row = entries.get(key)
         if (not row or row.get("origin") != "native_label" or row.get("status") != "draft"

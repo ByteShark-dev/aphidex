@@ -96,6 +96,17 @@ class PtBrLocalizationTests(unittest.TestCase):
         self.assertEqual(row["reviewScope"], "equipment_id:AccessoryMantisLowLifeCrit")
         self.assertEqual(row["status"], "approved")
 
+    def test_combat_review_keeps_ambiguous_sources_pending(self):
+        entries = self.memory["entries"]
+        power = "creature:g2_masked_fighter/attacks/@technicalId=SubjectV_Garden_2H_Power/name"
+        jump = "creature:g1_mantis/bossPhases/@id=phase1/attacks/@name=devastating jump/howToAvoid"
+        for key in (power, jump):
+            self.assertEqual(entries[key]["status"], "draft")
+            self.assertTrue(entries[key]["reviewNote"])
+        for key, row in entries.items():
+            if key.startswith("creature:") and "/bossPhases/" in key and key.endswith("/tell"):
+                self.assertEqual(row["status"], "approved")
+
     def test_item_evidence_uses_ids_and_keeps_editorial_names_separate(self):
         evidence = pt.read_item_evidence()
         self.assertEqual(len(evidence["ingredients"]), 185)
@@ -217,7 +228,10 @@ class PtBrLocalizationTests(unittest.TestCase):
         maps = [r for r in rows if r["key"].startswith("map:")]
         self.assertTrue(maps)
         self.assertTrue(all(r["state"] == "draft" for r in maps))
-        self.assertTrue(any(r.get("native_review") == "native_base_label_editorial_suffix" for r in rows))
+        buggy = self.memory["entries"]["creature:g2_buggy_toe_biter/name"]
+        self.assertEqual(buggy["suffixOrigin"], "editorial")
+        self.assertEqual(buggy["reviewBasis"], "derived_source_context_editorial_ptbr")
+        self.assertEqual(buggy["native_ref"]["nativeId"], "ToeBiter_Nymph_Buggy")
         for status, total in (("exact_native_id_editorial_display", 211),
                               ("editorial_no_exact_native_id", 37)):
             identified = {k for k, r in self.memory["entries"].items()
