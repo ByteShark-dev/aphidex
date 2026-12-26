@@ -140,14 +140,14 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.text('MIX.R da estufa'), findsOneWidget);
-        expect(find.text('Difícil'), findsOneWidget);
+        expect(find.textContaining('Difícil'), findsOneWidget);
         await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
         await tester.pumpAndSettle();
         final scroll = tester.element(find.byType(CustomScrollView));
         expect(bucket.readState(scroll), isA<double>());
         expect(bucket.readState(scroll), greaterThan(0));
-        await tester.ensureVisible(find.text('Equipamento'));
-        await tester.tap(find.text('Equipamento'));
+        await tester.ensureVisible(find.text('Equipamento e recompensas'));
+        await tester.tap(find.text('Equipamento e recompensas'));
         await tester.pumpAndSettle();
         expect(find.text('Cão de Guarda'), findsOneWidget);
         await tapVisible(tester, find.text('Calcular cobertura'));
@@ -156,8 +156,12 @@ void main() {
         final tiles = find.byType(ExpansionTile);
         expect(tiles, findsNWidgets(2));
         final baseKey = tester.widget<ExpansionTile>(tiles.first).key;
-        await tester.ensureVisible(tiles.first);
-        await tester.tap(tiles.first);
+        final firstHeader = find
+            .descendant(of: tiles.first, matching: find.byType(ListTile))
+            .first;
+        await tester.ensureVisible(firstHeader);
+        await tester.pumpAndSettle();
+        await tester.tap(firstHeader);
         await tester.pumpAndSettle();
         expect(find.textContaining('Rota de ataque da fonte'), findsOneWidget);
         tester
@@ -165,13 +169,15 @@ void main() {
             .controller!
             .jumpTo(0);
         await tester.pumpAndSettle();
+        await tester.tap(find.byType(DropdownButtonFormField<int>));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('MIX.R do piquenique').last);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Equipamento e recompensas'));
+        await tester.pumpAndSettle();
         await tester.tap(
-          find.widgetWithText(ChoiceChip, 'MIX.R do piquenique'),
+          find.widgetWithText(ChoiceChip, 'Equipamento e recompensas'),
         );
-        await tester.pumpAndSettle();
-        await tester.ensureVisible(find.text('Equipamento'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(ChoiceChip, 'Equipamento'));
         await tester.pumpAndSettle();
         await tapVisible(tester, find.text('Calcular cobertura'));
         expect(calls.last, 'g2:38:base');
@@ -184,9 +190,9 @@ void main() {
         expect(calls.last, 'g2:38:maximum');
         final maximumKey = tester.widget<ExpansionTile>(tiles.first).key;
         expect(maximumKey, isNot(baseKey));
-        await tester.ensureVisible(tiles.first);
+        await tester.ensureVisible(firstHeader);
         await tester.pumpAndSettle();
-        await tester.tap(tiles.first);
+        await tester.tap(firstHeader);
         await tester.pumpAndSettle();
         expect(find.textContaining('Rota de ataque da fonte'), findsOneWidget);
         expect(tester.takeException(), isNull);

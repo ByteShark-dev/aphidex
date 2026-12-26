@@ -129,15 +129,19 @@ class _CombatInformationSectionState extends State<CombatInformationSection> {
       ),
       Text(
         game == 'g1'
-            ? t(
-                'G1 V2 provides individual stun profiles. Guard timing is not established by these profiles.',
-                'G1 V2 ofrece perfiles individuales de aturdimiento. Estos perfiles no establecen tiempos de guardia.',
-                'G1 V2 содержит отдельные профили оглушения. Время защиты этими профилями не установлено.',
+            ? uiText(
+                language,
+                'Individual stun profiles are available. Guard timing is unconfirmed.',
+                'Hay perfiles individuales de aturdimiento. Los tiempos de guardia no están confirmados.',
+                'Доступны отдельные профили оглушения. Время защиты не подтверждено.',
+                'Há perfis individuais de atordoamento. Os tempos de guarda não estão confirmados.',
               )
-            : t(
-                'G2 V2 includes separate poise and guard parameters where available. Guard windows vary by creature.',
-                'G2 V2 incluye parámetros separados de poise y guardia cuando existen. Las ventanas varían por criatura.',
-                'G2 V2 содержит отдельные параметры стойкости и защиты, когда они доступны. Окна защиты зависят от существа.',
+            : uiText(
+                language,
+                'Poise and guard are shown separately when available. Guard windows vary by creature.',
+                'El equilibrio y la guardia se muestran por separado cuando hay datos. Las ventanas de guardia varían por criatura.',
+                'Стойкость и защита показаны отдельно при наличии данных. Окна защиты зависят от существа.',
+                'Equilíbrio e guarda são mostrados separadamente quando disponíveis. As janelas de guarda variam por criatura.',
               ),
       ),
       const SizedBox(height: 8),

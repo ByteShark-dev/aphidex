@@ -62,6 +62,8 @@ flutter:
     - assets/data/native_item_presentation_v1.json
     - assets/data/native_loot_bindings_v1.json
     - assets/data/g1_attack_presentation_links_v1.json
+    - assets/data/defense_presentation_v1.json
+    - assets/data/g1_weapon_details_v1.json
     - assets/data/g1_defenses_v1.json
     - assets/data/g1_mobility_v1.json
     - assets/data/g2_attack_effect_presentation_v1.json

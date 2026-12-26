@@ -16,9 +16,23 @@ class WeaponPresentation {
 
   static String? icon(String game, String id) => _icons[game]?[id];
   static final _loads = <String, Future<void>>{};
+  static final _g2EditorialSpanish = <String>{};
 
   static Future<void> load(String game) => _loads.putIfAbsent(game, () async {
     if (game == 'g2') await NativeItemRepository.load();
+    if (game == 'g2') {
+      final equipment =
+          jsonDecode(
+                await rootBundle.loadString('assets/data/g2/equipment.json'),
+              )
+              as Map;
+      _g2EditorialSpanish.addAll([
+        for (final item in (equipment['items'] as List).whereType<Map>())
+          if ((item['translationStatus'] as Map?)?['es'] ==
+              'aphidex_translation')
+            item['id'].toString(),
+      ]);
+    }
     final path = game == 'g1'
         ? 'assets/data/g1_catalog_candidates_v2.json'
         : 'assets/data/g2/catalog_candidates_v2.json';
@@ -49,19 +63,16 @@ class WeaponPresentation {
     return name == null || name.isEmpty ? null : name;
   }
 
-  // These G2 entries have verified names that correct hybrid catalog labels.
-  // Other items retain their established presentation and saved-profile labels.
-  static const _g2NativeNameOverrides = {
-    'BowCricket',
-    'BowCricketUnique',
-    'BowSpiderOrb',
-    'BowSpiderOrbUnique',
-  };
-
-  static String? preferredWeaponName(String game, String id, String language) =>
-      game == 'g2' && _g2NativeNameOverrides.contains(id)
-          ? nativeName(game, id, language)
-          : null;
+  // Preserve reviewed Spanish and editorial Russian. Other languages use
+  // the exact same-game item identity when a native name is available.
+  static String? preferredWeaponName(String game, String id, String language) {
+    if (game != 'g2' ||
+        language == 'ru' ||
+        (language == 'es' && _g2EditorialSpanish.contains(id))) {
+      return null;
+    }
+    return nativeName(game, id, language);
+  }
 
   // Catalog names are available in English, Spanish and pt-BR for these
   // ammunition IDs. These Russian labels are editorial translations.

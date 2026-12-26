@@ -266,7 +266,7 @@ class _EffectCodexScreenState extends State<EffectCodexScreen> {
                     ),
                     body: SingleChildScrollView(
                       padding: const EdgeInsets.all(16),
-                      child: CombatInformationSection(game: widget.initialGame),
+                      child: CombatInformationSection(game: widget.initialGame, showHeading: false),
                     ),
                   ),
                 ),

@@ -1,3 +1,4 @@
+import '../widgets/g1_weapon_attack_section.dart';
 import '../widgets/g1_ng_weapon_artwork.dart';
 import '../widgets/g1_armor_details.dart';
 import '../data/g1_armor_repository.dart';
@@ -113,8 +114,8 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                     const Icon(Icons.info_outline),
                     const SizedBox(width: 10),
                     Expanded(child: Text(_t(
-                      'Native catalog candidates. In-game availability and unlocks are unverified.',
-                      'Candidatos del catálogo nativo. Disponibilidad y desbloqueos en el juego sin verificar.',
+                      'Equipment with available information. Availability and unlocks may vary.',
+                      'El equipo mostrado tiene datos disponibles. La disponibilidad y los desbloqueos pueden variar.',
                       'Кандидаты из данных игры. Доступность и условия открытия не подтверждены.',
                     ))),
                   ],
@@ -284,7 +285,7 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
               Text(
                 status == 'native_map_source'
                     ? _t('Approximate native source available on map.',
-                        'Fuente nativa aproximada disponible en el mapa.',
+                        'Ubicación aproximada disponible en el mapa.',
                         'Приблизительный источник показан на карте.')
                     : status == 'loot_or_crafting_source_only'
                     ? _t('Crafting or loot source; no fixed pickup point.',
@@ -333,6 +334,8 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                     );
                   },
                 ),
+              if (_g1Category(item) == 'weapon')
+                G1WeaponAttackSection(id: item['id'].toString(), language: _language),
               G1ItemProgression(itemId: item['nativeId'].toString(), language: _language),
               RecipeUnlockSection(
                 game: 'g1',
@@ -643,7 +646,7 @@ class _G1MapScreenState extends State<G1MapScreen> {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => DefenseDetailScreen(
-                          defenseId: 'g1_defenses',
+                          defenseId: defense.id,
                           initialVariantId: defense.id,
                         ),
                       ),
@@ -722,7 +725,7 @@ class _G1MapScreenState extends State<G1MapScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             Text(_t('Approximate native source',
-                'Fuente nativa aproximada', 'Приблизительный источник'),
+                'Ubicación aproximada', 'Приблизительный источник'),
                 style: Theme.of(context).textTheme.titleLarge),
             Text(_t(
               'Level-relative coordinates; availability and exact runtime position are unverified.',

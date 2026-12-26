@@ -31,6 +31,30 @@ class EffectCatalogEntry {
   }
 
   static const _playerLabels = <String, LocalizedText>{
+    'stamina_regen_rate': LocalizedText(
+      en: 'Stamina regeneration rate',
+      es: 'Ritmo de regeneración de aguante',
+      ru: 'Скорость восстановления выносливости',
+      ptBr: 'Taxa de regeneração de vigor',
+    ),
+    'trigger_extra_attack': LocalizedText(
+      en: 'Additional attack activation',
+      es: 'Activación de ataque adicional',
+      ru: 'Активация дополнительной атаки',
+      ptBr: 'Ativação de ataque adicional',
+    ),
+    'trigger_extra_attack_on_dodge_begin': LocalizedText(
+      en: 'Additional attack on starting a dodge',
+      es: 'Ataque adicional al iniciar una esquiva',
+      ru: 'Дополнительная атака при начале уклонения',
+      ptBr: 'Ataque adicional ao iniciar uma esquiva',
+    ),
+    'trigger_extra_attack_percentage_damage': LocalizedText(
+      en: 'Additional attack damage percentage',
+      es: 'Porcentaje de daño del ataque adicional',
+      ru: 'Процент урона дополнительной атаки',
+      ptBr: 'Porcentagem de dano do ataque adicional',
+    ),
     'water_breathing_rate': LocalizedText(
       en: 'Water breathing rate',
       es: 'Ritmo de respiración bajo el agua',

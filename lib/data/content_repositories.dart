@@ -29,7 +29,11 @@ class EquipmentRepository {
       if (entry == null || item['name'] is! Map) continue;
       final names = item['name'] as Map;
       for (final language in ['en', 'es', 'ru', 'pt-BR']) {
-        final label = WeaponPresentation.preferredWeaponName('g2', id, language);
+        final label = WeaponPresentation.preferredWeaponName(
+          'g2',
+          id,
+          language,
+        );
         if (label != null && label.isNotEmpty) names[language] = label;
       }
     }
@@ -203,6 +207,13 @@ class DefenseRepository {
       variants.add({
         ...row,
         'scheduledGroups': groups,
+        'rewards': {
+          if (row['science'] != null) 'rawScience': row['science'],
+          if (row['id'] == 'g1_coaltana')
+            'recipes': [
+              {'id': 'KatanaSpicy'},
+            ],
+        },
         'attackers': [
           for (final id in attackers) {'publicId': id, 'count': 0},
         ],
@@ -224,13 +235,17 @@ class DefenseRepository {
       if (id == 'g1_defenses') return g1;
       final variants = g1.variants
           .where(
-            (v) => id == 'g1_mixr_defenses'
-                ? v.id.startsWith('g1_') &&
-                      v.id != 'g1_coaltana' &&
-                      v.id != 'g1_javamatic'
-                : id == 'g1_javamatic_cable_defense'
-                ? v.id == 'g1_javamatic'
-                : v.id == id,
+            (v) => switch (id) {
+              'g1_mixr_defenses' =>
+                v.id.startsWith('g1_') &&
+                    v.id != 'g1_coaltana' &&
+                    v.id != 'g1_javamatic' &&
+                    !v.id.startsWith('g1_super_'),
+              'g1_super_mixr_defenses' => v.id.startsWith('g1_super_'),
+              'g1_javamatic_cable_defense' => v.id == 'g1_javamatic',
+              'g1_spicy_coaltana_event' => v.id == 'g1_coaltana',
+              _ => v.id == id,
+            },
           )
           .toList();
       return variants.isEmpty
@@ -244,7 +259,20 @@ class DefenseRepository {
     }
     final entries = await load(ptBrPreview: ptBrPreview);
     for (final entry in entries) {
-      if (entry.id == id) return entry;
+      if (entry.id == id ||
+          (id == 'g2_ice_sickles_event' &&
+              entry.id == 'g2_ice_sickles_event')) {
+        return entry;
+      }
+      final variants = entry.variants.where((v) => v.id == id).toList();
+      if (variants.isNotEmpty) {
+        return DefenseDetail(
+          id: id,
+          kind: 'defense',
+          customAsset: '',
+          variants: variants,
+        );
+      }
     }
     return null;
   }

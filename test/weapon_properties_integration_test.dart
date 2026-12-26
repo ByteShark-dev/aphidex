@@ -10,7 +10,7 @@ void main() {
   setUp(EquipmentRepository.clearCache);
 
   test(
-    'current extractor weapon roster and Paint Gun are materialized',
+    'current weapon roster and native Splotcher name are materialized',
     () async {
       final catalog = await EquipmentRepository.load();
       final weapons = catalog.items
@@ -23,7 +23,7 @@ void main() {
 
       expect(weapons, hasLength(58));
       expect(shields, hasLength(9));
-      expect(paintGun.name.en, 'Paint Gun');
+      expect(paintGun.name.en, 'Splotcher');
       expect(paintGun.normalizedSubtype, 'paint_launcher');
       expect(paintGun.combat.ammoAttackSlots, 7);
       expect(paintGun.icon, 'assets/g2/equipment/icons/ICO_PaintGun.png');

@@ -14,8 +14,6 @@ class PromptSession {
 }
 
 class SupportHelp {
-  // Onix must verify the deployed support route before this is enabled.
-  static const supportPublished = false;
   static const repository = 'https://github.com/ByteShark-dev/aphidex';
   static const support = 'https://aphidex.byteshark.app/soporte/';
 
@@ -33,11 +31,15 @@ class SupportHelp {
       if (!online) {
         throw StateError('Network unavailable');
       }
-      final uri = Uri.parse(supportPublished ? support : repository);
-      final opened = openUrl != null
-          ? await openUrl(uri)
-          : await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (opened) return true;
+      Future<bool> launch(String address) => openUrl != null
+          ? openUrl(Uri.parse(address))
+          : launchUrl(Uri.parse(address), mode: LaunchMode.externalApplication);
+      try {
+        if (await launch(support)) return true;
+      } catch (_) {
+        // Keep the repository available when the support page cannot open.
+      }
+      if (await launch(repository)) return true;
     } catch (_) {
       // The current screen remains available when the browser or network fails.
     }

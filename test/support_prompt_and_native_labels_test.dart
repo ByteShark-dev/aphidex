@@ -178,7 +178,20 @@ void main() {
       ),
       isTrue,
     );
-    expect(destination.toString(), SupportHelp.repository);
+    expect(destination.toString(), SupportHelp.support);
+    final attempts = <String>[];
+    expect(
+      await SupportHelp.open(
+        context,
+        isOnline: () async => true,
+        openUrl: (uri) async {
+          attempts.add(uri.toString());
+          return uri.toString() == SupportHelp.repository;
+        },
+      ),
+      isTrue,
+    );
+    expect(attempts, [SupportHelp.support, SupportHelp.repository]);
     expect(destination.toString(), isNot(contains('ko-fi')));
   });
 
@@ -281,7 +294,9 @@ void main() {
       );
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 100));
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
       }
       expect(find.text('Arco de laúd de grillo'), findsWidgets);
       expect(find.textContaining('Munición · Flecha venenosa'), findsOneWidget);

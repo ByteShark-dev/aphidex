@@ -3394,8 +3394,7 @@ class _G1CreatureLocations extends StatelessWidget {
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => DefenseDetailScreen(
-                      defenseId: 'g1_defenses',
-                      initialVariantId: event.id,
+                      defenseId: event.id,
                     ),
                   ),
                 ),
@@ -3749,7 +3748,9 @@ class CreatureLootSection extends StatelessWidget {
               size: 36,
             ),
             for (final entry in loot)
-              if (entry.section != 'loot' && represents(item, entry.item.en)) ...[
+              if (entry.section != 'loot' &&
+                  !(entry.section == 'rare' && rows.any((row) => (row['chance'] as num? ?? 0) >= 0.5)) &&
+                  represents(item, entry.item.en)) ...[
                 Text(l10n.lootSectionLabel(entry.section)),
                 if (entry.notes != null) Text(entry.notes!.resolve(languageCode)),
               ],

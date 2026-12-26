@@ -240,11 +240,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(ChoiceChip, 'MIX.R Picnic'), findsOneWidget);
-    final chip = tester.widget<ChoiceChip>(
-      find.widgetWithText(ChoiceChip, 'MIX.R Picnic'),
+    final selector = tester.widget<DropdownButtonFormField<int>>(
+      find.byType(DropdownButtonFormField<int>),
     );
-    expect(chip.selected, isTrue);
+    expect(selector.initialValue, 1);
+    expect(find.text('MIX.R Picnic'), findsOneWidget);
+
   });
 
   testWidgets(
