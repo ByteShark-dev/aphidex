@@ -1,3 +1,4 @@
+import '../i18n/pt_br_overlay.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -55,7 +56,7 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
         title: Text(_t('Equipment', 'Equipo', 'Снаряжение')),
       ),
       body: FutureBuilder<EquipmentCatalog>(
-        future: EquipmentRepository.load(),
+        future: EquipmentRepository.load(ptBrPreview: PtBrOverlay.isPreview(_language)),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return Center(
@@ -661,11 +662,11 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
     );
   }
 
-  String _t(String en, String es, String ru) => switch (_language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.presentation(_language, en, switch (_language) {
     'es' => es,
     'ru' => ru,
     _ => en,
-  };
+  });
 }
 
 class _EquipmentCard extends StatelessWidget {
@@ -770,11 +771,11 @@ class _EquipmentDetailSheet extends StatelessWidget {
   final String language;
   final VoidCallback? mapAction;
 
-  String _t(String en, String es, String ru) => switch (language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, switch (language) {
     'es' => es,
     'ru' => ru,
     _ => en,
-  };
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1237,11 +1238,11 @@ class _ArmorSetDetailSheet extends StatelessWidget {
   final ValueChanged<EquipmentItem> onPieceTap;
   final VoidCallback? mapAction;
 
-  String _t(String en, String es, String ru) => switch (language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, switch (language) {
     'es' => es,
     'ru' => ru,
     _ => en,
-  };
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1378,11 +1379,11 @@ class _ProjectileDetailSheet extends StatelessWidget {
   final ProjectileItem projectile;
   final String language;
 
-  String _t(String en, String es, String ru) => switch (language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, switch (language) {
     'es' => es,
     'ru' => ru,
     _ => en,
-  };
+  });
 
   String _number(double? value) => value == null
       ? _t('Unknown', 'Desconocido', 'Неизвестно')
@@ -1494,11 +1495,11 @@ class _EquipmentEffectRelationCard extends StatelessWidget {
   final EquipmentEffectRelation relation;
   final String language;
 
-  String _t(String en, String es, String ru) => switch (language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, switch (language) {
     'es' => es,
     'ru' => ru,
     _ => en,
-  };
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1557,11 +1558,11 @@ class _EquipmentAttackCard extends StatelessWidget {
   final int ordinal;
   final String language;
 
-  String _t(String en, String es, String ru) => switch (language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, switch (language) {
     'es' => es,
     'ru' => ru,
     _ => en,
-  };
+  });
 
   String _number(double value) => value == value.roundToDouble()
       ? '${value.round()}'
@@ -1656,11 +1657,11 @@ class _RecipeCard extends StatelessWidget {
   final EquipmentRecipe recipe;
   final String language;
 
-  String _t(String en, String es, String ru) => switch (language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, switch (language) {
     'es' => es,
     'ru' => ru,
     _ => en,
-  };
+  });
 
   @override
   Widget build(BuildContext context) => Card(

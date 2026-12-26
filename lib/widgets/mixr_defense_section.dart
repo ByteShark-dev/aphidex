@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/content_repositories.dart';
 import '../data/enemy_repository.dart';
 import '../data/local_storage.dart';
+import '../i18n/pt_br_overlay.dart';
 import '../models/defense_event.dart';
 import '../models/enemy_index_entry.dart';
 import '../models/location.dart';
@@ -37,7 +38,7 @@ class _MixrDefenseSectionState extends State<MixrDefenseSection> {
 
   Future<(List<DefenseEvent>, List<EnemyIndexEntry>)> _load() async {
     return (
-      await MixrRepository.load(),
+      await MixrRepository.load(ptBrPreview: PtBrOverlay.isPreview(widget.languageCode)),
       await EnemyRepository.loadGame('g2', widget.languageCode),
     );
   }

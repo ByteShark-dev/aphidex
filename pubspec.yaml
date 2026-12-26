@@ -47,6 +47,7 @@ flutter:
     - assets/g2/creatures/photos/
     - assets/g2/creatures/thumbnails/
     - assets/g2/tier_icons/
+    - assets/data/pt_br_preview.json
     - assets/data/creatures/en/
     - assets/data/creatures/en/details/
     - assets/data/creatures/es/

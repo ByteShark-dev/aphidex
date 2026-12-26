@@ -1,3 +1,4 @@
+import '../i18n/pt_br_overlay.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -88,11 +89,11 @@ class _MapScreenState extends State<MapScreen>
   }
 
   String get _language => Localizations.localeOf(context).languageCode;
-  String _t(String en, String es, String ru) => switch (_language) {
+  String _t(String en, String es, String ru) => PtBrOverlay.presentation(_language, en, switch (_language) {
     'es' => es,
     'ru' => ru,
     _ => en,
-  };
+  });
 
   @override
   void didChangeDependencies() {
@@ -404,7 +405,7 @@ class _MapScreenState extends State<MapScreen>
         }
         break;
       case MapTargetType.equipment:
-        final catalog = await EquipmentRepository.load();
+        final catalog = await EquipmentRepository.load(ptBrPreview: PtBrOverlay.isPreview(language));
         final item = catalog.items.cast<EquipmentItem?>().firstWhere(
           (value) => value?.id == marker.targetId,
           orElse: () => null,
@@ -430,7 +431,7 @@ class _MapScreenState extends State<MapScreen>
         }
         break;
       case MapTargetType.defense:
-        final defenses = await DefenseRepository.load();
+        final defenses = await DefenseRepository.load(ptBrPreview: PtBrOverlay.isPreview(language));
         final defense = defenses.cast<DefenseDetail?>().firstWhere(
           (value) =>
               value?.variants.any((row) => row.id == marker.targetId) == true,
@@ -569,7 +570,7 @@ class _MapScreenState extends State<MapScreen>
             ),
         };
       case MapTargetType.defense:
-        final defenses = await DefenseRepository.load();
+        final defenses = await DefenseRepository.load(ptBrPreview: PtBrOverlay.isPreview(language));
         return {
           for (final defense in defenses)
             for (final variant in defense.variants)
@@ -584,7 +585,7 @@ class _MapScreenState extends State<MapScreen>
               ),
         };
       case MapTargetType.equipment:
-        final equipment = await EquipmentRepository.load();
+        final equipment = await EquipmentRepository.load(ptBrPreview: PtBrOverlay.isPreview(language));
         return {
           for (final item in equipment.items)
             _presentationKey(
@@ -947,7 +948,9 @@ class _MapClusterMarker extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: /* l10n:map.clusterA11y */ '$count markers',
+    label: PtBrOverlay.isPreview(Localizations.localeOf(context).languageCode)
+        ? PtBrOverlay.template('map:clusterA11y', {'count': count})
+        : /* l10n:map.clusterA11y */ '$count markers',
     child: GestureDetector(
       key: const ValueKey('map-cluster-marker'),
       behavior: HitTestBehavior.opaque,

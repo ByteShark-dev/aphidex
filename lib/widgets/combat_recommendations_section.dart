@@ -1,3 +1,4 @@
+import '../i18n/pt_br_overlay.dart';
 import 'package:flutter/material.dart';
 
 import '../controllers/combat_recommendation_preferences_controller.dart';
@@ -37,11 +38,11 @@ class _CombatRecommendationsSectionState
   int? _selectedTier;
 
   String get _language => Localizations.localeOf(context).languageCode;
-  String _t(String en, String es, String ru) => _language == 'es'
+  String _t(String en, String es, String ru) => PtBrOverlay.presentation(_language, en, _language == 'es'
       ? es
       : _language == 'ru'
       ? ru
-      : en;
+      : en);
 
   @override
   void initState() {
@@ -338,11 +339,11 @@ class _RecommendationCard extends StatelessWidget {
     required this.onTap,
   });
 
-  String _t(String en, String es, String ru) => language == 'es'
+  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, language == 'es'
       ? es
       : language == 'ru'
       ? ru
-      : en;
+      : en);
 
   @override
   Widget build(BuildContext context) {
@@ -488,11 +489,11 @@ class _RecommendationDetails extends StatelessWidget {
     required this.onProjectileTap,
   });
 
-  String _t(String en, String es, String ru) => language == 'es'
+  String _t(String en, String es, String ru) => PtBrOverlay.presentation(language, en, language == 'es'
       ? es
       : language == 'ru'
       ? ru
-      : en;
+      : en);
 
   @override
   Widget build(BuildContext context) {

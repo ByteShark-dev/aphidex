@@ -109,8 +109,10 @@ python3 -B tool/pt_br_localization.py project-item-evidence --evidence PRIVATE_E
 Los borradores editoriales se reutilizan únicamente cuando coinciden la
 huella de fuente y la familia de campo dentro del mismo juego. Se registra
 `reuseFrom` en el inventario y las traducciones contradictorias no se
-propagan. La reutilización siempre queda en estado borrador. Las etiquetas
-de objetos nunca se asignan por similitud de nombres.
+propagan. La reutilización queda en borrador salvo cuando el donante tiene
+revisión editorial explícita de fuente y contexto en la misma familia. En ese
+caso se conserva la referencia de revisión. Las etiquetas de objetos nunca
+se asignan por similitud de nombres.
 
 La salida de `validate` incluye campos sin traducción y hashes únicos por
 superficie. Los hashes únicos globales se cuentan una sola vez aunque aparezcan
@@ -125,6 +127,23 @@ de ejecución, textos dinámicos e insertados sin registrar, recursos nativos de
 idioma y la paridad de índices y fichas para pt-BR requieren revisión antes de
 habilitarlo. El inventario cubre las superficies registradas o inspeccionadas.
 ES/EN/RU continúan siendo los idiomas disponibles.
+
+### Vista previa local de pt-BR
+
+`python3 -B tool/pt_br_runtime_overlay.py` comprueba los overlays generados.
+La opción `--write` los regenera desde la memoria validada. Las fichas e índices
+comprueban el texto fuente antes de aplicar los campos de presentación. Las
+etiquetas técnicas conservan sus identificadores y los valores numéricos no
+se traducen. La vista previa puede contener borradores.
+
+Los recursos Android e iOS se preparan en
+`tool/l10n/pt_br_native_preview/`. Permanecen fuera de los directorios nativos
+activos hasta aprobar el idioma. El recurso Android `app_name` requiere
+conectar la etiqueta del manifiesto a un recurso localizable al habilitarlo.
+El selector y la resolución de idioma del sistema siguen limitados a ES/EN/RU.
+La prueba de vista previa comprueba índices, fichas, catálogos y mensajes en
+Flutter. La aceptación lingüística de los borradores y la revisión de rutas
+con texto insertado o interpolado siguen pendientes.
 
 ### Lotes editoriales y revisión
 

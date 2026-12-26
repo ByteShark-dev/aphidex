@@ -1,3 +1,4 @@
+import '../i18n/pt_br_overlay.dart';
 import 'package:flutter/material.dart';
 
 import '../models/enemy.dart';
@@ -64,11 +65,11 @@ class _WeaponRecommendationsSectionState
   }
 
   String _t(String en, String es, String ru) =>
-      switch (Localizations.localeOf(context).languageCode) {
-        'es' => es,
-        'ru' => ru,
-        _ => en,
-      };
+      PtBrOverlay.presentation(
+        Localizations.localeOf(context).languageCode, en,
+        switch (Localizations.localeOf(context).languageCode) {
+          'es' => es, 'ru' => ru, _ => en,
+        });
 
   String _name(WeaponOptions options, String id) {
     final name = options.weapons[id]?.data['name'] as Map?;
@@ -668,11 +669,11 @@ class _WeaponEditorState extends State<_WeaponEditor> {
   }
 
   String _t(String en, String es, String ru) =>
-      switch (Localizations.localeOf(context).languageCode) {
-        'es' => es,
-        'ru' => ru,
-        _ => en,
-      };
+      PtBrOverlay.presentation(
+        Localizations.localeOf(context).languageCode, en,
+        switch (Localizations.localeOf(context).languageCode) {
+          'es' => es, 'ru' => ru, _ => en,
+        });
 
   @override
   Widget build(BuildContext context) {

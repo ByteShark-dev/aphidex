@@ -107,12 +107,51 @@ class PtBrLocalizationTests(unittest.TestCase):
     def test_incomplete_source_requires_explicit_review(self):
         entries = self.memory["entries"]
         flagged = {k: r for k, r in entries.items() if r.get("reviewNote") == "source_incomplete"}
-        self.assertEqual(len(flagged), 2)
-        key, row = next(iter(flagged.items()))
-        self.assertTrue(self.manifest["entries"][key]["source"].endswith(" an"))
+        self.assertEqual(len(flagged), 0)
+        corrected = {k: r for k, r in entries.items()
+                     if r.get("reviewBasis") == "canonical_es_complete_tail_en_ru"}
+        self.assertEqual(len(corrected), 2)
+        for key, row in corrected.items():
+            self.assertTrue(self.manifest["entries"][key]["source"].endswith(" in the shape of an X"))
+            self.assertTrue(row["translation"].endswith("de X."))
+        key, row = next(iter(corrected.items()))
         with self.assertRaises(ValueError):
-            pt.validate_texts(self.manifest, {"entries": {key: {**row, "status": "approved"}}})
-        self.assertTrue(all(r["status"] == "draft" for r in flagged.values()))
+            pt.validate_texts(self.manifest, {"entries": {key: {**row, "reviewNote": "source_incomplete"}}})
+
+    def test_reviewed_reuse_requires_explicit_editorial_basis(self):
+        first = "creature:g1_a/loot/@item=One#1/item"
+        second = "creature:g1_b/loot/@item=One#1/item"
+        sources = {k: {"source": "One", "source_sha256": pt.l10n.sha("One"),
+                       "context": k} for k in (first, second)}
+        donor = {"source_sha256": pt.l10n.sha("One"), "context": first,
+                 "translation": "Um", "origin": "editorial_draft", "status": "approved",
+                 "reviewBasis": "source_context_editorial_ptbr", "reviewed_by": "editor"}
+        reused = pt.editorial_reuse({"entries": sources}, {first: donor})[second]
+        self.assertEqual(reused["status"], "approved")
+        self.assertEqual(reused["reviewedFrom"], first)
+        donor.pop("reviewBasis")
+        self.assertEqual(pt.editorial_reuse({"entries": sources}, {first: donor})[second]["status"], "draft")
+
+    def test_editorial_identity_cannot_be_promoted_to_native(self):
+        entries = self.memory["entries"]
+        resolved = {k: r for k, r in entries.items() if "identityResolution" in r}
+        self.assertEqual(sum(r["identityResolution"]["status"] == "exact_native_id_editorial_display"
+                             for r in resolved.values()), 211)
+        self.assertEqual(sum(r["identityResolution"]["status"] == "editorial_no_exact_native_id"
+                             for r in resolved.values()), 37)
+        key, row = next(iter(resolved.items()))
+        with self.assertRaises(ValueError):
+            pt.validate_editorial_identities({"entries": {key: {**row, "origin": "native_label"}}})
+
+    def test_runtime_overlay_is_reproducible(self):
+        import pt_br_runtime_overlay as overlay
+        generated = overlay.build()
+        saved = pt.read(pt.ROOT / "assets/data/pt_br_preview.json")
+        self.assertEqual(generated, saved)
+        self.assertEqual(overlay.dart_values(), (pt.ROOT / "lib/i18n/pt_br_preview_values.dart").read_text())
+        android, ios = overlay.native_preview()
+        self.assertIn('name="app_name"', android)
+        self.assertIn('"NSCameraUsageDescription"', ios)
 
     def test_controlled_batches_preserve_numbers_and_unknowns(self):
         import pt_br_editorial_batches as batches
@@ -133,8 +172,10 @@ class PtBrLocalizationTests(unittest.TestCase):
         self.assertTrue(maps)
         self.assertTrue(all(r["state"] == "draft" for r in maps))
         self.assertTrue(any(r.get("native_review") == "native_base_label_editorial_suffix" for r in rows))
-        self.assertEqual(sum(r.get("native_review") ==
-                             "exact_native_id_but_legacy_display_name_differs_review" for r in rows), 211)
+        self.assertEqual(sum(r.get("identity_resolution") == "exact_native_id_editorial_display"
+                             for r in rows), 211)
+        self.assertEqual(sum(r.get("identity_resolution") == "editorial_no_exact_native_id"
+                             for r in rows), 37)
         summary = pt.inventory_summary(rows)
         self.assertEqual(summary["missingFields"], sum(r["state"] == "missing" for r in rows))
         self.assertEqual(summary["missingFields"], 0)

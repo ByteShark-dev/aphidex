@@ -4,8 +4,9 @@ class EquipmentLabel {
   final String en;
   final String es;
   final String ru;
+  final String? ptBr;
 
-  const EquipmentLabel({required this.en, required this.es, required this.ru});
+  const EquipmentLabel({required this.en, required this.es, required this.ru, this.ptBr});
 
   factory EquipmentLabel.fromJson(Object? raw) {
     final json = raw is Map
@@ -15,12 +16,14 @@ class EquipmentLabel {
       en: json['en']?.toString() ?? '',
       es: json['es']?.toString() ?? json['en']?.toString() ?? '',
       ru: json['ru']?.toString() ?? json['en']?.toString() ?? '',
+      ptBr: json['pt-BR']?.toString(),
     );
   }
 
   String resolve(String languageCode) => switch (languageCode) {
     'es' => es.isNotEmpty ? es : en,
     'ru' => ru.isNotEmpty ? ru : en,
+    'pt' || 'pt-BR' => ptBr ?? en,
     _ => en,
   };
 }

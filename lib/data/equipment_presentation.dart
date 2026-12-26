@@ -1,3 +1,4 @@
+import '../i18n/pt_br_overlay.dart';
 import 'effect_catalog.dart';
 
 class EquipmentPresentation {
@@ -193,9 +194,7 @@ class EquipmentPresentation {
   }
 
   static String _t(String language, String en, String es, String ru) =>
-      switch (language) {
-        'es' => es,
-        'ru' => ru,
-        _ => en,
-      };
+      PtBrOverlay.presentation(language, en, switch (language) {
+        'es' => es, 'ru' => ru, _ => en,
+      });
 }

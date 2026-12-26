@@ -3,18 +3,23 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../models/defense_event.dart';
+import '../i18n/pt_br_overlay.dart';
 import '../models/combat_recommendation.dart';
 import '../models/equipment.dart';
 import '../models/location.dart';
 
 class EquipmentRepository {
   static Future<EquipmentCatalog>? _cache;
+  static Future<EquipmentCatalog>? _previewCache;
 
-  static Future<EquipmentCatalog> load() => _cache ??= _load();
+  static Future<EquipmentCatalog> load({bool ptBrPreview = false}) => ptBrPreview
+      ? _previewCache ??= _load(true)
+      : _cache ??= _load(false);
 
-  static Future<EquipmentCatalog> _load() async {
+  static Future<EquipmentCatalog> _load(bool ptBrPreview) async {
     final raw = await rootBundle.loadString('assets/data/g2/equipment.json');
     final json = jsonDecode(raw) as Map<String, dynamic>;
+    if (ptBrPreview) (await PtBrOverlay.load()).shared('equipment', json);
     return EquipmentCatalog(
       items: (json['items'] as List)
           .whereType<Map>()
@@ -27,7 +32,10 @@ class EquipmentRepository {
     );
   }
 
-  static void clearCache() => _cache = null;
+  static void clearCache() {
+    _cache = null;
+    _previewCache = null;
+  }
 }
 
 class CombatRecommendationRepository {
@@ -116,29 +124,40 @@ class MapRepository {
 
 class MixrRepository {
   static Future<List<DefenseEvent>>? _cache;
+  static Future<List<DefenseEvent>>? _previewCache;
 
-  static Future<List<DefenseEvent>> load() => _cache ??= _load();
+  static Future<List<DefenseEvent>> load({bool ptBrPreview = false}) => ptBrPreview
+      ? _previewCache ??= _load(true)
+      : _cache ??= _load(false);
 
-  static Future<List<DefenseEvent>> _load() async {
+  static Future<List<DefenseEvent>> _load(bool ptBrPreview) async {
     final raw = await rootBundle.loadString('assets/data/g2/mixr.json');
     final json = jsonDecode(raw) as Map<String, dynamic>;
+    if (ptBrPreview) (await PtBrOverlay.load()).shared('mixr', json);
     return (json['variants'] as List)
         .whereType<Map>()
         .map((item) => DefenseEvent.fromJson(item.cast<String, dynamic>()))
         .toList(growable: false);
   }
 
-  static void clearCache() => _cache = null;
+  static void clearCache() {
+    _cache = null;
+    _previewCache = null;
+  }
 }
 
 class DefenseRepository {
   static Future<List<DefenseDetail>>? _cache;
+  static Future<List<DefenseDetail>>? _previewCache;
 
-  static Future<List<DefenseDetail>> load() => _cache ??= _load();
+  static Future<List<DefenseDetail>> load({bool ptBrPreview = false}) => ptBrPreview
+      ? _previewCache ??= _load(true)
+      : _cache ??= _load(false);
 
-  static Future<List<DefenseDetail>> _load() async {
+  static Future<List<DefenseDetail>> _load(bool ptBrPreview) async {
     final raw = await rootBundle.loadString('assets/data/g2/defenses.json');
     final json = jsonDecode(raw) as Map<String, dynamic>;
+    if (ptBrPreview) (await PtBrOverlay.load()).shared('defenses', json);
     return (json['entries'] as List? ?? const [])
         .whereType<Map>()
         .map((row) => DefenseDetail.fromJson(row.cast<String, dynamic>()))
@@ -153,5 +172,8 @@ class DefenseRepository {
     return null;
   }
 
-  static void clearCache() => _cache = null;
+  static void clearCache() {
+    _cache = null;
+    _previewCache = null;
+  }
 }

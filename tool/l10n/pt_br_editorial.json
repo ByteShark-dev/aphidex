@@ -11494,73 +11494,90 @@
       "context": "Mantis / attacks/@name=Double X Strike/howToAvoid",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "c950cb358594486c444e7d49c4580f704fbfd235e6fcece7d265fe776bf8f031",
-      "status": "draft",
+      "status": "approved",
       "translation": "Bloqueie os dois cortes depressa ou esquive para trás. O alcance amplo ainda pode fazê-lo acertar por um lado."
     },
     "creature:g1_mantis/attacks/@name=Double X Strike/name": {
       "context": "Mantis / attacks/@name=Double X Strike/name",
       "method": "controlled_action_name",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "32fa7b34ac4ec9babe208b7791b0f7effe4b110438cfeca06fac152a100a615c",
-      "status": "draft",
+      "status": "approved",
       "translation": "Golpe duplo em X"
     },
     "creature:g1_mantis/attacks/@name=Double X Strike/notes": {
       "context": "Mantis / attacks/@name=Double X Strike/notes",
       "method": "combat_notes_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "345265436b20f352b990789c170f68a07299f650763ea7d4b1dab949b62a7fe3",
-      "status": "draft",
+      "status": "approved",
       "translation": "Ataque característico da fase de fúria. Causa muito dano, mas deixa uma breve abertura quando o louva-a-deus termina o golpe."
     },
     "creature:g1_mantis/attacks/@name=Double X Strike/tell": {
       "context": "Mantis / attacks/@name=Double X Strike/tell",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
-      "reviewNote": "source_incomplete",
-      "source_sha256": "262e8033ad8c6b8a7e6158b1171f414f06f7fb218a26da16411fc7014561f495",
-      "status": "draft",
-      "translation": "Enfurecida, ela cruza as duas garras e executa dois cortes cruzados em rápida sucessão, na forma de um…"
+      "reviewBasis": "canonical_es_complete_tail_en_ru",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "fc9690863b19caacec20b260d49e60e7c6874a2b3a4f9144908ac81cc7e35716",
+      "status": "approved",
+      "translation": "Enfurecida, ela cruza as duas garras e executa dois cortes cruzados em rápida sucessão na forma de X."
     },
     "creature:g1_mantis/attacks/@name=Mantis Fury/howToAvoid": {
       "context": "Mantis / attacks/@name=Mantis Fury/howToAvoid",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "ba1f2102ef89b94e36a786b32e0e9c6e0ef6e4d641db00d78c7b9912d0dda1c4",
-      "status": "draft",
+      "status": "approved",
       "translation": "Não se aplica. A ativação não pode ser evitada. Tenha extremo cuidado a partir daí."
     },
     "creature:g1_mantis/attacks/@name=Mantis Fury/name": {
       "context": "Mantis / attacks/@name=Mantis Fury/name",
       "method": "contextual_editorial",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "cbce5e819f1aa2d69e89c942d3a346f388ca1c2511f68c95d2aa349dd6809711",
-      "status": "draft",
+      "status": "approved",
       "translation": "Fúria do louva-a-deus"
     },
     "creature:g1_mantis/attacks/@name=Mantis Fury/notes": {
       "context": "Mantis / attacks/@name=Mantis Fury/notes",
       "method": "combat_notes_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "9fbb249beed3954ed0283a62185ddd58f2a662e873350bd1d5126afcbf120b96",
-      "status": "draft",
+      "status": "approved",
       "translation": "Entra em fúria e aumenta a velocidade e a frequência dos ataques. Seus padrões ficam mais rápidos e dão menos sinais antecipados."
     },
     "creature:g1_mantis/attacks/@name=Mantis Fury/tell": {
       "context": "Mantis / attacks/@name=Mantis Fury/tell",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "416d3ec08f4afbdc161610337b0cae09e66cea1e0cb36ed5b590d1d77d4dfe8b",
-      "status": "draft",
-      "translation": "Quando a vida dele cai abaixo de 25%, emite um guincho agudo e seus olhos brilham em vermelho."
+      "status": "approved",
+      "translation": "Quando a vida dele cai abaixo de 25%, ele emite um guincho agudo e seus olhos brilham em vermelho."
     },
     "creature:g1_mantis/attacks/@name=devastating jump/howToAvoid": {
       "context": "Mantis / attacks/@name=devastating jump/howToAvoid",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "8dbc7deaf76d814fb8265422af0ddb11e1438175d248effcbbecc48eec615f71",
-      "status": "draft",
+      "status": "approved",
       "translation": "Role para um lado quando vir o salto começar. Ele cairá exatamente onde você estava."
     },
     "creature:g1_mantis/attacks/@name=devastating jump/name": {
@@ -11575,64 +11592,80 @@
       "context": "Mantis / attacks/@name=devastating jump/notes",
       "method": "combat_notes_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "5c296297ea7d8330805f0d999b1b799e504cc0dcfb0f24605b9e6c872011f717",
-      "status": "draft",
+      "status": "approved",
       "translation": "Ao aterrissar, causa muito dano em área e pode deixar o jogador confuso por alguns instantes."
     },
     "creature:g1_mantis/attacks/@name=devastating jump/tell": {
       "context": "Mantis / attacks/@name=devastating jump/tell",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "9dddade54fe2f04b86e149abf8b02a78f9338338a22d0c08b593b3b57f7e6e3d",
-      "status": "draft",
+      "status": "approved",
       "translation": "Ele abaixa o corpo e vibra os élitros antes de iniciar um salto longo."
     },
     "creature:g1_mantis/attacks/@name=scythe cut/howToAvoid": {
       "context": "Mantis / attacks/@name=scythe cut/howToAvoid",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "95b4dfba9bf651d0044375e47b07663db1788ad62bfa77adc95776d4e6becb16",
-      "status": "draft",
+      "status": "approved",
       "translation": "Esquive para trás, fora do alcance das garras, ou bloqueie com escudo reforçado."
     },
     "creature:g1_mantis/attacks/@name=scythe cut/name": {
       "context": "Mantis / attacks/@name=scythe cut/name",
       "method": "controlled_action_name",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "5d909dc2fe1d6c3862ba28af22c67b69d9cc699f126b9c95a84d9846aaf804f1",
-      "status": "draft",
+      "status": "approved",
       "translation": "Corte de foice"
     },
     "creature:g1_mantis/attacks/@name=scythe cut/notes": {
       "context": "Mantis / attacks/@name=scythe cut/notes",
       "method": "combat_notes_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "c8a26149147ba7546a54fd2f76e6493176419a6d2087a3ed9f6a9e830934cf1b",
-      "status": "draft",
+      "status": "approved",
       "translation": "Ataque rápido que cobre um semicírculo à frente dela e pode cortar a vegetação próxima."
     },
     "creature:g1_mantis/attacks/@name=scythe cut/tell": {
       "context": "Mantis / attacks/@name=scythe cut/tell",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "489524d6d0ba1927444ea391fbcde908605930d1dd1a0303df4c30f69492d605",
-      "status": "draft",
+      "status": "approved",
       "translation": "O louva-a-deus balança uma das garras dianteiras em um arco amplo."
     },
     "creature:g1_mantis/behavior": {
       "context": "Mantis / behavior",
       "method": "behavior_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "7895205a1978ae11baf99a6475e9538ef05ac70731e851b4aee76e838e91a2f2",
-      "status": "draft",
+      "status": "approved",
       "translation": "Alterna cortes de perto, golpes carregados que causam sangramento, saltos impossíveis de bloquear e ondas de choque verticais que reduzem o dano do jogador. Cada fase acrescenta resistência, dano e punições mais fortes ao vigor e ao tempo do bloqueio perfeito."
     },
     "creature:g1_mantis/bossPhases/@id=phase1/attacks/@name=Charged Strike/howToAvoid": {
       "context": "Mantis / bossPhases/@id=phase1/attacks/@name=Charged Strike/howToAvoid",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "f09d4088420bfcae684edd15f46986ce2a291557d0f7d0c92fa8fc21a3b50a36",
-      "status": "draft",
+      "status": "approved",
       "translation": "Faça um bloqueio perfeito no tempo certo ou role para o lado dela. Trocar golpes de frente costuma sair pior."
     },
     "creature:g1_mantis/bossPhases/@id=phase1/attacks/@name=Charged Strike/name": {
@@ -11647,16 +11680,20 @@
       "context": "Mantis / bossPhases/@id=phase1/attacks/@name=Charged Strike/notes",
       "method": "combat_notes_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "4080a2284e72fdc041a3ab996736ca7866f3d85f723793684256b0abd5b2177a",
-      "status": "draft",
+      "status": "approved",
       "translation": "É o golpe que melhor pune contra-ataques apressados."
     },
     "creature:g1_mantis/bossPhases/@id=phase1/attacks/@name=Charged Strike/tell": {
       "context": "Mantis / bossPhases/@id=phase1/attacks/@name=Charged Strike/tell",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "45bb3db3dc46f7fde76c295a7b62d25cc6ca6da88129c72b15e95aee1124f4fd",
-      "status": "draft",
+      "status": "approved",
       "translation": "Ela segura uma foice por um instante antes de desferir um corte muito mais pesado."
     },
     "creature:g1_mantis/bossPhases/@id=phase1/attacks/@name=devastating jump/howToAvoid": {
@@ -11695,9 +11732,11 @@
       "context": "Mantis / bossPhases/@id=phase1/attacks/@name=scythe cut/howToAvoid",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "95b4dfba9bf651d0044375e47b07663db1788ad62bfa77adc95776d4e6becb16",
-      "status": "draft",
-      "translation": "Esquive para trás, fora do alcance das garras, ou bloqueie com escudo reforçado."
+      "status": "approved",
+      "translation": "Esquive para trás, fora do alcance dos braços, ou bloqueie com um escudo reforçado."
     },
     "creature:g1_mantis/bossPhases/@id=phase1/attacks/@name=scythe cut/name": {
       "context": "Mantis / bossPhases/@id=phase1/attacks/@name=scythe cut/name",
@@ -11727,24 +11766,30 @@
       "context": "Mantis / bossPhases/@id=phase1/summary",
       "method": "phase_text_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "64f6a5567fc334160f18c93178e407545cb60a97316701a84bcdeba89f024183",
-      "status": "draft",
+      "status": "approved",
       "translation": "O louva-a-deus começa com um duelo direto, cortes longos de foice e saltos que punem quem se desloca sempre em linha reta."
     },
     "creature:g1_mantis/bossPhases/@id=phase1/trigger": {
       "context": "Mantis / bossPhases/@id=phase1/trigger",
       "method": "phase_text_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "7d43616972d535223df6d6f0ead7b73730822259a9493b75f5d8923dca12dd93",
-      "status": "draft",
+      "status": "approved",
       "translation": "Começa quando ela cai das folhas superiores do vaso."
     },
     "creature:g1_mantis/bossPhases/@id=phase2/attacks/@name=Deafening Scream/howToAvoid": {
       "context": "Mantis / bossPhases/@id=phase2/attacks/@name=Deafening Scream/howToAvoid",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "77983fc98e5084d58cb896d78438847dd39dcda664c18db3868574cc7aafa11e",
-      "status": "draft",
+      "status": "approved",
       "translation": "Recue se já estiver na área de acerto dela. Caso contrário, prepare o bloqueio e evite gastar vigor logo antes."
     },
     "creature:g1_mantis/bossPhases/@id=phase2/attacks/@name=Deafening Scream/name": {
@@ -11767,16 +11812,20 @@
       "context": "Mantis / bossPhases/@id=phase2/attacks/@name=Deafening Scream/tell",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "6aa631803ecb459858e75b75e45f2b957d05a21c33b3633a26622ca1128e2046",
-      "status": "draft",
+      "status": "approved",
       "translation": "Ela se ergue e sacode o corpo antes de soltar um guincho que cobre o vaso inteiro."
     },
     "creature:g1_mantis/bossPhases/@id=phase2/attacks/@name=Ground Shred/howToAvoid": {
       "context": "Mantis / bossPhases/@id=phase2/attacks/@name=Ground Shred/howToAvoid",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "f9a7e32e9bee305e789fafdc1394570bc375459ef9282ee3197a9d532511e7ca",
-      "status": "draft",
+      "status": "approved",
       "translation": "Evite tentar bloquear tudo automaticamente. Saia da linha ou bloqueie apenas os golpes cujo tempo conseguir ler."
     },
     "creature:g1_mantis/bossPhases/@id=phase2/attacks/@name=Ground Shred/name": {
@@ -11791,8 +11840,10 @@
       "context": "Mantis / bossPhases/@id=phase2/attacks/@name=Ground Shred/notes",
       "method": "combat_notes_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "e2fd9953de92f23219bdca77ae4504f178ce3e67b47cf8bde4da54fd17ba2d97",
-      "status": "draft",
+      "status": "approved",
       "translation": "Causa sangramento e pune severamente quem permanece parado à frente dela."
     },
     "creature:g1_mantis/bossPhases/@id=phase2/attacks/@name=Ground Shred/tell": {
@@ -11823,8 +11874,10 @@
       "context": "Mantis / bossPhases/@id=phase2/attacks/@name=Mantis Fury/notes",
       "method": "combat_notes_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "9fbb249beed3954ed0283a62185ddd58f2a662e873350bd1d5126afcbf120b96",
-      "status": "draft",
+      "status": "approved",
       "translation": "Entra em fúria e aumenta a velocidade e a frequência dos ataques. Seus padrões ficam mais rápidos e dão menos sinais antecipados."
     },
     "creature:g1_mantis/bossPhases/@id=phase2/attacks/@name=Mantis Fury/tell": {
@@ -11847,9 +11900,11 @@
       "context": "Mantis / bossPhases/@id=phase2/summary",
       "method": "phase_text_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "beea418560d18343a2696a5991bbaf551c9696f5168e6e5a76e4bb803ac1149a",
-      "status": "draft",
-      "translation": "Com o primeiro grito, a luta acelera. O louva-a-deus ganha uma sequência de cortes no chão e reduz a recuperação de exaustão do jogador."
+      "status": "approved",
+      "translation": "Com o primeiro grito, a luta acelera. O louva-a-deus ganha uma sequência de cortes no chão e reduz a recuperação da exaustão do jogador."
     },
     "creature:g1_mantis/bossPhases/@id=phase2/trigger": {
       "context": "Mantis / bossPhases/@id=phase2/trigger",
@@ -11863,8 +11918,10 @@
       "context": "Mantis / bossPhases/@id=phase3/attacks/@name=Double X Strike/howToAvoid",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "c950cb358594486c444e7d49c4580f704fbfd235e6fcece7d265fe776bf8f031",
-      "status": "draft",
+      "status": "approved",
       "translation": "Bloqueie os dois cortes depressa ou esquive para trás. O alcance amplo ainda pode fazê-lo acertar por um lado."
     },
     "creature:g1_mantis/bossPhases/@id=phase3/attacks/@name=Double X Strike/name": {
@@ -11879,18 +11936,21 @@
       "context": "Mantis / bossPhases/@id=phase3/attacks/@name=Double X Strike/notes",
       "method": "combat_notes_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "345265436b20f352b990789c170f68a07299f650763ea7d4b1dab949b62a7fe3",
-      "status": "draft",
+      "status": "approved",
       "translation": "Ataque característico da fase de fúria. Causa muito dano, mas deixa uma breve abertura quando o louva-a-deus termina o golpe."
     },
     "creature:g1_mantis/bossPhases/@id=phase3/attacks/@name=Double X Strike/tell": {
       "context": "Mantis / bossPhases/@id=phase3/attacks/@name=Double X Strike/tell",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
-      "reviewNote": "source_incomplete",
-      "source_sha256": "262e8033ad8c6b8a7e6158b1171f414f06f7fb218a26da16411fc7014561f495",
-      "status": "draft",
-      "translation": "Enfurecida, ela cruza as duas garras e executa dois cortes cruzados em rápida sucessão, na forma de um…"
+      "reviewBasis": "canonical_es_complete_tail_en_ru",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "fc9690863b19caacec20b260d49e60e7c6874a2b3a4f9144908ac81cc7e35716",
+      "status": "approved",
+      "translation": "Enfurecida, ela cruza as duas garras e executa dois cortes cruzados em rápida sucessão na forma de X."
     },
     "creature:g1_mantis/bossPhases/@id=phase3/attacks/@name=Mantis Fury/howToAvoid": {
       "context": "Mantis / bossPhases/@id=phase3/attacks/@name=Mantis Fury/howToAvoid",
@@ -11936,8 +11996,10 @@
       "context": "Mantis / bossPhases/@id=phase3/attacks/@name=Vertical Shockwave/tell",
       "method": "signals_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "2f1e4963aef6ff6784cebd1011267694f995efa00764443fa3f9bdedf6d180e2",
-      "status": "draft",
+      "status": "approved",
       "translation": "Ela golpeia o chão com as foices e cria uma onda de choque que percorre a superfície."
     },
     "creature:g1_mantis/bossPhases/@id=phase3/newPatterns/0": {
@@ -11952,17 +12014,21 @@
       "context": "Mantis / bossPhases/@id=phase3/summary",
       "method": "phase_text_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "5af41863f300809c4dee81765e9f289a1594d1898744e07c7a814f780add8a9c",
-      "status": "draft",
-      "translation": "Na fase final, ele encadeia cortes duplos em X e ondas de choque verticais, punindo qualquer tentativa óbvia de cura."
+      "status": "approved",
+      "translation": "Na fase final, o louva-a-deus encadeia cortes duplos em X e ondas de choque verticais, punindo qualquer tentativa óbvia de cura."
     },
     "creature:g1_mantis/bossPhases/@id=phase3/trigger": {
       "context": "Mantis / bossPhases/@id=phase3/trigger",
       "method": "phase_text_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "965c500f318ecaf18c41bffd5e60dced429b66434a53ab53becda65c5164c679",
-      "status": "draft",
-      "translation": "Começa abaixo de 40% de vida, com um segundo grito e muito menos pausas."
+      "status": "approved",
+      "translation": "Ela entra abaixo de 40% de vida, com um segundo grito e muito menos pausas."
     },
     "creature:g1_mantis/combatStats/attackDamageSummary": {
       "context": "Mantis / combatStats/attackDamageSummary",
@@ -11976,24 +12042,30 @@
       "context": "Mantis / description",
       "method": "description_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "a690c8e6cefb0703d28306db12082d7244059596a2c559388aaecb5a718cfdd4",
-      "status": "draft",
+      "status": "approved",
       "translation": "Uma assassina elegante e opcional que vive no vaso de orquídea da varanda do galpão. É uma das chefes mais técnicas, combinando velocidade, efeitos negativos e controle de distância."
     },
     "creature:g1_mantis/interactionWithCreatures": {
       "context": "Mantis / interactionWithCreatures",
       "method": "interactions_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "76e667b9f0eeb7c482e609dc23116168324744c3dfcab8912d0e07aa9e859cba",
-      "status": "draft",
-      "translation": "No NG+, pode invocar minilouva-a-deus infundidos nas fases posteriores. Todos desaparecem quando o louva-a-deus morre."
+      "status": "approved",
+      "translation": "No NG+, pode invocar minilouva-a-deus infundidos como apoio nas fases posteriores. Todos desaparecem quando o louva-a-deus morre."
     },
     "creature:g1_mantis/interactionWithPlayer": {
       "context": "Mantis / interactionWithPlayer",
       "method": "interactions_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "d8c28ce50c2b0563a4bb8658084db93bc607676045ed54f6b8dc36e3a8997b0c",
-      "status": "draft",
+      "status": "approved",
       "translation": "É imediatamente hostil e sela a saída da arena ao começar a luta. Obriga o jogador a reagir de formas diferentes conforme fica perto ou longe."
     },
     "creature:g1_mantis/loot/@item=Infused Axe/item": {
@@ -12064,9 +12136,11 @@
       "context": "Mantis / respawnInfo",
       "method": "remaining_catalog_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "7555fcb54bf22b4f868601cf8ab479cc9c418f3b6676a0b0de1ce427a2214507",
-      "status": "draft",
-      "translation": "Repetível com o Orchid Mantis Kebab após derrotar primeiro a Mãe da Ninhada da Cerca-Viva."
+      "status": "approved",
+      "translation": "Pode ser invocado novamente com o Orchid Mantis Kebab após derrotar primeiro a Mãe da Ninhada da Cerca-Viva."
     },
     "creature:g1_mantis/rewardUnlocks/@id=apex_predator/name": {
       "context": "Mantis / rewardUnlocks/@id=apex_predator/name",
@@ -12080,8 +12154,10 @@
       "context": "Mantis / strategy",
       "method": "strategy_batch_1",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "3ef263caee660094e861b6c318c8c44dc15b481f729e10fc351a2a26268f7b25",
-      "status": "draft",
+      "status": "approved",
       "translation": "Salgado é a fraqueza principal e a Estrela da Manhã continua sendo uma ótima resposta. Aprenda quais movimentos são bloqueáveis, quais não são e quais pedem apenas um deslocamento lateral."
     },
     "creature:g1_meaty_gnat/advancedLootTable/@item=Candy Cornlet/item": {
@@ -39918,8 +39994,10 @@
         "one": "{count} filtro ativo",
         "other": "{count} filtros ativos"
       },
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "e58b3caefbdd25c728972901d8369477ae6b2dfd2527682f1adaa82c7a21ad13",
-      "status": "draft",
+      "status": "approved",
       "translation": "{count} filtros ativos"
     },
     "dynamic:adLabel": {
@@ -40023,22 +40101,28 @@
     "dynamic:boolLabel/false": {
       "context": "UI dynamic / boolLabel/false",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "1ea442a134b2a184bd5d40104401f2a37fbc09ccf3f4bc9da161c6099be3691d",
-      "status": "draft",
+      "status": "approved",
       "translation": "Não"
     },
     "dynamic:boolLabel/null": {
       "context": "UI dynamic / boolLabel/null",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "e2f79e5b60330bba4c289962231b6ba2957d0b14e7deb3110417003c79dea635",
-      "status": "draft",
+      "status": "approved",
       "translation": "N/D"
     },
     "dynamic:boolLabel/true": {
       "context": "UI dynamic / boolLabel/true",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "85a39ab345d672ff8ca9b9c6876f3adcacf45ee7c1e2dbd2408fd338bd55e07e",
-      "status": "draft",
+      "status": "approved",
       "translation": "Sim"
     },
     "dynamic:bossPhasesTitle": {
@@ -40093,15 +40177,19 @@
     "dynamic:dangerLevelLabel/intermedia": {
       "context": "UI dynamic / dangerLevelLabel/intermedia",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "3b1cfa63d7d9c2bcf3b80d41911981872728f3a5c7f1cc88031e2d228ff2ecfe",
-      "status": "draft",
+      "status": "approved",
       "translation": "Intermediária"
     },
     "dynamic:dangerLevelLabel/media": {
       "context": "UI dynamic / dangerLevelLabel/media",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "8e588cd187741f1cd76f5fab77b7208782a8c21d764ce7d7a4cf3ac4e0968873",
-      "status": "draft",
+      "status": "approved",
       "translation": "Média"
     },
     "dynamic:dangerLevelLabel/muy_alta": {
@@ -40604,37 +40692,101 @@
     "dynamic:stunCooldownLabel": {
       "context": "UI dynamic / stunCooldownLabel",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "f818df9c1d61c2a80e796ae30c56b84a8479e0d3222509a38820647afce98aa0",
-      "status": "draft",
+      "status": "approved",
       "translation": "Recarga de atordoamento"
     },
     "dynamic:stunThresholdLabel": {
       "context": "UI dynamic / stunThresholdLabel",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "a22df442721105e033873175505fbb5f9e1c9e4f7f9bcd82a0913f3b93096142",
-      "status": "draft",
+      "status": "approved",
       "translation": "Limiar de atordoamento"
     },
     "dynamic:weakPointDamageMultiplier": {
       "context": "UI dynamic / weakPointDamageMultiplier",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "965b44aacc94583a69b8c4b1e51f84587c9d9f226e100dc56f184f14a81fd7d4",
-      "status": "draft",
+      "status": "approved",
       "translation": "Dano ×{multiplier}"
     },
     "dynamic:weakPointStunMultiplier": {
       "context": "UI dynamic / weakPointStunMultiplier",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "77d3b72cb258e7f90ae5e79ebaf8c20d10f5dbf519894372f6365281c3821278",
-      "status": "draft",
+      "status": "approved",
       "translation": "Atordoamento ×{multiplier}"
     },
     "dynamic:weakPointWeaponsLabel": {
       "context": "UI dynamic / weakPointWeaponsLabel",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "786ab57c2e299d80644369e31cb21a4ff9a090d77d0167c14f50ee0e06f00f45",
-      "status": "draft",
+      "status": "approved",
       "translation": "Armas: {families}"
+    },
+    "dynamic:weaponFamilyLabel/axe": {
+      "context": "UI dynamic / weaponFamilyLabel/axe",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "9e28648fe9d1916c3a92a59b2a6e9a50307d1413a46475d3730454ceb8ab6a57",
+      "status": "approved",
+      "translation": "Machado"
+    },
+    "dynamic:weaponFamilyLabel/bow": {
+      "context": "UI dynamic / weaponFamilyLabel/bow",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "a01546128a8307bdad1e842571e70583c780ed3c7967930c41d2a532cdaccb16",
+      "status": "approved",
+      "translation": "Arco"
+    },
+    "dynamic:weaponFamilyLabel/dagger": {
+      "context": "UI dynamic / weaponFamilyLabel/dagger",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "5679daa7c55dde153a0e3f2e5d7c5318f149fa10716a7d874fa97e46639426a3",
+      "status": "approved",
+      "translation": "Adaga"
+    },
+    "dynamic:weaponFamilyLabel/spear": {
+      "context": "UI dynamic / weaponFamilyLabel/spear",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "c71c66ea7e4c65d6131187cb9938f7eb34364d78f436b140f6e3192619a4bd30",
+      "status": "approved",
+      "translation": "Lança"
+    },
+    "dynamic:weaponFamilyLabel/sword": {
+      "context": "UI dynamic / weaponFamilyLabel/sword",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "d0b9cd97fa22d3eb6903686b58febacbf778ec7435e82181e698ccd37b58d768",
+      "status": "approved",
+      "translation": "Espada"
+    },
+    "dynamic:weaponFamilyLabel/thrown_spear": {
+      "context": "UI dynamic / weaponFamilyLabel/thrown_spear",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "5885ffe098060113327f9db81597236e62291c4e9bc4559eb995d07c1cf81613",
+      "status": "approved",
+      "translation": "Lança arremessada"
     },
     "effect:acid/description": {
       "context": "Effect / acid / description",
@@ -41947,6 +42099,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Acorn_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Acorn_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "d996f8bcb8d19914e0a7f7c81f1fc40f388349ae3f374428f72c383eb5f15ab7",
@@ -41955,6 +42111,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Ant_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Ant_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "6419d02719b0014395d213c2a7b7d49270478f1067aa7ec0098153c4e237a1c4",
@@ -41963,6 +42123,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Ant_Black_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Ant_Black_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "37d68d13ef58c9e1e51926bcc14287ae8001d7a77620d410654ff0096b21ff31",
@@ -41971,6 +42135,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Bee_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Bee_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "5b1776e7716a34514fd12a7a5a36b3f55e89ee9c4baafcaeff76504c9fa92f6b",
@@ -41979,6 +42147,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Bombardier_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Bombardier_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "235b3b49ad5e1f6c6ef18e3d9375f27bfe1860509fb4d58484b72578cb8e2909",
@@ -41987,6 +42159,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_ButterflyBlue_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_ButterflyBlue_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "c39be20e681cb731a365213070485ca6ec98b9c145cde022313371c171ea2b20",
@@ -41995,6 +42171,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Centipede_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Centipede_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "8119037f1102056de92e9865b3c351d98ce02a34d58622caa9adc8a934ab6a0f",
@@ -42003,6 +42183,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Clover_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Clover_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "e8e84b6d3a868427b601c2db1bb854711a12c414099038bb8cbe17c70fbc20da",
@@ -42011,6 +42195,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Cockroach_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Cockroach_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "a50f8bb32acc90ade3942bc5b217d87510ae8de90535cfcb831c900d04007146",
@@ -42019,6 +42207,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Cricket_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Cricket_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "482f2ccbc206d32337c3e1fd60b966f979fa3a64b828be3c305e19e7569142ba",
@@ -42027,6 +42219,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Diving_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Diving_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "7350014d28b2071d0f8067f3e04ccd9ea8602a9973882b038e4e4ba6835c2a15",
@@ -42035,6 +42231,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Earwig_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Earwig_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "15c3e90acece10349c09ca0fdd9e4428429e5ae3ab309b5cbe177c7b6ce9d274",
@@ -42043,6 +42243,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Fuzzy_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Fuzzy_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "4518d9412ad476e1722877307077c5cb5deac817c0e735e3058b659d90254147",
@@ -42051,6 +42255,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_GarterSnake_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_GarterSnake_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "74570957b1d4fa5fc9e98d8871d1b0e3b895b087229f48e33411f2fbb5a12f61",
@@ -42059,6 +42267,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Grub_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Grub_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "d8c6edd728b7e4370bbf0ee2c2c64dd1ff7686c57aa910622ed37bd11c52b865",
@@ -42067,6 +42279,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Koi_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Koi_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "68f74052850f1355c6cab0865c44b49d362cb1efdd5fee28fb00c2bbe4b102c3",
@@ -42075,6 +42291,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_LadyBug_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_LadyBug_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "f9ff504eede38d58a500eb45cdc07cff3b911a06da74ab42e6b5ba765c21d489",
@@ -42083,6 +42303,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Lizard_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Lizard_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "44c246519350c1ac000f075c0521d4974d39de290ccbb52e88e48497006ee848",
@@ -42091,6 +42315,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_NorthernScorpion_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_NorthernScorpion_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "3526aa7483d580fcfc5c147d727dacd6d8bc15df37c3b9945136c73acc3a8be9",
@@ -42099,6 +42327,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_PotatoBeetle_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_PotatoBeetle_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "f6426f6b349a9da7c89d4234de87be29c3bf4c2c1439cb4c846be10fdbc31894",
@@ -42107,6 +42339,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_PrayingMantis_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_PrayingMantis_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "0c79fe43482596ae0187f5cfcfaf49d45e638ece376f5664f81f9e562c0c8dfc",
@@ -42115,6 +42351,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_RustBeetle_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_RustBeetle_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "20fd6ded1cc0ea550f6bcebf9e1aad435bb685070cbf96b3f3eae135e086d8e3",
@@ -42123,6 +42363,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_ScorpionStriped_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_ScorpionStriped_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "e8df882bf1a36957b80bcd9c42a506be96f9ed8fa781d1bc0f027dba8fde3e2c",
@@ -42131,6 +42375,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Snail_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Snail_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "e25335124c81da546bc010e7506e2ddaf814ae0628862b442f2252e25d31cda1",
@@ -42139,6 +42387,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Snail_Shocker_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Snail_Shocker_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "47d7981840543c787390741054254a27ba89de15fcab9d79f13fd036980e6ca0",
@@ -42147,6 +42399,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Spider_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Spider_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "069d27b0a444d2b1003ec5a50ad56192423d9a8ce0b8f53475675ee786d6ddaa",
@@ -42155,6 +42411,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Spider_Wolf_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Spider_Wolf_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "cd333d8dc44666296e6cbc3dd7b5379804e8e2eba06b3a10b4462fb36c387d0b",
@@ -42163,6 +42423,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Tarantula_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Tarantula_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "0190e14d488b35e5c5590df0d737a6feb189e2512ce0edc342d064b27091b756",
@@ -42171,6 +42435,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Termite_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Termite_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "c0d3bf3225b3bc4773c99f7832964a2730720359ec355f5eafe367e9388fc167",
@@ -42179,6 +42447,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_ToeBiter_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_ToeBiter_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "a497a89cc9f45c51067135cc98bc6be1f9fd8a76dd281d2728058831411c7c35",
@@ -42187,6 +42459,10 @@
     },
     "g2:equipment/armorSets/@id=BP_Equippable_Wasp_Armor/name": {
       "context": "equipment / armorSets/@id=BP_Equippable_Wasp_Armor/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "26b7a576c07baf922bf2b63530a4f494562da65cd08cc545fe942a81b5fd9617",
@@ -42195,6 +42471,11 @@
     },
     "g2:equipment/items/@id=AccessoryAcidGland/name": {
       "context": "equipment / items/@id=AccessoryAcidGland/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryAcidGland",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "48c905c55291affe3e5345396ba129704e6666733099119f6fded270067dae91",
@@ -42203,6 +42484,11 @@
     },
     "g2:equipment/items/@id=AccessoryAcorn/name": {
       "context": "equipment / items/@id=AccessoryAcorn/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryAcorn",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "06237c0e4af8214f526c7245c6c27f7148359d515585986fe21d2279c06c423e",
@@ -42211,6 +42497,11 @@
     },
     "g2:equipment/items/@id=AccessoryAttackDownORC/name": {
       "context": "equipment / items/@id=AccessoryAttackDownORC/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryAttackDownORC",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "3f49bb3671f441fcc9ea9d6a3be97f92e8ceb08cf50d32e9925823c123160849",
@@ -42219,6 +42510,11 @@
     },
     "g2:equipment/items/@id=AccessoryBillyHog/name": {
       "context": "equipment / items/@id=AccessoryBillyHog/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryBillyHog",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "03ae873e540acce659c0c3709a8574270ba873c4b10bb921939ae18eb5261440",
@@ -42227,6 +42523,11 @@
     },
     "g2:equipment/items/@id=AccessoryBlockStrength/name": {
       "context": "equipment / items/@id=AccessoryBlockStrength/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryBlockStrength",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "5aef706f43ae5745e97f86d1649f55ecd3c1bb57a6ff8e86f9c37ed2e3294a1f",
@@ -42235,6 +42536,11 @@
     },
     "g2:equipment/items/@id=AccessoryBowQuickCharge/name": {
       "context": "equipment / items/@id=AccessoryBowQuickCharge/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryBowQuickCharge",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "d7dd018e5ce9b7ecbb62aab2f9af70965ac9a3e91d759c275929df235636005c",
@@ -42243,6 +42549,11 @@
     },
     "g2:equipment/items/@id=AccessoryBroodmother/name": {
       "context": "equipment / items/@id=AccessoryBroodmother/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryBroodmother",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "dda3e851f5fd23744ae313c84343e4e8d6f42a43053169864daf51ad984fe9a7",
@@ -42251,6 +42562,11 @@
     },
     "g2:equipment/items/@id=AccessoryCentipede/name": {
       "context": "equipment / items/@id=AccessoryCentipede/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryCentipede",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "d293be04cdd85ff2c7b9e11b5749f2059688dcb08168a56bf81b1336110e5800",
@@ -42259,6 +42575,11 @@
     },
     "g2:equipment/items/@id=AccessoryChargedChill/name": {
       "context": "equipment / items/@id=AccessoryChargedChill/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryChargedChill",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "2b7ea60235e97f9e933b6ce6148e9d35fa995c7dcbe3029a8735447bbede835c",
@@ -42267,6 +42588,11 @@
     },
     "g2:equipment/items/@id=AccessoryCricket/name": {
       "context": "equipment / items/@id=AccessoryCricket/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryCricket",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "8b5a1a7c7059cafad6c8ad56ca592da7544bdd273054e357ecd0263ea39a74ef",
@@ -42275,6 +42601,11 @@
     },
     "g2:equipment/items/@id=AccessoryEarwig/name": {
       "context": "equipment / items/@id=AccessoryEarwig/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryEarwig",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "2d2b3377b628e0abc743947fea9c0632a1dd7d131089b83ad51f17b87eb1b738",
@@ -42283,6 +42614,11 @@
     },
     "g2:equipment/items/@id=AccessoryFresh/name": {
       "context": "equipment / items/@id=AccessoryFresh/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryFresh",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "39627d5bd170d7af14e44123365ccbc4e76e8e9d8c19e798e9b000cd393cd3b6",
@@ -42291,6 +42627,11 @@
     },
     "g2:equipment/items/@id=AccessoryFrozenDroplet/name": {
       "context": "equipment / items/@id=AccessoryFrozenDroplet/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryFrozenDroplet",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "b9c7b7b0190780d377b0ccc17c6ed91271dd85cfe14420928a9cb1f3dd1c07b8",
@@ -42299,6 +42640,11 @@
     },
     "g2:equipment/items/@id=AccessoryHedgeWeb/name": {
       "context": "equipment / items/@id=AccessoryHedgeWeb/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryHedgeWeb",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "3174b68c0bc1461140d76b22f724c9f3a56ddf0e605f917ead90f6fc09b82f6e",
@@ -42307,6 +42653,11 @@
     },
     "g2:equipment/items/@id=AccessoryLarva/name": {
       "context": "equipment / items/@id=AccessoryLarva/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryLarva",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "730f84e09ef1d48db9d33b5bfb12c6675f6d21a03a6242141ba28a92fe06139c",
@@ -42315,6 +42666,11 @@
     },
     "g2:equipment/items/@id=AccessoryLips/name": {
       "context": "equipment / items/@id=AccessoryLips/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryLips",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "7da1d40e3c9bc7da55cd41093c39337204e031a10a6fe693b18454f1ed92cb05",
@@ -42323,6 +42679,11 @@
     },
     "g2:equipment/items/@id=AccessoryLizardSpicy/name": {
       "context": "equipment / items/@id=AccessoryLizardSpicy/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryLizardSpicy",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "7ca039a4462a3f9ce6c662d1369a78cb2def781312eef4afd990fbd1d8105cef",
@@ -42331,6 +42692,11 @@
     },
     "g2:equipment/items/@id=AccessoryMantis/name": {
       "context": "equipment / items/@id=AccessoryMantis/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryMantis",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "8dcba9c110f776ee2c0165101695ec12876b955332655e488483b0e825852f0f",
@@ -42339,6 +42705,11 @@
     },
     "g2:equipment/items/@id=AccessoryMantisLowLifeCrit/name": {
       "context": "equipment / items/@id=AccessoryMantisLowLifeCrit/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryMantisLowLifeCrit",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "5b95a0be39afe6cd11da8408af69c90619936d27a93e1fc3358834fc11940e38",
@@ -42347,6 +42718,11 @@
     },
     "g2:equipment/items/@id=AccessoryQuartzShard/name": {
       "context": "equipment / items/@id=AccessoryQuartzShard/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryQuartzShard",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "2f44580be364d57b070ad30b89b844ad672b652514ef341f154a7420aad48de2",
@@ -42355,6 +42731,11 @@
     },
     "g2:equipment/items/@id=AccessoryReflexGuard/name": {
       "context": "equipment / items/@id=AccessoryReflexGuard/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryReflexGuard",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "7d0d0c2c69176e5ceae39391a5ed6613f3ff0891b632a5a39660c6443acdb52c",
@@ -42363,6 +42744,11 @@
     },
     "g2:equipment/items/@id=AccessoryRoachHead/name": {
       "context": "equipment / items/@id=AccessoryRoachHead/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryRoachHead",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "289c5ff5a7faa9ad9a09050facebc5cabfe13c8e3292007a1efa1c13b8bbc2be",
@@ -42371,6 +42757,11 @@
     },
     "g2:equipment/items/@id=AccessorySalty/name": {
       "context": "equipment / items/@id=AccessorySalty/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessorySalty",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "c6045e038d985b0978029c10931b22394c3637d846a15b345cbf86b694627fe1",
@@ -42379,6 +42770,11 @@
     },
     "g2:equipment/items/@id=AccessoryScorpionFinaleVenom/name": {
       "context": "equipment / items/@id=AccessoryScorpionFinaleVenom/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryScorpionFinaleVenom",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "8d9e61e5d2007e57cb93aba58a6760366be98846887894b4981c859e087138bf",
@@ -42387,6 +42783,11 @@
     },
     "g2:equipment/items/@id=AccessoryShockAoeORC/name": {
       "context": "equipment / items/@id=AccessoryShockAoeORC/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryShockAoeORC",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "6fe46f9678ad557464e4c782450876a96520f92d5562f99d766dfc39640d817c",
@@ -42395,6 +42796,11 @@
     },
     "g2:equipment/items/@id=AccessorySnake/name": {
       "context": "equipment / items/@id=AccessorySnake/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessorySnake",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "284d7c12f45da98508120ff27af3b36ee17810ebd005aa10e2271dae7afebe36",
@@ -42403,6 +42809,11 @@
     },
     "g2:equipment/items/@id=AccessorySour/name": {
       "context": "equipment / items/@id=AccessorySour/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessorySour",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "16bb7fef836b6dceb54c340b0696290ff3abea0e9f07ce42d533e6385d909d55",
@@ -42411,6 +42822,11 @@
     },
     "g2:equipment/items/@id=AccessorySpeed/name": {
       "context": "equipment / items/@id=AccessorySpeed/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessorySpeed",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "820038b395aeb0f19a2986ea8687e29b5a3132e937ad4a4a0eb602d49da2fc24",
@@ -42419,6 +42835,11 @@
     },
     "g2:equipment/items/@id=AccessorySpicy/name": {
       "context": "equipment / items/@id=AccessorySpicy/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessorySpicy",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "49a976bfdd075432ceee8f669566a9c42b6c22184620b44163f78b44c3f66be5",
@@ -42427,6 +42848,11 @@
     },
     "g2:equipment/items/@id=AccessorySpicyAftershock/name": {
       "context": "equipment / items/@id=AccessorySpicyAftershock/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessorySpicyAftershock",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "f3e812aa71f70fd67a328ae32c8d80b3edcdb73eea4e22964ec54d221b4c3bab",
@@ -42435,6 +42861,11 @@
     },
     "g2:equipment/items/@id=AccessorySteal/name": {
       "context": "equipment / items/@id=AccessorySteal/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessorySteal",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "0f3b270168b052013b4532c4a96f40814a0a7af7be36576d1cfaca0d2e27146f",
@@ -42443,6 +42874,11 @@
     },
     "g2:equipment/items/@id=AccessoryTarantulaLeech/name": {
       "context": "equipment / items/@id=AccessoryTarantulaLeech/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryTarantulaLeech",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "371c7cf8c1aa937eff50a17fcbbd88431eb26afd010e1988d711c040b6bce463",
@@ -42451,6 +42887,11 @@
     },
     "g2:equipment/items/@id=AccessoryTarantulaVenom/name": {
       "context": "equipment / items/@id=AccessoryTarantulaVenom/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryTarantulaVenom",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "d510fc87fca5ab99b0abff9f2e54976cdebb8dc44ecf1e10f5a393d17793d64c",
@@ -42459,6 +42900,11 @@
     },
     "g2:equipment/items/@id=AccessoryTazT/name": {
       "context": "equipment / items/@id=AccessoryTazT/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryTazT",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "2359ced7f44efda57a82a9be0e2e67448a47c4777276cc0e96aed4d114e0aa83",
@@ -42467,6 +42913,11 @@
     },
     "g2:equipment/items/@id=AccessoryTermite/name": {
       "context": "equipment / items/@id=AccessoryTermite/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryTermite",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "85423cd018553f4b10612cd4e6cf4bf727628cea2d37267af334a9ace2bb551f",
@@ -42475,6 +42926,11 @@
     },
     "g2:equipment/items/@id=AccessoryThistle/name": {
       "context": "equipment / items/@id=AccessoryThistle/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryThistle",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "a4d650e773cab1ff8689d771d3a1b4ce107415f2a4d7c6014ba0595902f12a22",
@@ -42483,6 +42939,11 @@
     },
     "g2:equipment/items/@id=AccessoryTickFang/name": {
       "context": "equipment / items/@id=AccessoryTickFang/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryTickFang",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "5f6ca00e86c6264120b8d2c7443dc2fba3b81941ac393af75a28f97d5d5aae5f",
@@ -42491,6 +42952,11 @@
     },
     "g2:equipment/items/@id=AccessoryToenail/name": {
       "context": "equipment / items/@id=AccessoryToenail/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryToenail",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "1323cc9aaa75fc638108dbcdd0f96c042d3b4eeac7a8ccc6012f60fea114f82a",
@@ -42499,6 +42965,11 @@
     },
     "g2:equipment/items/@id=AccessoryWaspQueen/name": {
       "context": "equipment / items/@id=AccessoryWaspQueen/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryWaspQueen",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "48de28aeebbfdf90ae4f9bf019ca834ad624737f5957059e90224fbb5dbcf4f1",
@@ -42507,6 +42978,11 @@
     },
     "g2:equipment/items/@id=AccessoryWidowling/name": {
       "context": "equipment / items/@id=AccessoryWidowling/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AccessoryWidowling",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "ff25a9c1da7cc0f0dbd3c87a17d61d0b81928f6f81f85dbc4af668fe0f0c8961",
@@ -42515,6 +42991,11 @@
     },
     "g2:equipment/items/@id=AntClub/name": {
       "context": "equipment / items/@id=AntClub/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:AntClub",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "687695ba11a48a03b9db7a035b298c5e11fd9334b67dd69a7f3270964d8dd917",
@@ -42523,6 +43004,11 @@
     },
     "g2:equipment/items/@id=BombGas/name": {
       "context": "equipment / items/@id=BombGas/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:BombGas",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "229588171f8a32ffc44f9a299a0337eef6ceafe110c28f3f7bfecc58b296f166",
@@ -42531,6 +43017,11 @@
     },
     "g2:equipment/items/@id=BombSour/name": {
       "context": "equipment / items/@id=BombSour/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:BombSour",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "7d64e8858d68b220da16c8bcad8454f22d101d77a4870d29d46299e8d6452c86",
@@ -42539,6 +43030,11 @@
     },
     "g2:equipment/items/@id=BombSourUnique/name": {
       "context": "equipment / items/@id=BombSourUnique/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:BombSourUnique",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "3ca17fa101fb094ec90e9066fa8a149afaecd68902d4e132ae52c8fa749c0c8d",
@@ -42547,6 +43043,11 @@
     },
     "g2:equipment/items/@id=Bow/name": {
       "context": "equipment / items/@id=Bow/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:Bow",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "a01546128a8307bdad1e842571e70583c780ed3c7967930c41d2a532cdaccb16",
@@ -42555,6 +43056,11 @@
     },
     "g2:equipment/items/@id=BowCricket/name": {
       "context": "equipment / items/@id=BowCricket/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:BowCricket",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "6737311b859b0f2e939d11a76608c74990bfb077e7018301f9f4ebe803a1db0b",
@@ -42563,6 +43069,11 @@
     },
     "g2:equipment/items/@id=BowCricketUnique/name": {
       "context": "equipment / items/@id=BowCricketUnique/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:BowCricketUnique",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "60fdfa3e8dc97d8420fb4ba8792e2aee6547262a920c75893d21b3d8483f944d",
@@ -42571,6 +43082,11 @@
     },
     "g2:equipment/items/@id=BowSpiderOrb/name": {
       "context": "equipment / items/@id=BowSpiderOrb/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:BowSpiderOrb",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "19ba3a4ddb23941558279c55b86d470e4e7d861d2f5f62a5e986a6db25349e27",
@@ -42579,6 +43095,11 @@
     },
     "g2:equipment/items/@id=BowSpiderOrbUnique/name": {
       "context": "equipment / items/@id=BowSpiderOrbUnique/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:BowSpiderOrbUnique",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "8e41c53fc6a5279570ff88cecaffa7919a0870ee6b518fdbbbf246985a116f6e",
@@ -42587,6 +43108,11 @@
     },
     "g2:equipment/items/@id=BowSpiderWolf/name": {
       "context": "equipment / items/@id=BowSpiderWolf/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:BowSpiderWolf",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "53603add4847b5116fff52ed56eaafc895704b797d4b6cf033631630ff8ff711",
@@ -42595,6 +43121,11 @@
     },
     "g2:equipment/items/@id=BowTarantula/name": {
       "context": "equipment / items/@id=BowTarantula/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:BowTarantula",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "1ea57107ce22165518c9fc42f401d1607baa28b5851e5977937c081ac3a61f94",
@@ -42603,6 +43134,11 @@
     },
     "g2:equipment/items/@id=ChestAcorn/name": {
       "context": "equipment / items/@id=ChestAcorn/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestAcorn",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "3c6e5351b90914a1a16b69d8bb63f04a6fdfd9c706196de39e0f9fffe8de048b",
@@ -42611,6 +43147,11 @@
     },
     "g2:equipment/items/@id=ChestAnt/name": {
       "context": "equipment / items/@id=ChestAnt/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestAnt",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "58a102f0a09da4b2cecac465f52e16aafcc381fe453817c7bc1685abc19998af",
@@ -42619,6 +43160,11 @@
     },
     "g2:equipment/items/@id=ChestAntBlack/name": {
       "context": "equipment / items/@id=ChestAntBlack/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestAntBlack",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "5af3aad256815ddc4cef87f3035356775c7395519d92e08c0c82b33c8581568a",
@@ -42627,6 +43173,11 @@
     },
     "g2:equipment/items/@id=ChestBee/name": {
       "context": "equipment / items/@id=ChestBee/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestBee",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "5bb444b9bf41a0006a08ae701de974ed068771541cded2e519a8309b03c62fba",
@@ -42635,6 +43186,11 @@
     },
     "g2:equipment/items/@id=ChestBombardier/name": {
       "context": "equipment / items/@id=ChestBombardier/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestBombardier",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "459a5aa1341baba52777a098830b111f2d43de2527541636d1d8466c535b55e4",
@@ -42643,6 +43199,11 @@
     },
     "g2:equipment/items/@id=ChestButterflyBlue/name": {
       "context": "equipment / items/@id=ChestButterflyBlue/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestButterflyBlue",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "fcb065e512f984a9b593c5fdc42910f58f5220cfa2c493e88a688617419dc938",
@@ -42651,6 +43212,11 @@
     },
     "g2:equipment/items/@id=ChestCentipede/name": {
       "context": "equipment / items/@id=ChestCentipede/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestCentipede",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "a5953731c7788eda917df1c6db3e41e5081d080a171bbfc15514a5f85a0de3f8",
@@ -42659,6 +43225,11 @@
     },
     "g2:equipment/items/@id=ChestClover/name": {
       "context": "equipment / items/@id=ChestClover/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestClover",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "daa48542246f6928d1eeb39c5666a5b96d34b3e9b44a5f80e9f28340b9c8a17f",
@@ -42667,6 +43238,11 @@
     },
     "g2:equipment/items/@id=ChestCockroach/name": {
       "context": "equipment / items/@id=ChestCockroach/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestCockroach",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "c14a479fd7b32ef2984896a878177e20035f73defd492ac78015e3deedb11bdd",
@@ -42675,6 +43251,11 @@
     },
     "g2:equipment/items/@id=ChestCricket/name": {
       "context": "equipment / items/@id=ChestCricket/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestCricket",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "ab4fc346e90e9518d1364d0c047b9e68fb4537e6d9747f5e63a64fc74a2736f6",
@@ -42683,6 +43264,11 @@
     },
     "g2:equipment/items/@id=ChestDivingSuit/name": {
       "context": "equipment / items/@id=ChestDivingSuit/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestDivingSuit",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "622ea0119609416e8df91af7a8e9f054c1b4472cbf01081bfa972468644aac35",
@@ -42691,6 +43277,11 @@
     },
     "g2:equipment/items/@id=ChestEarwig/name": {
       "context": "equipment / items/@id=ChestEarwig/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestEarwig",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "b0f8b75719b4ff1ada7045f57b80a5d3c8492257f383439732d1467345ed8794",
@@ -42699,6 +43290,11 @@
     },
     "g2:equipment/items/@id=ChestFuzzyParka/name": {
       "context": "equipment / items/@id=ChestFuzzyParka/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestFuzzyParka",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "56dd33c2240d1b62d0ab12fae02c5f005bec23c5e76b827b2bf451a25bff38cb",
@@ -42707,6 +43303,11 @@
     },
     "g2:equipment/items/@id=ChestGrub/name": {
       "context": "equipment / items/@id=ChestGrub/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestGrub",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "a2204286a9b494bc46b53d1d31d77fb09dc854eced9d695f3fe92322e97ae58d",
@@ -42715,6 +43316,11 @@
     },
     "g2:equipment/items/@id=ChestKoi/name": {
       "context": "equipment / items/@id=ChestKoi/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestKoi",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "d14bcd2ba7ce5445797678cd93fec7d31bb466859900be8e3c3ae297141cc777",
@@ -42723,6 +43329,11 @@
     },
     "g2:equipment/items/@id=ChestLadybug/name": {
       "context": "equipment / items/@id=ChestLadybug/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestLadybug",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "e8574f85e40574f2d29d4eca259a90624954d5d12183585e7837f75417eea760",
@@ -42731,6 +43342,11 @@
     },
     "g2:equipment/items/@id=ChestLizard/name": {
       "context": "equipment / items/@id=ChestLizard/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestLizard",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "6e7d740482d93c9ba68251d2f1c56e9d34aaa87a08357e82b00f8e67f9717750",
@@ -42739,6 +43355,11 @@
     },
     "g2:equipment/items/@id=ChestPotatoBug/name": {
       "context": "equipment / items/@id=ChestPotatoBug/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestPotatoBug",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "063109cf4a2f7f5a4cda6574b2a648ea0fb6f085c68adea73201247c9ec0a5e8",
@@ -42747,6 +43368,11 @@
     },
     "g2:equipment/items/@id=ChestPrayingMantis/name": {
       "context": "equipment / items/@id=ChestPrayingMantis/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestPrayingMantis",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "3458c87f80a5c9f761f090d312033164b4efbf4abaf7a9c34a986f403c3e668e",
@@ -42755,6 +43381,11 @@
     },
     "g2:equipment/items/@id=ChestRustBeetle/name": {
       "context": "equipment / items/@id=ChestRustBeetle/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestRustBeetle",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "b43bb87321c52afde24179fb77bfa2a5748a0d1350f88992afc84911d5c730ee",
@@ -42763,6 +43394,11 @@
     },
     "g2:equipment/items/@id=ChestScorpionNorthern/name": {
       "context": "equipment / items/@id=ChestScorpionNorthern/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestScorpionNorthern",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "a39652db17fc2f326d3b399d39e8183351d991d8d82d3a3d0c0ab45c57ac6fa1",
@@ -42771,6 +43407,11 @@
     },
     "g2:equipment/items/@id=ChestScorpionStriped/name": {
       "context": "equipment / items/@id=ChestScorpionStriped/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestScorpionStriped",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "89fe333a77e6ed07565121ca16c363573f29b8181375e7e4fd609e073de45a5f",
@@ -42779,6 +43420,11 @@
     },
     "g2:equipment/items/@id=ChestSnail/name": {
       "context": "equipment / items/@id=ChestSnail/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestSnail",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "73e8be01c158b6e8db7b4a761b7bc355a12f0ced99427463d644d069479413ed",
@@ -42787,6 +43433,11 @@
     },
     "g2:equipment/items/@id=ChestSnailShocker/name": {
       "context": "equipment / items/@id=ChestSnailShocker/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestSnailShocker",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "a53bdeb35d7d6b7c09fb447d035313b452ec7b2738bdca3992d98a4fca97171b",
@@ -42795,6 +43446,11 @@
     },
     "g2:equipment/items/@id=ChestSnake/name": {
       "context": "equipment / items/@id=ChestSnake/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestSnake",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "3e6f664a725e665f363be3bd82c58229fe18d16297a3ec8a9112c98977613925",
@@ -42803,6 +43459,11 @@
     },
     "g2:equipment/items/@id=ChestSpider/name": {
       "context": "equipment / items/@id=ChestSpider/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestSpider",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "6ae00febdc0f0910b3b5185b00871c56f1f01df8a5204faef9081f2b0c0998ac",
@@ -42811,6 +43472,11 @@
     },
     "g2:equipment/items/@id=ChestSpiderWolf/name": {
       "context": "equipment / items/@id=ChestSpiderWolf/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestSpiderWolf",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "c888a957e147e9f1f45c1572907963c789053b7a6407f86934370d137907f52e",
@@ -42819,6 +43485,11 @@
     },
     "g2:equipment/items/@id=ChestTarantula/name": {
       "context": "equipment / items/@id=ChestTarantula/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestTarantula",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "6fb24eea8aad35770372742e9939add2f496fa08510333cfe9ac31405caceee8",
@@ -42827,6 +43498,11 @@
     },
     "g2:equipment/items/@id=ChestTermite/name": {
       "context": "equipment / items/@id=ChestTermite/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestTermite",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "42d92c1971ac2349e8f052d27e1a5573bdef78f300f7aebbe1caa03a8a42d701",
@@ -42835,6 +43511,11 @@
     },
     "g2:equipment/items/@id=ChestToeBiter/name": {
       "context": "equipment / items/@id=ChestToeBiter/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestToeBiter",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "17df2e1945554b839f4bb0f899c1849176bbde8a6a7b50bbe3bc342c863ebba5",
@@ -42843,6 +43524,11 @@
     },
     "g2:equipment/items/@id=ChestWasp/name": {
       "context": "equipment / items/@id=ChestWasp/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ChestWasp",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "62a53072a23709298462b2dcd43f188a9db6db7e2763bf959504468feb5010ed",
@@ -42851,6 +43537,11 @@
     },
     "g2:equipment/items/@id=ClubLizard/name": {
       "context": "equipment / items/@id=ClubLizard/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ClubLizard",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "a4f2d01d23092fe92a3b93f6ce97169c45f0abbc11b7a90577a8dc18ef76ce04",
@@ -42859,6 +43550,11 @@
     },
     "g2:equipment/items/@id=CockroachClub/name": {
       "context": "equipment / items/@id=CockroachClub/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:CockroachClub",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "00ce30c382e1477ea80fda25a666a209d32ec97489f95b2f8de60b839cdf1b54",
@@ -42867,6 +43563,11 @@
     },
     "g2:equipment/items/@id=DaggersWeaverFang/name": {
       "context": "equipment / items/@id=DaggersWeaverFang/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:DaggersWeaverFang",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "a01548d132f495c131dffd7eb3eb0826bb9929d6630989d89238f6cc2e199cfd",
@@ -42875,6 +43576,11 @@
     },
     "g2:equipment/items/@id=DaggersWolfFang/name": {
       "context": "equipment / items/@id=DaggersWolfFang/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:DaggersWolfFang",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "37b90726684e10bd502c646515791ea711ed44012e635d56065ff31d9633f296",
@@ -42883,6 +43589,11 @@
     },
     "g2:equipment/items/@id=EarwigSickles/name": {
       "context": "equipment / items/@id=EarwigSickles/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:EarwigSickles",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "bd999b226f668ba65742ed6fe61398ddd2d0a7c7197a5d3ef590caf64aeae880",
@@ -42891,6 +43602,11 @@
     },
     "g2:equipment/items/@id=EarwigSicklesUnique/name": {
       "context": "equipment / items/@id=EarwigSicklesUnique/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:EarwigSicklesUnique",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "edbafefaa08121f401d0959e4faf7fffcd3d49d14b00988e4f513666a7812331",
@@ -42899,6 +43615,11 @@
     },
     "g2:equipment/items/@id=FistsMitey/name": {
       "context": "equipment / items/@id=FistsMitey/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:FistsMitey",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "3bcdf1d733b1b712104ee8569a57364e55733304b6699c094abb30609934f03b",
@@ -42907,6 +43628,11 @@
     },
     "g2:equipment/items/@id=FistsNorthern/name": {
       "context": "equipment / items/@id=FistsNorthern/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:FistsNorthern",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "1453b498f349add03bbb7824d57929813958edef89f1c83f6b3dfa5d90e75eff",
@@ -42915,6 +43641,11 @@
     },
     "g2:equipment/items/@id=FistsScorpionStriped/name": {
       "context": "equipment / items/@id=FistsScorpionStriped/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:FistsScorpionStriped",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "c359bcba65873deeeb672eb3a31cf4bef391269c324e8078bd60b739ccad44a9",
@@ -42923,6 +43654,11 @@
     },
     "g2:equipment/items/@id=FistsWoolly/name": {
       "context": "equipment / items/@id=FistsWoolly/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:FistsWoolly",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "72890ac90494c5558e37011250d730cbc8d01db33b660c758fd92fc3a9c0daad",
@@ -42931,6 +43667,11 @@
     },
     "g2:equipment/items/@id=FistsWoollyUnique/name": {
       "context": "equipment / items/@id=FistsWoollyUnique/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:FistsWoollyUnique",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "a93ee75a6e761429b1965e562e37beb23c75f3fd598dbfb82f10375589ac5619",
@@ -42939,6 +43680,11 @@
     },
     "g2:equipment/items/@id=Flippers/name": {
       "context": "equipment / items/@id=Flippers/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:Flippers",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "f8f1991af8716d94771bdd5767e4da923aff5caac08ecadd98497cd808df3a41",
@@ -42947,6 +43693,11 @@
     },
     "g2:equipment/items/@id=Harpoon/name": {
       "context": "equipment / items/@id=Harpoon/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:Harpoon",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "58d9fe00d99c28fb9e32332ef6797254f018b07dbdd7c2848d2460c9fb363d06",
@@ -42955,6 +43706,11 @@
     },
     "g2:equipment/items/@id=HeadAcorn/name": {
       "context": "equipment / items/@id=HeadAcorn/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadAcorn",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "152a79f92227e259f5eee83218c1ccc3ac9d3aa5b5a344817f18eaef687235a4",
@@ -42963,6 +43719,11 @@
     },
     "g2:equipment/items/@id=HeadAnt/name": {
       "context": "equipment / items/@id=HeadAnt/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadAnt",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "b44438b2121cb4d7a41a45a5e5f5132c645b279fe43358f4347beff7caabe762",
@@ -42971,6 +43732,11 @@
     },
     "g2:equipment/items/@id=HeadAntBlack/name": {
       "context": "equipment / items/@id=HeadAntBlack/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadAntBlack",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "2eb3ab25688ca0bf6fb3b8a6540b6272b3297e9e3a0fd22e353eaca7bdbca8f9",
@@ -42979,6 +43745,11 @@
     },
     "g2:equipment/items/@id=HeadBee/name": {
       "context": "equipment / items/@id=HeadBee/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadBee",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "3a267792c8ca36ba277b045c4de65ee676e4af675f4df0140cddea3a7d574baa",
@@ -42987,6 +43758,11 @@
     },
     "g2:equipment/items/@id=HeadBombardier/name": {
       "context": "equipment / items/@id=HeadBombardier/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadBombardier",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "fdc76b1dc9be1a066b17622c757027ec43686279987bd321cc6bcfeff8acf3fc",
@@ -42995,6 +43771,11 @@
     },
     "g2:equipment/items/@id=HeadButterflyBlue/name": {
       "context": "equipment / items/@id=HeadButterflyBlue/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadButterflyBlue",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "b30dae28b2a736c849a541dd5453ca306c4cec7ca1fb063ea014f330fd437045",
@@ -43003,6 +43784,11 @@
     },
     "g2:equipment/items/@id=HeadCentipede/name": {
       "context": "equipment / items/@id=HeadCentipede/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadCentipede",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "d28ac6ed28e5875df5c6c13bb14c307483dfa26962f343b6e24d07967ecedc08",
@@ -43011,6 +43797,11 @@
     },
     "g2:equipment/items/@id=HeadClover/name": {
       "context": "equipment / items/@id=HeadClover/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadClover",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "eee0ebd9d1e5911a043cc0e2f6f79201723e335152b4e51115d2a33b00a41dca",
@@ -43019,6 +43810,11 @@
     },
     "g2:equipment/items/@id=HeadCockroach/name": {
       "context": "equipment / items/@id=HeadCockroach/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadCockroach",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "bf15bc4cdac502ce542a79b58199141ac700975d81fb39b1282f22c071a164bf",
@@ -43027,6 +43823,11 @@
     },
     "g2:equipment/items/@id=HeadCricket/name": {
       "context": "equipment / items/@id=HeadCricket/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadCricket",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "0b683abb067cec0b043c4d859a48b47481dc39d7a0d69c237caecc5d8018963a",
@@ -43035,6 +43836,11 @@
     },
     "g2:equipment/items/@id=HeadCrowArcher/name": {
       "context": "equipment / items/@id=HeadCrowArcher/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadCrowArcher",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "d163f24f885536e62772020a8aa80f37c115fc8492b867922fb8f6bcad0f297a",
@@ -43043,6 +43849,11 @@
     },
     "g2:equipment/items/@id=HeadDivingSuit/name": {
       "context": "equipment / items/@id=HeadDivingSuit/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadDivingSuit",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "05fe788f91ac6059197161276628592fdae0b3081948a3eece5b41f6358ead1a",
@@ -43051,6 +43862,11 @@
     },
     "g2:equipment/items/@id=HeadEarwig/name": {
       "context": "equipment / items/@id=HeadEarwig/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadEarwig",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "e1c99749390a825cb70132b0fee528a8f4d11d6ae25fc2d4c2e2ee183c8d9c5d",
@@ -43059,6 +43875,11 @@
     },
     "g2:equipment/items/@id=HeadEyepatch/name": {
       "context": "equipment / items/@id=HeadEyepatch/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadEyepatch",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "acc56db9a88ca8997d11f32bf90400ba1f9e3fc5aa88e797760955a1a67c1825",
@@ -43067,6 +43888,11 @@
     },
     "g2:equipment/items/@id=HeadFirefly/name": {
       "context": "equipment / items/@id=HeadFirefly/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadFirefly",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "16c71f846a57fc216442faf07b80d3a6f71b3e2046465ece6eb9f73ebc34e919",
@@ -43075,6 +43901,11 @@
     },
     "g2:equipment/items/@id=HeadFoilHat/name": {
       "context": "equipment / items/@id=HeadFoilHat/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadFoilHat",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "29d6de29f9aee27a3621e51debc8ecc63d55060ecc9cdbe1bb911918ce4e3f00",
@@ -43083,6 +43914,11 @@
     },
     "g2:equipment/items/@id=HeadFuzzy/name": {
       "context": "equipment / items/@id=HeadFuzzy/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadFuzzy",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "75335fa90419f3f2c246ff4d5bb9e3a5eca34f1ffd5275237d7da9d0db99c34c",
@@ -43091,6 +43927,11 @@
     },
     "g2:equipment/items/@id=HeadGrub/name": {
       "context": "equipment / items/@id=HeadGrub/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadGrub",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "8c6cdf09d086cf70713550aa13de9b13c9d1d5b6ee20a0f1988767e006c3e39d",
@@ -43099,6 +43940,11 @@
     },
     "g2:equipment/items/@id=HeadKoi/name": {
       "context": "equipment / items/@id=HeadKoi/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadKoi",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "afb0bd8443ec560f6919cf44c677bc97465f44b36c81d1a52d30eb26c0de35ee",
@@ -43107,6 +43953,11 @@
     },
     "g2:equipment/items/@id=HeadLadybug/name": {
       "context": "equipment / items/@id=HeadLadybug/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadLadybug",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "7c9f586d23e5138325dc7eb80e65c709f83340d36b008bb7489d801bdf082133",
@@ -43115,6 +43966,11 @@
     },
     "g2:equipment/items/@id=HeadLizard/name": {
       "context": "equipment / items/@id=HeadLizard/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadLizard",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "e02f98b46cf5e35c5dd33d8b5e168878251ce15ed3f721b5709424770432ed94",
@@ -43123,6 +43979,11 @@
     },
     "g2:equipment/items/@id=HeadLuckyHat/name": {
       "context": "equipment / items/@id=HeadLuckyHat/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadLuckyHat",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "0a1c6dd0c1540bdda002d416ae81faff9e55bba0e465b9ec514afe658d3bf3d6",
@@ -43131,6 +43992,11 @@
     },
     "g2:equipment/items/@id=HeadMite/name": {
       "context": "equipment / items/@id=HeadMite/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadMite",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "324bb7e4c5840a77395045ba2099ba0bff69dda78c87bd34ecfeef9ea5f77d74",
@@ -43139,6 +44005,11 @@
     },
     "g2:equipment/items/@id=HeadPotatoBug/name": {
       "context": "equipment / items/@id=HeadPotatoBug/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadPotatoBug",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "57de3012c33ff82b971eda37b99bff1683a5128783d9054cffa62fe26b83f96e",
@@ -43147,6 +44018,11 @@
     },
     "g2:equipment/items/@id=HeadPrayingMantis/name": {
       "context": "equipment / items/@id=HeadPrayingMantis/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadPrayingMantis",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "242a467e628bb958e6978147a4e27a2cdcd993359e49f71155985ed56e6a370e",
@@ -43155,6 +44031,11 @@
     },
     "g2:equipment/items/@id=HeadRustBeetle/name": {
       "context": "equipment / items/@id=HeadRustBeetle/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadRustBeetle",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "05c4d8cbb4e5efcfb97b8aa7cdac7555f2b48381de816c888d9d04d6389f5dfc",
@@ -43163,6 +44044,11 @@
     },
     "g2:equipment/items/@id=HeadScorpionNorthern/name": {
       "context": "equipment / items/@id=HeadScorpionNorthern/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadScorpionNorthern",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "26bd7f8900bf84fe329bee9b5dc0b8818494fcfbfa2e8d133adc9f8fcdd5c14b",
@@ -43171,6 +44057,11 @@
     },
     "g2:equipment/items/@id=HeadScorpionStriped/name": {
       "context": "equipment / items/@id=HeadScorpionStriped/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadScorpionStriped",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "deb4d7d1bf55923ae33ae14a4469e0dc6dca4f3f4dc0384b25f2c240128bb5bc",
@@ -43179,6 +44070,11 @@
     },
     "g2:equipment/items/@id=HeadSnail/name": {
       "context": "equipment / items/@id=HeadSnail/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadSnail",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "864f8c21af6eb46f2585dd9eb117db19f757f4e71668812ab059468c9153d540",
@@ -43187,6 +44083,11 @@
     },
     "g2:equipment/items/@id=HeadSnailShocker/name": {
       "context": "equipment / items/@id=HeadSnailShocker/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadSnailShocker",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "f92dea403cd6dc3fcc05492639321bd5128860da941d8d267be40e88d7b5e7b2",
@@ -43195,6 +44096,11 @@
     },
     "g2:equipment/items/@id=HeadSnake/name": {
       "context": "equipment / items/@id=HeadSnake/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadSnake",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "560504ae0ab9c2ea0defa9643c7e10e5143e430cf979525f9b17c95d3ee04b7b",
@@ -43203,6 +44109,11 @@
     },
     "g2:equipment/items/@id=HeadSpider/name": {
       "context": "equipment / items/@id=HeadSpider/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadSpider",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "d34d639c4474d066a33c85a3b439d38f6786f59eec30e1a5490bd2d31e08cb08",
@@ -43211,6 +44122,11 @@
     },
     "g2:equipment/items/@id=HeadSpiderWolf/name": {
       "context": "equipment / items/@id=HeadSpiderWolf/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadSpiderWolf",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "39a3489eea21fb9610389ed289c9eed0eaec077b132bc242caaa58e5bafb0ef0",
@@ -43219,6 +44135,11 @@
     },
     "g2:equipment/items/@id=HeadTarantula/name": {
       "context": "equipment / items/@id=HeadTarantula/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadTarantula",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "be780864f14b80862daf3c2300d356bcd672dcf19c8e438ba5d974edd49f9c09",
@@ -43227,6 +44148,11 @@
     },
     "g2:equipment/items/@id=HeadTermite/name": {
       "context": "equipment / items/@id=HeadTermite/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadTermite",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "edb9c6993b09684600b35f1ceaf5052081758e920d9ff18b1b70b8ff379f2dd8",
@@ -43235,6 +44161,11 @@
     },
     "g2:equipment/items/@id=HeadToeBiter/name": {
       "context": "equipment / items/@id=HeadToeBiter/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadToeBiter",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "48867312e8bc3cee5b70a6f0986ea3abd9b0746f5a23080bf8ea5081e79fe7c1",
@@ -43243,6 +44174,11 @@
     },
     "g2:equipment/items/@id=HeadWasp/name": {
       "context": "equipment / items/@id=HeadWasp/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:HeadWasp",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "878cb9946c4a910207c320acf106ce8ef7ecc415821b6437bfb4d2ef352047ce",
@@ -43251,6 +44187,11 @@
     },
     "g2:equipment/items/@id=KatanaSpicy/name": {
       "context": "equipment / items/@id=KatanaSpicy/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:KatanaSpicy",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "978649240b8e54d6528efcba9d3060d73aa6b9f33fff81fa06df9bd364d10b3b",
@@ -43259,6 +44200,11 @@
     },
     "g2:equipment/items/@id=KatangaSour/name": {
       "context": "equipment / items/@id=KatangaSour/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:KatangaSour",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "5486ae4b2604dc81420fa601246429c7b28fab75314a6172be1aefd64b2d8d40",
@@ -43267,6 +44213,11 @@
     },
     "g2:equipment/items/@id=LegsAcorn/name": {
       "context": "equipment / items/@id=LegsAcorn/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsAcorn",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "6b48f76d8d6a18547e401c333c27e43e453a1305bec9db2f3fb21f75f6255a2d",
@@ -43275,6 +44226,11 @@
     },
     "g2:equipment/items/@id=LegsAnt/name": {
       "context": "equipment / items/@id=LegsAnt/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsAnt",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "18a738977933d090647a580253e2768bbc4d3c55b7601acd0f3ac9ff9c45286e",
@@ -43283,6 +44239,11 @@
     },
     "g2:equipment/items/@id=LegsAntBlack/name": {
       "context": "equipment / items/@id=LegsAntBlack/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsAntBlack",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "648967d2e95d8a6d8de17d018723152fde87298ea57a9e942a7bc06b61ff80f2",
@@ -43291,6 +44252,11 @@
     },
     "g2:equipment/items/@id=LegsAphid/name": {
       "context": "equipment / items/@id=LegsAphid/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsAphid",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "8c2a8fe55d83fb9ffd54c4ca74b3440504da8883b57a9343eca909d0d487b978",
@@ -43299,6 +44265,11 @@
     },
     "g2:equipment/items/@id=LegsBee/name": {
       "context": "equipment / items/@id=LegsBee/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsBee",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "764716d3343e6e142b55467672bdcb4fc45dce1d7531b2e297be44f4fa596814",
@@ -43307,6 +44278,11 @@
     },
     "g2:equipment/items/@id=LegsBombardier/name": {
       "context": "equipment / items/@id=LegsBombardier/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsBombardier",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "a18a07ea1190bcbce4f0e2c101010322ab2739648586fcb6cbc72a170d26b716",
@@ -43315,6 +44291,11 @@
     },
     "g2:equipment/items/@id=LegsButterflyBlue/name": {
       "context": "equipment / items/@id=LegsButterflyBlue/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsButterflyBlue",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "b4a1975eb8021d9add822d899f034a229ef1f047a56842899b6852f7a98f822e",
@@ -43323,6 +44304,11 @@
     },
     "g2:equipment/items/@id=LegsCentipede/name": {
       "context": "equipment / items/@id=LegsCentipede/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsCentipede",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "40f1345042eaaf6f1a4c3c0ecd1786061800438add0fe245b413c624304d809d",
@@ -43331,6 +44317,11 @@
     },
     "g2:equipment/items/@id=LegsClover/name": {
       "context": "equipment / items/@id=LegsClover/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsClover",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "bf35e919ac099723144e0c484f2079957a8f0243e394392bafc1c8d1cc31c923",
@@ -43339,6 +44330,11 @@
     },
     "g2:equipment/items/@id=LegsCockroach/name": {
       "context": "equipment / items/@id=LegsCockroach/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsCockroach",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "fbd8011b88f1e002654ea4728cd6cb8135698bb9e584cb179af027625788806e",
@@ -43347,6 +44343,11 @@
     },
     "g2:equipment/items/@id=LegsCricket/name": {
       "context": "equipment / items/@id=LegsCricket/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsCricket",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "031795f25e99b5405150a6c7a69ecb975f29d48054561ed47cb5bc9022068f6d",
@@ -43355,6 +44356,11 @@
     },
     "g2:equipment/items/@id=LegsDivingSuit/name": {
       "context": "equipment / items/@id=LegsDivingSuit/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsDivingSuit",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "385803db4ba6f72c05ebf9bf3701b3673e560df846f8b89ad67f493e2677cb27",
@@ -43363,6 +44369,11 @@
     },
     "g2:equipment/items/@id=LegsEarwig/name": {
       "context": "equipment / items/@id=LegsEarwig/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsEarwig",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "9b841e97dc6da6aca1fa1cbeca323d8c1289d5e6522d8aa061fc4c51d3075a2f",
@@ -43371,6 +44382,11 @@
     },
     "g2:equipment/items/@id=LegsFuzzyMukluks/name": {
       "context": "equipment / items/@id=LegsFuzzyMukluks/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsFuzzyMukluks",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "064bb511de3433a6d9d55ae57615419efeff4be21a630a4446592e32352c95b7",
@@ -43379,6 +44395,11 @@
     },
     "g2:equipment/items/@id=LegsGrub/name": {
       "context": "equipment / items/@id=LegsGrub/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsGrub",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "a214f4ab446ce388c8c2f5e4d89a0c8c80e5c2fc33215b4f535384e9d90140ba",
@@ -43387,6 +44408,11 @@
     },
     "g2:equipment/items/@id=LegsKoi/name": {
       "context": "equipment / items/@id=LegsKoi/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsKoi",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "27388b218c8c96790bb589acf194fe17cef15f1c8fe608c89f1c7354d507b0de",
@@ -43395,6 +44421,11 @@
     },
     "g2:equipment/items/@id=LegsLadybug/name": {
       "context": "equipment / items/@id=LegsLadybug/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsLadybug",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "de9bfa3b21de1233325414a2b5e14eec089e08ab9b9cee2150f3869dc8b67ff3",
@@ -43403,6 +44434,11 @@
     },
     "g2:equipment/items/@id=LegsLizard/name": {
       "context": "equipment / items/@id=LegsLizard/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsLizard",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "846ecbf20c2e8018046e882c029dd340a7040483dad4fbed4dc3cc69b5a9e7a3",
@@ -43411,6 +44447,11 @@
     },
     "g2:equipment/items/@id=LegsPotatoBug/name": {
       "context": "equipment / items/@id=LegsPotatoBug/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsPotatoBug",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "f67b7550cabdf05896866c081af381255bc8243190fb57d2b05d6f09b03a7e60",
@@ -43419,6 +44460,11 @@
     },
     "g2:equipment/items/@id=LegsPrayingMantis/name": {
       "context": "equipment / items/@id=LegsPrayingMantis/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsPrayingMantis",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "441265641f018f916d87d0f2c892c972468d7818d072713f64554c90e78958ff",
@@ -43427,6 +44473,11 @@
     },
     "g2:equipment/items/@id=LegsRustBeetle/name": {
       "context": "equipment / items/@id=LegsRustBeetle/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsRustBeetle",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "41a9164f558f252cc6b0500fab3bc2bbd150342036f5cd410bf0e474d4d9c18c",
@@ -43435,6 +44486,11 @@
     },
     "g2:equipment/items/@id=LegsScorpionNorthern/name": {
       "context": "equipment / items/@id=LegsScorpionNorthern/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsScorpionNorthern",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "df09f929fe4dde9e5d2a0daee1e99feeb98870753856183e92f0f6af4bad364d",
@@ -43443,6 +44499,11 @@
     },
     "g2:equipment/items/@id=LegsScorpionStriped/name": {
       "context": "equipment / items/@id=LegsScorpionStriped/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsScorpionStriped",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "037be7f9e9d9c7e4224bdb36bad75e0b286d7c39053881ec7b7f9db699ad468e",
@@ -43451,6 +44512,11 @@
     },
     "g2:equipment/items/@id=LegsSnail/name": {
       "context": "equipment / items/@id=LegsSnail/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsSnail",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "cfee41466c24c6ad3dbb12e07e0007442212ba458b3a13f1f046cdef731d4cd9",
@@ -43459,6 +44525,11 @@
     },
     "g2:equipment/items/@id=LegsSnailShocker/name": {
       "context": "equipment / items/@id=LegsSnailShocker/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsSnailShocker",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "357facafff09deb26fed8e555d2d78809970d64683aa604c900d1953f2e4740f",
@@ -43467,6 +44538,11 @@
     },
     "g2:equipment/items/@id=LegsSnake/name": {
       "context": "equipment / items/@id=LegsSnake/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsSnake",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "0f34a3f6fc1592c5a108e737d728ec35a7f4568e7b1835c9af1c9187a2f862ab",
@@ -43475,6 +44551,11 @@
     },
     "g2:equipment/items/@id=LegsSpider/name": {
       "context": "equipment / items/@id=LegsSpider/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsSpider",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "966fb2ca715cd21bda4c6cdafc6879dd6f11305de69e463a0311a34e2d2a48e1",
@@ -43483,6 +44564,11 @@
     },
     "g2:equipment/items/@id=LegsSpiderWolf/name": {
       "context": "equipment / items/@id=LegsSpiderWolf/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsSpiderWolf",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "def73f69b9f865add8fb0202326c7b362ce927ee9a9c54ec8d082caaa0b7cf75",
@@ -43491,6 +44577,11 @@
     },
     "g2:equipment/items/@id=LegsTarantula/name": {
       "context": "equipment / items/@id=LegsTarantula/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsTarantula",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "c7815f8c726c90322a6f98d951db434ef62262879f0ad89d9d8d33db02150850",
@@ -43499,6 +44590,11 @@
     },
     "g2:equipment/items/@id=LegsTermite/name": {
       "context": "equipment / items/@id=LegsTermite/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsTermite",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "d5e8d17c034104f4aed66f87dc7030f51645d0c796301641ea3353ec62ebf234",
@@ -43507,6 +44603,11 @@
     },
     "g2:equipment/items/@id=LegsToeBiter/name": {
       "context": "equipment / items/@id=LegsToeBiter/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsToeBiter",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "966a34fdcbe223df18ec45644ec03757c1c7e1e997f9d087340c619fd9ca8eda",
@@ -43515,6 +44616,11 @@
     },
     "g2:equipment/items/@id=LegsWasp/name": {
       "context": "equipment / items/@id=LegsWasp/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:LegsWasp",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "4bbd989fb98561359d06e01d76690b8a4af864480f1d9316c63f2c7c4ea582ee",
@@ -43523,6 +44629,10 @@
     },
     "g2:equipment/items/@id=OminentBadgeCustomerSatisfaction/name": {
       "context": "equipment / items/@id=OminentBadgeCustomerSatisfaction/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "ca38ebc813c4446f9e7f2f12a0702d0f67efc5e4f10e15e6e950e62f041f9f8c",
@@ -43531,6 +44641,10 @@
     },
     "g2:equipment/items/@id=OminentBadgeLegal/name": {
       "context": "equipment / items/@id=OminentBadgeLegal/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "269dcaf346d39463b65a1b5d0b7536ae61d1bf71856150b49e4b15dc119973b9",
@@ -43539,6 +44653,10 @@
     },
     "g2:equipment/items/@id=OminentBadgeMouthFeel/name": {
       "context": "equipment / items/@id=OminentBadgeMouthFeel/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "0c8663d3503cdca1ef503aa9b9085ffa9664672ef2d529e5f7ea1dbf10d58328",
@@ -43547,6 +44665,10 @@
     },
     "g2:equipment/items/@id=OminentBadgeOfficeSupplies/name": {
       "context": "equipment / items/@id=OminentBadgeOfficeSupplies/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "e01425a7eeb6a34a69825a4e654d456b2ace92e05a565492937bad56375564f3",
@@ -43555,6 +44677,10 @@
     },
     "g2:equipment/items/@id=OminentBadgeWaspDen/name": {
       "context": "equipment / items/@id=OminentBadgeWaspDen/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "889228ea6639009c4e9ff266bd676539f0f1582fb0bdfa989ada6cb830c22d9c",
@@ -43563,6 +44689,11 @@
     },
     "g2:equipment/items/@id=OminentBioMedical/name": {
       "context": "equipment / items/@id=OminentBioMedical/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:OminentBioMedical",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "bc2d74c03d91cb3e11379e7d2082561ee3120aa56e68b07fc6ae0b59cb29762a",
@@ -43571,6 +44702,11 @@
     },
     "g2:equipment/items/@id=OminentEcoExploitation/name": {
       "context": "equipment / items/@id=OminentEcoExploitation/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:OminentEcoExploitation",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "3998f17b87d0073b6218326e3476d25647c223b3e3965b512730b1709d96269f",
@@ -43579,6 +44715,11 @@
     },
     "g2:equipment/items/@id=OminentMyrmecologist/name": {
       "context": "equipment / items/@id=OminentMyrmecologist/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:OminentMyrmecologist",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "57a0c4767fc74e0d9552859e95181cf196b46f2e56f81bd964cc3dfa992cf683",
@@ -43587,6 +44728,11 @@
     },
     "g2:equipment/items/@id=OminentRanger/name": {
       "context": "equipment / items/@id=OminentRanger/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:OminentRanger",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "e024cc2fdc20a530fa358109fd3bf372f31e0de130441654430d4a04c0b61f75",
@@ -43595,6 +44741,11 @@
     },
     "g2:equipment/items/@id=OminentToxicology/name": {
       "context": "equipment / items/@id=OminentToxicology/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:OminentToxicology",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "c809bf745d2f3e7d1ccbef8ed42ea4b673554a6f47af2b899402fe0d3123097b",
@@ -43603,6 +44754,11 @@
     },
     "g2:equipment/items/@id=PaintGun/name": {
       "context": "equipment / items/@id=PaintGun/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:PaintGun",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "14dfe522ea917d2d9a893eae374980d66beb56f6a2848630b369d5d46e12e6fb",
@@ -43611,6 +44767,11 @@
     },
     "g2:equipment/items/@id=Popsickle/name": {
       "context": "equipment / items/@id=Popsickle/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:Popsickle",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "6fc8de49407bdbc8a49631edc536fdafa7f02e947082f4cc78dcaf0b380c9972",
@@ -43619,6 +44780,11 @@
     },
     "g2:equipment/items/@id=RapierMosquito/name": {
       "context": "equipment / items/@id=RapierMosquito/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:RapierMosquito",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "4a1c06aabdbb026978d7948d5e93c00d4e7560a2467b77953d582b59f0b2bd43",
@@ -43627,6 +44793,11 @@
     },
     "g2:equipment/items/@id=RapierMosquitoTiger/name": {
       "context": "equipment / items/@id=RapierMosquitoTiger/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:RapierMosquitoTiger",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "34ad171b69a7f6f0fa7a0bddf9839aad454d375305bc61fdf2f65db254c74368",
@@ -43635,6 +44806,11 @@
     },
     "g2:equipment/items/@id=Rebreather/name": {
       "context": "equipment / items/@id=Rebreather/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:Rebreather",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "a08aff095e254c1a91966294b251bfa624962f3203b0415a36bceb9658d2cfd7",
@@ -43643,6 +44819,10 @@
     },
     "g2:equipment/items/@id=RomanCandle/name": {
       "context": "equipment / items/@id=RomanCandle/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "status": "editorial_no_exact_native_id"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "daa0bf54a44c0c6c94211ccddfe528d6b8f78492c7f763b2302764412a630472",
@@ -43651,6 +44831,11 @@
     },
     "g2:equipment/items/@id=ScytheToeBiter/name": {
       "context": "equipment / items/@id=ScytheToeBiter/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ScytheToeBiter",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "bb1e6787927eb7c4d8f7bf756247f0b4ceecb128b76518af5e242c2f86402091",
@@ -43659,6 +44844,11 @@
     },
     "g2:equipment/items/@id=ShieldAntBlack/name": {
       "context": "equipment / items/@id=ShieldAntBlack/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ShieldAntBlack",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "753a75d9b61663ddd3739fb88797a5a64be079221d490d372a8e1c3606b2d662",
@@ -43667,6 +44857,11 @@
     },
     "g2:equipment/items/@id=ShieldAntRed/name": {
       "context": "equipment / items/@id=ShieldAntRed/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ShieldAntRed",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "0af02505e3eec079338a22a3cc11454abff3881856a57f14b1392123efe8f40b",
@@ -43675,6 +44870,11 @@
     },
     "g2:equipment/items/@id=ShieldBombardier/name": {
       "context": "equipment / items/@id=ShieldBombardier/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ShieldBombardier",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "075a4567ac67843402bce54bbd1fe54f4f391ac31afda789efcb332767d41870",
@@ -43683,6 +44883,11 @@
     },
     "g2:equipment/items/@id=ShieldKoi/name": {
       "context": "equipment / items/@id=ShieldKoi/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ShieldKoi",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "97154de0575693ac7565a37ba846f519c167918928b4eb82762c7e415b6e01ab",
@@ -43691,6 +44896,11 @@
     },
     "g2:equipment/items/@id=ShieldLadybug/name": {
       "context": "equipment / items/@id=ShieldLadybug/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ShieldLadybug",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "da39d214882e6814fdb262a6064fab4c9cf4aefac13fc8685e2546ad4dc74019",
@@ -43699,6 +44909,11 @@
     },
     "g2:equipment/items/@id=ShieldLadybugUnique/name": {
       "context": "equipment / items/@id=ShieldLadybugUnique/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ShieldLadybugUnique",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "224fbb06aede3b6cbd764a033c8fbfb165939693efd055c1f6a8883eaacd6274",
@@ -43707,6 +44922,11 @@
     },
     "g2:equipment/items/@id=ShieldLizard/name": {
       "context": "equipment / items/@id=ShieldLizard/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ShieldLizard",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "c5e9e9c62bc1be5d20fb2637a97b88dd631de6ad63f07dca2a5da3a01bdac596",
@@ -43715,6 +44935,11 @@
     },
     "g2:equipment/items/@id=ShieldShellShocker/name": {
       "context": "equipment / items/@id=ShieldShellShocker/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ShieldShellShocker",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "5b154e9f5fc65a166d25eb39e1e7081cfaf3b54c49923fd7a367b6cbaff9e69b",
@@ -43723,6 +44948,11 @@
     },
     "g2:equipment/items/@id=ShieldWeevil/name": {
       "context": "equipment / items/@id=ShieldWeevil/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:ShieldWeevil",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "39be0400a01a4669ef2f1f629600ca28dd7fc50d911dac2fbe991727b10d02ad",
@@ -43731,6 +44961,11 @@
     },
     "g2:equipment/items/@id=Spear/name": {
       "context": "equipment / items/@id=Spear/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:Spear",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "c71c66ea7e4c65d6131187cb9938f7eb34364d78f436b140f6e3192619a4bd30",
@@ -43739,6 +44974,11 @@
     },
     "g2:equipment/items/@id=SpearLarva/name": {
       "context": "equipment / items/@id=SpearLarva/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:SpearLarva",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "8e0036f534f9432bb855d8e58c2b675b712a297fb3bdac160c5e162aa99f653f",
@@ -43747,6 +44987,11 @@
     },
     "g2:equipment/items/@id=SpearLarvaUnique/name": {
       "context": "equipment / items/@id=SpearLarvaUnique/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:SpearLarvaUnique",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "0f49dca779fc9821f5f67f232abc880f3f53e3d2635ae006299c5a87e9ccc274",
@@ -43755,6 +45000,11 @@
     },
     "g2:equipment/items/@id=SpearTarantula/name": {
       "context": "equipment / items/@id=SpearTarantula/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:SpearTarantula",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "23f02eb8d1ca35309bc8b8c8623f39afb92877276adfde404c41e2944c9621bb",
@@ -43763,6 +45013,11 @@
     },
     "g2:equipment/items/@id=SpearTier2/name": {
       "context": "equipment / items/@id=SpearTier2/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:SpearTier2",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "9a0506eef750d2a06993aff185f735f1ce49bbb423b54866db03acbffba17bae",
@@ -43771,6 +45026,11 @@
     },
     "g2:equipment/items/@id=SpearTier3/name": {
       "context": "equipment / items/@id=SpearTier3/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:SpearTier3",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "e8abca8a79e486e5811d64e7df7d90c39241008a9ddf92f457864643d95f8670",
@@ -43779,6 +45039,11 @@
     },
     "g2:equipment/items/@id=StaffCentipede/name": {
       "context": "equipment / items/@id=StaffCentipede/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:StaffCentipede",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "ff4961998714a4155e4fa26fb4e7efdd091f19270b8b0aab389b63c9eb4bc7d4",
@@ -43787,6 +45052,11 @@
     },
     "g2:equipment/items/@id=StaffMintTier2/name": {
       "context": "equipment / items/@id=StaffMintTier2/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:StaffMintTier2",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "a681c986ad98259ecdf30d868016e947c8ba3cc674ad3cd6af69f1e8321fb2ac",
@@ -43795,6 +45065,11 @@
     },
     "g2:equipment/items/@id=StaffMintTier3Unique/name": {
       "context": "equipment / items/@id=StaffMintTier3Unique/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:StaffMintTier3Unique",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "25633a7a21c30ac588ee0ba4d9f99c024b7b3f08ec3b5c1e0b9779f7aae2c3e4",
@@ -43803,6 +45078,11 @@
     },
     "g2:equipment/items/@id=StaffSourTier3/name": {
       "context": "equipment / items/@id=StaffSourTier3/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:StaffSourTier3",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "9df13d7c56ec049fbcdcf981462451439cda65bc620413fe02c630a2a1c23177",
@@ -43811,6 +45091,11 @@
     },
     "g2:equipment/items/@id=StaffSourTier3Unique/name": {
       "context": "equipment / items/@id=StaffSourTier3Unique/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:StaffSourTier3Unique",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "0c310aaade7b9db118abbd3b79ee4651130247e904ea997bc9ce40663b63931a",
@@ -43819,6 +45104,11 @@
     },
     "g2:equipment/items/@id=StaffSpicyTier2/name": {
       "context": "equipment / items/@id=StaffSpicyTier2/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:StaffSpicyTier2",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "3a395f4d8cb1ca6eeec0bf575f6db570c808894ac131b862351eac2209206599",
@@ -43827,6 +45117,11 @@
     },
     "g2:equipment/items/@id=StaffSpicyTier2Unique/name": {
       "context": "equipment / items/@id=StaffSpicyTier2Unique/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:StaffSpicyTier2Unique",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "0338a5dbdd6c5a120caea79071026eabdedd2d2eb3a4eac0ea72f4fe8725fa9e",
@@ -43835,6 +45130,11 @@
     },
     "g2:equipment/items/@id=SwordAntBlack/name": {
       "context": "equipment / items/@id=SwordAntBlack/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:SwordAntBlack",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "212769025de383920657e46020875bd3c01de42aec5a0f367a47179244c3d35a",
@@ -43843,6 +45143,11 @@
     },
     "g2:equipment/items/@id=SwordAntRed/name": {
       "context": "equipment / items/@id=SwordAntRed/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:SwordAntRed",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "22be6db4e3346ef901f4261fc409af635bb93bf50736be33aec4bebf891e9294",
@@ -43851,6 +45156,11 @@
     },
     "g2:equipment/items/@id=SwordAntRedUnique/name": {
       "context": "equipment / items/@id=SwordAntRedUnique/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:SwordAntRedUnique",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "655ad935aaec220feb4f611e5c9e0c1fd5f0c21bdf59cd729945e62c31c211c5",
@@ -43859,6 +45169,11 @@
     },
     "g2:equipment/items/@id=SwordToenail/name": {
       "context": "equipment / items/@id=SwordToenail/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:SwordToenail",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "9a84a5326d86e5feb09f11442c5de3ecd5fe1d4d8b4c9387c01212231d53013e",
@@ -43867,6 +45182,11 @@
     },
     "g2:equipment/items/@id=SwordToenailUnique/name": {
       "context": "equipment / items/@id=SwordToenailUnique/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:SwordToenailUnique",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "3ff9d246c3d521387da26879c789022e9fa4f3e7336bfa96932ce373a02f8579",
@@ -43875,6 +45195,11 @@
     },
     "g2:equipment/items/@id=TaztTaser/name": {
       "context": "equipment / items/@id=TaztTaser/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:TaztTaser",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "e335fb79c5d378b28d898a66286582d21ba4bc7910dd8d3eabae38109c465a0b",
@@ -43883,6 +45208,11 @@
     },
     "g2:equipment/items/@id=TickClub/name": {
       "context": "equipment / items/@id=TickClub/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:TickClub",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "6a9cff4986dae44d03f45ec51331eee4afb3794959ed48e82b2d662a15a589e5",
@@ -43891,6 +45221,11 @@
     },
     "g2:equipment/items/@id=TickClubUnique/name": {
       "context": "equipment / items/@id=TickClubUnique/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:TickClubUnique",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "0d371bbb9d462b3314c71ea6132087982b053257dc904cbf1a1b75e25399883d",
@@ -43899,6 +45234,11 @@
     },
     "g2:equipment/items/@id=TridentBone/name": {
       "context": "equipment / items/@id=TridentBone/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:TridentBone",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "0eea2485671185a0bde07d670a9691dae516ef88f4f390fb7cc52d8029a2b5e8",
@@ -43907,6 +45247,11 @@
     },
     "g2:equipment/items/@id=UnqiueTazTArm/name": {
       "context": "equipment / items/@id=UnqiueTazTArm/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:UnqiueTazTArm",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "72c8f6d3fb5c199b05b16df231d8a6dfa88fad861740ad2aecbcd4341b763fd2",
@@ -43915,6 +45260,11 @@
     },
     "g2:equipment/items/@id=WarhammerPebblet/name": {
       "context": "equipment / items/@id=WarhammerPebblet/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:WarhammerPebblet",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "8cffe9296b2e8d95f296001036ab713e3b4d644df1a9231d9df374130750fc5c",
@@ -43923,6 +45273,11 @@
     },
     "g2:equipment/items/@id=WarhammerSpicyUnique/name": {
       "context": "equipment / items/@id=WarhammerSpicyUnique/name",
+      "identityResolution": {
+        "evidenceSha256": "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1",
+        "nativeId": "grounded2:item:WarhammerSpicyUnique",
+        "status": "exact_native_id_editorial_display"
+      },
       "method": "legacy_name_editorial",
       "origin": "editorial_draft",
       "source_sha256": "5cb4702457fa4dd89aab1c53bc4c3ecd191ef66f11549600526acf4d8d6cb167",
@@ -44912,8 +46267,14 @@
     "inline:map/lib/screens/g1_equipment_map_screen.dart/3d7c9d0b2fe6b221bb45": {
       "context": "map / lib/screens/g1_equipment_map_screen.dart / 3d7c9d0b2fe6b221bb45",
       "origin": "editorial_draft",
+      "pluralForms": {
+        "one": "$sites local aproximado no mapa",
+        "other": "$sites locais aproximados no mapa"
+      },
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "3d7c9d0b2fe6b221bb45d22c9419957a9b4317435b098d8701f5b3b391778868",
-      "status": "draft",
+      "status": "approved",
       "translation": "$sites locais aproximados no mapa"
     },
     "inline:map/lib/screens/g1_equipment_map_screen.dart/438ee110be8afb12e036": {
@@ -45672,8 +47033,10 @@
         "one": "$count marcador",
         "other": "$count marcadores"
       },
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "602480c04de515f62783b0b0c2d677cf162a99b2e28c7cc3948adffefd2bd6eb",
-      "status": "draft",
+      "status": "approved",
       "translation": "$count marcadores"
     },
     "map:creature": {
@@ -45693,15 +47056,19 @@
     "map:dismiss": {
       "context": "Map / dismiss",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "5ad3dbd1242a4cea217e8b68a9fd2c8187f2c337258279193f6d9a31a9f1a69c",
-      "status": "draft",
+      "status": "approved",
       "translation": "Entendi"
     },
     "map:divingWarning": {
       "context": "Map / divingWarning",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "821626d3e55877a34ba9dab059ef3c17978fed75eb8136487e640cc8405bb6b0",
-      "status": "draft",
+      "status": "approved",
       "translation": "O Abismo exige equipamento de mergulho."
     },
     "map:equipment": {
@@ -45721,8 +47088,10 @@
     "map:generalNotice": {
       "context": "Map / generalNotice",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "b37d1752f99137c8d4efa489e9818125b7108b5db5857950903569cda042c3b0",
-      "status": "draft",
+      "status": "approved",
       "translation": "O mapa geral não mostra marcadores para melhorar o desempenho. Abra uma criatura e toque em Ver no mapa para ver apenas os locais dela."
     },
     "map:layer": {
@@ -45798,8 +47167,10 @@
     "map:title": {
       "context": "Map / title",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "d9bfce09762823561c572396c7ca7143da01f9a95acc92c014525b890910e688",
-      "status": "draft",
+      "status": "approved",
       "translation": "Mapa de Grounded 2"
     },
     "map:viewCreature": {
@@ -45917,15 +47288,19 @@
     "ui:autoLanguageDescription": {
       "context": "UI / autoLanguageDescription",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "dae40a0909af67a082356a5c9e177566ed5fffc5fc36ff53864bb3ca107438a3",
-      "status": "draft",
-      "translation": "Detectado automaticamente: {language}"
+      "status": "approved",
+      "translation": "Idioma detectado automaticamente: {language}"
     },
     "ui:automaticLanguage": {
       "context": "UI / automaticLanguage",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "d461a493a3753877c9486cffa3444265a33370af8a7fff242fb119b71750839c",
-      "status": "draft",
+      "status": "approved",
       "translation": "Automático"
     },
     "ui:bothGames": {
@@ -45938,8 +47313,10 @@
     "ui:cancelAction": {
       "context": "UI / cancelAction",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27",
-      "status": "draft",
+      "status": "approved",
       "translation": "Cancelar"
     },
     "ui:ccLicenseButton": {
@@ -45959,15 +47336,19 @@
     "ui:clearFiltersAction": {
       "context": "UI / clearFiltersAction",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "7179ea0035fca783ec62b7185659b68c75f2a7c12b909306a57183dc9b3fa44b",
-      "status": "draft",
+      "status": "approved",
       "translation": "Limpar filtros"
     },
     "ui:clearSearchAction": {
       "context": "UI / clearSearchAction",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "3b7ea51793e9d906afa06afb86252abb48e1125cc96a7f5efabcfd8597ea183a",
-      "status": "draft",
+      "status": "approved",
       "translation": "Limpar busca"
     },
     "ui:creatureCardGold": {
@@ -46302,15 +47683,19 @@
     "ui:emptyFiltersSubtitle": {
       "context": "UI / emptyFiltersSubtitle",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "01f72a80bcbdda50e51319ebc641a80a31ea2eccd837cea11e478c0532a44677",
-      "status": "draft",
+      "status": "approved",
       "translation": "Tente usar menos filtros ou redefina a seleção atual."
     },
     "ui:emptyFiltersTitle": {
       "context": "UI / emptyFiltersTitle",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "2df01a03ff43400b2c833c81b6240c1878abdfc99b258c624bc1605329255f6f",
-      "status": "draft",
+      "status": "approved",
       "translation": "Nenhuma correspondência"
     },
     "ui:emptyGoldSubtitle": {
@@ -46330,22 +47715,28 @@
     "ui:emptySearchSubtitle": {
       "context": "UI / emptySearchSubtitle",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "8e6f53d0081d6f96c0a9f03f60b95dc5b28275260aeba274a6d13465aa1784c7",
-      "status": "draft",
+      "status": "approved",
       "translation": "Tente outro nome ou limpe a busca atual."
     },
     "ui:emptySearchTitle": {
       "context": "UI / emptySearchTitle",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "a43619f321175f57a27f2a38da381fd367f6806093031b1f82960bcbf542729d",
-      "status": "draft",
+      "status": "approved",
       "translation": "Nenhum resultado"
     },
     "ui:englishLanguage": {
       "context": "UI / englishLanguage",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "ba118bf7fc9c1aedc1edb28a0aa86e0b43b681f222af6616e13c43be87815b06",
-      "status": "draft",
+      "status": "approved",
       "translation": "Inglês"
     },
     "ui:errorLoadingJson": {
@@ -46358,64 +47749,82 @@
     "ui:favoritesFilterLabel": {
       "context": "UI / favoritesFilterLabel",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "7a1f2a83aca9a0819f244d5b4a7a0e7f6b779eb709dd4744136b22e724dbb10b",
-      "status": "draft",
+      "status": "approved",
       "translation": "Favoritos"
     },
     "ui:filterAll": {
       "context": "UI / filterAll",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "a52ace420f2175d08b1577a1bea5445e36801229c074ef9ed6c55a73401fd9c2",
-      "status": "draft",
+      "status": "approved",
       "translation": "Todos"
     },
     "ui:filterBoss": {
       "context": "UI / filterBoss",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "6a6ac8386005b00f2af86a300f1ae811527b9d979db505e11ae7c5b85fa679c3",
-      "status": "draft",
+      "status": "approved",
       "translation": "Chefe"
     },
     "ui:filterClass": {
       "context": "UI / filterClass",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "4f3a9bd003974a5ed8c9ad65d4aeda3b8a0db6fd903e36e83a3a950624b09bbd",
-      "status": "draft",
+      "status": "approved",
       "translation": "Classe"
     },
     "ui:filterDanger": {
       "context": "UI / filterDanger",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "8412c070024304212e51bc25bcb0a14c2f01254f27e3cab14f5c611e88c4a5c0",
-      "status": "draft",
+      "status": "approved",
       "translation": "Perigo"
     },
     "ui:filterTiers": {
       "context": "UI / filterTiers",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "a02e4f90dfec031a65dbbef2d9f78ff794defca65fa3c388a94d863aa84b5bfe",
-      "status": "draft",
+      "status": "approved",
       "translation": "Patamares"
     },
     "ui:filterWithKills": {
       "context": "UI / filterWithKills",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "cb1fefcd5403cfaa0308341862738b36b9a2bb1b5b40cfcb71069bf6d6496c3c",
-      "status": "draft",
+      "status": "approved",
       "translation": "Com eliminações"
     },
     "ui:filterWithoutKills": {
       "context": "UI / filterWithoutKills",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "b4e4d587d2a0058fd67651a8c694a4f94cf63b6db75701d8a49cdfce1e6c217c",
-      "status": "draft",
+      "status": "approved",
       "translation": "Sem eliminações"
     },
     "ui:filtersTitle": {
       "context": "UI / filtersTitle",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "546ebb8eb993ea561029d9febd84c363bdb09010bb2cb915a8287762b76b9a64",
-      "status": "draft",
+      "status": "approved",
       "translation": "Filtros"
     },
     "ui:footerText": {
@@ -46435,8 +47844,10 @@
     "ui:goldFilterLabel": {
       "context": "UI / goldFilterLabel",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "6249df4367d0a2e088c8eb1117ef59430f0d7dad4bf0fcf8a01d7f0415f4d511",
-      "status": "draft",
+      "status": "approved",
       "translation": "Dourada"
     },
     "ui:goldMark": {
@@ -46568,8 +47979,10 @@
     "ui:languageTitle": {
       "context": "UI / languageTitle",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1",
-      "status": "draft",
+      "status": "approved",
       "translation": "Idioma"
     },
     "ui:lesserMutationsTitle": {
@@ -46610,8 +48023,10 @@
     "ui:lootTransformationsTitle": {
       "context": "UI / lootTransformationsTitle",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "36e19a76b2d9ae7d67d28fba90e64217e2cc59c6f1c2ba9a9154825bcb7e5902",
-      "status": "draft",
+      "status": "approved",
       "translation": "Efeitos do saque"
     },
     "ui:masterDetailPlaceholderSubtitle": {
@@ -46694,8 +48109,10 @@
     "ui:playerDisplayNameSave": {
       "context": "UI / playerDisplayNameSave",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "1509f561f2416598629b886ad7d3c05a7e221e4e0675c84bbff4ee6d9e03913d",
-      "status": "draft",
+      "status": "approved",
       "translation": "Salvar"
     },
     "ui:playerDisplayNameTitle": {
@@ -46869,8 +48286,10 @@
     "ui:retryAction": {
       "context": "UI / retryAction",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "942087cc2d41e01304b7195558d093d10c72af8e838c7556d6a02d471ee71852",
-      "status": "draft",
+      "status": "approved",
       "translation": "Tentar novamente"
     },
     "ui:reviewConfirmMessage": {
@@ -46939,22 +48358,28 @@
     "ui:russianLanguage": {
       "context": "UI / russianLanguage",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "5bcc40adf6e0a2a9c9317f9ac01481271b45ffdd5850d96b562752eee8167b85",
-      "status": "draft",
+      "status": "approved",
       "translation": "Russo"
     },
     "ui:saveAction": {
       "context": "UI / saveAction",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "1509f561f2416598629b886ad7d3c05a7e221e4e0675c84bbff4ee6d9e03913d",
-      "status": "draft",
+      "status": "approved",
       "translation": "Salvar"
     },
     "ui:searchEnemyHint": {
       "context": "UI / searchEnemyHint",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "eda3e46a4e38b2f6db792e2c83d66d7399fa2f4b5ed6d71935d4159d38951d85",
-      "status": "draft",
+      "status": "approved",
       "translation": "Buscar inimigo..."
     },
     "ui:selectEditionTitle": {
@@ -46981,36 +48406,46 @@
     "ui:sortByDanger": {
       "context": "UI / sortByDanger",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "8412c070024304212e51bc25bcb0a14c2f01254f27e3cab14f5c611e88c4a5c0",
-      "status": "draft",
+      "status": "approved",
       "translation": "Perigo"
     },
     "ui:sortByName": {
       "context": "UI / sortByName",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "dcd1d5223f73b3a965c07e3ff5dbee3eedcfedb806686a05b9b3868a2c3d6d50",
-      "status": "draft",
+      "status": "approved",
       "translation": "Nome"
     },
     "ui:sortByTier": {
       "context": "UI / sortByTier",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "cb9e8664edea8cf5965fb4d4d013974ef10caeaad734702b19617210828cd7ab",
-      "status": "draft",
+      "status": "approved",
       "translation": "Patamar"
     },
     "ui:sortDefaultOrder": {
       "context": "UI / sortDefaultOrder",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "9e0ab0277dbe6816c41f01a9d39fd17576f92bdb777cc41115a7427acc342470",
-      "status": "draft",
+      "status": "approved",
       "translation": "Ordem do jogo"
     },
     "ui:spanishLanguage": {
       "context": "UI / spanishLanguage",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "3411059cb8e0660e29dd7a3737e65a28b08eb01524a8ebc3d4168932649f23e6",
-      "status": "draft",
+      "status": "approved",
       "translation": "Espanhol"
     },
     "ui:systemTheme": {
@@ -47268,15 +48703,19 @@
     "ui:tutorial_filters_body": {
       "context": "UI / tutorial_filters_body",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "8488b2e5d1d827264b09a8da3e175ec1c021417b9a83d02fff06d8936bb75d21",
-      "status": "draft",
+      "status": "approved",
       "translation": "Você pode combinar vários filtros aqui, como patamares, classe, perigo, favoritos e cartas douradas."
     },
     "ui:tutorial_filters_title": {
       "context": "UI / tutorial_filters_title",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "b1223f38dce48847680cd27ee4df590263e924d2e79080ef76269e17d78c7201",
-      "status": "draft",
+      "status": "approved",
       "translation": "Filtrar a lista"
     },
     "ui:tutorial_gamePicker_body": {
@@ -47324,15 +48763,19 @@
     "ui:tutorial_search_body": {
       "context": "UI / tutorial_search_body",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "27ed75ced54becea7f85a9b61be46d2625d08f602273b907bfb5f35c88ceb13d",
-      "status": "draft",
+      "status": "approved",
       "translation": "Use esta barra para encontrar qualquer inseto ou inimigo pelo nome."
     },
     "ui:tutorial_search_title": {
       "context": "UI / tutorial_search_title",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "23089053418ba79e56d09366d18782675a687690e0d54d1a7acc3ce5c7ba87d6",
-      "status": "draft",
+      "status": "approved",
       "translation": "Buscar inimigos rapidamente"
     },
     "ui:tutorial_settings_body": {
@@ -47352,15 +48795,19 @@
     "ui:tutorial_sort_body": {
       "context": "UI / tutorial_sort_body",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "f587b40dbb614e9cc5fbfbf76e5c49028b98cd46dad90e18fedca6e292f048ef",
-      "status": "draft",
+      "status": "approved",
       "translation": "Este botão controla o modo de ordenação e se a lista aparece em ordem crescente ou decrescente."
     },
     "ui:tutorial_sort_title": {
       "context": "UI / tutorial_sort_title",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "55e62a99425a5df4c30472d64e5d03e5bd702172d0fbbb5237a6b1505b2ae8fa",
-      "status": "draft",
+      "status": "approved",
       "translation": "Alterar a ordem"
     },
     "ui:underConstructionLabel": {
@@ -47387,85 +48834,109 @@
     "ui:useDeviceLanguage": {
       "context": "UI / useDeviceLanguage",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "84d514ee2f1b90b7a8cbcbb557bb2dc6e2c9b44667e44fffdf4783661a2480c6",
-      "status": "draft",
+      "status": "approved",
       "translation": "Usar o idioma do celular"
     },
     "ui:weakPointBack": {
       "context": "UI / weakPointBack",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "76900f1bfd16c8d4dd3d25e6f46638d7165aee23883ccea6bfe071c514421769",
-      "status": "draft",
+      "status": "approved",
       "translation": "Costas"
     },
     "ui:weakPointBelly": {
       "context": "UI / weakPointBelly",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "7a25c5eda3294783020705a2b1809967e1d336ec86138236a56b6b9cc1a65bfb",
-      "status": "draft",
+      "status": "approved",
       "translation": "Parte inferior do corpo"
     },
     "ui:weakPointEyes": {
       "context": "UI / weakPointEyes",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "a39e9d9816a99fc02aa43c5d6e8041f841f130abbe4224bf8f4504a57fb9e3c3",
-      "status": "draft",
+      "status": "approved",
       "translation": "Olhos"
     },
     "ui:weakPointGut": {
       "context": "UI / weakPointGut",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "7a26d266bf0c4e4dd6dcc1f2444e9c30498f1f52da204bf623f1124f298573b5",
-      "status": "draft",
+      "status": "approved",
       "translation": "Vísceras"
     },
     "ui:weakPointLegs": {
       "context": "UI / weakPointLegs",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "38557594d0fce7fe39eac7388333351fb58f3e01fc11d741b5f8eceb4319039b",
-      "status": "draft",
+      "status": "approved",
       "translation": "Pernas"
     },
     "ui:weakPointRump": {
       "context": "UI / weakPointRump",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "cbc36d28f5155d12ca351544770ac2dfc2cb1d7f870707ef241a545683c456f2",
-      "status": "draft",
+      "status": "approved",
       "translation": "Traseiro"
     },
     "ui:weakPointStinger": {
       "context": "UI / weakPointStinger",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "999b402526c91e3870062d7dd19ddbd3f9988091296cff9c04077244ccd50d35",
-      "status": "draft",
+      "status": "approved",
       "translation": "Ferrão"
     },
     "ui:weakPointTail": {
       "context": "UI / weakPointTail",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "ae9c3bd11f760426e0edff0fbb001a66b4d447cf32b8442980888349ff33b01b",
-      "status": "draft",
+      "status": "approved",
       "translation": "Cauda"
     },
     "ui:weakPointTitle": {
       "context": "UI / weakPointTitle",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "b9d87e1cd0a73fcf60dc83eb2c13e488a30771c249f61f23fc6d41a2926fcada",
-      "status": "draft",
+      "status": "approved",
       "translation": "Ponto fraco"
     },
     "ui:weakPointTongue": {
       "context": "UI / weakPointTongue",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "583338262d372979bea55f2cd727b713131ad2cbc39654c44e065d3aca55b914",
-      "status": "draft",
+      "status": "approved",
       "translation": "Língua"
     },
     "ui:weakPointVent": {
       "context": "UI / weakPointVent",
       "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewed_by": "codex_editorial_review",
       "source_sha256": "dfc0c15480ad6d5840ddf5c9828f6eac9e303de68a50bde6bd91f6e1ee43bcb4",
-      "status": "draft",
+      "status": "approved",
       "translation": "Abertura de ventilação"
     },
     "ui:weaknessesTitle": {

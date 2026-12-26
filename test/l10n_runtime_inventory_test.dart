@@ -126,6 +126,8 @@ void main() {
           .weakPointStunMultiplier(12345)
           .replaceAll('12345', '{multiplier}'),
       'weakPointWeaponsLabel': ui.weakPointWeaponsLabel(['{families}']),
+      for (final value in ['axe', 'sword', 'dagger', 'bow', 'spear', 'thrown_spear'])
+        'weaponFamilyLabel/$value': ui.weaponFamilyLabel(value),
       for (final value in [true, false, null])
         'boolLabel/$value': ui.boolLabel(value),
       for (final value in [

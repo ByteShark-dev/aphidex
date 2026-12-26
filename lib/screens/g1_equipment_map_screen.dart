@@ -1,3 +1,4 @@
+import '../i18n/pt_br_overlay.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -10,11 +11,9 @@ import '../models/location.dart';
 import 'map_screen.dart';
 
 String _g1Text(String language, String en, String es, String ru) =>
-    switch (language) {
-      'es' => es,
-      'ru' => ru,
-      _ => en,
-    };
+    PtBrOverlay.presentation(language, en, switch (language) {
+      'es' => es, 'ru' => ru, _ => en,
+    });
 
 String _g1Category(Map<String, dynamic> item) {
   final category = item['category']?.toString();
@@ -157,6 +156,11 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                         ? _t('No verified fixed map source',
                             'Sin fuente fija de mapa verificada',
                             'Нет подтверждённого фиксированного источника')
+                        : PtBrOverlay.isPreview(_language)
+                        ? PtBrOverlay.template(
+                            'inline:map/lib/screens/g1_equipment_map_screen.dart/3d7c9d0b2fe6b221bb45',
+                            {'sites': sites},
+                          )
                         : _t('$sites approximate map site(s)',
                             '$sites sitio(s) aproximado(s) en el mapa',
                             '$sites приблизительных точек на карте')),

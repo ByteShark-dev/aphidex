@@ -1,3 +1,4 @@
+import '../i18n/pt_br_preview_values.dart';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -30,6 +31,10 @@ class G1CatalogData {
 
   static String name(Map<String, dynamic> item, String language) {
     final values = (item['name'] as Map).cast<String, dynamic>();
+    if (language == 'pt' || language == 'pt-BR') {
+      return PtBrPreviewValues.labels['item:g1/${item['id']}/name']
+          ?? values['en'].toString();
+    }
     return (values[language] ?? values['en']).toString();
   }
 }

@@ -14,6 +14,7 @@ import l10n_incremental as l10n
 ROOT = l10n.ROOT
 MEMORY = ROOT / "tool/l10n/pt_br_editorial.json"
 NATIVE = ROOT / "tool/l10n/pt_br_native.json"
+NATIVE_PROJECTION_SHA = "8eb133cf3536b4872dfa6215a69bbd064fd71f4562a46acbec82c615bc4faf41"
 ITEM_EVIDENCE = ROOT / "tool/l10n/pt_br_item_evidence.json"
 ITEM_EVIDENCE_SHA = "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1"
 ITEM_PROJECTION_SHA = "3da84545b5f1010a4f2621fe7e6117bc7949d42a9233a3a809c26afd1775fdb8"
@@ -446,6 +447,14 @@ def editorial_reuse(current, entries):
             reused[key]["pluralForms"] = row["pluralForms"]
         if "reviewNote" in row:
             reused[key]["reviewNote"] = row["reviewNote"]
+        # Solo una revisión editorial explícita se puede reutilizar dentro de
+        # la misma familia y con el mismo texto fuente. Los controles técnicos
+        # y las etiquetas nativas no conceden aprobación lingüística.
+        if (row.get("status") == "approved" and not row.get("reviewNote")
+                and row.get("reviewBasis") == "source_context_editorial_ptbr"
+                and row.get("reviewed_by")):
+            reused[key].update(status="approved", reviewed_by=row["reviewed_by"],
+                               reviewBasis="reviewed_source_family", reviewedFrom=donor)
     return reused
 
 
@@ -496,6 +505,15 @@ def validate_texts(current, memory):
 
 def validate_native_sources(memory):
     """Detecta cambios en los nombres V2 aunque el texto inglés no cambie."""
+    if digest(NATIVE.read_bytes()) != NATIVE_PROJECTION_SHA:
+        raise ValueError("La proyección nativa verificada cambió")
+    native_projection = read(NATIVE)["entries"]
+    for key, row in memory["entries"].items():
+        if row.get("origin") == "native_label" and key in native_projection:
+            reference = native_projection[key]
+            if (row["translation"], row.get("native_ref")) != (
+                    reference["translation"], reference.get("native_ref")):
+                raise ValueError(f"Etiqueta distinta de la proyección verificada: {key}")
     links = read(ROOT / "assets/data/g1_v2_identity_links.json")
     if links["sourceSnapshot"] != V2_SNAPSHOTS["g1"]:
         raise ValueError("Snapshot de identidad G1 cambiado")
@@ -545,9 +563,34 @@ def validate_native_sources(memory):
                 raise ValueError(f"Etiqueta de equipo cambiada: {key}")
 
 
+def validate_editorial_identities(memory):
+    """La evidencia de ID no convierte el nombre editorial en etiqueta nativa."""
+    evidence = read_item_evidence()
+    for key, row in memory["entries"].items():
+        resolution = row.get("identityResolution")
+        if not resolution:
+            continue
+        if row.get("origin") != "editorial_draft" or row.get("native_ref"):
+            raise ValueError(f"Resolución editorial marcada como nativa: {key}")
+        if resolution.get("evidenceSha256") != ITEM_EVIDENCE_SHA:
+            raise ValueError(f"Evidencia editorial cambiada: {key}")
+        status = resolution.get("status")
+        if status == "exact_native_id_editorial_display":
+            term = evidence["legacy"].get(key, {})
+            if (term.get("status") != "exact_native_id_but_legacy_display_name_differs_review"
+                    or resolution.get("nativeId") != term.get("nativeId")):
+                raise ValueError(f"ID editorial incompatible: {key}")
+        elif status == "editorial_no_exact_native_id":
+            if key not in evidence["unresolved"] or "nativeId" in resolution:
+                raise ValueError(f"Identidad editorial sin evidencia: {key}")
+        else:
+            raise ValueError(f"Resolución editorial desconocida: {key}")
+
+
 def pending(current, memory):
     validate_texts(current, memory)
     validate_native_sources(memory)
+    validate_editorial_identities(memory)
     report = l10n.validate_memory(current, memory)
     if report["errors"]:
         raise ValueError("\n".join(report["errors"]))
@@ -573,7 +616,10 @@ def pending(current, memory):
                    "state": state, "origin": row.get("origin", "editorial")}
             if memory["entries"].get(key, {}).get("reviewNote"):
                 row["reviewNote"] = memory["entries"][key]["reviewNote"]
-            if key in native_review:
+            resolution = memory["entries"].get(key, {}).get("identityResolution")
+            if resolution:
+                row["identity_resolution"] = resolution["status"]
+            elif key in native_review:
                 row["native_review"] = native_review[key]
             if "reuseFrom" in memory["entries"].get(key, {}):
                 row["reuseFrom"] = memory["entries"][key]["reuseFrom"]
@@ -611,11 +657,22 @@ def inventory_summary(rows):
         group["fields"] += 1
         if row["source_sha256"]:
             group["hashes"].add(row["source_sha256"])
+    pending_surfaces = {}
+    for row in rows:
+        group = pending_surfaces.setdefault(surface(row["key"]), {"fields": 0, "hashes": set()})
+        group["fields"] += 1
+        if row["source_sha256"]:
+            group["hashes"].add(row["source_sha256"])
     return {
         "missingFields": len(missing), "missingUniqueHashes": len(hashes),
         "missingBySurface": {k: {"fields": v["fields"], "uniqueHashes": len(v["hashes"])}
                              for k, v in sorted(by_surface.items())},
         "origins": dict(Counter(r["origin"] for r in rows)),
+        "pendingBySurface": {k: {"fields": v["fields"], "uniqueHashes": len(v["hashes"])}
+                             for k, v in sorted(pending_surfaces.items())},
+        "pendingUniqueHashes": len({r["source_sha256"] for r in rows if r["source_sha256"]}),
+        "identityResolutions": dict(Counter(r["identity_resolution"] for r in rows
+                                            if "identity_resolution" in r)),
     }
 
 
@@ -651,11 +708,16 @@ def main():
               "areas": dict(Counter(r["key"].split(":", 1)[0] for r in rows)),
               "enabled": False}
     result.update(inventory_summary(rows))
+    result["approvalStates"] = dict(Counter(r["status"] for r in memory["entries"].values()))
+    result["nativeLabelsValidated"] = sum(r["origin"] == "native_label"
+                                          for r in memory["entries"].values())
     if args.mode == "gate":
         result["status"] = "blocked" if rows else "runtime_review_required"
         result["runtime_checks_pending"] = [
-            "native resource overlays", "runtime plural branches",
-            "unregistered dynamic and inline copy", "index/detail locale parity",
+            "native resources staged for installation after approval",
+            "linguistic review of remaining drafts",
+            "unregistered dynamic and inline copy and contextual interpolation",
+            "full device and route acceptance with isolated preview",
         ]
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
     return 1 if args.mode == "gate" else 0

@@ -527,8 +527,9 @@ class LocalizedText {
   final String? es;
   final String? en;
   final String? ru;
+  final String? ptBr;
 
-  const LocalizedText({this.es, this.en, this.ru});
+  const LocalizedText({this.es, this.en, this.ru, this.ptBr});
 
   factory LocalizedText.fromJson(dynamic json, {String legacyLanguage = 'es'}) {
     if (json is Map) {
@@ -536,6 +537,7 @@ class LocalizedText {
         es: _normalize(json['es']),
         en: _normalize(json['en']),
         ru: _normalize(json['ru']),
+        ptBr: _normalize(json['pt-BR']),
       );
     }
 
@@ -545,6 +547,9 @@ class LocalizedText {
     }
 
     switch (legacyLanguage) {
+      case 'pt':
+      case 'pt-BR':
+        return LocalizedText(ptBr: legacyValue);
       case 'en':
         return LocalizedText(en: legacyValue);
       case 'ru':
@@ -565,12 +570,14 @@ class LocalizedText {
   bool get isEmpty =>
       (es == null || es!.isEmpty) &&
       (en == null || en!.isEmpty) &&
-      (ru == null || ru!.isEmpty);
+      (ru == null || ru!.isEmpty) &&
+      (ptBr == null || ptBr!.isEmpty);
 
   String resolve(String languageCode) {
     final resolved = switch (languageCode) {
       'en' => en ?? es ?? ru ?? '',
       'ru' => ru ?? es ?? en ?? '',
+      'pt' || 'pt-BR' => ptBr ?? en ?? es ?? ru ?? '',
       _ => es ?? en ?? ru ?? '',
     };
     return _repairLocalizedText(resolved);
