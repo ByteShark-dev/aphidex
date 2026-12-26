@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/local_storage.dart';
 
-enum LanguagePref { system, es, en, ru }
+enum LanguagePref { system, es, en, ru, ptBr }
 
 class LocaleController {
   LocaleController._() {
@@ -12,7 +12,7 @@ class LocaleController {
   static final LocaleController instance = LocaleController._();
 
   static const String _key = 'language_pref';
-  static const List<String> supportedLanguageCodes = ['es', 'en', 'ru'];
+  static const List<String> supportedLanguageCodes = ['es', 'en', 'ru', 'pt'];
 
   final ValueNotifier<LanguagePref> preference = ValueNotifier<LanguagePref>(
     LanguagePref.system,
@@ -28,6 +28,8 @@ class LocaleController {
         return const Locale('en');
       case LanguagePref.ru:
         return const Locale('ru');
+      case LanguagePref.ptBr:
+        return const Locale('pt', 'BR');
     }
   }
 
@@ -38,6 +40,7 @@ class LocaleController {
 
   static Locale resolveSupportedLocale(Locale? locale) {
     final code = locale?.languageCode.toLowerCase();
+    if (code == 'pt') return const Locale('pt', 'BR');
     if (supportedLanguageCodes.contains(code)) {
       return Locale(code!);
     }
@@ -52,6 +55,9 @@ class LocaleController {
         return LanguagePref.en;
       case 'ru':
         return LanguagePref.ru;
+      case 'pt':
+      case 'pt-BR':
+        return LanguagePref.ptBr;
       default:
         return LanguagePref.system;
     }
@@ -67,6 +73,8 @@ class LocaleController {
         return 'en';
       case LanguagePref.ru:
         return 'ru';
+      case LanguagePref.ptBr:
+        return 'pt-BR';
     }
   }
 }

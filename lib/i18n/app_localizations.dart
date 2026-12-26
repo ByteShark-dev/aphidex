@@ -12,7 +12,7 @@ class AppLocalizations {
 
   final Locale locale;
 
-  static const supportedLocales = [Locale('es'), Locale('en'), Locale('ru')];
+  static const supportedLocales = [Locale('es'), Locale('en'), Locale('ru'), Locale('pt', 'BR')];
 
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = [
     AppLocalizationsDelegate(),
@@ -1412,6 +1412,9 @@ class AppLocalizations {
         return englishLanguage;
       case 'ru':
         return russianLanguage;
+      case 'pt':
+      case 'pt-BR':
+        return 'Português (Brasil)';
       default:
         return spanishLanguage;
     }

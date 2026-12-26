@@ -1,20 +1,28 @@
 import 'package:flutter/material.dart';
 
 import '../data/progression_repository.dart';
+import '../i18n/pt_br_overlay.dart';
 
 String progressionText(String language, String en, String es, String ru) =>
-    switch (language) {
-      'es' => es,
-      'ru' => ru,
-      _ => en,
-    };
+    PtBrOverlay.surfacePresentation(
+      'lib/widgets/progression_sections.dart',
+      language,
+      en,
+      switch (language) {
+        'es' => es,
+        'ru' => ru,
+        _ => en,
+      },
+    );
 
-String ngMinimum(String language, Object? level) => progressionText(
-  language,
-  'Available from NG+$level',
-  'Disponible desde NG+$level',
-  'Доступно с NG+$level',
-);
+String ngMinimum(String language, Object? level) =>
+    progressionText(
+      language,
+      'Available from NG+',
+      'Disponible desde NG+',
+      'Доступно с NG+',
+    ) +
+    level.toString();
 
 class RecipeUnlockSection extends StatelessWidget {
   const RecipeUnlockSection({

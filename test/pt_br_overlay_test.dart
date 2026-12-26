@@ -10,15 +10,15 @@ import 'package:aphidex/i18n/pt_br_overlay.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('preview remains unavailable as a selectable locale', () {
-    expect(LocaleController.supportedLanguageCodes, isNot(contains('pt')));
+  test('pt-BR resolves to the supported Brazilian locale', () {
+    expect(LocaleController.supportedLanguageCodes, contains('pt'));
     expect(
       AppLocalizations.supportedLocales,
-      isNot(contains(const Locale('pt', 'BR'))),
+      contains(const Locale('pt', 'BR')),
     );
     expect(
-      LocaleController.resolveSupportedLocale(const Locale('pt', 'BR')),
-      const Locale('en'),
+      LocaleController.resolveSupportedLocale(const Locale('pt')),
+      const Locale('pt', 'BR'),
     );
   });
 

@@ -19,8 +19,8 @@ class PtBrLocalizationTests(unittest.TestCase):
         result = pt.l10n.validate_memory(self.manifest, self.memory)
         self.assertEqual(result["errors"], [])
         self.assertEqual(result["states"].get("missing", 0), 0)
-        self.assertTrue(result["states"]["draft"])
-        self.assertTrue(pt.l10n.validate_memory(self.manifest, self.memory, strict=True)["errors"])
+        self.assertEqual(result["states"], {})
+        self.assertEqual(pt.l10n.validate_memory(self.manifest, self.memory, strict=True)["errors"], [])
 
     def test_native_creatures_use_current_ids(self):
         native = pt.read(pt.NATIVE)["entries"]

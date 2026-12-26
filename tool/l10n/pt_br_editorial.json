@@ -4908,12 +4908,19 @@
     },
     "creature:g1_director_schmector/bossPhases/@id=phase1/attacks/@name=Quick Pulse Shot/notes": {
       "context": "Director Schmector / bossPhases/@id=phase1/attacks/@name=Quick Pulse Shot/notes",
+      "finalSixEvidence": {
+        "finding": "quick",
+        "previousSourceSha256": "f1a6a46934aba499ac62191c6ffb4de8f159724301391c097aeb37ef4d9b195d",
+        "sha256": "31bc2fbba3b8ea293ad8d0b652c6e90bf83461b1453702df655673a7241705e1"
+      },
       "method": "combat_notes_batch_1",
       "origin": "editorial_draft",
-      "reviewNote": "source_microstamina_undefined",
-      "source_sha256": "f1a6a46934aba499ac62191c6ffb4de8f159724301391c097aeb37ef4d9b195d",
-      "status": "draft",
-      "translation": "É o recurso que Schmector usa para pressionar seu microvigor durante a luta."
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "g1/bossPhases/attacks/notes",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "14dae58624755efbe547b29bbf1aee3ac947d31b5355452040ce43e9f22da2ec",
+      "status": "approved",
+      "translation": "Esse disparo rápido mantém a pressão durante o combate; mova-se lateralmente para evitar o pulso."
     },
     "creature:g1_director_schmector/bossPhases/@id=phase1/attacks/@name=Quick Pulse Shot/tell": {
       "context": "Director Schmector / bossPhases/@id=phase1/attacks/@name=Quick Pulse Shot/tell",
@@ -5456,12 +5463,19 @@
     },
     "creature:g1_director_schmector/interactionWithPlayer": {
       "context": "Director Schmector / interactionWithPlayer",
+      "finalSixEvidence": {
+        "finding": "interaction",
+        "previousSourceSha256": "8221321df47d41f2d1a9b4ba233ee796f7536b823f3b42bf178b95132211e955",
+        "sha256": "31bc2fbba3b8ea293ad8d0b652c6e90bf83461b1453702df655673a7241705e1"
+      },
       "method": "interactions_batch_1",
       "origin": "editorial_draft",
-      "reviewNote": "source_microstamina_undefined",
-      "source_sha256": "8221321df47d41f2d1a9b4ba233ee796f7536b823f3b42bf178b95132211e955",
-      "status": "draft",
-      "translation": "É totalmente hostil e necessário para o final bom. Seus ataques pressionam constantemente o vigor, então até golpes menores reduzem sua margem de erro."
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "g1/interactionWithPlayer",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "7c5a95244ee1d74c423f564056e4fdbf47405f176eb6b2bdf4ef912b857b1ee9",
+      "status": "approved",
+      "translation": "É hostil e necessário para alcançar o final bom. Alguns ataques e armadilhas reduzem temporariamente a regeneração de vigor, dificultando a recuperação durante o combate."
     },
     "creature:g1_director_schmector/loot/@item=Infused Spear/item": {
       "context": "Director Schmector / loot/@item=Infused Spear/item",
@@ -10920,12 +10934,19 @@
     },
     "creature:g1_infected_broodmother/bossPhases/@id=phase2/attacks/@name=Fungal Scream/notes": {
       "context": "Infected Broodmother / bossPhases/@id=phase2/attacks/@name=Fungal Scream/notes",
+      "finalSixEvidence": {
+        "finding": "fungal",
+        "previousSourceSha256": "2d885f082f835b24262d8c5b62c02029a653a86f64f5333f92d6368f07cbac56",
+        "sha256": "31bc2fbba3b8ea293ad8d0b652c6e90bf83461b1453702df655673a7241705e1"
+      },
       "method": "combat_notes_batch_1",
       "origin": "editorial_draft",
-      "reviewNote": "source_healing_received_link_unverified",
-      "source_sha256": "2d885f082f835b24262d8c5b62c02029a653a86f64f5333f92d6368f07cbac56",
-      "status": "draft",
-      "translation": "Segundo o PDF, o grito reduz o dano de ataque por 30 segundos e a cura recebida pelo restante da luta, a menos que seja bloqueado perfeitamente."
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "g1/bossPhases/attacks/notes",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "60d4c4e967b1365185cbbaa04fe164d34356f68102e8ac3117eb19feb55992cd",
+      "status": "approved",
+      "translation": "Se o grito causar dano, reduz o dano de ataque por 30 segundos e a cura recebida de forma persistente durante o combate."
     },
     "creature:g1_infected_broodmother/bossPhases/@id=phase2/attacks/@name=Fungal Scream/tell": {
       "context": "Infected Broodmother / bossPhases/@id=phase2/attacks/@name=Fungal Scream/tell",
@@ -11198,6 +11219,21 @@
       "source_sha256": "eeaa27a38a4abd42a2d248f90296c9d69793b561d2c1d29a3a3c6db4b39063b2",
       "status": "approved",
       "translation": "Um bloqueio perfeito impede a pior parte do efeito negativo. Caso contrário, continue se movendo e evite ficar sob várias bombas."
+    },
+    "creature:g1_infected_broodmother/bossPhases/@id=phase3/attacks/@name=Fungal Scream/notes": {
+      "context": "Infected Broodmother / bossPhases/@id=phase3/attacks/@name=Fungal Scream/notes",
+      "finalSixEvidence": {
+        "finding": "fungal",
+        "previousSourceSha256": "2d885f082f835b24262d8c5b62c02029a653a86f64f5333f92d6368f07cbac56",
+        "sha256": "31bc2fbba3b8ea293ad8d0b652c6e90bf83461b1453702df655673a7241705e1"
+      },
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "g1/bossPhases/attacks/notes",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "60d4c4e967b1365185cbbaa04fe164d34356f68102e8ac3117eb19feb55992cd",
+      "status": "approved",
+      "translation": "Se o grito causar dano, reduz o dano de ataque por 30 segundos e a cura recebida de forma persistente durante o combate."
     },
     "creature:g1_infected_broodmother/bossPhases/@id=phase3/attacks/@name=Fungal Scream/tell": {
       "context": "Infected Broodmother / bossPhases/@id=phase3/attacks/@name=Fungal Scream/tell",
@@ -15122,14 +15158,19 @@
     },
     "creature:g1_mant/attacks/@name=Ant Summon O.R.C./notes": {
       "context": "Mant / attacks/@name=Ant Summon O.R.C./notes",
+      "finalSixEvidence": {
+        "finding": "mant",
+        "previousSourceSha256": "d42154567fd8d8dba8521daa6a113406790be1e355e2cf900e5ffb43d4acd2a2",
+        "sha256": "31bc2fbba3b8ea293ad8d0b652c6e90bf83461b1453702df655673a7241705e1"
+      },
       "method": "combat_notes_batch_1",
       "origin": "editorial_draft",
       "reviewBasis": "source_context_editorial_ptbr",
       "reviewScope": "g1/attacks/notes",
       "reviewed_by": "codex_editorial_review",
-      "source_sha256": "d42154567fd8d8dba8521daa6a113406790be1e355e2cf900e5ffb43d4acd2a2",
+      "source_sha256": "72637f9c03a97f73ff56c2893f6ac6bdafa7ba1fb901430549e79d6cb37e5037",
       "status": "approved",
-      "translation": "Invoca formigas O.R.C. (formigas robóticas) para ajudar você no combate quando sua vida cai abaixo de 50%. Elas explodem ao morrer."
+      "translation": "A partir de 75% da vida do próprio Mant, ele pode invocar formigas O.R.C. para ajudá-lo em combate; a partir de 50%, a habilidade tem recarga menor. Essas formigas explodem ao morrer."
     },
     "creature:g1_mant/attacks/@name=Ant Summon O.R.C./tell": {
       "context": "Mant / attacks/@name=Ant Summon O.R.C./tell",
@@ -15456,12 +15497,19 @@
     },
     "creature:g1_mant/bossPhases/@id=phase2/attacks/@name=Ant Summon O.R.C./notes": {
       "context": "Mant / bossPhases/@id=phase2/attacks/@name=Ant Summon O.R.C./notes",
+      "finalSixEvidence": {
+        "finding": "mant",
+        "previousSourceSha256": "d42154567fd8d8dba8521daa6a113406790be1e355e2cf900e5ffb43d4acd2a2",
+        "sha256": "31bc2fbba3b8ea293ad8d0b652c6e90bf83461b1453702df655673a7241705e1"
+      },
       "method": "combat_notes_batch_1",
       "origin": "editorial_draft",
-      "reviewNote": "source_health_subject_ambiguous",
-      "source_sha256": "d42154567fd8d8dba8521daa6a113406790be1e355e2cf900e5ffb43d4acd2a2",
-      "status": "draft",
-      "translation": "Invoca formigas O.R.C. (formigas robóticas) para ajudar no combate quando sua vida cai abaixo de 50%. Elas explodem ao morrer."
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "g1/bossPhases/attacks/notes",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "72637f9c03a97f73ff56c2893f6ac6bdafa7ba1fb901430549e79d6cb37e5037",
+      "status": "approved",
+      "translation": "A partir de 75% da vida do próprio Mant, ele pode invocar formigas O.R.C. para ajudá-lo em combate; a partir de 50%, a habilidade tem recarga menor. Essas formigas explodem ao morrer."
     },
     "creature:g1_mant/bossPhases/@id=phase2/attacks/@name=Ant Summon O.R.C./tell": {
       "context": "Mant / bossPhases/@id=phase2/attacks/@name=Ant Summon O.R.C./tell",
@@ -15602,6 +15650,21 @@
       "source_sha256": "f1e6001e449145104f6d3132b802b8ee7517c9eefa3baf5e490aae23d69f6969",
       "status": "approved",
       "translation": "Não se aplica. Prepare-se para novos inimigos."
+    },
+    "creature:g1_mant/bossPhases/@id=phase3/attacks/@name=Ant Summon O.R.C./notes": {
+      "context": "Mant / bossPhases/@id=phase3/attacks/@name=Ant Summon O.R.C./notes",
+      "finalSixEvidence": {
+        "finding": "mant",
+        "previousSourceSha256": "d42154567fd8d8dba8521daa6a113406790be1e355e2cf900e5ffb43d4acd2a2",
+        "sha256": "31bc2fbba3b8ea293ad8d0b652c6e90bf83461b1453702df655673a7241705e1"
+      },
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "g1/bossPhases/attacks/notes",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "72637f9c03a97f73ff56c2893f6ac6bdafa7ba1fb901430549e79d6cb37e5037",
+      "status": "approved",
+      "translation": "A partir de 75% da vida do próprio Mant, ele pode invocar formigas O.R.C. para ajudá-lo em combate; a partir de 50%, a habilidade tem recarga menor. Essas formigas explodem ao morrer."
     },
     "creature:g1_mant/bossPhases/@id=phase3/attacks/@name=Ant Summon O.R.C./tell": {
       "context": "Mant / bossPhases/@id=phase3/attacks/@name=Ant Summon O.R.C./tell",
@@ -55594,6 +55657,286 @@
       "status": "approved",
       "translation": "Em breve"
     },
+    "dynamic:dataManagement/all": {
+      "context": "Data management / all",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / all",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "c0ef495425dc6c1c127666176d9a6de860083cacdcb4b12fdea0ed66aa71595a",
+      "status": "approved",
+      "translation": "Apagar todos os dados locais"
+    },
+    "dynamic:dataManagement/allBody": {
+      "context": "Data management / allBody",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / allBody",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "fbdbb14c5f6b5fa1f39f7197ed01fa9664c18269cc6d9aa50cbea980bc4db2b2",
+      "status": "approved",
+      "translation": "Apaga o progresso e as preferências locais."
+    },
+    "dynamic:dataManagement/allConfirmBody": {
+      "context": "Data management / allConfirmBody",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / allConfirmBody",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "bb0f29cbd4d372fd7d700956eb7f438f73737a0da2f86a87321063e8d37bc693",
+      "status": "approved",
+      "translation": "Isso remove o progresso, o perfil, os favoritos, as derrotas, os filtros e o tutorial. Sua compra para remover anúncios será mantida."
+    },
+    "dynamic:dataManagement/cancel": {
+      "context": "Data management / cancel",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / cancel",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27",
+      "status": "approved",
+      "translation": "Cancelar"
+    },
+    "dynamic:dataManagement/cards": {
+      "context": "Data management / cards",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / cards",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "8ec160da75ddb4d40213f6c93ffd8d6237ef34ddcd4a1e57690d8731708a5d17",
+      "status": "approved",
+      "translation": "Progresso dos cartões de criaturas"
+    },
+    "dynamic:dataManagement/cardsBody": {
+      "context": "Data management / cardsBody",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / cardsBody",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "41bacccc253c2f5fdbe59dcfe0b22db3a65ed5b28b395842df22bd1438afc7bc",
+      "status": "approved",
+      "translation": "Redefine os cartões de criaturas obtidos e dourados."
+    },
+    "dynamic:dataManagement/confirmBody": {
+      "context": "Data management / confirmBody",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / confirmBody",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "d4f46f9a293e7c22a8ee8ea0552cf01a3d486c42a4e21a44b1499b6ef39a13a7",
+      "status": "approved",
+      "translation": "Apenas os dados listados serão removidos. Todos os outros dados serão mantidos."
+    },
+    "dynamic:dataManagement/confirmPrefix": {
+      "context": "Data management / confirmPrefix",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / confirmPrefix",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "85941fb9c992536da33695fcf5b400ad9e07d61c96a6ad62f1aec52cace201a2",
+      "status": "approved",
+      "translation": "Excluir "
+    },
+    "dynamic:dataManagement/confirmSuffix": {
+      "context": "Data management / confirmSuffix",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / confirmSuffix",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1",
+      "status": "approved",
+      "translation": "?"
+    },
+    "dynamic:dataManagement/danger": {
+      "context": "Data management / danger",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / danger",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "fd8b8dae44216610d490dc8bf3470a2576c62b7a2bbe1b9234508df4832159f8",
+      "status": "approved",
+      "translation": "Zona de perigo"
+    },
+    "dynamic:dataManagement/delete": {
+      "context": "Data management / delete",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / delete",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "e2d0a54968ead24efc0dffa6ac78fc606dceec34a0f586177a74a54cc2272cf8",
+      "status": "approved",
+      "translation": "Excluir"
+    },
+    "dynamic:dataManagement/error": {
+      "context": "Data management / error",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / error",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "54c92327412fdfdbf6b7134a8a099a7fb6c86ddc8a559489b11a721c1868d625",
+      "status": "approved",
+      "translation": "Não foi possível atualizar os dados. Tente novamente."
+    },
+    "dynamic:dataManagement/favorites": {
+      "context": "Data management / favorites",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / favorites",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "7a1f2a83aca9a0819f244d5b4a7a0e7f6b779eb709dd4744136b22e724dbb10b",
+      "status": "approved",
+      "translation": "Favoritos"
+    },
+    "dynamic:dataManagement/favoritesBody": {
+      "context": "Data management / favoritesBody",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / favoritesBody",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "dcb57990e45fda8052d33ae17fef65a74319374a375db5b5a23cd5a74516200e",
+      "status": "approved",
+      "translation": "Remove todas as criaturas marcadas como favoritas."
+    },
+    "dynamic:dataManagement/filters": {
+      "context": "Data management / filters",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / filters",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "17f660f5aebf51a396a51f8bbc4adf66a5a84eb4b8055eea54657f1677f6a745",
+      "status": "approved",
+      "translation": "Filtros e navegação"
+    },
+    "dynamic:dataManagement/filtersBody": {
+      "context": "Data management / filtersBody",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / filtersBody",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "74d550c7c1bc8804fc9ae94013c8f529c84f08ba1dc18ada6eab775ab2ede756",
+      "status": "approved",
+      "translation": "Redefine a busca, os filtros, a ordenação e a seleção."
+    },
+    "dynamic:dataManagement/keepAds": {
+      "context": "Data management / keepAds",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / keepAds",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "e97c8a70712b170c1c618e2b64b22121c0cda489fd3c2a9fca44011b76abaf7a",
+      "status": "approved",
+      "translation": "Sua compra para remover anúncios será mantida."
+    },
+    "dynamic:dataManagement/kills": {
+      "context": "Data management / kills",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / kills",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "936cdc19e6b146d2a09b6d9b1c068912afccfcb15fa90438fb232903c8d75d30",
+      "status": "approved",
+      "translation": "Derrotas"
+    },
+    "dynamic:dataManagement/killsBody": {
+      "context": "Data management / killsBody",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / killsBody",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "57474292a08b98a5d8455a4c3d41757d92f28951808debb5f30452a54bf5e60d",
+      "status": "approved",
+      "translation": "Remove todos os contadores de derrotas."
+    },
+    "dynamic:dataManagement/preferences": {
+      "context": "Data management / preferences",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / preferences",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "66962f72a08883733c35df6f82a049b929f9579f19c4bc083ac99bead602eab3",
+      "status": "approved",
+      "translation": "Preferências"
+    },
+    "dynamic:dataManagement/profile": {
+      "context": "Data management / profile",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / profile",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "821916e7c8faa7ffe3872f7d9086c0a4d58eb97645ad88fdf7a82b637c28691f",
+      "status": "approved",
+      "translation": "Perfil do jogador"
+    },
+    "dynamic:dataManagement/profileBody": {
+      "context": "Data management / profileBody",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / profileBody",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "92bbba98038e8ce1ad065740c6bd3692343a229295bb5fd2639c36e218404106",
+      "status": "approved",
+      "translation": "Remove o nome e os personagens selecionados."
+    },
+    "dynamic:dataManagement/progress": {
+      "context": "Data management / progress",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / progress",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "361ea69f6db9822f5b3b319e2e34ffc09ca3d2e09b3b5bd33407d705d4e1e5f5",
+      "status": "approved",
+      "translation": "Dados de progresso"
+    },
+    "dynamic:dataManagement/reset": {
+      "context": "Data management / reset",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / reset",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "daee7606b339f3c339076fe2c9f372a3ff40c8ee896005d829c7481b64ca5303",
+      "status": "approved",
+      "translation": "Redefinir"
+    },
+    "dynamic:dataManagement/success": {
+      "context": "Data management / success",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / success",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "fe862514b3e307e10ef3de24d020894f9adf6abafab77b78ac894cc55730d416",
+      "status": "approved",
+      "translation": "Dados atualizados."
+    },
+    "dynamic:dataManagement/title": {
+      "context": "Data management / title",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / title",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "ff090bd1120e18028515ce1e9e9bf34fa647492be2aa2e8b495a374a8d52159c",
+      "status": "approved",
+      "translation": "Gerenciar dados"
+    },
+    "dynamic:dataManagement/tutorial": {
+      "context": "Data management / tutorial",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / tutorial",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "c26982b1425da26a9637dd69da684a036c8b67a1ddf2c3d09b915a96e4b58037",
+      "status": "approved",
+      "translation": "Tutorial"
+    },
+    "dynamic:dataManagement/tutorialBody": {
+      "context": "Data management / tutorialBody",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Data management / tutorialBody",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "8da7b068253e4e0bdd79668608353df8f5597397dbf64b3a9da46ee14539cecb",
+      "status": "approved",
+      "translation": "Permite exibir o tutorial novamente."
+    },
     "dynamic:descriptionTitle": {
       "context": "UI dynamic / descriptionTitle",
       "origin": "editorial_draft",
@@ -64139,6 +64482,46 @@
       "status": "approved",
       "translation": "Regeneração de vigor ao bloquear"
     },
+    "inline:global/lib/widgets/global_damage_reduction.dart/4d4ab798c6c07cb5e27c": {
+      "context": "global / lib/widgets/global_damage_reduction.dart / 4d4ab798c6c07cb5e27c",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "global / lib/widgets/global_damage_reduction.dart / 4d4ab798c6c07cb5e27c",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "4d4ab798c6c07cb5e27c4fd7195a6ae55b9873c55d51d3785c056099632a1dff",
+      "status": "approved",
+      "translation": "Aplica-se aos tipos de dano. As resistências específicas são listadas separadamente."
+    },
+    "inline:global/lib/widgets/global_damage_reduction.dart/a345d47cafd2d98a9e66": {
+      "context": "global / lib/widgets/global_damage_reduction.dart / a345d47cafd2d98a9e66",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "global / lib/widgets/global_damage_reduction.dart / a345d47cafd2d98a9e66",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "a345d47cafd2d98a9e6670aa94c95d0096c12a93121d67e967f1d29de932ae78",
+      "status": "approved",
+      "translation": "Inimigo resistente"
+    },
+    "inline:global/lib/widgets/global_damage_reduction.dart/f025896165d2c3745d5f": {
+      "context": "global / lib/widgets/global_damage_reduction.dart / f025896165d2c3745d5f",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "global / lib/widgets/global_damage_reduction.dart / f025896165d2c3745d5f",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "f025896165d2c3745d5feac4bc7dbe8a9f8554938a1c4bb93dc8c357c00277a8",
+      "status": "approved",
+      "translation": "Redução global de dano"
+    },
+    "inline:global/lib/widgets/global_damage_reduction.dart/f91b5adc9948d2c21d9b": {
+      "context": "global / lib/widgets/global_damage_reduction.dart / f91b5adc9948d2c21d9b",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "global / lib/widgets/global_damage_reduction.dart / f91b5adc9948d2c21d9b",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "f91b5adc9948d2c21d9b68d0fc26e3f4dab7fe4144615ed8c8d583cbe446976b",
+      "status": "approved",
+      "translation": "Limiar de vida da fase"
+    },
     "inline:map/lib/screens/g1_equipment_map_screen.dart/12b8c044e2d3ebd69b81": {
       "context": "map / lib/screens/g1_equipment_map_screen.dart / 12b8c044e2d3ebd69b81",
       "origin": "editorial_draft",
@@ -64486,6 +64869,236 @@
       "source_sha256": "79ec5bdcc2284566d3b16e83387637d5fe378846f73b644e446bbdf69b527a21",
       "status": "approved",
       "translation": "Criatura não identificada"
+    },
+    "inline:navigation/lib/screens/aphidex_home_shell.dart/7f2465ac7cefab2766e6": {
+      "context": "navigation / lib/screens/aphidex_home_shell.dart / 7f2465ac7cefab2766e6",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "navigation / lib/screens/aphidex_home_shell.dart / 7f2465ac7cefab2766e6",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "7f2465ac7cefab2766e6ee0714647089df9364b0ff09858c84b21b8a436a845d",
+      "status": "approved",
+      "translation": "Equipamento"
+    },
+    "inline:navigation/lib/screens/aphidex_home_shell.dart/9915bdfb4d7cc4fc2e2c": {
+      "context": "navigation / lib/screens/aphidex_home_shell.dart / 9915bdfb4d7cc4fc2e2c",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "navigation / lib/screens/aphidex_home_shell.dart / 9915bdfb4d7cc4fc2e2c",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "9915bdfb4d7cc4fc2e2c3ebabf96bafb813e086785aa9245f694527cfabd3bc1",
+      "status": "approved",
+      "translation": "Criaturas"
+    },
+    "inline:navigation/lib/screens/aphidex_home_shell.dart/be176b0015c424b78e9f": {
+      "context": "navigation / lib/screens/aphidex_home_shell.dart / be176b0015c424b78e9f",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "navigation / lib/screens/aphidex_home_shell.dart / be176b0015c424b78e9f",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "be176b0015c424b78e9f343f8bc3014a7a701cc2eb9000b6acbc04d67dbecb8f",
+      "status": "approved",
+      "translation": "Mapa"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/00c20885fa88091fce42": {
+      "context": "progression / lib/widgets/progression_sections.dart / 00c20885fa88091fce42",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / 00c20885fa88091fce42",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "00c20885fa88091fce4227b9e4485b6a89c356194a95063ab64d1cc30639218f",
+      "status": "approved",
+      "translation": "Desbloqueios prévios necessários"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/0a84b24022bc5886141d": {
+      "context": "progression / lib/widgets/progression_sections.dart / 0a84b24022bc5886141d",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / 0a84b24022bc5886141d",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "0a84b24022bc5886141de24e0d4c127f97af4e177493a32506ba6d5a952fd0a4",
+      "status": "approved",
+      "translation": "Desbloqueio da receita não verificado."
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/142e5e130904796557f4": {
+      "context": "progression / lib/widgets/progression_sections.dart / 142e5e130904796557f4",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / 142e5e130904796557f4",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "142e5e130904796557f49f9f585836b4e614cbe4778a7ef7b569950cbb89c56a",
+      "status": "approved",
+      "translation": "pontos de ciência"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/1cd7c3687a752c82fa31": {
+      "context": "progression / lib/widgets/progression_sections.dart / 1cd7c3687a752c82fa31",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / 1cd7c3687a752c82fa31",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "1cd7c3687a752c82fa3145842d0da0b41cbf7f7396a64c8f4ac52230197b1c4d",
+      "status": "approved",
+      "translation": "Método de desbloqueio desconhecido"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/3c14181255a9ad94a5c7": {
+      "context": "progression / lib/widgets/progression_sections.dart / 3c14181255a9ad94a5c7",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / 3c14181255a9ad94a5c7",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "3c14181255a9ad94a5c713e379d474e1db98806b1219942d9669399768f7007f",
+      "status": "approved",
+      "translation": "Terminal de ciência"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/3ccbbc51cfb2359159a5": {
+      "context": "progression / lib/widgets/progression_sections.dart / 3ccbbc51cfb2359159a5",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / 3ccbbc51cfb2359159a5",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "3ccbbc51cfb2359159a57cd70c28bc37ac9bcae9e4165887cf93c9e8d201bd7c",
+      "status": "approved",
+      "translation": "Possível fonte no mapa"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/690666b81b084089fcbd": {
+      "context": "progression / lib/widgets/progression_sections.dart / 690666b81b084089fcbd",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / 690666b81b084089fcbd",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "690666b81b084089fcbdf25b38112a6420f935053353a2e08745a39fd9ea0a68",
+      "status": "approved",
+      "translation": "Disponível desde NG+"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/7e18bba4154d9cd79d45": {
+      "context": "progression / lib/widgets/progression_sections.dart / 7e18bba4154d9cd79d45",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / 7e18bba4154d9cd79d45",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "7e18bba4154d9cd79d45b3909a553bb85e34453b0f3412fc2c05a46ccddb58d6",
+      "status": "approved",
+      "translation": "Multiplicador de vida dos inimigos"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/8731416e7292fafaf84b": {
+      "context": "progression / lib/widgets/progression_sections.dart / 8731416e7292fafaf84b",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / 8731416e7292fafaf84b",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "8731416e7292fafaf84bf335f0ac70e6f73fbe321a53fff50b53db44b7543fc3",
+      "status": "approved",
+      "translation": "Como desbloquear a receita"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/979d6300fd9884ff8d8e": {
+      "context": "progression / lib/widgets/progression_sections.dart / 979d6300fd9884ff8d8e",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / 979d6300fd9884ff8d8e",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "979d6300fd9884ff8d8e03391d524fed8e88cd5560788f065ba2444db3b7b20c",
+      "status": "approved",
+      "translation": "Pesquisa"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/9c17e12f6f46026c02b7": {
+      "context": "progression / lib/widgets/progression_sections.dart / 9c17e12f6f46026c02b7",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / 9c17e12f6f46026c02b7",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "9c17e12f6f46026c02b7f3098da183df3317248e0d35ed8cb68df44e5dce99a1",
+      "status": "approved",
+      "translation": "Possível saque NG+"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/9f58f11d1344e0fc3163": {
+      "context": "progression / lib/widgets/progression_sections.dart / 9f58f11d1344e0fc3163",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / 9f58f11d1344e0fc3163",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "9f58f11d1344e0fc31631d20888332a94545e665046d58636c3594b287316161",
+      "status": "approved",
+      "translation": "Entradas estáticas de saque. O surgimento da criatura não é exclusivo do NG+."
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/a18fb3ee0239a1bb5938": {
+      "context": "progression / lib/widgets/progression_sections.dart / a18fb3ee0239a1bb5938",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / a18fb3ee0239a1bb5938",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "a18fb3ee0239a1bb5938ad7b0f6033e085d9f1d57a85a4fafa7716768391315d",
+      "status": "approved",
+      "translation": "Métodos alternativos quando listados. A disponibilidade no jogo não foi verificada."
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/a7f7c6b00398bb97cf1e": {
+      "context": "progression / lib/widgets/progression_sections.dart / a7f7c6b00398bb97cf1e",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / a7f7c6b00398bb97cf1e",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "a7f7c6b00398bb97cf1e393056e7db2fd7c72a8c468ab7b3ef5babfe76d7e617",
+      "status": "approved",
+      "translation": "Multiplicador de dano dos inimigos"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/ad0700037563418e5379": {
+      "context": "progression / lib/widgets/progression_sections.dart / ad0700037563418e5379",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / ad0700037563418e5379",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "ad0700037563418e53792d36641e397336daaf19c7dcd308b178ddc1b2fe01ac",
+      "status": "approved",
+      "translation": "Parâmetros nativos. As fórmulas durante o jogo não foram verificadas."
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/ad5e28c920ac0cc72bd2": {
+      "context": "progression / lib/widgets/progression_sections.dart / ad5e28c920ac0cc72bd2",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / ad5e28c920ac0cc72bd2",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "ad5e28c920ac0cc72bd2ca0dc02f021a583800b1c7e74f22a5cc4ed9fcd69fae",
+      "status": "approved",
+      "translation": "Método não verificado"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/ba800b9bbca120e5617a": {
+      "context": "progression / lib/widgets/progression_sections.dart / ba800b9bbca120e5617a",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / ba800b9bbca120e5617a",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "ba800b9bbca120e5617aa29107aaa819082ea63e2bf22a2a1efcb62307fab054",
+      "status": "approved",
+      "translation": "Obter este item"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/c104fc6c62540f7e9b0f": {
+      "context": "progression / lib/widgets/progression_sections.dart / c104fc6c62540f7e9b0f",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / c104fc6c62540f7e9b0f",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "c104fc6c62540f7e9b0f272bc49d7399e31209da79a50eb2d463a8230adbbadb",
+      "status": "approved",
+      "translation": "Coletar documento ou item"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/c81088378ebbd1426d91": {
+      "context": "progression / lib/widgets/progression_sections.dart / c81088378ebbd1426d91",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / c81088378ebbd1426d91",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "c81088378ebbd1426d91d322553ede16c3d8c61cbd9142ea7abfab59f8916713",
+      "status": "approved",
+      "translation": "Acréscimo de dano dos inimigos"
+    },
+    "inline:progression/lib/widgets/progression_sections.dart/cad5bf29c702403e939c": {
+      "context": "progression / lib/widgets/progression_sections.dart / cad5bf29c702403e939c",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "progression / lib/widgets/progression_sections.dart / cad5bf29c702403e939c",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "cad5bf29c702403e939ce6efa70573eb03e7233456c21c478b0444bb69f3c939",
+      "status": "approved",
+      "translation": "Analisar"
     },
     "inline:recommendation/lib/widgets/combat_recommendations_section.dart/03269f00e64a4b79b808": {
       "context": "recommendation / lib/widgets/combat_recommendations_section.dart / 03269f00e64a4b79b808",
@@ -65564,11 +66177,11 @@
       "status": "approved",
       "translation": "Ver equipamento"
     },
-    "native:android/appLabel": {
-      "context": "Native / android/appLabel",
+    "native:android/string/app_name": {
+      "context": "Native / android/string/app_name",
       "origin": "editorial_draft",
       "reviewBasis": "source_context_editorial_ptbr",
-      "reviewScope": "native",
+      "reviewScope": "Android application display name",
       "reviewed_by": "codex_editorial_review",
       "source_sha256": "0284a49ca7bd578c0df86d9b08d9989000bd7da744f8c357a4e6c81d2dcdaa6f",
       "status": "approved",
@@ -65613,6 +66226,1444 @@
       "source_sha256": "943b957243db4df402b21c56325a0c7f2de5d9a817f21cf975db8f8d8a988d69",
       "status": "approved",
       "translation": "O Aphidex Scanner Beta usa as imagens selecionadas apenas para analisar uma imagem de criatura neste dispositivo."
+    },
+    "progression:grounded2:item:GasMask/name": {
+      "context": "Progression / grounded2:item:GasMask / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Progression / grounded2:item:GasMask / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "12d048317d2d1dbee7bf5c664d5b8e3343001f565e29eccc2b17d7b7fe2dc03d",
+      "status": "approved",
+      "translation": "Máscara de gás"
+    },
+    "recommendation:g1/AntClub/name": {
+      "context": "Recommendation option / g1 / AntClub / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/AntClub/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / AntClub / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "ebceefaba3a4e48198f0633d8b76ab85a21660add0c5a6e15fe04445f9d9392c",
+      "status": "approved",
+      "translation": "Clava de Formiga Vermelha"
+    },
+    "recommendation:g1/AntClubFire/name": {
+      "context": "Recommendation option / g1 / AntClubFire / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/AntClubFire/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / AntClubFire / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "c16ac6d6409af78c38fb52e37c0a993cfc503e6b98afe7e09a14680c1325a5a2",
+      "status": "approved",
+      "translation": "Clube das Formigas-de-fogo"
+    },
+    "recommendation:g1/AntClubRotten/name": {
+      "context": "Recommendation option / g1 / AntClubRotten / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/AntClubRotten/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / AntClubRotten / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "1e2b219967cc0cb8b6010316ee488443728bbb5cfca739cf7a385aee1951e50e",
+      "status": "approved",
+      "translation": "Clava de Formiga Vermelha Podre"
+    },
+    "recommendation:g1/AntQueenScepter/name": {
+      "context": "Recommendation option / g1 / AntQueenScepter / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/AntQueenScepter/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / AntQueenScepter / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "929f956c3872d78ec53bcd385464e6138b7dc884925a54c9af43f9d20bc62749",
+      "status": "approved",
+      "translation": "Cetro da Formiga-rainha"
+    },
+    "recommendation:g1/Axe/name": {
+      "context": "Recommendation option / g1 / Axe / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/Axe/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / Axe / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "9ade36fcf6181916eebe302cb0d54f230ef33dc9745e138276d861bf23a4b78c",
+      "status": "approved",
+      "translation": "Machado de Pedrita"
+    },
+    "recommendation:g1/AxeTier2/name": {
+      "context": "Recommendation option / g1 / AxeTier2 / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/AxeTier2/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / AxeTier2 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "b59005aef5bde22c0f368ac4e7f877b2d40e94e7cff4c51793784dd41e95b5fa",
+      "status": "approved",
+      "translation": "Machado de Insetos"
+    },
+    "recommendation:g1/AxeTier3/name": {
+      "context": "Recommendation option / g1 / AxeTier3 / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/AxeTier3/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / AxeTier3 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "15e19c31e73ac9d04b9ecb2242f55d157ce0ce00679d6c69f68ae8c764b92f10",
+      "status": "approved",
+      "translation": "Machado de Cupim"
+    },
+    "recommendation:g1/BattleAxeSour/name": {
+      "context": "Recommendation option / g1 / BattleAxeSour / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/BattleAxeSour/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / BattleAxeSour / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "bec31eaf7cd81698d8c6000b9772bcbebc0d19d0e34a73613a3a9e60fbcf7b90",
+      "status": "approved",
+      "translation": "Borda Ácida"
+    },
+    "recommendation:g1/BoneDivingKnife/name": {
+      "context": "Recommendation option / g1 / BoneDivingKnife / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/BoneDivingKnife/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / BoneDivingKnife / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "cd977a4b86191ca6b3eb60a9b3bb8a80ff8bacdd0d9a47743cd1e9a8e478bb71",
+      "status": "approved",
+      "translation": "Adaga de Osso"
+    },
+    "recommendation:g1/BossIBMBombGlove/name": {
+      "context": "Recommendation option / g1 / BossIBMBombGlove / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/BossIBMBombGlove/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / BossIBMBombGlove / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "0fff4ca48d7bd73cdb9571a7d7c196a0a9e6a11afba1ac64bcde53d6fd5beda3",
+      "status": "approved",
+      "translation": "Canhão da Matriarca Mofada"
+    },
+    "recommendation:g1/BossMantisScythe/name": {
+      "context": "Recommendation option / g1 / BossMantisScythe / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/BossMantisScythe/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / BossMantisScythe / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "710da3bb7c7b40cfb9d58e0c4f8941af7207ddb5e4f26630eaf71c718587ceb6",
+      "status": "approved",
+      "translation": "Foice de Flores"
+    },
+    "recommendation:g1/Bow/name": {
+      "context": "Recommendation option / g1 / Bow / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/Bow/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / Bow / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "ed9e05fb55424ffd40849f044fd59936aeea06e816a4e7cad26343032415fe13",
+      "status": "approved",
+      "translation": "Arco de Raminhos"
+    },
+    "recommendation:g1/BowTier2/name": {
+      "context": "Recommendation option / g1 / BowTier2 / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/BowTier2/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / BowTier2 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "6996a715d43a68b801596406f3c9dfde57fdc31554c3821ab32f9b5f5b879a56",
+      "status": "approved",
+      "translation": "Arco de Inseto"
+    },
+    "recommendation:g1/BowWaspQueen/name": {
+      "context": "Recommendation option / g1 / BowWaspQueen / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/BowWaspQueen/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / BowWaspQueen / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "9026bdc17428f718f0e5eae70b8613ae59f3dcf8ae3d0a64e166b989c5bd3049",
+      "status": "approved",
+      "translation": "Arco do Bardo"
+    },
+    "recommendation:g1/BroodmotherClub/name": {
+      "context": "Recommendation option / g1 / BroodmotherClub / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/BroodmotherClub/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / BroodmotherClub / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "abfade39cea02c472feab7df81459336d54c09490232da4155a1b6d0a2548aa4",
+      "status": "approved",
+      "translation": "Clava da Mãe Demoníaca"
+    },
+    "recommendation:g1/CrossBowBlackOx/name": {
+      "context": "Recommendation option / g1 / CrossBowBlackOx / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/CrossBowBlackOx/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / CrossBowBlackOx / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "98dd854317b80d74cbe53dccf9db1ab9679e399a9e193a6502210ea35b2bba6e",
+      "status": "approved",
+      "translation": "Besta de Boi Negro"
+    },
+    "recommendation:g1/CrossBowCrow/name": {
+      "context": "Recommendation option / g1 / CrossBowCrow / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/CrossBowCrow/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / CrossBowCrow / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "f3cbacb95ee286399f92d0d645b64c5383c5c35b6dffd97344b38ff04498717a",
+      "status": "approved",
+      "translation": "Besta de Corvo"
+    },
+    "recommendation:g1/DaggerSpider/name": {
+      "context": "Recommendation option / g1 / DaggerSpider / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/DaggerSpider/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / DaggerSpider / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "8a526d98a54d0fff6d1b5d04fa2b108dba960ef4fb6a41817cce915ed73becfd",
+      "status": "approved",
+      "translation": "Adaga de Presa de Aranha"
+    },
+    "recommendation:g1/DaggerSpiderWidow/name": {
+      "context": "Recommendation option / g1 / DaggerSpiderWidow / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/DaggerSpiderWidow/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / DaggerSpiderWidow / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "db8bc4d510a7a6f354498d3120b11be7f43576a4ad125d6802de9453dee457ea",
+      "status": "approved",
+      "translation": "Adaga da Viúva"
+    },
+    "recommendation:g1/DivingKnife/name": {
+      "context": "Recommendation option / g1 / DivingKnife / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/DivingKnife/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / DivingKnife / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "771eacfb903d2304139570482e74096e91dff53a7432d828188ddc4de1dde884",
+      "status": "approved",
+      "translation": "Adaga de Pedrita"
+    },
+    "recommendation:g1/GreatswordAntlion/name": {
+      "context": "Recommendation option / g1 / GreatswordAntlion / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/GreatswordAntlion/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / GreatswordAntlion / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "1befebd1a05228bd61bb6a2877305bf1a2c4890767952ebb592c9814107abcae",
+      "status": "approved",
+      "translation": "Espada Grande de Formiga-leão"
+    },
+    "recommendation:g1/Hammer/name": {
+      "context": "Recommendation option / g1 / Hammer / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/Hammer/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / Hammer / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "45335444fc11ff4c1dc6652279e0340c3b15a2f95d5926c028597dd2eb075976",
+      "status": "approved",
+      "translation": "Martelo de Pedrita"
+    },
+    "recommendation:g1/HammerTier2/name": {
+      "context": "Recommendation option / g1 / HammerTier2 / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/HammerTier2/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / HammerTier2 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "f7c45c5dfdab4dbec03cdfc0c69609a90840b8eb87c1d51ec186e9f7028323a4",
+      "status": "approved",
+      "translation": "Martelo de Inseto"
+    },
+    "recommendation:g1/HammerTier3/name": {
+      "context": "Recommendation option / g1 / HammerTier3 / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/HammerTier3/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / HammerTier3 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "0ba61e8af38b1fc86e4f230843ffa99ea4d75dc1c559b245923178449c5a8989",
+      "status": "approved",
+      "translation": "Martelo de Boi Negro"
+    },
+    "recommendation:g1/InfusedAxe/name": {
+      "context": "Recommendation option / g1 / InfusedAxe / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedAxe / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "18ff604d5da6d89a43eaed12cbaf27807cf535c463303e5d08233320ea73c33b",
+      "status": "approved",
+      "translation": "Machado infundida"
+    },
+    "recommendation:g1/InfusedAxe2/name": {
+      "context": "Recommendation option / g1 / InfusedAxe2 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedAxe2 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "0bbbc0fba599f78dd4fbf04f0c39d000b8c0f3500681164e9502e152965e39cb",
+      "status": "approved",
+      "translation": "Machado infundida"
+    },
+    "recommendation:g1/InfusedAxe3/name": {
+      "context": "Recommendation option / g1 / InfusedAxe3 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedAxe3 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "4ee12d9a94ba632c690b20fc40f36c0730297b5a5d1f8c5cc10e303914302a2d",
+      "status": "approved",
+      "translation": "Machado infundida"
+    },
+    "recommendation:g1/InfusedBombGlove/name": {
+      "context": "Recommendation option / g1 / InfusedBombGlove / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/InfusedBombGlove/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedBombGlove / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "6c707897f43761d7bd1f579f47e8dab1a3b53d718af563ed9eb2fceac5911e75",
+      "status": "approved",
+      "translation": "Canhão Infundido"
+    },
+    "recommendation:g1/InfusedBow/name": {
+      "context": "Recommendation option / g1 / InfusedBow / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedBow / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "054c6a16acaf18fbbf23161895f0353fe06b6a58e974fe872a4f8ef58270a663",
+      "status": "approved",
+      "translation": "Arco infundido"
+    },
+    "recommendation:g1/InfusedBow2/name": {
+      "context": "Recommendation option / g1 / InfusedBow2 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedBow2 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "d5791b9ccd8f5c4adc99c0a6f862b2b18f2f8620a6e1fa96479c7e1527717513",
+      "status": "approved",
+      "translation": "Arco infundido"
+    },
+    "recommendation:g1/InfusedBow3/name": {
+      "context": "Recommendation option / g1 / InfusedBow3 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedBow3 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "960e8a2acfcca19df987968b0a1ebdcbcfd70b29864dd94f1aac047c97f514f6",
+      "status": "approved",
+      "translation": "Arco infundido"
+    },
+    "recommendation:g1/InfusedClub/name": {
+      "context": "Recommendation option / g1 / InfusedClub / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/InfusedClub/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedClub / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "344118ddb9bc9931f89d686e51ae0bf1a80b7c9b4ad5807d4c08f1c304fcc386",
+      "status": "approved",
+      "translation": "Clava Infundida"
+    },
+    "recommendation:g1/InfusedCrossbow/name": {
+      "context": "Recommendation option / g1 / InfusedCrossbow / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedCrossbow / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "d6aa8f84e2b53b972cdbf2ee68b048045226df77c5fd540732ba3323749dbda9",
+      "status": "approved",
+      "translation": "Besta infundida"
+    },
+    "recommendation:g1/InfusedCrossbow2/name": {
+      "context": "Recommendation option / g1 / InfusedCrossbow2 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedCrossbow2 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "db001bfb3cd935b39870a79adb532483819fd7003ad003a9d2e77b98e9daaffe",
+      "status": "approved",
+      "translation": "Besta infundida"
+    },
+    "recommendation:g1/InfusedDagger/name": {
+      "context": "Recommendation option / g1 / InfusedDagger / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedDagger / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "01fcbb0f56d573c2336aaa1df28c8928307255bdbe11b1509628b873ab7ba2e9",
+      "status": "approved",
+      "translation": "Adaga infundida"
+    },
+    "recommendation:g1/InfusedDagger2/name": {
+      "context": "Recommendation option / g1 / InfusedDagger2 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedDagger2 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "bdb1f49a3f987021d724bf74e6cc7725c21ffb5689ff2f59cdd520d528fe02c2",
+      "status": "approved",
+      "translation": "Adaga infundida"
+    },
+    "recommendation:g1/InfusedDagger3/name": {
+      "context": "Recommendation option / g1 / InfusedDagger3 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedDagger3 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "8e0e88b01903635b512cd7520e9a9784e60418a175dc79f1c5f2b8fe2a3b9e35",
+      "status": "approved",
+      "translation": "Adaga infundida"
+    },
+    "recommendation:g1/InfusedDagger4/name": {
+      "context": "Recommendation option / g1 / InfusedDagger4 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedDagger4 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "8e291360bf66f28c9a5c65017c8fe2207f8c8b2e5c83f61d0eb9d8df735a0c85",
+      "status": "approved",
+      "translation": "Adaga infundida"
+    },
+    "recommendation:g1/InfusedGreatsword/name": {
+      "context": "Recommendation option / g1 / InfusedGreatsword / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/InfusedGreatsword/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedGreatsword / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "da96630b228c8a98ad5043c2aa5b4f4d3d4a477a011f3f991c9579c19e6757ca",
+      "status": "approved",
+      "translation": "Espada Grande Infundida"
+    },
+    "recommendation:g1/InfusedHammer/name": {
+      "context": "Recommendation option / g1 / InfusedHammer / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedHammer / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "4dc8b9a0cd659ad93b6e66db787a34a9a2a8c82fefe288bde497c9a3c52af623",
+      "status": "approved",
+      "translation": "Martelo infundido"
+    },
+    "recommendation:g1/InfusedHammer2/name": {
+      "context": "Recommendation option / g1 / InfusedHammer2 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedHammer2 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "ea1dcaaffdd502849e9ebfd1f041e0c386afb4f31d6397fc53e3b0c71ebefd46",
+      "status": "approved",
+      "translation": "Martelo infundido"
+    },
+    "recommendation:g1/InfusedHammer3/name": {
+      "context": "Recommendation option / g1 / InfusedHammer3 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedHammer3 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "cee867c874627ca452198d0daf412bc90b037c41d9f7de365e6bddbaf812baba",
+      "status": "approved",
+      "translation": "Martelo infundido"
+    },
+    "recommendation:g1/InfusedScythe/name": {
+      "context": "Recommendation option / g1 / InfusedScythe / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/InfusedScythe/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedScythe / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "8f8617c136f1ccde58280bbbf28d432eaa7048ccbde234fa4b88b13660620989",
+      "status": "approved",
+      "translation": "Foice Infundida"
+    },
+    "recommendation:g1/InfusedSpear/name": {
+      "context": "Recommendation option / g1 / InfusedSpear / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedSpear / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "1a57f046714d3429ec58f17d11070e66a2d33e6b0e986bf5d4524760b3c115d1",
+      "status": "approved",
+      "translation": "Lança infundida"
+    },
+    "recommendation:g1/InfusedSpear2/name": {
+      "context": "Recommendation option / g1 / InfusedSpear2 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedSpear2 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "d2ddfa97e1deb29eac9c9d4c97a26152ecff48dd3aee2e7db1ba6cabe9cba10d",
+      "status": "approved",
+      "translation": "Lança infundida"
+    },
+    "recommendation:g1/InfusedSpear3/name": {
+      "context": "Recommendation option / g1 / InfusedSpear3 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedSpear3 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "b2129dc49c895e87207524f5e04c0b0629311c58fd34dc7c178f96c315175a1e",
+      "status": "approved",
+      "translation": "Lança infundida"
+    },
+    "recommendation:g1/InfusedSpear4/name": {
+      "context": "Recommendation option / g1 / InfusedSpear4 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedSpear4 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "51d16ae52788224608ac1c367cba48ac4a0fc250336bd53ef7599ab06aeee4c6",
+      "status": "approved",
+      "translation": "Lança infundida"
+    },
+    "recommendation:g1/InfusedSpear5/name": {
+      "context": "Recommendation option / g1 / InfusedSpear5 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedSpear5 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "664678cb47a6952e51115415124131f81d7494aa1202fc0cf208bf9656781e3a",
+      "status": "approved",
+      "translation": "Lança infundida"
+    },
+    "recommendation:g1/InfusedSword/name": {
+      "context": "Recommendation option / g1 / InfusedSword / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedSword / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "389b5f71400c95b7ac0f6beeac2da2f0e7adaf4f43f93ea94830c1da03ded2b4",
+      "status": "approved",
+      "translation": "Espada infundida"
+    },
+    "recommendation:g1/InfusedSword2/name": {
+      "context": "Recommendation option / g1 / InfusedSword2 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedSword2 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "0fcf0d7b674d5f5d9de68b1db3fd156487684e00095eff7cf24e03f03c65d025",
+      "status": "approved",
+      "translation": "Espada infundida"
+    },
+    "recommendation:g1/InfusedSword3/name": {
+      "context": "Recommendation option / g1 / InfusedSword3 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedSword3 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "9055000fe5b8f852907b14979e93d924fc46b37151e8ace69ffd980ba767fb62",
+      "status": "approved",
+      "translation": "Espada infundida"
+    },
+    "recommendation:g1/InfusedSword4/name": {
+      "context": "Recommendation option / g1 / InfusedSword4 / name",
+      "origin": "editorial_draft",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / InfusedSword4 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "f961acc5967441a78921cad4012b0ba5393caa8f487bc3b43227344b39651063",
+      "status": "approved",
+      "translation": "Espada infundida"
+    },
+    "recommendation:g1/KatanaSpicy/name": {
+      "context": "Recommendation option / g1 / KatanaSpicy / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/KatanaSpicy/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / KatanaSpicy / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "b6e69a714fd18a7a9226e73ef7b202a7f24d6876dac87f26d17386c8d8a0c24e",
+      "status": "approved",
+      "translation": "Carvana Picante"
+    },
+    "recommendation:g1/MintMallet/name": {
+      "context": "Recommendation option / g1 / MintMallet / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/MintMallet/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / MintMallet / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "feaf307c4a762301473d0245c7e134abcb44de31a9717ef9287c457beb010657",
+      "status": "approved",
+      "translation": "Maça de Menta"
+    },
+    "recommendation:g1/MorningStarSalt/name": {
+      "context": "Recommendation option / g1 / MorningStarSalt / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/MorningStarSalt/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / MorningStarSalt / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "b26cda90571c30ec57ae9998137ba44df16c81f6b5811dc883d293027f928889",
+      "status": "approved",
+      "translation": "Maça de Sal"
+    },
+    "recommendation:g1/RapierMosquito/name": {
+      "context": "Recommendation option / g1 / RapierMosquito / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/RapierMosquito/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / RapierMosquito / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "b997e111de22f8543a3b856e589953a62adf8a311b67132ca3dcb61edfec6daf",
+      "status": "approved",
+      "translation": "Agulha de Mosquito"
+    },
+    "recommendation:g1/RapierMosquitoTiger/name": {
+      "context": "Recommendation option / g1 / RapierMosquitoTiger / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/RapierMosquitoTiger/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / RapierMosquitoTiger / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "dc9387fe74d7d42c565e6ea5d707786069da8c73d13bd2bdea32891f1e21cb1d",
+      "status": "approved",
+      "translation": "Rapieira de Mosquito-tigre"
+    },
+    "recommendation:g1/Spear/name": {
+      "context": "Recommendation option / g1 / Spear / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/Spear/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / Spear / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "7e4ee20ca8998a729539f3969e724e0fa201338b6f8dc3b53d5f9d466a520dbb",
+      "status": "approved",
+      "translation": "Lança de Pedrita"
+    },
+    "recommendation:g1/SpearTier2/name": {
+      "context": "Recommendation option / g1 / SpearTier2 / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/SpearTier2/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / SpearTier2 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "8b273706ff4d2d49df6d2a3108b94c2ecf69c328b29622c600ad6d4473b2e643",
+      "status": "approved",
+      "translation": "Lança Ferroada"
+    },
+    "recommendation:g1/SpearTier2Rotten/name": {
+      "context": "Recommendation option / g1 / SpearTier2Rotten / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/SpearTier2Rotten/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / SpearTier2Rotten / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "44759062930026599f6383f31daa4b54c8c09277c5c5fffe2e19460e7632b1ba",
+      "status": "approved",
+      "translation": "Lança Ferroada Podre"
+    },
+    "recommendation:g1/SpearTier3/name": {
+      "context": "Recommendation option / g1 / SpearTier3 / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/SpearTier3/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / SpearTier3 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "9a3306e2ba452dd147117427069611ed4b930304f1843fdefc83961a3c7512b2",
+      "status": "approved",
+      "translation": "Lança Enferrujada"
+    },
+    "recommendation:g1/SpikySprig/name": {
+      "context": "Recommendation option / g1 / SpikySprig / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/SpikySprig/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / SpikySprig / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "3dd928409817ea2ea6bc452c3fe32322f9aad6f8ef78af6b293011a2532b9b30",
+      "status": "approved",
+      "translation": "Raminho Espinhoso"
+    },
+    "recommendation:g1/StaffAntQueen/name": {
+      "context": "Recommendation option / g1 / StaffAntQueen / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/StaffAntQueen/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / StaffAntQueen / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "da6308406c59cd63955f68f8e8898f67c3ea5a87a23465c96b5c62bbace7dbbd",
+      "status": "approved",
+      "translation": "Cajado de Formiga-Rainha"
+    },
+    "recommendation:g1/StaffMint/name": {
+      "context": "Recommendation option / g1 / StaffMint / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/StaffMint/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / StaffMint / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "6d860f94e626ac713771bb1012000b06b2836759e01e2c238fee0c3695355f66",
+      "status": "approved",
+      "translation": "Cajado de Menta"
+    },
+    "recommendation:g1/StaffSour/name": {
+      "context": "Recommendation option / g1 / StaffSour / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/StaffSour/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / StaffSour / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "a9eb390ccf3ae5d6af4548b4428bd3473c8fe0be84e078c825dc569c7b0d52cd",
+      "status": "approved",
+      "translation": "Cajado Azedo"
+    },
+    "recommendation:g1/StaffSpicy/name": {
+      "context": "Recommendation option / g1 / StaffSpicy / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/StaffSpicy/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / StaffSpicy / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "5fb9d9df231843f8ae0c61869826309e501bf8a859c534c0c7780839d710ba05",
+      "status": "approved",
+      "translation": "Cajado Picante"
+    },
+    "recommendation:g1/SwordAntBlack/name": {
+      "context": "Recommendation option / g1 / SwordAntBlack / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/SwordAntBlack/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / SwordAntBlack / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "031aa3943b1359dd1df1a1d57f618f8c9f0a5e1da49aee3a668d4ebb55a5cbaf",
+      "status": "approved",
+      "translation": "Espada de Formiga Negra"
+    },
+    "recommendation:g1/SwordLarva/name": {
+      "context": "Recommendation option / g1 / SwordLarva / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/SwordLarva/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / SwordLarva / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "48e5f2ef6eb9fb9450c4355c3fc3e9c8ea3e86c59551f3dc2cdf807587895c62",
+      "status": "approved",
+      "translation": "Espada de Larva"
+    },
+    "recommendation:g1/SwordLarvaRotten/name": {
+      "context": "Recommendation option / g1 / SwordLarvaRotten / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/SwordLarvaRotten/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / SwordLarvaRotten / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "20217d89c9bcffd48d21b59e1b1e77073d840fb6c7b5f0c69b47352ef7af316c",
+      "status": "approved",
+      "translation": "Espada de Larva Apodrecida"
+    },
+    "recommendation:g1/SwordTick/name": {
+      "context": "Recommendation option / g1 / SwordTick / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/SwordTick/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / SwordTick / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "53be398a194c4b6c0f9bc27a9907322086d6be1ebe7aaf24d8738f188425a2c3",
+      "status": "approved",
+      "translation": "Macuahuitl de Carrapato"
+    },
+    "recommendation:g1/SwordToenail/name": {
+      "context": "Recommendation option / g1 / SwordToenail / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/SwordToenail/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / SwordToenail / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "75c23c5c2ca17fef60a448e1d8fa254a6d9c8641bf864ebc13ebf35b5add7cc4",
+      "status": "approved",
+      "translation": "Cimitarra de Unha do Dedão"
+    },
+    "recommendation:g1/TridentBone/name": {
+      "context": "Recommendation option / g1 / TridentBone / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/TridentBone/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / TridentBone / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "6badb88d792c8810e8377f9db815452858f6aceca9f273494449983e9ff89667",
+      "status": "approved",
+      "translation": "Tridente de Osso"
+    },
+    "recommendation:g1/UniqueTaztTaser/name": {
+      "context": "Recommendation option / g1 / UniqueTaztTaser / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/UniqueTaztTaser/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / UniqueTaztTaser / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "a9a648ecfe132270d1837440f360ed55204c6c01e098234a0619419389bda553",
+      "status": "approved",
+      "translation": "Batedor de Cutucadas"
+    },
+    "recommendation:g1/UnqiueTazTArm/name": {
+      "context": "Recommendation option / g1 / UnqiueTazTArm / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "item:g1/UnqiueTazTArm/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g1 / UnqiueTazTArm / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "08cd06e0a079e0ce0da1aff3d9609ca13033e9ae261ea367dce0e3a6499ae478",
+      "status": "approved",
+      "translation": "Batedor de Beliscada"
+    },
+    "recommendation:g2/AntClub/name": {
+      "context": "Recommendation option / g2 / AntClub / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=AntClub/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / AntClub / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "687695ba11a48a03b9db7a035b298c5e11fd9334b67dd69a7f3270964d8dd917",
+      "status": "approved",
+      "translation": "Clava de formiga"
+    },
+    "recommendation:g2/BombGas/name": {
+      "context": "Recommendation option / g2 / BombGas / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=BombGas/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / BombGas / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "229588171f8a32ffc44f9a299a0337eef6ceafe110c28f3f7bfecc58b296f166",
+      "status": "approved",
+      "translation": "Bomba de gás"
+    },
+    "recommendation:g2/BombSour/name": {
+      "context": "Recommendation option / g2 / BombSour / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=BombSour/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / BombSour / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "7d64e8858d68b220da16c8bcad8454f22d101d77a4870d29d46299e8d6452c86",
+      "status": "approved",
+      "translation": "Bomba azeda"
+    },
+    "recommendation:g2/BombSourUnique/name": {
+      "context": "Recommendation option / g2 / BombSourUnique / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=BombSourUnique/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / BombSourUnique / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "3ca17fa101fb094ec90e9066fa8a149afaecd68902d4e132ae52c8fa749c0c8d",
+      "status": "approved",
+      "translation": "Bomba azeda (variante única)"
+    },
+    "recommendation:g2/Bow/name": {
+      "context": "Recommendation option / g2 / Bow / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=Bow/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / Bow / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "a01546128a8307bdad1e842571e70583c780ed3c7967930c41d2a532cdaccb16",
+      "status": "approved",
+      "translation": "Arco"
+    },
+    "recommendation:g2/BowCricket/name": {
+      "context": "Recommendation option / g2 / BowCricket / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=BowCricket/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / BowCricket / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "6737311b859b0f2e939d11a76608c74990bfb077e7018301f9f4ebe803a1db0b",
+      "status": "approved",
+      "translation": "Arco de grilo"
+    },
+    "recommendation:g2/BowCricketUnique/name": {
+      "context": "Recommendation option / g2 / BowCricketUnique / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=BowCricketUnique/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / BowCricketUnique / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "60fdfa3e8dc97d8420fb4ba8792e2aee6547262a920c75893d21b3d8483f944d",
+      "status": "approved",
+      "translation": "Arco de grilo (variante única)"
+    },
+    "recommendation:g2/BowSpiderOrb/name": {
+      "context": "Recommendation option / g2 / BowSpiderOrb / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=BowSpiderOrb/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / BowSpiderOrb / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "19ba3a4ddb23941558279c55b86d470e4e7d861d2f5f62a5e986a6db25349e27",
+      "status": "approved",
+      "translation": "Arco de aranha-tecedeira"
+    },
+    "recommendation:g2/BowSpiderOrbUnique/name": {
+      "context": "Recommendation option / g2 / BowSpiderOrbUnique / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=BowSpiderOrbUnique/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / BowSpiderOrbUnique / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "8e41c53fc6a5279570ff88cecaffa7919a0870ee6b518fdbbbf246985a116f6e",
+      "status": "approved",
+      "translation": "Arco de aranha-tecedeira (variante única)"
+    },
+    "recommendation:g2/BowSpiderWolf/name": {
+      "context": "Recommendation option / g2 / BowSpiderWolf / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=BowSpiderWolf/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / BowSpiderWolf / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "53603add4847b5116fff52ed56eaafc895704b797d4b6cf033631630ff8ff711",
+      "status": "approved",
+      "translation": "Arco de aranha-lobo"
+    },
+    "recommendation:g2/BowTarantula/name": {
+      "context": "Recommendation option / g2 / BowTarantula / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=BowTarantula/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / BowTarantula / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "1ea57107ce22165518c9fc42f401d1607baa28b5851e5977937c081ac3a61f94",
+      "status": "approved",
+      "translation": "Arco de tarântula"
+    },
+    "recommendation:g2/ClubLizard/name": {
+      "context": "Recommendation option / g2 / ClubLizard / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=ClubLizard/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / ClubLizard / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "a4f2d01d23092fe92a3b93f6ce97169c45f0abbc11b7a90577a8dc18ef76ce04",
+      "status": "approved",
+      "translation": "Clava de lagarto"
+    },
+    "recommendation:g2/CockroachClub/name": {
+      "context": "Recommendation option / g2 / CockroachClub / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=CockroachClub/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / CockroachClub / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "00ce30c382e1477ea80fda25a666a209d32ec97489f95b2f8de60b839cdf1b54",
+      "status": "approved",
+      "translation": "Clava de barata"
+    },
+    "recommendation:g2/DaggersWeaverFang/name": {
+      "context": "Recommendation option / g2 / DaggersWeaverFang / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=DaggersWeaverFang/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / DaggersWeaverFang / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "a01548d132f495c131dffd7eb3eb0826bb9929d6630989d89238f6cc2e199cfd",
+      "status": "approved",
+      "translation": "Adagas de presas de tecedeira"
+    },
+    "recommendation:g2/DaggersWolfFang/name": {
+      "context": "Recommendation option / g2 / DaggersWolfFang / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=DaggersWolfFang/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / DaggersWolfFang / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "37b90726684e10bd502c646515791ea711ed44012e635d56065ff31d9633f296",
+      "status": "approved",
+      "translation": "Adagas de presas de aranha-lobo"
+    },
+    "recommendation:g2/EarwigSickles/name": {
+      "context": "Recommendation option / g2 / EarwigSickles / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=EarwigSickles/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / EarwigSickles / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "bd999b226f668ba65742ed6fe61398ddd2d0a7c7197a5d3ef590caf64aeae880",
+      "status": "approved",
+      "translation": "Foices de tesourinha"
+    },
+    "recommendation:g2/EarwigSicklesUnique/name": {
+      "context": "Recommendation option / g2 / EarwigSicklesUnique / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=EarwigSicklesUnique/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / EarwigSicklesUnique / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "edbafefaa08121f401d0959e4faf7fffcd3d49d14b00988e4f513666a7812331",
+      "status": "approved",
+      "translation": "Foices de tesourinha (variante única)"
+    },
+    "recommendation:g2/FistsMitey/name": {
+      "context": "Recommendation option / g2 / FistsMitey / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=FistsMitey/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / FistsMitey / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "3bcdf1d733b1b712104ee8569a57364e55733304b6699c094abb30609934f03b",
+      "status": "approved",
+      "translation": "Punhos de ácaro"
+    },
+    "recommendation:g2/FistsNorthern/name": {
+      "context": "Recommendation option / g2 / FistsNorthern / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=FistsNorthern/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / FistsNorthern / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "1453b498f349add03bbb7824d57929813958edef89f1c83f6b3dfa5d90e75eff",
+      "status": "approved",
+      "translation": "Punhos do norte"
+    },
+    "recommendation:g2/FistsScorpionStriped/name": {
+      "context": "Recommendation option / g2 / FistsScorpionStriped / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=FistsScorpionStriped/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / FistsScorpionStriped / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "c359bcba65873deeeb672eb3a31cf4bef391269c324e8078bd60b739ccad44a9",
+      "status": "approved",
+      "translation": "Punhos de escorpião-listrado"
+    },
+    "recommendation:g2/FistsWoolly/name": {
+      "context": "Recommendation option / g2 / FistsWoolly / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=FistsWoolly/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / FistsWoolly / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "72890ac90494c5558e37011250d730cbc8d01db33b660c758fd92fc3a9c0daad",
+      "status": "approved",
+      "translation": "Punhos lanosos"
+    },
+    "recommendation:g2/FistsWoollyUnique/name": {
+      "context": "Recommendation option / g2 / FistsWoollyUnique / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=FistsWoollyUnique/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / FistsWoollyUnique / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "a93ee75a6e761429b1965e562e37beb23c75f3fd598dbfb82f10375589ac5619",
+      "status": "approved",
+      "translation": "Punhos lanosos (variante única)"
+    },
+    "recommendation:g2/Harpoon/name": {
+      "context": "Recommendation option / g2 / Harpoon / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=Harpoon/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / Harpoon / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "58d9fe00d99c28fb9e32332ef6797254f018b07dbdd7c2848d2460c9fb363d06",
+      "status": "approved",
+      "translation": "Arpão"
+    },
+    "recommendation:g2/KatanaSpicy/name": {
+      "context": "Recommendation option / g2 / KatanaSpicy / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=KatanaSpicy/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / KatanaSpicy / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "978649240b8e54d6528efcba9d3060d73aa6b9f33fff81fa06df9bd364d10b3b",
+      "status": "approved",
+      "translation": "Katana picante"
+    },
+    "recommendation:g2/KatangaSour/name": {
+      "context": "Recommendation option / g2 / KatangaSour / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=KatangaSour/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / KatangaSour / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "5486ae4b2604dc81420fa601246429c7b28fab75314a6172be1aefd64b2d8d40",
+      "status": "approved",
+      "translation": "Katanga azeda"
+    },
+    "recommendation:g2/MantisBlade/name": {
+      "context": "Recommendation option / g2 / MantisBlade / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=MantisBlade/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / MantisBlade / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "ae9726fcca8b308b744c4f5afa47804f8b81d6703be57fe00a393552c9a8c4f6",
+      "status": "approved",
+      "translation": "Lâmina de Louva-a-Deus"
+    },
+    "recommendation:g2/PaintGun/name": {
+      "context": "Recommendation option / g2 / PaintGun / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=PaintGun/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / PaintGun / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "14dfe522ea917d2d9a893eae374980d66beb56f6a2848630b369d5d46e12e6fb",
+      "status": "approved",
+      "translation": "Lançador de tinta"
+    },
+    "recommendation:g2/Popsickle/name": {
+      "context": "Recommendation option / g2 / Popsickle / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=Popsickle/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / Popsickle / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "6fc8de49407bdbc8a49631edc536fdafa7f02e947082f4cc78dcaf0b380c9972",
+      "status": "approved",
+      "translation": "Picolé"
+    },
+    "recommendation:g2/RapierMosquito/name": {
+      "context": "Recommendation option / g2 / RapierMosquito / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=RapierMosquito/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / RapierMosquito / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "4a1c06aabdbb026978d7948d5e93c00d4e7560a2467b77953d582b59f0b2bd43",
+      "status": "approved",
+      "translation": "Rapieira de mosquito"
+    },
+    "recommendation:g2/RapierMosquitoTiger/name": {
+      "context": "Recommendation option / g2 / RapierMosquitoTiger / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=RapierMosquitoTiger/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / RapierMosquitoTiger / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "34ad171b69a7f6f0fa7a0bddf9839aad454d375305bc61fdf2f65db254c74368",
+      "status": "approved",
+      "translation": "Rapieira de mosquito-tigre"
+    },
+    "recommendation:g2/RomanCandle/name": {
+      "context": "Recommendation option / g2 / RomanCandle / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=RomanCandle/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / RomanCandle / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "daa0bf54a44c0c6c94211ccddfe528d6b8f78492c7f763b2302764412a630472",
+      "status": "approved",
+      "translation": "Vela romana"
+    },
+    "recommendation:g2/ScytheToeBiter/name": {
+      "context": "Recommendation option / g2 / ScytheToeBiter / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=ScytheToeBiter/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / ScytheToeBiter / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "bb1e6787927eb7c4d8f7bf756247f0b4ceecb128b76518af5e242c2f86402091",
+      "status": "approved",
+      "translation": "Foice de barata-d'água"
+    },
+    "recommendation:g2/Spear/name": {
+      "context": "Recommendation option / g2 / Spear / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=Spear/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / Spear / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "c71c66ea7e4c65d6131187cb9938f7eb34364d78f436b140f6e3192619a4bd30",
+      "status": "approved",
+      "translation": "Lança"
+    },
+    "recommendation:g2/SpearLarva/name": {
+      "context": "Recommendation option / g2 / SpearLarva / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=SpearLarva/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / SpearLarva / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "8e0036f534f9432bb855d8e58c2b675b712a297fb3bdac160c5e162aa99f653f",
+      "status": "approved",
+      "translation": "Lança de larva"
+    },
+    "recommendation:g2/SpearLarvaUnique/name": {
+      "context": "Recommendation option / g2 / SpearLarvaUnique / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=SpearLarvaUnique/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / SpearLarvaUnique / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "0f49dca779fc9821f5f67f232abc880f3f53e3d2635ae006299c5a87e9ccc274",
+      "status": "approved",
+      "translation": "Lança de larva (variante única)"
+    },
+    "recommendation:g2/SpearTarantula/name": {
+      "context": "Recommendation option / g2 / SpearTarantula / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=SpearTarantula/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / SpearTarantula / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "23f02eb8d1ca35309bc8b8c8623f39afb92877276adfde404c41e2944c9621bb",
+      "status": "approved",
+      "translation": "Lança de tarântula"
+    },
+    "recommendation:g2/SpearTier2/name": {
+      "context": "Recommendation option / g2 / SpearTier2 / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=SpearTier2/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / SpearTier2 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "9a0506eef750d2a06993aff185f735f1ce49bbb423b54866db03acbffba17bae",
+      "status": "approved",
+      "translation": "Lança (patamar 2)"
+    },
+    "recommendation:g2/SpearTier3/name": {
+      "context": "Recommendation option / g2 / SpearTier3 / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=SpearTier3/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / SpearTier3 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "e8abca8a79e486e5811d64e7df7d90c39241008a9ddf92f457864643d95f8670",
+      "status": "approved",
+      "translation": "Lança (patamar 3)"
+    },
+    "recommendation:g2/SplinterCannon/name": {
+      "context": "Recommendation option / g2 / SplinterCannon / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=SplinterCannon/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / SplinterCannon / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "2507cc09cc95895c7facc225a51545bd03ce3648ece5bb68f25b878ccfb63865",
+      "status": "approved",
+      "translation": "Canhão de Lascas"
+    },
+    "recommendation:g2/StaffCentipede/name": {
+      "context": "Recommendation option / g2 / StaffCentipede / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=StaffCentipede/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / StaffCentipede / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "ff4961998714a4155e4fa26fb4e7efdd091f19270b8b0aab389b63c9eb4bc7d4",
+      "status": "approved",
+      "translation": "Cajado de centopeia"
+    },
+    "recommendation:g2/StaffMintTier2/name": {
+      "context": "Recommendation option / g2 / StaffMintTier2 / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=StaffMintTier2/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / StaffMintTier2 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "a681c986ad98259ecdf30d868016e947c8ba3cc674ad3cd6af69f1e8321fb2ac",
+      "status": "approved",
+      "translation": "Cajado de menta (patamar 2)"
+    },
+    "recommendation:g2/StaffMintTier3Unique/name": {
+      "context": "Recommendation option / g2 / StaffMintTier3Unique / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=StaffMintTier3Unique/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / StaffMintTier3Unique / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "25633a7a21c30ac588ee0ba4d9f99c024b7b3f08ec3b5c1e0b9779f7aae2c3e4",
+      "status": "approved",
+      "translation": "Cajado de menta (patamar 3) (variante única)"
+    },
+    "recommendation:g2/StaffSourTier3/name": {
+      "context": "Recommendation option / g2 / StaffSourTier3 / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=StaffSourTier3/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / StaffSourTier3 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "9df13d7c56ec049fbcdcf981462451439cda65bc620413fe02c630a2a1c23177",
+      "status": "approved",
+      "translation": "Cajado azedo (patamar 3)"
+    },
+    "recommendation:g2/StaffSourTier3Unique/name": {
+      "context": "Recommendation option / g2 / StaffSourTier3Unique / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=StaffSourTier3Unique/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / StaffSourTier3Unique / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "0c310aaade7b9db118abbd3b79ee4651130247e904ea997bc9ce40663b63931a",
+      "status": "approved",
+      "translation": "Cajado azedo (patamar 3) (variante única)"
+    },
+    "recommendation:g2/StaffSpicyTier2/name": {
+      "context": "Recommendation option / g2 / StaffSpicyTier2 / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=StaffSpicyTier2/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / StaffSpicyTier2 / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "3a395f4d8cb1ca6eeec0bf575f6db570c808894ac131b862351eac2209206599",
+      "status": "approved",
+      "translation": "Cajado picante (patamar 2)"
+    },
+    "recommendation:g2/StaffSpicyTier2Unique/name": {
+      "context": "Recommendation option / g2 / StaffSpicyTier2Unique / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=StaffSpicyTier2Unique/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / StaffSpicyTier2Unique / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "0338a5dbdd6c5a120caea79071026eabdedd2d2eb3a4eac0ea72f4fe8725fa9e",
+      "status": "approved",
+      "translation": "Cajado picante (patamar 2) (variante única)"
+    },
+    "recommendation:g2/SwordAntBlack/name": {
+      "context": "Recommendation option / g2 / SwordAntBlack / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=SwordAntBlack/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / SwordAntBlack / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "212769025de383920657e46020875bd3c01de42aec5a0f367a47179244c3d35a",
+      "status": "approved",
+      "translation": "Espada de formiga-preta"
+    },
+    "recommendation:g2/SwordAntRed/name": {
+      "context": "Recommendation option / g2 / SwordAntRed / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=SwordAntRed/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / SwordAntRed / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "22be6db4e3346ef901f4261fc409af635bb93bf50736be33aec4bebf891e9294",
+      "status": "approved",
+      "translation": "Espada de formiga-vermelha"
+    },
+    "recommendation:g2/SwordAntRedUnique/name": {
+      "context": "Recommendation option / g2 / SwordAntRedUnique / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=SwordAntRedUnique/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / SwordAntRedUnique / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "655ad935aaec220feb4f611e5c9e0c1fd5f0c21bdf59cd729945e62c31c211c5",
+      "status": "approved",
+      "translation": "Espada de formiga-vermelha (variante única)"
+    },
+    "recommendation:g2/SwordToenail/name": {
+      "context": "Recommendation option / g2 / SwordToenail / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=SwordToenail/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / SwordToenail / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "9a84a5326d86e5feb09f11442c5de3ecd5fe1d4d8b4c9387c01212231d53013e",
+      "status": "approved",
+      "translation": "Espada de unha do pé"
+    },
+    "recommendation:g2/SwordToenailUnique/name": {
+      "context": "Recommendation option / g2 / SwordToenailUnique / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=SwordToenailUnique/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / SwordToenailUnique / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "3ff9d246c3d521387da26879c789022e9fa4f3e7336bfa96932ce373a02f8579",
+      "status": "approved",
+      "translation": "Espada de unha do pé (variante única)"
+    },
+    "recommendation:g2/TaztTaser/name": {
+      "context": "Recommendation option / g2 / TaztTaser / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=TaztTaser/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / TaztTaser / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "e335fb79c5d378b28d898a66286582d21ba4bc7910dd8d3eabae38109c465a0b",
+      "status": "approved",
+      "translation": "Taser Taz.T"
+    },
+    "recommendation:g2/TickClub/name": {
+      "context": "Recommendation option / g2 / TickClub / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=TickClub/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / TickClub / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "6a9cff4986dae44d03f45ec51331eee4afb3794959ed48e82b2d662a15a589e5",
+      "status": "approved",
+      "translation": "Clava de carrapato"
+    },
+    "recommendation:g2/TickClubUnique/name": {
+      "context": "Recommendation option / g2 / TickClubUnique / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=TickClubUnique/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / TickClubUnique / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "0d371bbb9d462b3314c71ea6132087982b053257dc904cbf1a1b75e25399883d",
+      "status": "approved",
+      "translation": "Clava de carrapato (variante única)"
+    },
+    "recommendation:g2/TridentBone/name": {
+      "context": "Recommendation option / g2 / TridentBone / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=TridentBone/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / TridentBone / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "0eea2485671185a0bde07d670a9691dae516ef88f4f390fb7cc52d8029a2b5e8",
+      "status": "approved",
+      "translation": "Tridente de osso"
+    },
+    "recommendation:g2/UnqiueTazTArm/name": {
+      "context": "Recommendation option / g2 / UnqiueTazTArm / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=UnqiueTazTArm/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / UnqiueTazTArm / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "72c8f6d3fb5c199b05b16df231d8a6dfa88fad861740ad2aecbcd4341b763fd2",
+      "status": "approved",
+      "translation": "Braço Taz.T (variante única)"
+    },
+    "recommendation:g2/WarhammerPebblet/name": {
+      "context": "Recommendation option / g2 / WarhammerPebblet / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=WarhammerPebblet/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / WarhammerPebblet / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "8cffe9296b2e8d95f296001036ab713e3b4d644df1a9231d9df374130750fc5c",
+      "status": "approved",
+      "translation": "Martelo de guerra de pedrinha"
+    },
+    "recommendation:g2/WarhammerSpicyUnique/name": {
+      "context": "Recommendation option / g2 / WarhammerSpicyUnique / name",
+      "origin": "editorial_draft",
+      "reusedLabelFrom": "g2:equipment/items/@id=WarhammerSpicyUnique/name",
+      "reviewBasis": "source_context_editorial_ptbr",
+      "reviewScope": "Recommendation option / g2 / WarhammerSpicyUnique / name",
+      "reviewed_by": "codex_editorial_review",
+      "source_sha256": "5cb4702457fa4dd89aab1c53bc4c3ecd191ef66f11549600526acf4d8d6cb167",
+      "status": "approved",
+      "translation": "Martelo de guerra picante (variante única)"
     },
     "ui:appTitle": {
       "context": "UI / appTitle",

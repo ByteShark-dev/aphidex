@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../i18n/pt_br_overlay.dart';
+import '../i18n/pt_br_preview_values.dart';
+
 /// Proyección estática de la evidencia de Onix. No acredita estado de partida.
 class ProgressionData {
   ProgressionData(this.raw);
@@ -16,6 +19,10 @@ class ProgressionData {
 
   String name(String id, String language) {
     final names = (raw['names'] as Map)[id] as Map?;
+    if (PtBrOverlay.isPreview(language)) {
+      final label = PtBrPreviewValues.progressionNames[id];
+      if (label != null) return label;
+    }
     final fallback = id
         .split(':')
         .last

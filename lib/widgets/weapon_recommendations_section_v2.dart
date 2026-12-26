@@ -1,4 +1,5 @@
 import '../i18n/pt_br_overlay.dart';
+import '../i18n/pt_br_preview_values.dart';
 import 'package:flutter/material.dart';
 
 import '../models/enemy.dart';
@@ -64,14 +65,24 @@ class _WeaponRecommendationsSectionState
     }
   }
 
-  String _t(String en, String es, String ru) =>
-      PtBrOverlay.surfacePresentation('lib/widgets/weapon_recommendations_section_v2.dart',
-        Localizations.localeOf(context).languageCode, en,
-        switch (Localizations.localeOf(context).languageCode) {
-          'es' => es, 'ru' => ru, _ => en,
-        });
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
+    'lib/widgets/weapon_recommendations_section_v2.dart',
+    Localizations.localeOf(context).languageCode,
+    en,
+    switch (Localizations.localeOf(context).languageCode) {
+      'es' => es,
+      'ru' => ru,
+      _ => en,
+    },
+  );
 
   String _name(WeaponOptions options, String id) {
+    final language = Localizations.localeOf(context).languageCode;
+    if (PtBrOverlay.isPreview(language)) {
+      final label =
+          PtBrPreviewValues.labels['recommendation:${options.game}/$id/name'];
+      if (label != null) return label;
+    }
     final name = options.weapons[id]?.data['name'] as Map?;
     return (name?[Localizations.localeOf(context).languageCode] ??
             name?['en'] ??
@@ -668,12 +679,16 @@ class _WeaponEditorState extends State<_WeaponEditor> {
     }
   }
 
-  String _t(String en, String es, String ru) =>
-      PtBrOverlay.surfacePresentation('lib/widgets/weapon_recommendations_section_v2.dart',
-        Localizations.localeOf(context).languageCode, en,
-        switch (Localizations.localeOf(context).languageCode) {
-          'es' => es, 'ru' => ru, _ => en,
-        });
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
+    'lib/widgets/weapon_recommendations_section_v2.dart',
+    Localizations.localeOf(context).languageCode,
+    en,
+    switch (Localizations.localeOf(context).languageCode) {
+      'es' => es,
+      'ru' => ru,
+      _ => en,
+    },
+  );
 
   @override
   Widget build(BuildContext context) {

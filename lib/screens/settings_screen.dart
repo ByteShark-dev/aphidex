@@ -135,6 +135,10 @@ class SettingsScreen extends StatelessWidget {
                                   value: LanguagePref.ru,
                                   child: Text(l10n.russianLanguage),
                                 ),
+                                const DropdownMenuItem(
+                                  value: LanguagePref.ptBr,
+                                  child: Text('Português (Brasil)'),
+                                ),
                               ],
                               onChanged: (value) {
                                 if (value != null) {

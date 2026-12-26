@@ -4,6 +4,7 @@ import '../controllers/game_selection_controller.dart';
 import '../controllers/tutorial_controller.dart';
 import '../data/local_storage.dart';
 import '../models/game_pick.dart';
+import '../i18n/pt_br_overlay.dart';
 import '../startup/startup_bootstrap.dart';
 import 'enemy_list_screen.dart';
 import 'equipment_library_screen.dart';
@@ -115,11 +116,23 @@ class _AphidexHomeShellState extends State<AphidexHomeShell> {
     );
   }
 
-  List<String> _labels(String language) => switch (language) {
-    'es' => const ['Criaturas', 'Equipo', 'Mapa'],
-    'ru' => const ['Существа', 'Снаряжение', 'Карта'],
-    _ => const ['Creatures', 'Equipment', 'Map'],
-  };
+  String _t(String language, String en, String es, String ru) =>
+      PtBrOverlay.surfacePresentation(
+        'lib/screens/aphidex_home_shell.dart',
+        language,
+        en,
+        switch (language) {
+          'es' => es,
+          'ru' => ru,
+          _ => en,
+        },
+      );
+
+  List<String> _labels(String language) => [
+    _t(language, 'Creatures', 'Criaturas', 'Существа'),
+    _t(language, 'Equipment', 'Equipo', 'Снаряжение'),
+    _t(language, 'Map', 'Mapa', 'Карта'),
+  ];
 }
 
 class GroundedTwoOnlySection extends StatelessWidget {

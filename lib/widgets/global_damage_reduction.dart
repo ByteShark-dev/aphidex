@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/enemy.dart';
+import '../i18n/pt_br_overlay.dart';
 
 /// La reducción global se presenta por separado sin modificar el catálogo.
 BonusInfo? globalDamageReduction(Iterable<BonusInfo> bonuses) {
@@ -27,11 +28,16 @@ class GlobalDamageReductionNotice extends StatelessWidget {
   final String? condition;
   final int? healthThreshold;
 
-  String t(String en, String es, String ru) => switch (language) {
-    'es' => es,
-    'ru' => ru,
-    _ => en,
-  };
+  String t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
+    'lib/widgets/global_damage_reduction.dart',
+    language,
+    en,
+    switch (language) {
+      'es' => es,
+      'ru' => ru,
+      _ => en,
+    },
+  );
 
   @override
   Widget build(BuildContext context) {

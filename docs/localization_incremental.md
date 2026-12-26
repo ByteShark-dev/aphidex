@@ -55,26 +55,26 @@ joins before updating any public catalog; keep raw dumps out of Git.
 
 ## Preparación pt-BR para 1.5.0
 
-El idioma permanece deshabilitado. Las dos memorias en `tool/l10n` contienen
-datos de preparación para revisión y no se incluyen como idioma de ejecución.
-La memoria nativa guarda etiquetas, IDs técnicos y procedencia, sin volcados
-ni descripciones nativas. La memoria editorial contiene borradores separados
-para UI, mensajes dinámicos, mapas, equipo, efectos y recomendaciones.
-Un borrador requiere revisión lingüística antes de aprobarse.
+El idioma está habilitado para QA tras la revisión editorial y el gate de
+integración. Las memorias de `tool/l10n` conservan procedencia, contexto y
+huellas. Las aprobaciones son revisiones editoriales asistidas y carecen de
+certificación lingüística humana.
 
-Desde la raíz del proyecto:
+Desde la raíz del proyecto, usando la ruta del SDK Flutter registrado:
 
 ```sh
 python3 -B tool/pt_br_localization.py validate
 python3 -B tool/pt_br_localization.py inventory --output /tmp/pt_br_pending.jsonl
-python3 -B tool/pt_br_localization.py gate
-python3 -B -m unittest discover -s tool/tests -p test_pt_br_localization.py
+python3 -B tool/pt_br_localization.py gate --flutter /opt/flutter/bin/flutter
+python3 -B -m unittest discover -s tool/tests -p 'test_pt_br*.py'
 ```
 
-El comando `gate` termina con código 1 mientras existan pendientes y también
-requiere revisión de ejecución. El archivo versionado
-`tool/l10n/pt_br_pending.jsonl` enumera campos, superficies, huellas y estados.
-Los ingredientes sin etiqueta corroborada conservan los IDs de receta y objeto.
+El gate exige inventario sin pendientes, overlays reproducibles, recursos
+nativos registrados y pruebas Flutter focalizadas. Sin `--flutter` queda
+bloqueado. La aceptación en tablet y web sigue siendo una tarea de QA.
+El inventario versionado `tool/l10n/pt_br_pending.jsonl` conserva los campos
+pendientes cuando existen.
+
 La proyección nativa puede reproducirse con el handoff privado autorizado:
 
 ```sh
@@ -118,32 +118,31 @@ La salida de `validate` incluye campos sin traducción y hashes únicos por
 superficie. Los hashes únicos globales se cuentan una sola vez aunque aparezcan
 en varias superficies. Los borradores y las revisiones de identidad siguen
 formando parte del inventario pendiente. Los archivos de preparación no
-habilitan pt-BR ni sustituyen la revisión lingüística y de ejecución.
+sustituyen la revisión lingüística y de ejecución del gate.
 
-El validador incremental comprueba hashes de fuente, contexto, marcadores,
-Unicode y etiquetas de formato. Las formas plurales enteras pueden prepararse
-con `pluralForms` y se validan sus categorías y marcadores. Las ramas plurales
-de ejecución, textos dinámicos e insertados sin registrar, recursos nativos de
-idioma y la paridad de índices y fichas para pt-BR requieren revisión antes de
-habilitarlo. El inventario cubre las superficies registradas o inspeccionadas.
-ES/EN/RU continúan siendo los idiomas disponibles.
+El validador comprueba hashes de fuente, contexto, marcadores, Unicode y
+etiquetas de formato. Las pruebas cubren plurales, rutas dinámicas, navegación,
+índices, fichas y catálogos. ES/EN/RU conservan su resolución habitual.
 
-### Vista previa local de pt-BR
+### Recursos y presentación de pt-BR
 
 `python3 -B tool/pt_br_runtime_overlay.py` comprueba los overlays generados.
 La opción `--write` los regenera desde la memoria validada. Las fichas e índices
 comprueban el texto fuente antes de aplicar los campos de presentación. Las
 etiquetas técnicas conservan sus identificadores y los valores numéricos no
-se traducen. La vista previa puede contener borradores.
+se traducen. Los nombres del recomendador y de progresión reutilizan etiquetas
+solo cuando coinciden el ID y el texto fuente.
 
-Los recursos Android e iOS se preparan en
-`tool/l10n/pt_br_native_preview/`. Permanecen fuera de los directorios nativos
-activos hasta aprobar el idioma. El recurso Android `app_name` requiere
-conectar la etiqueta del manifiesto a un recurso localizable al habilitarlo.
-El selector y la resolución de idioma del sistema siguen limitados a ES/EN/RU.
-La prueba de vista previa comprueba índices, fichas, catálogos y mensajes en
-Flutter. La aceptación lingüística de los borradores y la revisión de rutas
-con texto insertado o interpolado siguen pendientes.
+Los recursos de referencia se guardan en
+`tool/l10n/pt_br_native_preview/`. Android utiliza
+`values-pt-rBR/strings.xml` y el recurso localizable del manifiesto. iOS
+registra `pt-BR.lproj/InfoPlist.strings` en el proyecto y en los idiomas
+declarados. La selección manual y la resolución del sistema admiten pt-BR.
+
+La evidencia final de Onix se proyecta en
+`tool/l10n/pt_br_final_six_evidence.json`. El texto editorial distingue las
+filas de ataque y los umbrales de fase de las condiciones de ejecución.
+La revisión estática no demuestra el momento efectivo de aparición en juego.
 
 ### Lotes editoriales y revisión
 

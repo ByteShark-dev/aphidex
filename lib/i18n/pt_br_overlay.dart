@@ -4,8 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'pt_br_preview_values.dart';
 
-/// Local preview support. The locale controller does not expose pt-BR until
-/// linguistic and runtime gates are accepted.
+/// Presentation overlays for pt-BR. Source text is checked before application.
 class PtBrOverlay {
   PtBrOverlay._(this.data);
 

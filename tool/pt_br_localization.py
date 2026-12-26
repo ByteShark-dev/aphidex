@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepara y valida pt-BR sin habilitar el idioma ni modificar los datos de ejecución."""
+"""Valida la memoria, las fuentes y el gate de integración de pt-BR."""
 import argparse
 from collections import Counter
 import hashlib
@@ -18,6 +18,8 @@ NATIVE_PROJECTION_SHA = "8eb133cf3536b4872dfa6215a69bbd064fd71f4562a46acbec82c61
 ITEM_EVIDENCE = ROOT / "tool/l10n/pt_br_item_evidence.json"
 ITEM_EVIDENCE_SHA = "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1"
 ITEM_PROJECTION_SHA = "3da84545b5f1010a4f2621fe7e6117bc7949d42a9233a3a809c26afd1775fdb8"
+FINAL_SIX_EVIDENCE = ROOT / "tool/l10n/pt_br_final_six_evidence.json"
+FINAL_SIX_SHA = "c421e9effc6ade36c08d6c04678ebcba2ce8ff1086422185d760aa282def0c39"
 VERIFIED_TERMS = ROOT / "tool/l10n/pt_br_verified_terms.json"
 VERIFIED_TERMS_SHA = "0b5911bc5759efa6e0a4d653ee8d7d71e2d2d86ad2e4c371d9f29edf4419d46c"
 ATTACK_EVIDENCE = ROOT / "tool/l10n/pt_br_attack_evidence.json"
@@ -44,9 +46,12 @@ INLINE = {
     "effects": ["lib/screens/effect_codex_screen.dart"],
     "combat": ["lib/widgets/combat_information.dart"],
     "settings": ["lib/screens/settings_screen.dart"],
+    "progression": ["lib/widgets/progression_sections.dart"],
+    "global": ["lib/widgets/global_damage_reduction.dart"],
+    "navigation": ["lib/screens/aphidex_home_shell.dart"],
 }
 LITERAL = r"'(?:\\.|[^'\\\n])*'"
-TRIPLE = re.compile(r"\b(?:_t|_effectText|combatText|t)\(\s*(?:language\s*,\s*)?(" + LITERAL + r")\s*,\s*(" +
+TRIPLE = re.compile(r"\b(?:_t|_effectText|combatText|progressionText|t)\(\s*(?:language\s*,\s*)?(" + LITERAL + r")\s*,\s*(" +
                     LITERAL + r")\s*,\s*(" + LITERAL + r")\s*,?\s*\)")
 PRESENTATION = re.compile(r"PtBrOverlay\.surfacePresentation\(\s*'[^']+'\s*,\s*"
                           r"(?:languageCode|l10n\.languageCode|language)\s*,\s*(" + LITERAL + r")")
@@ -206,6 +211,18 @@ def manifest():
             raise ValueError(f"Colisión de contexto: {key}")
         entries[key] = row
 
+    # Textos de la pantalla de gestión de datos, fuera del diccionario UI.
+    path = "lib/i18n/data_management_strings.dart"
+    text = (ROOT / path).read_text(encoding="utf-8")
+    english = text.split("    'en': {", 1)[1].split("    'ru': {", 1)[0]
+    starts = list(re.finditer(r"(?m)^      '(\w+)':\s*", english))
+    for i, match in enumerate(starts):
+        end = starts[i + 1].start() if i + 1 < len(starts) else len(english)
+        literals = list(l10n.STRING.finditer(english[match.end():end]))
+        source = "".join(l10n._decode_dart(v[0][1:-1]) for v in literals)
+        add(f"dynamic:dataManagement/{match[1]}", source,
+            f"Data management / {match[1]}", path)
+
     for area, paths in INLINE.items():
         for path in paths:
             text = (ROOT / path).read_text(encoding="utf-8")
@@ -214,6 +231,20 @@ def manifest():
                 # Las cadenas con interpolación Dart conservan sus variables.
                 key = f"inline:{area}/{path}/{l10n.sha(source)[:20]}"
                 add(key, source, f"{area} / {path} / {l10n.sha(source)[:20]}", path)
+
+    progression_path = "assets/data/progression_v1.json"
+    names = read(ROOT / progression_path)["names"]
+    add("progression:grounded2:item:GasMask/name", names["grounded2:item:GasMask"]["en"],
+        "Progression / grounded2:item:GasMask / name", progression_path)
+
+    # Etiquetas de presentación del recomendador. El ID de esta proyección
+    # identifica una opción del recomendador, sin afirmar identidad nativa.
+    for game in ("g1", "g2"):
+        path = f"assets/data/recommendations_v2/{game}/options.json"
+        for option in read(ROOT / path)["weapons"]:
+            source = (option.get("name") or {}).get("en") or option["id"]
+            add(f"recommendation:{game}/{option['id']}/name", source,
+                f"Recommendation option / {game} / {option['id']} / name", path)
 
     for game, path in (("g1", "assets/data/g1_catalog_candidates_v2.json"),
                        ("g2", "assets/data/g2/catalog_candidates_v2.json")):
@@ -317,6 +348,15 @@ def project_native(directory, current):
 
     # Los candidatos V2 ya contienen nombres oficiales por ID de objeto.
     # Se conserva la condición de candidato y no se infieren recetas ni disponibilidad.
+    # Etiquetas de presentación del recomendador. El ID de esta proyección
+    # identifica una opción del recomendador, sin afirmar identidad nativa.
+    for game in ("g1", "g2"):
+        path = f"assets/data/recommendations_v2/{game}/options.json"
+        for option in read(ROOT / path)["weapons"]:
+            source = (option.get("name") or {}).get("en") or option["id"]
+            add(f"recommendation:{game}/{option['id']}/name", source,
+                f"Recommendation option / {game} / {option['id']} / name", path)
+
     for game, path in (("g1", "assets/data/g1_catalog_candidates_v2.json"),
                        ("g2", "assets/data/g2/catalog_candidates_v2.json")):
         catalog = read(ROOT / path)
@@ -515,6 +555,15 @@ def combined(current):
                        or (review.get("correction") and
                            (row.get("status") != "approved" or not review.get("previousSourceSha256")))):
             raise ValueError(f"Evidencia de corrección incompatible: {key}")
+    if digest(FINAL_SIX_EVIDENCE.read_bytes()) != FINAL_SIX_SHA:
+        raise ValueError("La evidencia final cambió")
+    final = read(FINAL_SIX_EVIDENCE)
+    for key, row in editorial.items():
+        finding = row.get("finalSixEvidence")
+        if finding and (finding["sha256"] != final["evidenceSha256"]
+                        or row["status"] != "approved"
+                        or finding["finding"] not in ("quick", "interaction", "fungal", "mant")):
+            raise ValueError(f"Revisión final incompatible: {key}")
     verified = read_verified_terms()
     for key, label in verified["items"].items():
         row = entries.get(key)
@@ -559,6 +608,13 @@ def combined(current):
                 (note["source_sha256"], note["translation_sha256"])):
             raise ValueError(f"Nota de etiqueta nativa incompatible: {key}")
         row["reviewNote"] = note["reason"]
+    for key, row in editorial.items():
+        donor_key = row.get("reusedLabelFrom")
+        if donor_key:
+            donor = entries.get(donor_key, {})
+            if (donor.get("status") != "approved" or donor.get("translation") != row["translation"]
+                    or current["entries"][donor_key]["source_sha256"] != current["entries"][key]["source_sha256"]):
+                raise ValueError(f"Etiqueta reutilizada incompatible: {key}")
     return {"schema": 1, "locale": "pt-BR",
             "entries": {**entries, **editorial_reuse(current, entries)}}
 
@@ -798,7 +854,8 @@ def main():
     inventory = modes.add_parser("inventory")
     inventory.add_argument("--output", type=Path)
     modes.add_parser("validate")
-    modes.add_parser("gate")
+    gate = modes.add_parser("gate")
+    gate.add_argument("--flutter", type=Path, help="SDK Flutter para verificar rutas y widgets")
     args = cli.parse_args()
     current = manifest()
     if args.mode == "project-native":
@@ -822,15 +879,15 @@ def main():
     result["nativeLabelsValidated"] = sum(r["origin"] == "native_label"
                                           for r in memory["entries"].values())
     if args.mode == "gate":
-        result["status"] = "blocked" if rows else "runtime_review_required"
-        result["runtime_checks_pending"] = [
-            "native resources staged for installation after approval",
-            "linguistic review of remaining drafts",
-            "unregistered dynamic and inline copy and contextual interpolation",
-            "full device and route acceptance with isolated preview",
-        ]
+        import pt_br_integration_gate as integration
+        checks = integration.static_checks()
+        checks["runtime"] = bool(args.flutter and integration.runtime_checks(args.flutter))
+        result["integrationChecks"] = checks
+        result["enabled"] = "'pt'" in (ROOT / "lib/controllers/locale_controller.dart").read_text().split("supportedLanguageCodes = ", 1)[1].split(";", 1)[0]
+        result["status"] = "ready_for_qa" if not rows and all(checks.values()) else "blocked"
+        result["acceptancePending"] = ["QA tablet/web por Onix"]
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
-    return 1 if args.mode == "gate" else 0
+    return int(args.mode == "gate" and result["status"] != "ready_for_qa")
 
 
 if __name__ == "__main__":
