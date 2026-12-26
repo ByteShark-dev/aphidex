@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/game_selection_controller.dart';
 import '../i18n/app_localizations.dart';
 import '../models/game_pick.dart';
+import '../widgets/game_brand_mark.dart';
 import 'g1_equipment_map_screen.dart';
 import 'map_screen.dart';
 
@@ -18,6 +19,25 @@ class MapGameScopeScreen extends StatefulWidget {
 class _MapGameScopeScreenState extends State<MapGameScopeScreen> {
   GamePick _world = GameSelectionController.instance.lastConcreteGame;
 
+  Widget _worldLabel(BuildContext context, GamePick game, String label) =>
+      Semantics(
+        label: label,
+        child: ExcludeSemantics(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GameBrandMark(
+                gamePick: game,
+                height: 20,
+                useBlackAsset: Theme.of(context).brightness == Brightness.light,
+              ),
+              const SizedBox(width: 6),
+              Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+            ],
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final controller = GameSelectionController.instance;
@@ -30,22 +50,33 @@ class _MapGameScopeScreenState extends State<MapGameScopeScreen> {
         return Column(
           children: [
             if (scope == GamePick.all)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                child: SegmentedButton<GamePick>(
-                  segments: [
-                    ButtonSegment(
-                      value: GamePick.g1,
-                      label: Text(l10n.groundedOne),
-                    ),
-                    ButtonSegment(
-                      value: GamePick.g2,
-                      label: Text(l10n.groundedTwo),
-                    ),
-                  ],
-                  selected: {world},
-                  onSelectionChanged: (selection) =>
-                      setState(() => _world = selection.first),
+              SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                  child: SegmentedButton<GamePick>(
+                    segments: [
+                      ButtonSegment(
+                        value: GamePick.g1,
+                        label: _worldLabel(
+                          context,
+                          GamePick.g1,
+                          l10n.groundedOne,
+                        ),
+                      ),
+                      ButtonSegment(
+                        value: GamePick.g2,
+                        label: _worldLabel(
+                          context,
+                          GamePick.g2,
+                          l10n.groundedTwo,
+                        ),
+                      ),
+                    ],
+                    selected: {world},
+                    onSelectionChanged: (selection) =>
+                        setState(() => _world = selection.first),
+                  ),
                 ),
               ),
             Expanded(

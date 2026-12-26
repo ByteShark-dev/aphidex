@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../data/local_storage.dart';
+import '../data/weapon_presentation.dart';
 
 enum WeaponRecommendationMode { base, equipment, maximum }
 
@@ -239,17 +240,18 @@ class WeaponEstimate {
 class WeaponRecommendationRepository {
   static final _options = <String, Future<WeaponOptions>>{};
   static final _encounters = <String, Future<Map<String, dynamic>>>{};
-  static Future<WeaponOptions> options(String game) => _options.putIfAbsent(
-    game,
-    () async => WeaponOptions.fromJson(
-      jsonDecode(
-            await rootBundle.loadString(
-              'assets/data/recommendations_v2/$game/options.json',
-            ),
-          )
-          as Map<String, dynamic>,
-    ),
-  );
+  static Future<WeaponOptions> options(String game) =>
+      _options.putIfAbsent(game, () async {
+        await WeaponPresentation.load(game);
+        return WeaponOptions.fromJson(
+          jsonDecode(
+                await rootBundle.loadString(
+                  'assets/data/recommendations_v2/$game/options.json',
+                ),
+              )
+              as Map<String, dynamic>,
+        );
+      });
 
   static Future<Map<String, dynamic>> encounter(String game, String id) =>
       _encounters.putIfAbsent('$game:$id', () async {

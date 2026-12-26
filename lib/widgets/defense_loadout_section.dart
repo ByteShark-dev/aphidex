@@ -1,3 +1,4 @@
+import '../data/weapon_presentation.dart';
 import 'package:flutter/material.dart';
 
 import '../i18n/ui_text.dart';
@@ -154,44 +155,8 @@ class _DefenseLoadoutSectionState extends State<DefenseLoadoutSection> {
       return (name?[language] ?? name?['en'] ?? r.weapon).toString();
     }
 
-    String attackLabel(String value) => switch (value) {
-      'normal' => t('Normal', 'Normal', 'Обычная', 'Normal'),
-      'charged' => t('Charged', 'Cargado', 'Заряженная', 'Carregado'),
-      'perfect' => t(
-        'Perfect charge',
-        'Carga perfecta',
-        'Идеальная зарядка',
-        'Carga perfeita',
-      ),
-      _ => value,
-    };
-    String upgradeLabel(String value) {
-      final raw = value.replaceFirst('WeaponUpgrade.', '');
-      final names = <String, String>{
-        'base': t('Base', 'Base', 'База', 'Base'),
-        'Default': t('Mighty', 'Poderosa', 'Мощная', 'Poderosa'),
-        'Mint': t('Fresh', 'Fresca', 'Свежая', 'Fresca'),
-        'Salt': t('Salty', 'Salada', 'Солёная', 'Salgada'),
-        'Sour': t('Sour', 'Ácida', 'Кислая', 'Ácida'),
-        'Spicy': t('Spicy', 'Picante', 'Острая', 'Picante'),
-        'Salty': t('Salty', 'Salada', 'Солёная', 'Salgada'),
-        'Special': t('Special', 'Especial', 'Особая', 'Especial'),
-      };
-      for (final entry in names.entries) {
-        if (!raw.startsWith(entry.key)) continue;
-        final suffix = raw.substring(entry.key.length);
-        final type = switch (suffix) {
-          'Chop' => t('Chopping', 'Corte', 'Рубящий', 'Corte'),
-          'Slash' => t('Slashing', 'Tajo', 'Режущий', 'Talho'),
-          'Smash' => t('Smashing', 'Aplastamiento', 'Дробящий', 'Esmagamento'),
-          'Stab' => t('Stabbing', 'Estocada', 'Колющий', 'Estocada'),
-          'General' => '',
-          _ => suffix,
-        };
-        return type.isEmpty ? entry.value : '${entry.value} · $type';
-      }
-      return raw;
-    }
+    String attackLabel(String value) => WeaponPresentation.mode(value, language);
+    String upgradeLabel(String value) => WeaponPresentation.upgrade(value, language);
 
     String creatureName(String id) =>
         widget.names[id] ??
@@ -337,7 +302,7 @@ class _DefenseLoadoutSectionState extends State<DefenseLoadoutSection> {
               subtitle: Text(
                 [
                   '+${choice.estimate.level} · T${choice.estimate.tier} · ${upgradeLabel(choice.estimate.flavor)}',
-                  if (choice.estimate.ammo.isNotEmpty) choice.estimate.ammo,
+                  if (choice.estimate.ammo.isNotEmpty) WeaponPresentation.item(widget.game, choice.estimate.ammo, language),
                   attackLabel(choice.estimate.attackMode),
                   if (choice.ranged == true)
                     t(
@@ -379,7 +344,7 @@ class _DefenseLoadoutSectionState extends State<DefenseLoadoutSection> {
               ),
               children: [
                 Text(
-                  '${t('Source attack route', 'Ruta de ataque de origen', 'Исходный маршрут атаки', 'Rota de ataque da fonte')} · ${choice.estimate.attackRoute}',
+                  '${t('Source attack route', 'Ruta de ataque de origen', 'Исходный маршрут атаки', 'Rota de ataque da fonte')} · ${WeaponPresentation.route(choice.estimate.attackRoute, language)}',
                 ),
                 for (final id in choice.targets)
                   ListTile(

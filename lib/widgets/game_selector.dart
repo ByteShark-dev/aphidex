@@ -42,6 +42,8 @@ class GameSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final foreground =
+        IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface;
     return Semantics(
       button: true,
       onTap: () => _open(context),
@@ -60,9 +62,13 @@ class GameSelector extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Flexible(
-                      child: GameBrandMark(gamePick: selected, height: 30),
+                      child: GameBrandMark(
+                        gamePick: selected,
+                        height: 30,
+                        useBlackAsset: foreground.computeLuminance() < .5,
+                      ),
                     ),
-                    const Icon(Icons.arrow_drop_down, color: Colors.white),
+                    Icon(Icons.arrow_drop_down, color: foreground),
                   ],
                 ),
               ),

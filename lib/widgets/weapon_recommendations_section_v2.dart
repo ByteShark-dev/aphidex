@@ -3,6 +3,8 @@ import '../i18n/pt_br_preview_values.dart';
 import 'package:flutter/material.dart';
 
 import '../models/enemy.dart';
+import '../data/weapon_presentation.dart';
+import '../controllers/combat_recommendation_preferences_controller.dart';
 import '../i18n/ui_text.dart';
 import '../screens/owned_armor_screen.dart';
 import '../models/creature_combat_context.dart';
@@ -35,7 +37,7 @@ class _WeaponRecommendationsSectionState
   int _ng = 0;
   bool _expanded = false;
   bool _perfect = false;
-  int _resultLimit = 12;
+  final _preferences = CombatRecommendationPreferencesController.instance..load();
   String? _mediumChoice;
   String? _resultKey;
   Future<List<WeaponEstimate>>? _results;
@@ -99,9 +101,13 @@ class _WeaponRecommendationsSectionState
   String _ui(String en, String es, String ru, String pt) =>
       uiText(Localizations.localeOf(context).languageCode, en, es, ru, pt);
 
+  String get _language => Localizations.localeOf(context).languageCode;
+  String _ammo(WeaponOptions options, String id) =>
+      WeaponPresentation.item(options.game, id, _language);
+
   String _estimateLabel(WeaponEstimate r, WeaponOptions options) =>
-      '+${r.level} · T${r.tier} · ${r.flavor}\n'
-      '${r.ammo.isEmpty ? '' : '${r.ammo}${options.ammoTiers[r.ammo] == null ? '' : ' T${options.ammoTiers[r.ammo]}'} · '}${r.attackMode} · '
+      '+${r.level} · T${r.tier} · ${WeaponPresentation.upgrade(r.flavor, _language)}\n'
+      '${r.ammo.isEmpty ? '' : '${_ammo(options, r.ammo)}${options.ammoTiers[r.ammo] == null ? '' : ' T${options.ammoTiers[r.ammo]}'} · '}${WeaponPresentation.mode(r.attackMode, _language)} · '
       '${r.group == 'unmodeled' ? _t('Unmodeled', 'Sin modelo', 'Нет модели') : '${r.wins}/${r.cases}'}';
 
   String _timeLabel(WeaponEstimate r) => r.fastest == null
@@ -121,7 +127,7 @@ class _WeaponRecommendationsSectionState
     }
     return Column(
       children: [
-        for (final group in groups.entries.take(_resultLimit))
+        for (final group in groups.entries.take(_preferences.weaponRecommendationCount.value))
           if (group.value.length == 1)
             ListTile(
               onTap: () => _details(options, encounter, group.value.first),
@@ -194,15 +200,18 @@ class _WeaponRecommendationsSectionState
               ),
               if (r.ammo.isNotEmpty)
                 Text(
-                  '${_t('Ammunition', 'Munición', 'Боеприпасы')} · ${r.ammo}'
+                  '${_t('Ammunition', 'Munición', 'Боеприпасы')} · ${_ammo(options, r.ammo)}'
                   '${options.ammoTiers[r.ammo] == null ? '' : ' · T${options.ammoTiers[r.ammo]}'}',
                 ),
               Text(
-                '${_t('Forge', 'Forja', 'Улучшение')} +${r.level} · ${r.flavor}',
+                '${_t('Forge', 'Forja', 'Улучшение')} +${r.level} · ${WeaponPresentation.upgrade(r.flavor, _language)}',
               ),
-              Text('${_t('Attack', 'Ataque', 'Атака')} · ${r.attackMode}'),
-              Text(r.attackRoute),
-              if (r.rolls.isNotEmpty) Text(r.rolls.join(' · ')),
+              Text('${_t('Attack', 'Ataque', 'Атака')} · ${WeaponPresentation.mode(r.attackMode, _language)}'),
+              Text(WeaponPresentation.routeFor(
+                r.attackRoute, _language,
+                options.weapons[r.weapon]?.routes(medium).map((row) => row['attack_route'] as String) ?? const <String>[],
+              )),
+              if (r.rolls.isNotEmpty) Text(r.rolls.map((v) => WeaponPresentation.roll(v, _language)).join(' · ')),
               if (r.group == 'conditional')
                 Text(
                   _t(
@@ -241,7 +250,7 @@ class _WeaponRecommendationsSectionState
                           ),
                         for (final example in result.examples)
                           Text(
-                            '${example.rolls.join(' + ')} · ${example.slowest?.toStringAsFixed(1) ?? '—'} s',
+                            '${example.rolls.map((v) => WeaponPresentation.roll(v, _language)).join(' + ')} · ${example.slowest?.toStringAsFixed(1) ?? '—'} s',
                           ),
                       ],
                     );
@@ -639,7 +648,7 @@ class _WeaponRecommendationsSectionState
                               for (final p in group.value)
                                 ListTile(
                                   title: Text(
-                                    '+${p.level} · T${p.tier} · ${p.flavor}',
+                                    '+${p.level} · T${p.tier} · ${WeaponPresentation.upgrade(p.flavor, _language)}',
                                   ),
                                   onTap: () => _edit(options, p),
                                   trailing: IconButton(
@@ -694,21 +703,28 @@ class _WeaponRecommendationsSectionState
                             'Нет поддерживаемой оценки для этого боя и прогресса.',
                           ),
                         ),
-                      DropdownButton<int>(
-                        value: _resultLimit,
-                        items: [
-                          for (final count in [5, 12, 20, 50])
-                            DropdownMenuItem(
-                              value: count,
-                              child: Text(
-                                '${_ui('Weapon results', 'Resultados de armas', 'Результаты оружия', 'Resultados de armas')} · $count',
-                              ),
-                            ),
-                        ],
-                        onChanged: (value) =>
-                            setState(() => _resultLimit = value ?? 12),
+                      if (_mode == WeaponRecommendationMode.equipment && _profiles.isEmpty)
+                        Text(_ui(
+                          'No saved weapons yet. Add a weapon to see your equipment results.',
+                          'Aún no hay armas guardadas. Añade un arma para ver los resultados de tu equipo.',
+                          'Оружие ещё не сохранено. Добавьте оружие для расчёта снаряжения.',
+                          'Nenhuma arma salva ainda. Adicione uma arma para ver os resultados do seu equipamento.',
+                        )),
+                      ValueListenableBuilder<int>(
+                        valueListenable: _preferences.weaponRecommendationCount,
+                        builder: (context, count, _) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(_ui(
+                              'Showing up to $count weapons · ${results.map((r) => r.weapon).toSet().length} available',
+                              'Hasta $count armas · ${results.map((r) => r.weapon).toSet().length} disponibles',
+                              'Лимит оружия: $count · доступно: ${results.map((r) => r.weapon).toSet().length}',
+                              'Até $count armas · ${results.map((r) => r.weapon).toSet().length} disponíveis',
+                            )),
+                            _resultGroups(results, options, encounter),
+                          ],
+                        ),
                       ),
-                      _resultGroups(results, options, encounter),
                     ],
                   ],
                 ),
@@ -936,7 +952,7 @@ class _OwnedWeaponLibraryScreenState extends State<OwnedWeaponLibraryScreen> {
                 children: [
                   for (final p in group.value)
                     ListTile(
-                      title: Text('+${p.level} · T${p.tier} · ${p.flavor}'),
+                      title: Text('+${p.level} · T${p.tier} · ${WeaponPresentation.upgrade(p.flavor, Localizations.localeOf(context).languageCode)}'),
                       onTap: () => edit(options, previous: p),
                       leading: Checkbox(
                         value: p.equipped,
@@ -1083,6 +1099,18 @@ class _WeaponEditorState extends State<_WeaponEditor> {
     },
   );
 
+  String _routeLabel(String key) {
+    final parts = key.split('|');
+    if (parts.length != 3) return WeaponPresentation.unknown(Localizations.localeOf(context).languageCode);
+    final l = Localizations.localeOf(context).languageCode;
+    return [
+      if (parts[0].isNotEmpty) WeaponPresentation.item(widget.options.game, parts[0], l),
+      WeaponPresentation.mode(parts[1], l),
+      WeaponPresentation.routeFor(parts[2], l,
+        _routes.map((row) => row['attack_route'] as String)),
+    ].join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final available = widget.options.weapons.values
@@ -1163,7 +1191,7 @@ class _WeaponEditorState extends State<_WeaponEditor> {
                 for (final f in _option.flavors(widget.ng, _level))
                   DropdownMenuItem(
                     value: f,
-                    child: Text(f, overflow: TextOverflow.ellipsis),
+                    child: Text(WeaponPresentation.upgrade(f, Localizations.localeOf(context).languageCode), overflow: TextOverflow.ellipsis),
                   ),
               ],
               onChanged: (v) => setState(() => _flavor = v!),
@@ -1176,7 +1204,7 @@ class _WeaponEditorState extends State<_WeaponEditor> {
                   for (final r in routeKeys)
                     DropdownMenuItem(
                       value: r,
-                      child: Text(r, overflow: TextOverflow.ellipsis),
+                      child: Text(_routeLabel(r), overflow: TextOverflow.ellipsis),
                     ),
                 ],
                 onChanged: (v) => setState(() => _route = v!),
@@ -1197,10 +1225,10 @@ class _WeaponEditorState extends State<_WeaponEditor> {
                         ),
                       ),
                     ),
-                    for (final r in widget.options.rolls)
+                    for (final (index, r) in widget.options.rolls.indexed)
                       DropdownMenuItem(
                         value: r,
-                        child: Text(r, overflow: TextOverflow.ellipsis),
+                        child: Text(WeaponPresentation.roll(r, Localizations.localeOf(context).languageCode, ordinal: index + 1), overflow: TextOverflow.ellipsis),
                       ),
                   ],
                   onChanged: (v) => setState(() {

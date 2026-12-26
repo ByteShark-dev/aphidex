@@ -2649,8 +2649,8 @@ class EnemyTile extends StatelessWidget {
         key: ValueKey('enemy-tile-${entry.entry.speciesKey}'),
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
-        child: SizedBox(
-          height: 92,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 92),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(

@@ -1,8 +1,10 @@
 import '../i18n/pt_br_overlay.dart';
+import '../i18n/ui_text.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import '../data/content_repositories.dart';
 import '../data/enemy_repository.dart';
@@ -31,11 +33,14 @@ class MapScreen extends StatefulWidget {
     this.embedded = false,
     this.request,
     this.active = true,
+    this.catalogOverride,
   });
 
   final bool embedded;
   final MapOpenRequest? request;
   final bool active;
+  @visibleForTesting
+  final MapCatalog? catalogOverride;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -65,8 +70,10 @@ class _MapScreenState extends State<MapScreen>
       vsync: this,
       duration: const Duration(milliseconds: 650),
     );
-    _catalogFuture = MapRepository.load();
-    if (widget.request != null) {
+    _catalogFuture = widget.catalogOverride == null
+        ? MapRepository.load()
+        : SynchronousFuture(widget.catalogOverride!);
+    if (widget.request != null && widget.catalogOverride == null) {
       LocalStorage.setString(_contextKey, widget.request!.target.id);
     }
     if (widget.active) {
@@ -94,6 +101,10 @@ class _MapScreenState extends State<MapScreen>
     'ru' => ru,
     _ => en,
   });
+
+  String _layerName(MapLayer layer) => layer == MapLayer.surface
+      ? uiText(_language, /* l10n:map.surface */ 'Surface', 'Superficie', 'Поверхность', 'Superfície')
+      : uiText(_language, /* l10n:map.abyss */ 'Abyss', 'Abismo', 'Бездна', 'Abismo');
 
   @override
   void didChangeDependencies() {
@@ -203,13 +214,7 @@ class _MapScreenState extends State<MapScreen>
           ? () => _selectLayer(layer)
           : null,
       icon: Icon(layer == MapLayer.surface ? Icons.landscape : Icons.water),
-      label: Text(
-        widget.request == null
-            ? (layer == MapLayer.surface
-                  ? /* l10n:map.surface */ 'Surface'
-                  : /* l10n:map.abyss */ 'Abyss')
-            : '${layer == MapLayer.surface ? 'Surface' : 'Abyss'} ($count)',
-      ),
+      label: Text(widget.request == null ? _layerName(layer) : '${_layerName(layer)} ($count)'),
       style: OutlinedButton.styleFrom(
         backgroundColor: _layer == layer
             ? Theme.of(context).colorScheme.secondaryContainer
@@ -287,7 +292,7 @@ class _MapScreenState extends State<MapScreen>
         content: Text(
           _t(
             /* l10n:map.availableBody */ 'Explore Surface and Abyss here. To keep the app fast, locations appear separately when you open a creature and choose View on map.',
-            'Explora Surface y Abyss desde esta ventana. Para mantener la app fluida, las ubicaciones aparecen por separado al abrir una criatura y elegir Ver en mapa.',
+            'Explora la Superficie y el Abismo desde esta ventana. Para mantener la app fluida, las ubicaciones aparecen por separado al abrir una criatura y elegir Ver en mapa.',
             'Здесь можно исследовать Поверхность и Бездну. Для быстрой работы приложения места показываются отдельно: откройте существо и выберите «Показать на карте».',
           ),
         ),
@@ -319,7 +324,7 @@ class _MapScreenState extends State<MapScreen>
       builder: (dialogContext) => AlertDialog(
         title: Row(
           children: [
-            const Expanded(child: Text('Traje de buceo requerido')),
+            Expanded(child: Text(uiText(_language, 'Diving gear required', 'Equipo de buceo requerido', 'Требуется водолазное снаряжение', 'Equipamento de mergulho necessário'))),
             IconButton(
               tooltip: _t(
                 /* l10n:map.suppress */ 'Do not show again',
@@ -339,7 +344,7 @@ class _MapScreenState extends State<MapScreen>
         content: Text(
           _t(
             /* l10n:map.divingWarning */ 'The Abyss requires diving equipment.',
-            'El Abyss requiere equipo de buceo.',
+            'El Abismo requiere equipo de buceo.',
             'Для Бездны требуется водолазное снаряжение.',
           ),
         ),
@@ -501,7 +506,7 @@ class _MapScreenState extends State<MapScreen>
                 '${_t(/* l10n:map.appearance */ 'Appearance', 'Aparición', 'Появление')}: ${_appearanceLabel(marker.type)}',
               ),
               Text(
-                '${_t(/* l10n:map.layer */ 'Layer', 'Capa', 'Слой')}: ${marker.layer == MapLayer.surface ? 'Surface' : 'Abyss'}',
+                '${_t(/* l10n:map.layer */ 'Layer', 'Capa', 'Слой')}: ${_layerName(marker.layer)}',
               ),
               if (marker.conditional)
                 Text(
