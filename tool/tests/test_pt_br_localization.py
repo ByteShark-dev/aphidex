@@ -18,7 +18,7 @@ class PtBrLocalizationTests(unittest.TestCase):
         pt.validate_texts(self.manifest, self.memory)
         result = pt.l10n.validate_memory(self.manifest, self.memory)
         self.assertEqual(result["errors"], [])
-        self.assertTrue(result["states"]["missing"])
+        self.assertEqual(result["states"].get("missing", 0), 0)
         self.assertTrue(result["states"]["draft"])
         self.assertTrue(pt.l10n.validate_memory(self.manifest, self.memory, strict=True)["errors"])
 
@@ -104,6 +104,25 @@ class PtBrLocalizationTests(unittest.TestCase):
         self.assertNotIn(third, pt.editorial_reuse(
             {"entries": sources}, {keys[0]: donor, keys[1]: conflict}))
 
+    def test_incomplete_source_requires_explicit_review(self):
+        entries = self.memory["entries"]
+        flagged = {k: r for k, r in entries.items() if r.get("reviewNote") == "source_incomplete"}
+        self.assertEqual(len(flagged), 2)
+        key, row = next(iter(flagged.items()))
+        self.assertTrue(self.manifest["entries"][key]["source"].endswith(" an"))
+        with self.assertRaises(ValueError):
+            pt.validate_texts(self.manifest, {"entries": {key: {**row, "status": "approved"}}})
+        self.assertTrue(all(r["status"] == "draft" for r in flagged.values()))
+
+    def test_controlled_batches_preserve_numbers_and_unknowns(self):
+        import pt_br_editorial_batches as batches
+        self.assertEqual(batches.metrics_translation("Bite: 50\nGas Leap: 65"),
+                         "Mordida: 50\nSalto de gás: 65")
+        self.assertIsNone(batches.metrics_translation("Unknown: 50"))
+        self.assertIsNone(batches.loot_translation("Unknown Part"))
+        self.assertEqual(batches.action_translation("3-Poke Combo"), "Combo de 3 estocadas")
+        self.assertIsNone(batches.action_translation("Unknown action"))
+
     def test_pending_inventory_covers_fields_and_recipe_references(self):
         rows = list(pt.pending(self.manifest, self.memory))
         self.assertEqual(len(rows), len({r["key"] for r in rows}))
@@ -118,7 +137,9 @@ class PtBrLocalizationTests(unittest.TestCase):
                              "exact_native_id_but_legacy_display_name_differs_review" for r in rows), 211)
         summary = pt.inventory_summary(rows)
         self.assertEqual(summary["missingFields"], sum(r["state"] == "missing" for r in rows))
-        self.assertLess(summary["missingUniqueHashes"], summary["missingFields"])
+        self.assertEqual(summary["missingFields"], 0)
+        self.assertEqual(summary["missingUniqueHashes"], 0)
+        self.assertTrue(all(r["state"] == "draft" for r in rows))
         with (pt.ROOT / "tool/l10n/pt_br_pending.jsonl").open(encoding="utf-8") as stream:
             saved = [json.loads(line) for line in stream]
         self.assertEqual(rows, saved)

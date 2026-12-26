@@ -125,3 +125,19 @@ de ejecución, textos dinámicos e insertados sin registrar, recursos nativos de
 idioma y la paridad de índices y fichas para pt-BR requieren revisión antes de
 habilitarlo. El inventario cubre las superficies registradas o inspeccionadas.
 ES/EN/RU continúan siendo los idiomas disponibles.
+
+### Lotes editoriales y revisión
+
+Los lotes de fichas se guardan como propuestas editoriales con huella y
+contexto de origen. Los nombres y resúmenes no se presentan como etiquetas
+oficiales. `tool/pt_br_editorial_batches.py` prepara propuestas deterministas
+para vocabularios cerrados y se ejecuta sin escritura por defecto. La opción
+`--write` incorpora únicamente claves sin propuesta. La reutilización exige
+la misma huella y familia de campo dentro del juego.
+
+El inventario distingue propuestas directas, reutilizadas y etiquetas nativas.
+La cobertura de propuestas no equivale a aprobación lingüística. Los textos
+fuente incompletos llevan `reviewNote: source_incomplete` y no se pueden aprobar
+mientras conserven esa marca. Hay que resolver la fuente antes de aprobarlos.
+Los estados de revisión y las comprobaciones de ejecución siguen bloqueando
+la activación de pt-BR.

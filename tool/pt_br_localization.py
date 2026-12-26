@@ -444,6 +444,8 @@ def editorial_reuse(current, entries):
                        "status": "draft", "reuseFrom": donor}
         if "pluralForms" in row:
             reused[key]["pluralForms"] = row["pluralForms"]
+        if "reviewNote" in row:
+            reused[key]["reviewNote"] = row["reviewNote"]
     return reused
 
 
@@ -472,6 +474,8 @@ def validate_texts(current, memory):
         if key not in current["entries"] or row.get("status") == "pending":
             continue
         source = current["entries"][key]["source"]
+        if row.get("reviewNote") and row.get("status") == "approved":
+            raise ValueError(f"{key}: revisión pendiente sin resolver")
         texts = [row.get("translation", "")]
         forms = row.get("pluralForms")
         if forms is not None:
@@ -567,6 +571,8 @@ def pending(current, memory):
             row = {"key": key, "path": source["path"], "context": source["context"],
                    "source_sha256": source["source_sha256"],
                    "state": state, "origin": row.get("origin", "editorial")}
+            if memory["entries"].get(key, {}).get("reviewNote"):
+                row["reviewNote"] = memory["entries"][key]["reviewNote"]
             if key in native_review:
                 row["native_review"] = native_review[key]
             if "reuseFrom" in memory["entries"].get(key, {}):
