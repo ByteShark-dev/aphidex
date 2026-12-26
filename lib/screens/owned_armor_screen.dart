@@ -6,6 +6,7 @@ import '../data/owned_armor_repository.dart';
 import '../data/search_text.dart';
 import '../i18n/ui_text.dart';
 import '../models/equipment.dart';
+import '../widgets/armor_comparison_section.dart';
 
 class OwnedArmorScreen extends StatefulWidget {
   const OwnedArmorScreen({super.key, required this.game, this.initialItemId});
@@ -160,6 +161,10 @@ class _OwnedArmorScreenState extends State<OwnedArmorScreen> {
                   'Adicionar peça de armadura',
                 ),
               ),
+            ),
+            ArmorComparisonSection(
+              game: game,
+              initialItemId: widget.initialItemId,
             ),
             for (final group in grouped.entries)
               ExpansionTile(

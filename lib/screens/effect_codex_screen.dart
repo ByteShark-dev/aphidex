@@ -13,6 +13,7 @@ import '../i18n/app_localizations.dart';
 import '../i18n/pt_br_overlay.dart';
 import '../models/equipment.dart';
 import '../widgets/combat_information.dart';
+import '../widgets/creature_effect_relations_section.dart';
 import 'equipment_library_screen.dart';
 
 Future<void> openEffectCodex(BuildContext context, {String? initialEffectId}) {
@@ -314,6 +315,8 @@ class _EffectCodexScreenState extends State<EffectCodexScreen> {
                           ),
                           const SizedBox(height: 18),
                         ],
+                      if (widget.detailOnly && _highlightedId != null)
+                        CreatureEffectRelationsSection(effectId: _highlightedId),
                     ],
                   ),
                 ),

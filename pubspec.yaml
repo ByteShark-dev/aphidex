@@ -54,6 +54,7 @@ flutter:
     - assets/data/creatures/es/details/
     - assets/data/creatures/ru/
     - assets/data/creatures/ru/details/
+    - assets/data/creature_effect_relations_v1.json
     - assets/data/progression_v1.json
     - assets/data/g1_v2_identity_links.json
     - assets/data/g1_map_reference_anchors.json

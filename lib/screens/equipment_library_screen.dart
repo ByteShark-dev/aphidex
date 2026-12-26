@@ -2026,13 +2026,71 @@ class _EquipmentIngredientLink extends StatelessWidget {
           EquipmentPresentation.cleanIdentifier(ingredient.itemId);
       final label = Text('$name ×${ingredient.count}');
       if (item == null || item.id == currentItemId) return label;
-      return ListTile(
-        contentPadding: EdgeInsets.zero,
-        title: label,
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => onOpen(item),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: label,
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => onOpen(item),
+          ),
+          if (item.acquisition.lootSourceReferences.isNotEmpty)
+            _IngredientCreatureLinks(
+              sources: item.acquisition.lootSourceReferences,
+              language: language,
+            ),
+        ],
       );
     },
+  );
+}
+
+class _IngredientCreatureLinks extends StatelessWidget {
+  const _IngredientCreatureLinks({
+    required this.sources,
+    required this.language,
+  });
+  final List<EquipmentLootSource> sources;
+  final String language;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final source in sources)
+        FutureBuilder(
+          future: EnemyRepository.loadGame(source.game, language),
+          builder: (context, snapshot) {
+            final entry = snapshot.data
+                ?.where((e) => e.id == source.creatureId)
+                .firstOrNull;
+            if (entry == null) return const SizedBox.shrink();
+            return ListTile(
+              contentPadding: const EdgeInsets.only(left: 16),
+              leading: const Icon(Icons.pets_outlined),
+              title: Text(entry.name),
+              subtitle: Text(
+                uiText(
+                  language,
+                  'Loot source',
+                  'Fuente de botín',
+                  'Источник добычи',
+                  'Fonte de saque',
+                ),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => EnemyDetailScreen(
+                    summary: entry,
+                    initialGame: source.game,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+    ],
   );
 }
 

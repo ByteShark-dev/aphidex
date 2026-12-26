@@ -126,6 +126,9 @@ class EnemyDetailScreen extends StatefulWidget {
   final List<EnemyIndexEntry>? variantSummaries;
   final List<EnemyIndexEntry>? relatedSummaries;
   final String? initialGame;
+  final String? initialEncounterId;
+  final String? initialInfusionId;
+  final bool initialCombat;
   final TutorialTargetScope tutorialTargetScope;
 
   const EnemyDetailScreen({
@@ -136,6 +139,9 @@ class EnemyDetailScreen extends StatefulWidget {
     this.variantSummaries,
     this.relatedSummaries,
     this.initialGame,
+    this.initialEncounterId,
+    this.initialInfusionId,
+    this.initialCombat = false,
     this.tutorialTargetScope = TutorialTargetScope.inlineDetail,
   }) : assert(enemy != null || summary != null);
 
@@ -147,6 +153,7 @@ enum _DetailSection { summary, combat, loot, location }
 
 class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
   _DetailSection _detailSection = _DetailSection.summary;
+  bool _initialCombatContextPending = true;
   final _detailScrollController = ScrollController();
   TutorialStep? _lastTutorialStep;
 
@@ -538,6 +545,26 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
     final favorites = FavoritesController.instance;
     final gold = GoldController.instance;
     final namedVariants = enemy.encounterVariants;
+    if (_initialCombatContextPending) {
+      _initialCombatContextPending = false;
+      if (widget.initialEncounterId != null) {
+        final index = namedVariants.indexWhere(
+          (v) => v.id == widget.initialEncounterId,
+        );
+        if (index >= 0) _selectedEncounterIndex = index + 1;
+      }
+      if (widget.initialInfusionId != null) {
+        final index = enemy.infusions.indexWhere(
+          (v) => v.id == widget.initialInfusionId,
+        );
+        if (index >= 0) _selectedInfusionIndex = index;
+      }
+      if (widget.initialCombat ||
+          widget.initialEncounterId != null ||
+          widget.initialInfusionId != null) {
+        _detailSection = _DetailSection.combat;
+      }
+    }
     final selectedEncounter =
         namedVariants.isEmpty || _selectedEncounterIndex == 0
         ? null
