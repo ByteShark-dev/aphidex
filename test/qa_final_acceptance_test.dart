@@ -42,6 +42,19 @@ void main() {
     home: home,
   );
 
+  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    for (var attempt = 0; attempt < 4; attempt++) {
+      await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
+      await tester.pumpAndSettle();
+      if (finder.hitTestable().evaluate().isNotEmpty) {
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+        return;
+      }
+    }
+    fail('Could not bring the control into the viewport');
+  }
+
   WeaponEstimate estimate(String id) => WeaponEstimate.simulated(
     WeaponChoice(
       instanceId: '',
@@ -137,9 +150,7 @@ void main() {
         await tester.tap(find.text('Equipamento'));
         await tester.pumpAndSettle();
         expect(find.text('Cão de Guarda'), findsOneWidget);
-        await tester.ensureVisible(find.text('Calcular cobertura'));
-        await tester.tap(find.text('Calcular cobertura'));
-        await tester.pumpAndSettle();
+        await tapVisible(tester, find.text('Calcular cobertura'));
         expect(calls, ['g2:72:base']);
         expect(tester.takeException(), isNull);
         final tiles = find.byType(ExpansionTile);
@@ -162,20 +173,14 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(ChoiceChip, 'Equipamento'));
         await tester.pumpAndSettle();
-        await tester.ensureVisible(find.text('Calcular cobertura'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Calcular cobertura'));
-        await tester.pumpAndSettle();
+        await tapVisible(tester, find.text('Calcular cobertura'));
         expect(calls.last, 'g2:38:base');
         expect(tester.widget<ExpansionTile>(tiles.first).key, isNot(baseKey));
         await tester.ensureVisible(find.text('Máximo NG+0'));
         await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(ChoiceChip, 'Máximo NG+0'));
         await tester.pumpAndSettle();
-        await tester.ensureVisible(find.text('Calcular cobertura'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Calcular cobertura'));
-        await tester.pumpAndSettle();
+        await tapVisible(tester, find.text('Calcular cobertura'));
         expect(calls.last, 'g2:38:maximum');
         final maximumKey = tester.widget<ExpansionTile>(tiles.first).key;
         expect(maximumKey, isNot(baseKey));

@@ -7,12 +7,14 @@ import '../models/defense_event.dart';
 class ScheduledGroupTimeline extends StatelessWidget {
   const ScheduledGroupTimeline({
     super.key,
+    required this.storageScope,
     required this.groups,
     required this.selected,
     required this.onSelected,
     required this.language,
     required this.childrenFor,
   });
+  final String storageScope;
   final List<ScheduledGroup> groups;
   final int selected;
   final ValueChanged<int> onSelected;
@@ -45,8 +47,8 @@ class ScheduledGroupTimeline extends StatelessWidget {
         ),
         for (var i = 0; i < groups.length; i++)
           ExpansionTile(
-            key: ValueKey(
-              'schedule-${groups[i].sourceIndex}-$i-${selected == i}',
+            key: PageStorageKey<String>(
+              'schedule:$storageScope:${groups[i].sourceIndex}:$i:${selected == i}',
             ),
             initiallyExpanded: selected == i,
             tilePadding: EdgeInsets.zero,

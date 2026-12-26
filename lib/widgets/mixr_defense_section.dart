@@ -136,6 +136,7 @@ class _MixrDefenseSectionState extends State<MixrDefenseSection> {
               ),
               const SizedBox(height: 8),
               ScheduledGroupTimeline(
+                storageScope: 'mixr:${event.id}',
                 groups: event.groups,
                 selected: _group,
                 language: language,

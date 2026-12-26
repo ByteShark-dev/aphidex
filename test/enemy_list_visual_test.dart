@@ -111,7 +111,7 @@ void main() {
         .setMockMessageHandler('flutter/assets', null);
   });
 
-  testWidgets('filters stay on one row and list cards keep a uniform height', (
+  testWidgets('filters stay on one row and cards accommodate two-line names', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -141,7 +141,10 @@ void main() {
       find.byKey(const ValueKey('enemy-tile-card-g2_event_test')),
     );
 
-    expect(regularSize.height, eventSize.height);
+    expect(regularSize.width, eventSize.width);
+    // Cards can grow to keep a two-line name accessible.
+    expect(regularSize.height, greaterThanOrEqualTo(108));
+    expect(eventSize.height, greaterThanOrEqualTo(108));
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('enemy-tile-g2_event_test')),

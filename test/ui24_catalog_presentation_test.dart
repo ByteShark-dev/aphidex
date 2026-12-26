@@ -94,6 +94,7 @@ void main() {
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => ScheduledGroupTimeline(
+              storageScope: 'test',
               groups: groups,
               selected: selected,
               language: 'pt-BR',
@@ -115,6 +116,7 @@ void main() {
       const MaterialApp(
         home: Scaffold(
           body: ScheduledGroupTimeline(
+            storageScope: 'test',
             groups: [],
             selected: 0,
             language: 'en',

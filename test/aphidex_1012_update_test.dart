@@ -88,7 +88,9 @@ void main() {
       'isKillable': false,
     });
 
-    await tester.pumpWidget(_buildTestApp(EnemyDetailScreen(enemy: enemy)));
+    await tester.pumpWidget(
+      _buildTestApp(EnemyDetailScreen(enemy: enemy, initialCombat: true)),
+    );
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.text('Health'), 200);
@@ -260,7 +262,9 @@ void main() {
       ],
     });
 
-    await tester.pumpWidget(_buildTestApp(EnemyDetailScreen(enemy: enemy)));
+    await tester.pumpWidget(
+      _buildTestApp(EnemyDetailScreen(enemy: enemy, initialCombat: true)),
+    );
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
@@ -323,7 +327,9 @@ void main() {
       ],
     });
 
-    await tester.pumpWidget(_buildTestApp(EnemyDetailScreen(enemy: enemy)));
+    await tester.pumpWidget(
+      _buildTestApp(EnemyDetailScreen(enemy: enemy, initialCombat: true)),
+    );
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.text('Lesser mutations'), 200);

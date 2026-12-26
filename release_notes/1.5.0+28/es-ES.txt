@@ -1,0 +1,4 @@
+Nuevo recomendador de armas con configuraciones de tu equipo y cobertura de defensas.
+Consulta recetas, progresión NG+, efectos y perfiles de combate en fichas y mapas.
+Mejoras en las variantes de criaturas, la navegación y la accesibilidad.
+Añadimos portugués de Brasil y corregimos etiquetas y traducciones.

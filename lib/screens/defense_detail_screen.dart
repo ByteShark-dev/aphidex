@@ -314,6 +314,7 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                         ),
                       ),
                       ScheduledGroupTimeline(
+                        storageScope: '${widget.defenseId}:${variant.id}',
                         groups: variant.groups,
                         selected: selectedGroup,
                         language: language,
