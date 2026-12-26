@@ -28,7 +28,7 @@ void main() {
     () async {
       final data = await G1EncounterRepository.load();
       final markers = data.markers.toList();
-      expect(markers.length, 1464);
+      expect(markers.length, 1268);
       expect(
         markers.map((m) => m.targetId).toSet(),
         G1EncounterData.creatureIds,
@@ -59,8 +59,14 @@ void main() {
           lairs++;
         }
       }
-      expect(encounterRows, 1512);
-      expect(variants, 410);
+      final defenses = await DefenseRepository.loadG1();
+      final eventRows = defenses.variants
+          .expand((event) => event.groups)
+          .expand((group) => group.creatures)
+          .length;
+      expect(encounterRows + eventRows, 1512);
+      expect(eventRows, 196);
+      expect(variants, 216);
       expect(ngConditions, 32);
       expect(perches, 6);
       expect(lairs, 6);
@@ -121,7 +127,7 @@ void main() {
     final markers = data.markers.toList();
     timer.stop();
     final projectionMs = timer.elapsedMilliseconds;
-    expect(markers.length, 1464);
+    expect(markers.length, 1268);
     final items = await NativeItemRepository.load();
     final paths = (items.raw['items'] as Map).values
         .cast<Map>()

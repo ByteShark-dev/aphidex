@@ -40,6 +40,7 @@ flutter:
     - assets/g1/creatures/cards/gold/
     - assets/g1/creatures/photos/
     - assets/g1/equipment/icons_v2/
+    - assets/mobility/
     - assets/g1/native_schematic_v2.png
     - assets/g1/ngplus_tinted_toast.png
     - assets/g2/creatures/cards/
@@ -59,6 +60,8 @@ flutter:
     - assets/data/g1_armor_protection_v1.json
     - assets/data/g2_garter_snake_route_v1.json
     - assets/data/native_item_presentation_v1.json
+    - assets/data/g1_attack_presentation_links_v1.json
+    - assets/data/g1_defenses_v1.json
     - assets/data/g1_encounter_centers_v1.json
     - assets/data/g1_v2_identity_links.json
     - assets/data/g1_map_reference_anchors.json

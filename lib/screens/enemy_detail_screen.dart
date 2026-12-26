@@ -25,6 +25,8 @@ import '../services/g2_variant_profile.dart';
 import '../data/loot_summary.dart';
 import '../data/loot_presentation.dart';
 import '../data/g1_encounter_repository.dart';
+import '../data/content_repositories.dart';
+import '../models/defense_event.dart';
 import '../data/garter_snake_route_repository.dart';
 import '../widgets/native_item_label.dart';
 import 'g1_equipment_map_screen.dart';
@@ -32,6 +34,8 @@ import '../widgets/progression_sections.dart';
 import '../widgets/global_damage_reduction.dart';
 import '../widgets/combat_information.dart';
 import '../widgets/stun_resistance_panel.dart';
+import '../widgets/creature_mobility_section.dart';
+import '../widgets/g1_attack_impacts.dart';
 import '../models/enemy_index_entry.dart';
 import '../models/game_pick.dart';
 import '../models/location.dart';
@@ -42,7 +46,6 @@ import '../widgets/weapon_recommendations_section_v2.dart';
 import '../widgets/overflow_marquee_text.dart';
 import '../widgets/state_panels.dart';
 import 'defense_detail_screen.dart';
-import '../widgets/defense_loadout_section.dart';
 import 'effect_codex_screen.dart';
 import 'map_screen.dart';
 
@@ -997,12 +1000,24 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                 const SizedBox(height: 18),
               ],
               if ((enemy.game == 'g1' || enemy.game == 'g2') &&
+                  enemy.entryKind == CatalogEntryKind.creature)
+                CreatureMobilitySection(combat: combatContext),
+              if ((enemy.game == 'g1' || enemy.game == 'g2') &&
                   selectedEncounter == null &&
                   selectedInfusion == null)
                 CombatProfileLink(
                   game: enemy.game,
                   id: enemy.id,
                   label: enemy.name.resolve(languageCode),
+                ),
+              if ((enemy.game == 'g1' || enemy.game == 'g2') &&
+                  !combatContext.isVariant &&
+                  enemy.isKillable &&
+                  enemy.entryKind == CatalogEntryKind.creature)
+                CombatProfileExample(
+                  game: enemy.game,
+                  id: enemy.id,
+                  includeStun: false,
                 ),
               if ((enemy.game == 'g1' || enemy.game == 'g2') &&
                   enemy.isKillable &&
@@ -1314,6 +1329,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                 _CombatStatsSection(
                   stats: enemy.combatStats!,
                   fallbackHealth: effectiveHealth?.value,
+                  showStun: enemy.game != 'g1' && enemy.game != 'g2',
                   showHealth:
                       !enemy.healthDisplay.shouldRender && !enemy.hideHealth,
                   l10n: l10n,
@@ -1357,6 +1373,10 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                         )
                       : _AttackListSection(
                           attacks: effectiveAttacks,
+                          enemyId:
+                              enemy.game == 'g1' && !combatContext.isVariant
+                              ? enemy.id
+                              : null,
                           embedded: true,
                         ),
                 ),
@@ -2911,8 +2931,10 @@ class _CreatureAppearanceSection extends StatelessWidget {
     final isOgrr =
         enemy.collectionGroup == 'ogrr' ||
         (enemy.technicalId ?? '').toLowerCase().contains('ogre');
-    final eventOnly = enemy.id != GarterSnakeRouteRepository.targetId &&
-        enemy.locations.isEmpty && enemy.eventAppearances.isNotEmpty;
+    final eventOnly =
+        enemy.id != GarterSnakeRouteRepository.targetId &&
+        enemy.locations.isEmpty &&
+        enemy.eventAppearances.isNotEmpty;
     final isGroundedTwo = enemy.game == 'g2';
     final canOpenMap = canOpenCreatureMap(enemy);
     final environments = _visibleLocalizedValues(
@@ -3041,26 +3063,26 @@ class _CreatureAppearanceSection extends StatelessWidget {
                   'g1_mixr_defenses',
                   'g1_javamatic_cable_defense',
                 }.contains(enemy.id))
-              DefenseLoadoutSection(
-                eventId: enemy.id,
-                game: 'g1',
-                attackers: const [],
-                groups: const [],
-                declared: null,
-              ),
-            if (enemy.game == 'g1' &&
-                G1EncounterData.creatureIds.contains(enemy.id)) ...[
-              const SizedBox(height: 10),
-              FilledButton.icon(
+              OutlinedButton.icon(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => G1MapScreen(initialCreatureId: enemy.id),
+                    builder: (_) => DefenseDetailScreen(defenseId: enemy.id),
                   ),
                 ),
-                icon: const Icon(Icons.map),
-                label: Text(_t('Open map', 'Abrir mapa', 'Открыть карту')),
+                icon: const Icon(Icons.shield_outlined),
+                label: Text(
+                  uiText(
+                    languageCode,
+                    'View defenses',
+                    'Ver defensas',
+                    'Показать оборону',
+                    'Ver defesas',
+                  ),
+                ),
               ),
-            ],
+            if (enemy.game == 'g1' &&
+                enemy.entryKind == CatalogEntryKind.creature)
+              _G1CreatureLocations(enemy: enemy),
             if (canOpenMap) ...[
               const SizedBox(height: 10),
               FilledButton.icon(
@@ -3149,12 +3171,79 @@ class _CreatureAppearanceSection extends StatelessWidget {
   }
 }
 
+class _G1CreatureLocations extends StatelessWidget {
+  const _G1CreatureLocations({required this.enemy});
+  final Enemy enemy;
+  static final _data = Future.wait<Object>([
+    G1EncounterRepository.load(),
+    DefenseRepository.loadG1(),
+  ]);
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = Localizations.localeOf(context).languageCode;
+    return FutureBuilder<List<Object>>(
+      future: _data,
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return const SizedBox.shrink();
+        final encounters = snapshot.data![0] as G1EncounterData;
+        final defenses = snapshot.data![1] as DefenseDetail;
+        final natural = encounters.records.values.any(
+          (r) => r['target'] == enemy.id,
+        );
+        final events = defenses.variants.where(
+          (v) => v.groups.any(
+            (g) => g.creatures.any((r) => r.publicId == enemy.id),
+          ),
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (natural)
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => G1MapScreen(initialCreatureId: enemy.id),
+                  ),
+                ),
+                icon: const Icon(Icons.map),
+                label: Text(
+                  uiText(
+                    lang,
+                    'Open encounter map',
+                    'Abrir mapa de encuentros',
+                    'Открыть карту встреч',
+                    'Abrir mapa de encontros',
+                  ),
+                ),
+              ),
+            for (final event in events)
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => DefenseDetailScreen(
+                      defenseId: 'g1_defenses',
+                      initialVariantId: event.id,
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.shield_outlined),
+                label: Text(event.name.resolve(lang)),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class _CombatStatsSection extends StatelessWidget {
   final CombatStats stats;
   final int? fallbackHealth;
   final AppLocalizations l10n;
   final String languageCode;
   final bool showHealth;
+  final bool showStun;
 
   const _CombatStatsSection({
     required this.stats,
@@ -3162,6 +3251,7 @@ class _CombatStatsSection extends StatelessWidget {
     required this.l10n,
     required this.languageCode,
     required this.showHealth,
+    required this.showStun,
   });
 
   @override
@@ -3171,10 +3261,10 @@ class _CombatStatsSection extends StatelessWidget {
     if (showHealth && healthValue != null) {
       rows.add(MapEntry(l10n.healthTitle, '$healthValue HP'));
     }
-    if (stats.stunThreshold != null) {
+    if (showStun && stats.stunThreshold != null) {
       rows.add(MapEntry(l10n.stunThresholdLabel, '${stats.stunThreshold}'));
     }
-    if (stats.stunCooldownSeconds != null) {
+    if (showStun && stats.stunCooldownSeconds != null) {
       rows.add(
         MapEntry(
           l10n.stunCooldownLabel,
@@ -3664,8 +3754,13 @@ class _AbilitiesSection extends StatelessWidget {
 class _AttackListSection extends StatelessWidget {
   final List<EnemyAttack> attacks;
   final bool embedded;
+  final String? enemyId;
 
-  const _AttackListSection({required this.attacks, this.embedded = false});
+  const _AttackListSection({
+    required this.attacks,
+    this.embedded = false,
+    this.enemyId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -3679,7 +3774,9 @@ class _AttackListSection extends StatelessWidget {
           ),
           const SizedBox(height: 8),
         ],
-        ...attacks.map((attack) => _AttackTile(attack: attack)),
+        ...attacks.map(
+          (attack) => _AttackTile(attack: attack, enemyId: enemyId),
+        ),
       ],
     );
   }
@@ -4102,8 +4199,9 @@ class _WeakPointCard extends StatelessWidget {
 
 class _AttackTile extends StatelessWidget {
   final EnemyAttack attack;
+  final String? enemyId;
 
-  const _AttackTile({required this.attack});
+  const _AttackTile({required this.attack, this.enemyId});
 
   String? _resolve(LocalizedText? text, String languageCode) {
     if (text == null) {
@@ -4171,6 +4269,8 @@ class _AttackTile extends StatelessWidget {
               ),
               _number(attack.damage!),
             ),
+          if (enemyId != null && attack.actionType.isOffensive)
+            G1AttackImpacts(enemyId: enemyId!, attack: attack),
           if (attack.cooldownSeconds != null)
             _kv(
               PtBrOverlay.surfacePresentation(

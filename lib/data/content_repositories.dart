@@ -12,9 +12,8 @@ class EquipmentRepository {
   static Future<EquipmentCatalog>? _cache;
   static Future<EquipmentCatalog>? _previewCache;
 
-  static Future<EquipmentCatalog> load({bool ptBrPreview = false}) => ptBrPreview
-      ? _previewCache ??= _load(true)
-      : _cache ??= _load(false);
+  static Future<EquipmentCatalog> load({bool ptBrPreview = false}) =>
+      ptBrPreview ? _previewCache ??= _load(true) : _cache ??= _load(false);
 
   static Future<EquipmentCatalog> _load(bool ptBrPreview) async {
     final raw = await rootBundle.loadString('assets/data/g2/equipment.json');
@@ -59,8 +58,10 @@ class MapRepository {
   static Future<MapCatalog>? _cache;
   static Future<MapCatalog>? _g1Cache;
 
-  static Future<MapCatalog> load() => _cache ??= _load('assets/data/g2/map.json');
-  static Future<MapCatalog> loadG1() => _g1Cache ??= _load('assets/data/g1_map_v2.json');
+  static Future<MapCatalog> load() =>
+      _cache ??= _load('assets/data/g2/map.json');
+  static Future<MapCatalog> loadG1() =>
+      _g1Cache ??= _load('assets/data/g1_map_v2.json');
 
   static Future<MapCatalog> _load(String asset) async {
     final raw = await rootBundle.loadString(asset);
@@ -126,9 +127,8 @@ class MixrRepository {
   static Future<List<DefenseEvent>>? _cache;
   static Future<List<DefenseEvent>>? _previewCache;
 
-  static Future<List<DefenseEvent>> load({bool ptBrPreview = false}) => ptBrPreview
-      ? _previewCache ??= _load(true)
-      : _cache ??= _load(false);
+  static Future<List<DefenseEvent>> load({bool ptBrPreview = false}) =>
+      ptBrPreview ? _previewCache ??= _load(true) : _cache ??= _load(false);
 
   static Future<List<DefenseEvent>> _load(bool ptBrPreview) async {
     final raw = await rootBundle.loadString('assets/data/g2/mixr.json');
@@ -150,9 +150,8 @@ class DefenseRepository {
   static Future<List<DefenseDetail>>? _cache;
   static Future<List<DefenseDetail>>? _previewCache;
 
-  static Future<List<DefenseDetail>> load({bool ptBrPreview = false}) => ptBrPreview
-      ? _previewCache ??= _load(true)
-      : _cache ??= _load(false);
+  static Future<List<DefenseDetail>> load({bool ptBrPreview = false}) =>
+      ptBrPreview ? _previewCache ??= _load(true) : _cache ??= _load(false);
 
   static Future<List<DefenseDetail>> _load(bool ptBrPreview) async {
     final raw = await rootBundle.loadString('assets/data/g2/defenses.json');
@@ -164,7 +163,71 @@ class DefenseRepository {
         .toList(growable: false);
   }
 
-  static Future<DefenseDetail?> find(String id, {bool ptBrPreview = false}) async {
+  static Future<DefenseDetail>? _g1Cache;
+  static Future<DefenseDetail> loadG1() => _g1Cache ??= () async {
+    final data =
+        jsonDecode(
+              await rootBundle.loadString('assets/data/g1_defenses_v1.json'),
+            )
+            as Map<String, dynamic>;
+    return parseG1(data);
+  }();
+
+  static DefenseDetail parseG1(Map<String, dynamic> data) {
+    final variants = <Map<String, dynamic>>[];
+    for (final raw in data['variants'] as List) {
+      final row = (raw as Map).cast<String, dynamic>();
+      final groups = row['groups'] as List;
+      final attackers = <String>{};
+      for (final group in groups.cast<Map>()) {
+        for (final encounter in (group['encounters'] as List).cast<Map>()) {
+          for (final creature in (encounter['rows'] as List).cast<Map>()) {
+            attackers.add(creature['publicId'] as String);
+          }
+        }
+      }
+      variants.add({
+        ...row,
+        'scheduledGroups': groups,
+        'attackers': [
+          for (final id in attackers) {'publicId': id, 'count': 0},
+        ],
+      });
+    }
+    return DefenseDetail.fromJson({
+      'id': 'g1_defenses',
+      'kind': 'defense',
+      'variants': variants,
+    });
+  }
+
+  static Future<DefenseDetail?> find(
+    String id, {
+    bool ptBrPreview = false,
+  }) async {
+    if (id.startsWith('g1_')) {
+      final g1 = await loadG1();
+      if (id == 'g1_defenses') return g1;
+      final variants = g1.variants
+          .where(
+            (v) => id == 'g1_mixr_defenses'
+                ? v.id.startsWith('g1_') &&
+                      v.id != 'g1_coaltana' &&
+                      v.id != 'g1_javamatic'
+                : id == 'g1_javamatic_cable_defense'
+                ? v.id == 'g1_javamatic'
+                : v.id == id,
+          )
+          .toList();
+      return variants.isEmpty
+          ? null
+          : DefenseDetail(
+              id: id,
+              kind: 'defense',
+              customAsset: '',
+              variants: variants,
+            );
+    }
     final entries = await load(ptBrPreview: ptBrPreview);
     for (final entry in entries) {
       if (entry.id == id) return entry;
@@ -175,5 +238,6 @@ class DefenseRepository {
   static void clearCache() {
     _cache = null;
     _previewCache = null;
+    _g1Cache = null;
   }
 }

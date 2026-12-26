@@ -19,6 +19,8 @@ import '../services/weapon_recommendations_v2.dart';
 import '../i18n/ui_text.dart';
 import '../models/location.dart';
 import 'map_screen.dart';
+import 'defense_detail_screen.dart';
+import '../models/defense_event.dart';
 import 'owned_armor_screen.dart';
 
 String _g1Text(String language, String en, String es, String ru) =>
@@ -414,12 +416,13 @@ Widget _g1Icon(Map<String, dynamic> item, {required double size}) {
 }
 
 class G1MapScreen extends StatefulWidget {
-  const G1MapScreen({super.key, this.embedded = false, this.initialItemId, this.initialSiteId, this.initialCreatureId});
+  const G1MapScreen({super.key, this.embedded = false, this.initialItemId, this.initialSiteId, this.initialCreatureId, this.initialDefenseId});
 
   final bool embedded;
   final String? initialItemId;
   final String? initialSiteId;
   final String? initialCreatureId;
+  final String? initialDefenseId;
 
   @override
   State<G1MapScreen> createState() => _G1MapScreenState();
@@ -428,7 +431,7 @@ class G1MapScreen extends StatefulWidget {
 class _G1MapScreenState extends State<G1MapScreen> {
   bool _ngOnly = false;
   bool _showCreatures = false;
-  late Future<(MapCatalog, G1CatalogData, ProgressionData, G1EncounterData, List<EnemyIndexEntry>)> _data;
+  late Future<(MapCatalog, G1CatalogData, ProgressionData, G1EncounterData, List<EnemyIndexEntry>, DefenseDetail)> _data;
   String? _loadedLanguage;
 
   @override
@@ -440,12 +443,13 @@ class _G1MapScreenState extends State<G1MapScreen> {
     }
   }
 
-  Future<(MapCatalog, G1CatalogData, ProgressionData, G1EncounterData, List<EnemyIndexEntry>)> _load(String language) async => (
+  Future<(MapCatalog, G1CatalogData, ProgressionData, G1EncounterData, List<EnemyIndexEntry>, DefenseDetail)> _load(String language) async => (
     await MapRepository.loadG1(),
     await G1CatalogRepository.load(),
     await ProgressionRepository.load(),
     await G1EncounterRepository.load(),
     await EnemyRepository.loadGame('g1', language),
+    await DefenseRepository.loadG1(),
   );
 
   String get _language => Localizations.localeOf(context).languageCode;
@@ -477,7 +481,7 @@ class _G1MapScreenState extends State<G1MapScreen> {
       title: Text(_t('Grounded 1 Schematic Map',
           'Mapa esquemático de Grounded 1', 'Схематическая карта Grounded 1')),
     ),
-    body: FutureBuilder<(MapCatalog, G1CatalogData, ProgressionData, G1EncounterData, List<EnemyIndexEntry>)>(
+    body: FutureBuilder<(MapCatalog, G1CatalogData, ProgressionData, G1EncounterData, List<EnemyIndexEntry>, DefenseDetail)>(
       future: _data,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
@@ -490,7 +494,7 @@ class _G1MapScreenState extends State<G1MapScreen> {
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
-        final (map, catalog, progression, encounters, creatures) = snapshot.data!;
+        final (map, catalog, progression, encounters, creatures, defenses) = snapshot.data!;
         final creatureById = {for (final c in creatures) c.id: c};
         final item = widget.initialItemId == null
             ? null
@@ -511,6 +515,8 @@ class _G1MapScreenState extends State<G1MapScreen> {
             })
             .where((marker) => !_ngOnly || marker.ngPlusMin != null)
             .where((_) => widget.initialCreatureId == null)
+            .where((m) => widget.initialDefenseId == null ||
+                (m.targetType == MapTargetType.defense && m.targetId == widget.initialDefenseId))
             .toList(growable: false);
         final equipmentPresentations = <String, ({String name, String image})>{};
         final defensePresentations = <String, ({String name, String image})>{};
@@ -523,16 +529,19 @@ class _G1MapScreenState extends State<G1MapScreen> {
                 image: item['icon']?.toString() ?? '',
               );
             }
-          } else if (marker.type == 'static_visual_reference') {
-            defensePresentations[marker.targetId] = (
-              name: _t('Orientation control', 'Control de orientación', 'Контрольная точка'),
-              image: '',
-            );
+          } else if (marker.targetType == MapTargetType.defense) {
+            final defense = defenses.variants.where((v) => v.id == marker.targetId).firstOrNull;
+            if (defense != null) {
+              defensePresentations[marker.targetId] = (
+                name: defense.name.resolve(_language),
+                image: '',
+              );
+            }
           }
         }
         final markers = [
           ...siteMarkers,
-          if (!_ngOnly && (widget.initialCreatureId != null ||
+          if (widget.initialDefenseId == null && !_ngOnly && (widget.initialCreatureId != null ||
               (_showCreatures && widget.initialItemId == null && widget.initialSiteId == null)))
             for (final marker in encounters.markers)
               if (widget.initialCreatureId == null || marker.targetId == widget.initialCreatureId)
@@ -549,17 +558,23 @@ class _G1MapScreenState extends State<G1MapScreen> {
                   'Centros aproximados de encuentros. Activación y posiciones exactas sin verificar.',
                   'Приблизительные центры встреч. Активация и точные позиции не подтверждены.',
                   'Centros aproximados dos encontros. Ativação e posições exatas não verificadas.',
-                ) : _t(
-                  'Schematic native map. Equipment pins are approximate level-relative sources, not confirmed pickups or live locations. Five visual controls aid orientation.',
-                  'Mapa nativo esquemático. Los pines de equipo son fuentes aproximadas relativas al nivel, no recogidas ni ubicaciones activas confirmadas. Cinco controles visuales ayudan a orientarse.',
-                  'Схематическая карта из данных игры. Точки снаряжения приблизительны и не подтверждают получение предмета или его наличие. Пять контрольных точек помогают ориентироваться.',
+                ) : widget.initialDefenseId != null ? _mt(
+                  'Approximate defense location. Current activation is unverified.',
+                  'Ubicación aproximada de la defensa. La activación actual no está verificada.',
+                  'Приблизительное место обороны. Текущая активация не подтверждена.',
+                  'Local aproximado da defesa. A ativação atual não foi verificada.',
+                ) : _mt(
+                  'Schematic map. Equipment and defense locations are approximate. Availability is unverified.',
+                  'Mapa esquemático. Las ubicaciones de equipo y defensas son aproximadas. Disponibilidad sin verificar.',
+                  'Схематическая карта. Места снаряжения и обороны приблизительны. Доступность не подтверждена.',
+                  'Mapa esquemático. Os locais de equipamento e defesa são aproximados. Disponibilidade não verificada.',
                 )),
               ),
             ),
-            if (widget.initialCreatureId == null) Text(_t('NG+ badge marks a possible source or component.',
+            if (widget.initialCreatureId == null && widget.initialDefenseId == null) Text(_t('NG+ badge marks a possible source or component.',
                 'La insignia NG+ señala una fuente posible o un componente.',
                 'Метка NG+ обозначает возможный источник или его часть.')),
-            if (widget.initialCreatureId == null) FilterChip(
+            if (widget.initialCreatureId == null && widget.initialDefenseId == null) FilterChip(
               avatar: Image.asset('assets/g1/ngplus_tinted_toast.png', width: 22, height: 22),
               label: Text(_t('Possible NG+ sources', 'Fuentes NG+ posibles', 'Возможные источники NG+')),
               selected: _ngOnly,
@@ -594,6 +609,63 @@ class _G1MapScreenState extends State<G1MapScreen> {
   Future<void> _showMarker(
       LocationRecord marker, G1CatalogData catalog, ProgressionData progression,
       G1EncounterData encounters, Map<String, EnemyIndexEntry> creatures) async {
+    if (marker.targetType == MapTargetType.defense) {
+      final defenses = await DefenseRepository.loadG1();
+      final defense = defenses.variants
+          .where((v) => v.id == marker.targetId)
+          .firstOrNull;
+      if (!mounted || defense == null) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (sheetContext) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  defense.name.resolve(_language),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                Text(
+                  _mt(
+                    'Approximate defense location.',
+                    'Ubicación aproximada de defensa.',
+                    'Приблизительное место обороны.',
+                    'Local aproximado da defesa.',
+                  ),
+                ),
+                FilledButton.icon(
+                  onPressed: () {
+                    Navigator.pop(sheetContext);
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DefenseDetailScreen(
+                          defenseId: 'g1_defenses',
+                          initialVariantId: defense.id,
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.shield),
+                  label: Text(
+                    _mt(
+                      'View defense',
+                      'Ver defensa',
+                      'Открыть оборону',
+                      'Ver defesa',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      return;
+    }
     final encounter = encounters.records[marker.id];
     if (encounter != null) {
       final rows = (encounter['rows'] as List).cast<Map>();
@@ -633,23 +705,6 @@ class _G1MapScreenState extends State<G1MapScreen> {
                     ].join(' · ')),
                   ),
             ],
-          ),
-        ),
-      );
-      return;
-    }
-    if (marker.type == 'static_visual_reference') {
-      await showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        builder: (context) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(_t(
-              'Static visual orientation control; in-game activation unverified.',
-              'Control visual de orientación estático; activación en el juego sin verificar.',
-              'Статическая контрольная точка; появление в игре не подтверждено.',
-            )),
           ),
         ),
       );

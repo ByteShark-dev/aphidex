@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../i18n/ui_text.dart';
 import '../services/g2_variant_profile.dart';
+import '../services/creature_mobility.dart';
 import '../services/weapon_simulation_recommendations.dart';
+import 'creature_mobility_section.dart';
 
 /// Información de la fuente seleccionada, separada de las estimaciones temporales.
 class G2VariantSourceInformation extends StatelessWidget {
@@ -92,6 +94,18 @@ class G2VariantSourceInformation extends StatelessWidget {
                 '${t('Stun threshold', 'Umbral de aturdimiento', 'Порог оглушения', 'Limiar de atordoamento')} · ${r['MaxStunValue']}',
               ),
             ),
+          if (r['MaxPoise'] != null)
+            ListTile(
+              title: Text(
+                '${t('Poise threshold', 'Umbral de equilibrio', 'Порог стойкости', 'Limiar de equilíbrio')} · ${r['MaxPoise']}',
+              ),
+            ),
+          if (r['PoiseDecayRate'] != null)
+            ListTile(
+              title: Text(
+                '${t('Poise decay', 'Pérdida de equilibrio', 'Спад стойкости', 'Decaimento de equilíbrio')} · ${r['PoiseDecayRate']}',
+              ),
+            ),
           if (r['StunDuration'] != null)
             ListTile(
               title: Text(
@@ -121,19 +135,20 @@ class G2VariantSourceInformation extends StatelessWidget {
                 ),
               ),
             ),
-          for (final entry in profile.movement.entries)
-            if (entry.value is num)
-              ListTile(
-                title: Text(
-                  '${switch (entry.key) {
-                    'MaxWalkSpeed' => t('Walk speed', 'Velocidad al caminar', 'Скорость ходьбы', 'Velocidade de caminhada'),
-                    'MaxSprintSpeed' => t('Sprint speed', 'Velocidad de carrera', 'Скорость бега', 'Velocidade de corrida'),
-                    'MaxSwimSpeed' => t('Swim speed', 'Velocidad al nadar', 'Скорость плавания', 'Velocidade de nado'),
-                    'MaxFlySpeed' => t('Flight speed', 'Velocidad de vuelo', 'Скорость полёта', 'Velocidade de voo'),
-                    _ => t('Acceleration', 'Aceleración', 'Ускорение', 'Aceleração'),
-                  }} · ${entry.value}',
-                ),
-              ),
+          FutureBuilder<Map<String, dynamic>>(
+            future: WeaponSimulationRepository.constants('g2'),
+            builder: (context, snapshot) => Column(
+              children: [
+                if (snapshot.hasData)
+                  for (final row in CreatureMobility.g2(
+                    profile.movement,
+                    profile.data['navigation'] as Map? ?? const {},
+                    snapshot.data!['player'] as Map,
+                  ))
+                    MobilityLabel(mobility: row),
+              ],
+            ),
+          ),
           for (final type in types)
             ListTile(
               title: Text(_type(language, type)),

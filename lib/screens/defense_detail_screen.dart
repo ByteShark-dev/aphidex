@@ -18,6 +18,7 @@ import '../models/location.dart';
 import '../widgets/fallback_asset_image.dart';
 import 'enemy_detail_screen.dart';
 import 'map_screen.dart';
+import 'g1_equipment_map_screen.dart';
 
 class DefenseDetailScreen extends StatefulWidget {
   const DefenseDetailScreen({
@@ -85,7 +86,10 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
         widget.defenseId,
         ptBrPreview: PtBrOverlay.isPreview(language),
       ),
-      await EnemyRepository.loadGame('g2', language),
+      await EnemyRepository.loadGame(
+        widget.defenseId.startsWith('g1_') ? 'g1' : 'g2',
+        language,
+      ),
     );
   }
 
@@ -124,6 +128,7 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
         }
         _variant = _variant.clamp(0, defense.variants.length - 1);
         final variant = defense.variants[_variant];
+        final isG1 = widget.defenseId.startsWith('g1_');
         final selectedGroup =
             (_groupByVariant[_variant] ??
                     (widget.defenseOverride == null
@@ -148,61 +153,108 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                     Text(
                       widget.defenseId == 'g2_mixr_defenses'
                           ? 'MIX.R'
+                          : isG1 && defense.variants.length > 1
+                          ? uiText(
+                              language,
+                              'Grounded 1 defenses',
+                              'Defensas de Grounded 1',
+                              'Оборона Grounded 1',
+                              'Defesas de Grounded 1',
+                            )
                           : variant.name.resolve(language),
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     if (defense.variants.length > 1) ...[
                       const SizedBox(height: 12),
-                      Text(uiText(language, 'Select defense', 'Seleccionar defensa',
-                          'Выбрать оборону', 'Selecionar defesa'),
-                          style: Theme.of(context).textTheme.labelLarge),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (
-                            var index = 0;
-                            index < defense.variants.length;
-                            index++
-                          )
-                            ChoiceChip(
-                              label: Text(
-                                defense.variants[index].name.resolve(language),
-                              ),
-                              selected: _variant == index,
-                              onSelected: (_) {
-                                setState(() {
-                                  _variant = index;
-                                  _section = 0;
-                                });
-                                if (widget.defenseOverride == null) {
-                                  LocalStorage.setInt(_variantKey, index);
-                                }
-                              },
-                            ),
-                        ],
+                      Text(
+                        uiText(
+                          language,
+                          'Select defense',
+                          'Seleccionar defensa',
+                          'Выбрать оборону',
+                          'Selecionar defesa',
+                        ),
+                        style: Theme.of(context).textTheme.labelLarge,
                       ),
+                      if (isG1)
+                        DropdownButtonFormField<int>(
+                          key: ValueKey('g1-defense-$_variant'),
+                          initialValue: _variant,
+                          isExpanded: true,
+                          items: [
+                            for (var i = 0; i < defense.variants.length; i++)
+                              DropdownMenuItem(
+                                value: i,
+                                child: Text(
+                                  defense.variants[i].name.resolve(language),
+                                ),
+                              ),
+                          ],
+                          onChanged: (index) {
+                            if (index == null) return;
+                            setState(() {
+                              _variant = index;
+                              _section = 0;
+                            });
+                            if (widget.defenseOverride == null) {
+                              LocalStorage.setInt(_variantKey, index);
+                            }
+                          },
+                        )
+                      else
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (
+                              var index = 0;
+                              index < defense.variants.length;
+                              index++
+                            )
+                              ChoiceChip(
+                                label: Text(
+                                  defense.variants[index].name.resolve(
+                                    language,
+                                  ),
+                                ),
+                                selected: _variant == index,
+                                onSelected: (_) {
+                                  setState(() {
+                                    _variant = index;
+                                    _section = 0;
+                                  });
+                                  if (widget.defenseOverride == null) {
+                                    LocalStorage.setInt(_variantKey, index);
+                                  }
+                                },
+                              ),
+                          ],
+                        ),
                     ],
                     const SizedBox(height: 12),
-                    AspectRatio(
-                      aspectRatio: 16 / 9,
-                      child: FallbackAssetImage.asset(
-                        assetName: variant.image,
-                        fallbackAssetName:
-                            EntityAssetResolver.creatureCoverFallback,
-                        fit: BoxFit.cover,
-                        borderRadius: BorderRadius.circular(18),
+                    if (isG1)
+                      const Center(child: Icon(Icons.shield_outlined, size: 56))
+                    else
+                      AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: FallbackAssetImage.asset(
+                          assetName: variant.image,
+                          fallbackAssetName:
+                              EntityAssetResolver.creatureCoverFallback,
+                          fit: BoxFit.cover,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
                       ),
-                    ),
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 8,
                       children: [
-                        Chip(
-                          label: Text(
-                            '${_t(language, 'Attackers', 'Atacantes', 'Атакующие')}: ${variant.totalCreatures}',
+                        if (!isG1)
+                          Chip(
+                            label: Text(
+                              '${_t(language, 'Attackers', 'Atacantes', 'Атакующие')}: ${variant.totalCreatures}',
+                            ),
                           ),
-                        ),
                         if (variant.difficulty != null)
                           Chip(
                             label: Text(
@@ -213,19 +265,29 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                     ),
                     const SizedBox(height: 12),
                     FilledButton.icon(
-                      onPressed: () => MapNavigation.open(
-                        context,
-                        MapOpenRequest(
-                          target: MapTarget(MapTargetType.defense, variant.id),
-                          filter: MapFilter(
-                            type: MapTargetType.defense,
-                            targetId: variant.id,
-                          ),
-                          focus: MapFocus(
-                            preferredLayer: variant.location.layer,
-                          ),
-                        ),
-                      ),
+                      onPressed: () => isG1
+                          ? Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    G1MapScreen(initialDefenseId: variant.id),
+                              ),
+                            )
+                          : MapNavigation.open(
+                              context,
+                              MapOpenRequest(
+                                target: MapTarget(
+                                  MapTargetType.defense,
+                                  variant.id,
+                                ),
+                                filter: MapFilter(
+                                  type: MapTargetType.defense,
+                                  targetId: variant.id,
+                                ),
+                                focus: MapFocus(
+                                  preferredLayer: variant.location.layer,
+                                ),
+                              ),
+                            ),
                       icon: const Icon(Icons.map_outlined),
                       label: Text(
                         _t(
@@ -273,16 +335,17 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                                 'Grupos',
                               ),
                             ),
-                          (
-                            3,
-                            uiText(
-                              language,
-                              'Equipment',
-                              'Equipo',
-                              'Снаряжение',
-                              'Equipamento',
+                          if (!isG1)
+                            (
+                              3,
+                              uiText(
+                                language,
+                                'Equipment',
+                                'Equipo',
+                                'Снаряжение',
+                                'Equipamento',
+                              ),
                             ),
-                          ),
                         ])
                           ChoiceChip(
                             label: Text(label),
@@ -293,18 +356,42 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                     ),
                     const SizedBox(height: 12),
                     if (_section == 0) ...[
-                      Text(
-                        uiText(
-                          language,
-                          'Identified attackers',
-                          'Atacantes identificados',
-                          'Опознанные противники',
-                          'Atacantes identificados',
+                      if (isG1) ...[
+                        if (variant.health != null)
+                          Text(
+                            '${uiText(language, 'Health', 'Salud', 'Здоровье', 'Vida')} · ${variant.health} HP',
+                          ),
+                        if (variant.hits != null)
+                          Text(
+                            '${uiText(language, 'Maximum hits', 'Impactos máximos', 'Максимум попаданий', 'Máximo de impactos')} · ${variant.hits}',
+                          ),
+                        if (variant.activation != null)
+                          Text(
+                            '${uiText(language, 'Progress condition', 'Condición de progreso', 'Условие прогресса', 'Condição de progresso')} · ${_conditionOperator(variant.activation!['operator'], language)} ${variant.activation!['value']}',
+                          ),
+                        Text(
+                          uiText(
+                            language,
+                            'Approximate location and static schedule. Actual activation and timing may vary.',
+                            'Ubicación aproximada y calendario estático. La activación y los tiempos reales pueden variar.',
+                            'Приблизительное положение и статическое расписание. Активация и время могут меняться.',
+                            'Local aproximado e programação estática. A ativação e os tempos reais podem variar.',
+                          ),
                         ),
-                      ),
-                      Text(
-                        '${variant.attackers.fold<int>(0, (sum, a) => sum + a.count)} / ${variant.totalCreatures}',
-                      ),
+                      ] else ...[
+                        Text(
+                          uiText(
+                            language,
+                            'Identified attackers',
+                            'Atacantes identificados',
+                            'Опознанные противники',
+                            'Atacantes identificados',
+                          ),
+                        ),
+                        Text(
+                          '${variant.attackers.fold<int>(0, (sum, a) => sum + a.count)} / ${variant.totalCreatures}',
+                        ),
+                      ],
                     ],
                     if (_section == 1)
                       for (final attacker in variant.attackers)
@@ -315,7 +402,9 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                             count: attacker.count,
                           ),
                           enemy: byId[attacker.publicId],
-                          groups: _groupsFor(variant, attacker.publicId),
+                          groups: isG1
+                              ? const []
+                              : _groupsFor(variant, attacker.publicId),
                         ),
                     if (_section == 2) ...[
                       Text(
@@ -329,6 +418,7 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                       ),
                       ScheduledGroupTimeline(
                         storageScope: '${widget.defenseId}:${variant.id}',
+                        useScheduledTimes: isG1,
                         groups: variant.groups,
                         selected: selectedGroup,
                         language: language,
@@ -339,23 +429,34 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                           }
                         },
                         childrenFor: (group) => [
-                          if (group.compositionStatus ==
-                              'partial_source_anchors')
-                            Text(
-                              uiText(
-                                language,
-                                'Composition is incomplete in the source.',
-                                'La composición está incompleta en la fuente.',
-                                'Состав в источнике неполный.',
-                                'A composição está incompleta na fonte.',
+                          if (isG1)
+                            for (final (i, encounter)
+                                in group.encounters.indexed)
+                              _ScheduledEncounterView(
+                                encounter: encounter,
+                                index: i,
+                                enemies: byId,
+                                language: language,
+                              )
+                          else ...[
+                            if (group.compositionStatus ==
+                                'partial_source_anchors')
+                              Text(
+                                uiText(
+                                  language,
+                                  'Composition is incomplete in the source.',
+                                  'La composición está incompleta en la fuente.',
+                                  'Состав в источнике неполный.',
+                                  'A composição está incompleta na fonte.',
+                                ),
                               ),
-                            ),
-                          for (final creature in group.creatures)
-                            _DefenseAttackerCard(
-                              creature: creature,
-                              enemy: byId[creature.publicId],
-                              groups: _groupsFor(variant, creature.publicId),
-                            ),
+                            for (final creature in group.creatures)
+                              _DefenseAttackerCard(
+                                creature: creature,
+                                enemy: byId[creature.publicId],
+                                groups: _groupsFor(variant, creature.publicId),
+                              ),
+                          ],
                         ],
                       ),
                     ],
@@ -378,7 +479,18 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                         },
                       ),
                     const SizedBox(height: 20),
-                    if (_section == 0 || _section == 3)
+                    if (isG1 &&
+                        _section == 0 &&
+                        variant.rewards.rawScience != null)
+                      _RewardsCard(
+                        rewards: variant.rewards,
+                        language: language,
+                      ),
+                    if (isG1 && _section == 0 && variant.science != null)
+                      Text(
+                        '${uiText(language, 'Raw Science', 'Ciencia pura', 'Чистая наука', 'Ciência bruta')} · ${variant.science}',
+                      ),
+                    if (!isG1 && (_section == 0 || _section == 3))
                       _RewardsCard(
                         rewards: variant.rewards,
                         language: language,
@@ -394,6 +506,22 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
     if (widget.embedded) return body;
     return Scaffold(appBar: AppBar(), body: body);
   }
+
+  String _conditionOperator(Object? op, String language) => switch (op) {
+    'atLeast' => '≥',
+    'greater' => '>',
+    'equal' => '=',
+    'less' => '<',
+    'atMost' => '≤',
+    'notEqual' => '≠',
+    _ => uiText(
+      language,
+      'Unknown comparison',
+      'Comparación desconocida',
+      'Сравнение неизвестно',
+      'Comparação desconhecida',
+    ),
+  };
 
   List<int> _groupsFor(DefenseVariant variant, String? publicId) => [
     if (publicId != null)
@@ -443,13 +571,63 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
       );
 }
 
+class _ScheduledEncounterView extends StatelessWidget {
+  const _ScheduledEncounterView({
+    required this.encounter,
+    required this.index,
+    required this.enemies,
+    required this.language,
+  });
+  final ScheduledEncounter encounter;
+  final int index;
+  final Map<String, EnemyIndexEntry> enemies;
+  final String language;
+
+  String conditions(ScheduleConditions c) => [
+    if (c.startActivated != null)
+      '${uiText(language, 'Starts activated', 'Inicia activado', 'Активен в начале', 'Inicia ativado')} · ${c.startActivated! ? uiText(language, 'Yes', 'Sí', 'Да', 'Sim') : uiText(language, 'No', 'No', 'Нет', 'Não')}',
+    if (c.minimumPlayers != null)
+      '${uiText(language, 'Minimum players', 'Jugadores mínimos', 'Минимум игроков', 'Mínimo de jogadores')} · ${c.minimumPlayers}',
+  ].join(' · ');
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: Text(
+            '${uiText(language, 'Encounter', 'Encuentro', 'Встреча', 'Encontro')} ${index + 1}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        if (conditions(encounter.conditions).isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text(conditions(encounter.conditions)),
+          ),
+        for (final row in encounter.creatures)
+          _DefenseAttackerCard(
+            creature: row,
+            enemy: enemies[row.publicId],
+            groups: const [],
+            conditionLabel: conditions(row.conditions),
+          ),
+      ],
+    ),
+  );
+}
+
 class _DefenseAttackerCard extends StatelessWidget {
   const _DefenseAttackerCard({
     required this.creature,
     required this.enemy,
     required this.groups,
+    this.conditionLabel = '',
   });
 
+  final String conditionLabel;
   final ScheduledCreature creature;
   final EnemyIndexEntry? enemy;
   final List<int> groups;
@@ -473,8 +651,14 @@ class _DefenseAttackerCard extends StatelessWidget {
           fit: BoxFit.contain,
         ),
         title: Text(enemy?.name ?? _unknown(language)),
-        subtitle: Text('${_groupsLabel(language)}: ${groups.join(', ')}'),
-        trailing: Text('×${creature.count}'),
+        subtitle: Text(
+          conditionLabel.isNotEmpty
+              ? conditionLabel
+              : groups.isNotEmpty
+              ? '${_groupsLabel(language)}: ${groups.join(', ')}'
+              : '',
+        ),
+        trailing: creature.count > 0 ? Text('×${creature.count}') : null,
         onTap: enemy == null
             ? null
             : () => Navigator.of(context).push(
@@ -529,7 +713,9 @@ class _RewardsCard extends StatelessWidget {
           for (final item in rewards.equipment)
             ListTile(
               title: NativeItemLabel(
-                game: 'g2', language: language, itemId: item.id,
+                game: 'g2',
+                language: language,
+                itemId: item.id,
                 fallback: _rewardName(item.id),
               ),
             ),

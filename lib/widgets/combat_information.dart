@@ -183,93 +183,150 @@ class _CombatInformationSectionState extends State<CombatInformationSection> {
 }
 
 class CombatProfileExample extends StatelessWidget {
-  const CombatProfileExample({super.key, required this.game, required this.id});
+  const CombatProfileExample({
+    super.key,
+    required this.game,
+    required this.id,
+    this.includeStun = true,
+    this.medium,
+  });
   final String game;
   final String id;
+  final bool includeStun;
+  final String? medium;
 
   @override
   Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
-    future: _combatProfile(game, id),
+    future: _combatProfile(game, id, medium),
     builder: (context, snapshot) {
       if (snapshot.hasError) return const SizedBox.shrink();
-      if (!snapshot.hasData) return const LinearProgressIndicator();
+      if (!snapshot.hasData) return const SizedBox.shrink();
       final profile = snapshot.data!;
-      final rx = profile['reaction'] as Map?;
-      final constants = profile['constants'] as Map?;
-      if (rx == null || constants == null || profile['stunImmune'] == true) {
+      if (profile['contextRequired'] == true) {
+        return Column(
+          children: [
+            for (final m in (profile['availableMedia'] as List).cast<String>())
+              CombatProfileExample(
+                game: game,
+                id: id,
+                medium: m,
+                includeStun: includeStun,
+                key: ValueKey(m),
+              ),
+          ],
+        );
+      }
+      final rx = profile['reaction'] as Map? ?? const {};
+      final stunAvailable = includeStun && profile['stunImmune'] != true;
+      final hasPoise =
+          game == 'g2' &&
+          (rx['MaxPoise'] != null || rx['PoiseDecayRate'] != null);
+      final hasGuard =
+          (profile['guardDuration'] as num? ?? 0) > 0 ||
+          (profile['guardCooldown'] as num? ?? 0) > 0;
+      if (!hasPoise &&
+          !hasGuard &&
+          (!stunAvailable || rx['StunDecayRate'] == null)) {
         return const SizedBox.shrink();
       }
       final language = Localizations.localeOf(context).languageCode;
-      String t(String en, String es, String ru) =>
-          combatText(language, en, es, ru);
       String n(Object? value) => value is num && value == value.roundToDouble()
           ? value.toInt().toString()
           : value.toString();
       final guardDuration = profile['guardDuration'] as num?;
       final guardCooldown = profile['guardCooldown'] as num?;
+      String full(String en, String es, String ru, String pt) =>
+          uiText(language, en, es, ru, pt);
       return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                game == 'g1' ? 'Grounded' : 'Grounded 2',
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
-              Text(
-                t(
-                  'Static source values, not measurements in play.',
-                  'Valores de origen estático, sin medición en partida.',
-                  'Статические значения источника, без измерений в игре.',
-                ),
-              ),
-              if (rx['MaxStunValue'] != null)
-                Text(
-                  '${t('Stun threshold', 'Umbral de aturdimiento', 'Порог оглушения')} · ${n(rx['MaxStunValue'])}',
-                ),
-              if (rx['StunDecayRate'] != null)
-                Text(
-                  '${t('Decay parameter', 'Parámetro de decaimiento', 'Параметр убывания')} · ${n(rx['StunDecayRate'])}',
-                ),
-              if (game == 'g2' && rx['MaxPoise'] != null)
-                Text(
-                  '${t('Poise threshold', 'Umbral de poise', 'Порог стойкости')} · ${n(rx['MaxPoise'])}',
-                ),
-              if (rx['StunDuration'] != null)
-                Text(
-                  '${t('Stun duration', 'Duración de aturdimiento', 'Длительность оглушения')} · ${n(rx['StunDuration'])} s',
-                ),
-              if (rx['StunCooldown'] != null)
-                Text(
-                  '${t('Stun cooldown', 'Enfriamiento de aturdimiento', 'Перезарядка оглушения')} · ${n(rx['StunCooldown'])} s',
-                ),
-              if (rx['bOnlyStunWhileFlying'] == true)
-                Text(
-                  t(
-                    'Stun condition in this profile depends on being airborne.',
-                    'La condición de aturdimiento de este perfil depende de estar en vuelo.',
-                    'Условие оглушения этого профиля зависит от нахождения в воздухе.',
+        child: ExpansionTile(
+          title: Text(
+            medium != null
+                ? switch (medium) {
+                    'surface' => full(
+                      'Surface combat',
+                      'Combate en superficie',
+                      'Бой на поверхности',
+                      'Combate na superfície',
+                    ),
+                    'underwater' => full(
+                      'Underwater combat',
+                      'Combate bajo el agua',
+                      'Подводный бой',
+                      'Combate debaixo d’água',
+                    ),
+                    _ => full(
+                      'Combat environment',
+                      'Entorno de combate',
+                      'Среда боя',
+                      'Ambiente de combate',
+                    ),
+                  }
+                : full(
+                    'Advanced combat details',
+                    'Detalles avanzados de combate',
+                    'Подробности боя',
+                    'Detalhes avançados de combate',
                   ),
-                ),
-              if (constants['parryStun'] != null)
-                Text(
-                  '${t('Base parry stun parameter', 'Parámetro base de aturdimiento por bloqueo perfecto', 'Базовый параметр оглушения при идеальном блоке')} · ${n(constants['parryStun'])}',
-                ),
-              if (profile['fly'] == true &&
-                  profile['immuneFlyingStun'] != true &&
-                  constants['flyingStun'] != null)
-                Text(
-                  '${t('Airborne parry bonus parameter, conditional', 'Parámetro adicional de bloqueo perfecto en vuelo, condicionado', 'Условный бонус идеального блока в воздухе')} · ${n(constants['flyingStun'])}',
-                ),
-              if (guardDuration != null &&
-                  guardDuration > 0 &&
-                  guardCooldown != null)
-                Text(
-                  '${t('Guard window / cooldown', 'Ventana de guardia / enfriamiento', 'Окно защиты / перезарядка')} · ${n(guardDuration)} / ${n(guardCooldown)} s',
-                ),
-            ],
           ),
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    full(
+                      'Static profile values. Actual combat may vary.',
+                      'Valores del perfil estático. El combate real puede variar.',
+                      'Статические значения профиля. Реальный бой может отличаться.',
+                      'Valores do perfil estático. O combate real pode variar.',
+                    ),
+                  ),
+                  if (stunAvailable && rx['MaxStunValue'] != null)
+                    Text(
+                      '${full('Stun threshold', 'Umbral de aturdimiento', 'Порог оглушения', 'Limiar de atordoamento')} · ${n(rx['MaxStunValue'])}',
+                    ),
+                  if (stunAvailable && rx['StunDecayRate'] != null)
+                    Text(
+                      '${full('Stun decay', 'Pérdida de aturdimiento', 'Спад оглушения', 'Decaimento de atordoamento')} · ${n(rx['StunDecayRate'])}',
+                    ),
+                  if (stunAvailable && rx['StunDuration'] != null)
+                    Text(
+                      '${full('Stun duration', 'Duración del aturdimiento', 'Длительность оглушения', 'Duração do atordoamento')} · ${n(rx['StunDuration'])} s',
+                    ),
+                  if (stunAvailable && rx['StunCooldown'] != null)
+                    Text(
+                      '${full('Stun cooldown', 'Enfriamiento de aturdimiento', 'Перезарядка оглушения', 'Recarga de atordoamento')} · ${n(rx['StunCooldown'])} s',
+                    ),
+                  if (game == 'g2' && rx['MaxPoise'] != null)
+                    Text(
+                      '${full('Poise threshold', 'Umbral de equilibrio', 'Порог стойкости', 'Limiar de equilíbrio')} · ${n(rx['MaxPoise'])}',
+                    ),
+                  if (game == 'g2' && rx['PoiseDecayRate'] != null)
+                    Text(
+                      '${full('Poise decay', 'Pérdida de equilibrio', 'Спад стойкости', 'Decaimento de equilíbrio')} · ${n(rx['PoiseDecayRate'])}',
+                    ),
+                  if (guardDuration != null && guardDuration > 0)
+                    Text(
+                      '${full('Guard duration', 'Duración de guardia', 'Длительность защиты', 'Duração da guarda')} · ${n(guardDuration)} s',
+                    ),
+                  if (guardCooldown != null && guardCooldown > 0)
+                    Text(
+                      '${full('Guard cooldown', 'Enfriamiento de guardia', 'Перезарядка защиты', 'Recarga da guarda')} · ${n(guardCooldown)} s',
+                    ),
+                  if (rx['bOnlyStunWhileFlying'] == true)
+                    Text(
+                      full(
+                        'Stun requires flight',
+                        'El aturdimiento requiere vuelo',
+                        'Оглушение возможно только в полёте',
+                        'O atordoamento exige voo',
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
       );
     },
@@ -313,22 +370,27 @@ class CombatInformationScreen extends StatelessWidget {
 
 // La caché conserva solo los campos de presentación de cada perfil.
 final _combatProfiles = <String, Future<Map<String, dynamic>>>{};
-Future<Map<String, dynamic>> _combatProfile(String game, String id) =>
-    _combatProfiles.putIfAbsent('$game:$id', () async {
-      final data = await WeaponSimulationRepository.encounter(game, id);
-      return {
-        for (final key in [
-          'reaction',
-          'constants',
-          'guardDuration',
-          'guardCooldown',
-          'stunImmune',
-          'fly',
-          'immuneFlyingStun',
-        ])
-          key: data[key],
-      };
-    });
+Future<Map<String, dynamic>> _combatProfile(
+  String game,
+  String id, [
+  String? medium,
+]) => _combatProfiles.putIfAbsent('$game:$id:${medium ?? ''}', () async {
+  final data = await WeaponSimulationRepository.encounter(game, id, medium);
+  return {
+    for (final key in [
+      'contextRequired',
+      'availableMedia',
+      'reaction',
+      'constants',
+      'guardDuration',
+      'guardCooldown',
+      'stunImmune',
+      'fly',
+      'immuneFlyingStun',
+    ])
+      key: data[key],
+  };
+});
 
 class CombatProfileLink extends StatelessWidget {
   const CombatProfileLink({
