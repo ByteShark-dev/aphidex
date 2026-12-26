@@ -7,7 +7,8 @@ workflows:
     environment:
       groups:
         - ios_signing_credentials
-      flutter: stable
+      # Match the Flutter/Dart SDK used for the validated release lockfile.
+      flutter: 3.47.7
       xcode: latest
       cocoapods: default
       vars:
@@ -92,3 +93,11 @@ workflows:
       - build/ios/ipa/*.ipa
       - build/ios/archive/*.xcarchive
       - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        submit_to_testflight: false
+        submit_to_app_store: false
