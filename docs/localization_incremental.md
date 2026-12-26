@@ -89,6 +89,35 @@ editorial distinto del nativo conserva su identidad editorial. Las recetas y
 los efectos compartidos requieren IDs técnicos explícitos. Las correspondencias
 ausentes o contradictorias quedan pendientes.
 
+La proyección `tool/l10n/pt_br_item_evidence.json` conserva únicamente
+etiquetas, referencias e identidad de la evidencia autorizada de Onix. Su hash
+y el de la evidencia original se verifican por separado. Los 185 IDs de
+ingredientes G2 cubren 645 referencias mediante coincidencia exacta de ID.
+De 214 nombres legacy enlazados, solo 3 coinciden también en inglés. Los 211
+restantes conservan la etiqueta nativa como evidencia y la traducción visible
+como borrador editorial. Los 37 casos sin enlace exacto, incluidos conjuntos,
+mantienen su revisión de identidad pendiente. La etiqueta de
+`ToeBiter_Nymph_Buggy` corresponde a `CharacterName` y el sufijo de montura
+es editorial. No se modifica la identidad técnica existente.
+
+Para reproducir la proyección sin incorporar el volcado privado:
+
+```sh
+python3 -B tool/pt_br_localization.py project-item-evidence --evidence PRIVATE_EVIDENCE.json --output /tmp/pt_br_item_evidence.json
+```
+
+Los borradores editoriales se reutilizan únicamente cuando coinciden la
+huella de fuente y la familia de campo dentro del mismo juego. Se registra
+`reuseFrom` en el inventario y las traducciones contradictorias no se
+propagan. La reutilización siempre queda en estado borrador. Las etiquetas
+de objetos nunca se asignan por similitud de nombres.
+
+La salida de `validate` incluye campos sin traducción y hashes únicos por
+superficie. Los hashes únicos globales se cuentan una sola vez aunque aparezcan
+en varias superficies. Los borradores y las revisiones de identidad siguen
+formando parte del inventario pendiente. Los archivos de preparación no
+habilitan pt-BR ni sustituyen la revisión lingüística y de ejecución.
+
 El validador incremental comprueba hashes de fuente, contexto, marcadores,
 Unicode y etiquetas de formato. Las formas plurales enteras pueden prepararse
 con `pluralForms` y se validan sus categorías y marcadores. Las ramas plurales

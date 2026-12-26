@@ -14,6 +14,10 @@ import l10n_incremental as l10n
 ROOT = l10n.ROOT
 MEMORY = ROOT / "tool/l10n/pt_br_editorial.json"
 NATIVE = ROOT / "tool/l10n/pt_br_native.json"
+ITEM_EVIDENCE = ROOT / "tool/l10n/pt_br_item_evidence.json"
+ITEM_EVIDENCE_SHA = "e71219c12ccd3a8a7e16e9b508bfac330c54146b3322dde3c84cdb4d393e2aa1"
+ITEM_PROJECTION_SHA = "3da84545b5f1010a4f2621fe7e6117bc7949d42a9233a3a809c26afd1775fdb8"
+BASE_PENDING_SHA = "fbce65467312460545b55181ec2305726fd90349e59783fd1739d8fa91b3c190"
 HANDOFF_HASHES = {
     "g1_glossary_ptbr.json": "f55ebe103c3b7a1cab3201bfd37c620e1b31145744a1f72572fdd8d81cdd23a6",
     "g2_glossary_ptbr.json": "c7046c0d1da52d531b1df0cccafd9d4637ec10fcbe1872149f947d3348a6830f",
@@ -42,12 +46,18 @@ def read(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def read_item_evidence():
+    if digest(ITEM_EVIDENCE.read_bytes()) != ITEM_PROJECTION_SHA:
+        raise ValueError("La proyección de evidencia de ingredientes cambió")
+    return read(ITEM_EVIDENCE)
+
+
 def dump(path, data):
     Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
                           encoding="utf-8")
 
 
-def recipe_references():
+def recipe_references(include_evidence=True):
     """Resuelve nombres de ingredientes solo por ID, conservando referencias sin nombre."""
     names, references = {}, {}
     def reference(game, identity, recipe, path):
@@ -85,7 +95,72 @@ def recipe_references():
                 raise ValueError(f"ID de ingrediente de otro juego: {raw}")
             reference("g2", raw[len(prefix):], recipe["recipeId"],
                       "assets/data/g2/recipe_candidates_v2.json")
+    if include_evidence and ITEM_EVIDENCE.exists():
+        for identity, row in read_item_evidence()["ingredients"].items():
+            key = ("g2", identity)
+            if key in names or key not in references:
+                raise ValueError(f"Referencia de ingrediente cambió: {identity}")
+            names[key] = ({"en": row["sourceEn"], "pt-BR": row["label"]},
+                          ITEM_EVIDENCE.relative_to(ROOT).as_posix(), row["nativeId"])
     return names, references
+
+
+def project_item_evidence(path, current):
+    """Extrae etiquetas e identidad de la evidencia autorizada, sin copiar volcados."""
+    if digest(Path(path).read_bytes()) != ITEM_EVIDENCE_SHA:
+        raise ValueError("Hash de evidencia de ingredientes incorrecto")
+    source = read(path)
+    if (source["build"], source["snapshot"], source["glossarySHA256"], source["pendingSHA256"]) != (
+            BUILDS["g2"], SNAPSHOTS["g2"], HANDOFF_HASHES["g2_glossary_ptbr.json"], BASE_PENDING_SHA):
+        raise ValueError("La evidencia no corresponde al checkpoint")
+    names, references = recipe_references(include_evidence=False)
+
+    def label(term):
+        if term.get("format_review_required") or not term.get("pt-BR") or not term.get("en-US"):
+            raise ValueError("Etiqueta nativa incompleta")
+        return {"sourceEn": term["en-US"], "label": term["pt-BR"],
+                "sourceRow": term["source_row"], "field": term["field_path"],
+                "table": term["table_key"], "stringId": term["string_id"],
+                "resourceSha256": term["resource_sha256"]}
+
+    ingredients, legacy = {}, {}
+    for row in source["ingredientItems"]:
+        identity = row["id"]
+        if (row["nativeId"] != f"grounded2:item:{identity}"
+                or row["term"]["source_row"] != identity
+                or row["term"]["field_path"] != f"Rows.{identity}.LocalizedDisplayName"
+                or row["status"] != "exact_native_item_id"
+                or ("g2", identity) in names):
+            raise ValueError(f"Identidad de ingrediente incompatible: {identity}")
+        expected = {(f"recipe:g2/{recipe}/ingredients/{identity}/name", path)
+                    for recipe, path in references.get(("g2", identity), set())}
+        actual = {(r["key"], r["path"]) for r in row["references"]}
+        if not expected or actual != expected:
+            raise ValueError(f"Referencias de ingrediente distintas: {identity}")
+        ingredients[identity] = {"nativeId": row["nativeId"], **label(row["term"]),
+                                 "references": row["references"]}
+    for row in source["legacyItems"]:
+        key = row["key"]
+        app = current["entries"].get(key)
+        identity = key.split("@id=")[1].split("/")[0]
+        if (not app or (app["source_sha256"], app["context"], app["source"]) !=
+                (row["source_sha256"], row["context"], row["appEnglish"])
+                or row["nativeId"] != f"grounded2:item:{identity}"
+                or row["term"]["source_row"] != identity):
+            raise ValueError(f"Nombre legacy cambiado: {key}")
+        legacy[key] = {"nativeId": row["nativeId"], "status": row["status"],
+                       "source_sha256": row["source_sha256"], "context": row["context"],
+                       **label(row["term"])}
+    unresolved = {r["key"]: r["reason"] for r in source["unresolvedLegacy"]}
+    if any(key not in current["entries"] for key in unresolved):
+        raise ValueError("Conjuntos legacy cambiados")
+    buggy = source["buggyName"]
+    return {"schema": 1, "locale": "pt-BR", "build": BUILDS["g2"],
+            "snapshot": SNAPSHOTS["g2"], "evidenceSha256": ITEM_EVIDENCE_SHA,
+            "glossarySha256": source["glossarySHA256"], "ingredients": ingredients,
+            "legacy": legacy, "unresolved": unresolved,
+            "buggy": {"appId": buggy["appId"], "nativeId": buggy["buggyTechnicalId"],
+                      "status": buggy["status"], **label(buggy["term"])}}
 
 
 def manifest():
@@ -238,7 +313,7 @@ def project_native(directory, current):
         if candidate and current["entries"][item_key]["source"] == source["source"]:
             records[key] = {**candidate, "source_sha256": source["source_sha256"],
                             "context": source["context"]}
-    names, references = recipe_references()
+    names, references = recipe_references(include_evidence=False)
     for game, identity in references:
         if (game, identity) not in names:
             continue
@@ -295,12 +370,91 @@ def project_native(directory, current):
             "entries": records, "review": review}
 
 
+def item_memory(current):
+    evidence = read_item_evidence()
+    if evidence["evidenceSha256"] != ITEM_EVIDENCE_SHA:
+        raise ValueError("Procedencia de ingredientes incompatible")
+    entries = {}
+
+    def add(key, term, kind, identity, translation=None, editorial=False):
+        source = current["entries"][key]
+        entries[key] = {
+            "source_sha256": source["source_sha256"], "context": source["context"],
+            "translation": translation or term["label"],
+            "origin": "editorial_draft" if editorial else "native_label", "status": "draft",
+            "native_ref": {"game": "g2", "nativeId": term["nativeId"],
+                           "evidenceKind": kind, "evidenceKey": identity,
+                           "evidenceSha256": ITEM_EVIDENCE_SHA},
+        }
+        if editorial:
+            entries[key]["suffixOrigin"] = "editorial"
+
+    for identity, term in evidence["ingredients"].items():
+        add(f"recipe_item:g2/{identity}/name", term, "ingredients", identity)
+    for key, term in evidence["legacy"].items():
+        source = current["entries"][key]
+        if (source["source_sha256"], source["context"]) != (term["source_sha256"], term["context"]):
+            raise ValueError(f"Contexto legacy cambiado: {key}")
+        if term["status"] == "exact_native_id_and_en":
+            if source["source"] != term["sourceEn"]:
+                raise ValueError(f"Texto nativo distinto: {key}")
+            add(key, term, "legacy", key)
+    buggy = evidence["buggy"]
+    add(f"creature:{buggy['appId']}/name", buggy, "buggy", "buggy",
+        buggy["label"] + " (montaria)", editorial=True)
+    return entries
+
+
+def reuse_family(key):
+    """Solo comparte textos idénticos entre campos editoriales equivalentes."""
+    if not key.startswith("creature:"):
+        return None
+    identity, *parts = key.split("/", 1)
+    if not parts:
+        return None
+    game = re.match(r"creature:(g[12])_", identity)
+    if not game or parts[0] == "name":
+        return None
+    path = re.sub(r"/@[^/]+|/\d+(?=/|$)", "", "/" + parts[0])
+    return game[1] + path
+
+
+def editorial_reuse(current, entries):
+    groups = {}
+    for key, row in sorted(entries.items()):
+        source = current["entries"].get(key)
+        family = reuse_family(key)
+        if (not family or not source or row.get("origin") != "editorial_draft"
+                or row.get("native_ref") or row.get("status") not in ("draft", "approved")
+                or (row.get("source_sha256"), row.get("context")) !=
+                (source["source_sha256"], source["context"])):
+            continue
+        groups.setdefault((family, source["source_sha256"]), []).append((key, row))
+    reused = {}
+    for key, source in sorted(current["entries"].items()):
+        if key in entries:
+            continue
+        candidates = groups.get((reuse_family(key), source["source_sha256"]), [])
+        if not candidates or len({json.dumps([r["translation"], r.get("pluralForms")],
+                                             sort_keys=True) for _, r in candidates}) != 1:
+            continue
+        donor, row = candidates[0]
+        reused[key] = {"source_sha256": source["source_sha256"], "context": source["context"],
+                       "translation": row["translation"], "origin": "editorial_reuse",
+                       "status": "draft", "reuseFrom": donor}
+        if "pluralForms" in row:
+            reused[key]["pluralForms"] = row["pluralForms"]
+    return reused
+
+
 def combined(current):
-    editorial, native = read(MEMORY), read(NATIVE)
-    if editorial["entries"].keys() & native["entries"].keys():
-        raise ValueError("Una clave aparece en las dos memorias")
+    editorial, native = read(MEMORY)["entries"], read(NATIVE)["entries"]
+    items = item_memory(current)
+    if editorial.keys() & native.keys() or (editorial.keys() | native.keys()) & items.keys():
+        raise ValueError("Una clave aparece en varias memorias")
+    entries = {**editorial, **native, **items}
     return {"schema": 1, "locale": "pt-BR",
-            "entries": {**editorial["entries"], **native["entries"]}}
+            "entries": {**entries, **editorial_reuse(current, entries)}}
 
 
 def pt_br_integer_plural(count):
@@ -352,12 +506,19 @@ def validate_native_sources(memory):
             raise ValueError(f"Snapshot de catálogo cambiado: {game}")
         catalogs[game] = {r["nativeId"]: r["name"].get("pt-BR") for r in catalog["items"]}
     ingredients, _ = recipe_references()
+    item_evidence = read_item_evidence()
     aliases_text = (ROOT / "lib/data/generated_equipment_effect_catalog.dart").read_text()
     aliases = dict(re.findall(r"'([A-Za-z0-9_]+)'\s*:\s*'([a-z0-9_]+)'",
                               aliases_text.split("const extractorTechnicalEffectIdAliases", 1)[1].split("};", 1)[0]))
     for key, row in memory["entries"].items():
         ref = row.get("native_ref", {})
         if row.get("origin") != "native_label":
+            continue
+        if "evidenceKey" in ref:
+            term = item_evidence[ref["evidenceKind"]][ref["evidenceKey"]]
+            if (ref["evidenceSha256"] != ITEM_EVIDENCE_SHA or ref["nativeId"] != term["nativeId"]
+                    or row["translation"] != term["label"]):
+                raise ValueError(f"Etiqueta nativa de evidencia cambiada: {key}")
             continue
         if key.startswith("creature:"):
             identity = key.split(":", 1)[1].split("/", 1)[0]
@@ -387,6 +548,14 @@ def pending(current, memory):
     if report["errors"]:
         raise ValueError("\n".join(report["errors"]))
     native_review = {r["key"]: r["reason"] for r in read(NATIVE)["review"]}
+    evidence = read_item_evidence()
+    for key, term in evidence["legacy"].items():
+        if term["status"] != "exact_native_id_and_en":
+            native_review[key] = term["status"]
+        else:
+            native_review.pop(key, None)
+    native_review.update(evidence["unresolved"])
+    native_review[f"creature:{evidence['buggy']['appId']}/name"] = "native_base_label_editorial_suffix"
     for key in report["review_queue"]:
         source = current["entries"].get(key)
         if source:
@@ -400,6 +569,8 @@ def pending(current, memory):
                    "state": state, "origin": row.get("origin", "editorial")}
             if key in native_review:
                 row["native_review"] = native_review[key]
+            if "reuseFrom" in memory["entries"].get(key, {}):
+                row["reuseFrom"] = memory["entries"][key]["reuseFrom"]
             yield row
     names, references = recipe_references()
     for (game, identity), recipes in sorted(references.items()):
@@ -412,12 +583,45 @@ def pending(current, memory):
                        "origin": "native_reference"}
 
 
+def surface(key):
+    family = reuse_family(key)
+    if family:
+        return family
+    kind, _, path = key.partition(":")
+    parts = path.split("/")
+    if kind == "creature":
+        return "creature/name"
+    if kind in ("item", "recipe_item", "g2", "inline"):
+        return "/".join([kind, parts[0]])
+    return kind
+
+
+def inventory_summary(rows):
+    missing = [r for r in rows if r["state"] == "missing"]
+    hashes = {r["source_sha256"] for r in missing if r["source_sha256"]}
+    by_surface = {}
+    for row in missing:
+        group = by_surface.setdefault(surface(row["key"]), {"fields": 0, "hashes": set()})
+        group["fields"] += 1
+        if row["source_sha256"]:
+            group["hashes"].add(row["source_sha256"])
+    return {
+        "missingFields": len(missing), "missingUniqueHashes": len(hashes),
+        "missingBySurface": {k: {"fields": v["fields"], "uniqueHashes": len(v["hashes"])}
+                             for k, v in sorted(by_surface.items())},
+        "origins": dict(Counter(r["origin"] for r in rows)),
+    }
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     modes = cli.add_subparsers(dest="mode", required=True)
     native = modes.add_parser("project-native")
     native.add_argument("--handoff", required=True, type=Path)
     native.add_argument("--output", required=True, type=Path)
+    items = modes.add_parser("project-item-evidence")
+    items.add_argument("--evidence", required=True, type=Path)
+    items.add_argument("--output", required=True, type=Path)
     inventory = modes.add_parser("inventory")
     inventory.add_argument("--output", type=Path)
     modes.add_parser("validate")
@@ -426,6 +630,9 @@ def main():
     current = manifest()
     if args.mode == "project-native":
         dump(args.output, project_native(args.handoff, current))
+        return
+    if args.mode == "project-item-evidence":
+        dump(args.output, project_item_evidence(args.evidence, current))
         return
     memory = combined(current)
     rows = list(pending(current, memory))
@@ -437,6 +644,7 @@ def main():
               "pending": len(rows), "states": dict(Counter(r["state"] for r in rows)),
               "areas": dict(Counter(r["key"].split(":", 1)[0] for r in rows)),
               "enabled": False}
+    result.update(inventory_summary(rows))
     if args.mode == "gate":
         result["status"] = "blocked" if rows else "runtime_review_required"
         result["runtime_checks_pending"] = [
