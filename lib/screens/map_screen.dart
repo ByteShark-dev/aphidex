@@ -1157,7 +1157,8 @@ class _MapClusterMarker extends StatelessWidget {
     button: true,
     label: PtBrOverlay.isPreview(Localizations.localeOf(context).languageCode)
         ? PtBrOverlay.template('map:clusterA11y', {'count': count})
-        : /* l10n:map.clusterA11y */ '$count markers',
+        : uiText(Localizations.localeOf(context).languageCode,
+            '$count markers', '$count marcadores', 'Меток: $count', '$count marcadores'),
     child: GestureDetector(
       key: const ValueKey('map-cluster-marker'),
       behavior: HitTestBehavior.opaque,

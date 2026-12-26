@@ -36,6 +36,21 @@ class WhatsNewDialog extends StatelessWidget {
               const SizedBox(height: 8),
               Text(text.welcome),
               const SizedBox(height: 16),
+              if (editions.any(
+                (e) => text.highlightsFor(e.version).isNotEmpty,
+              )) ...[
+                Text(
+                  uiText(lang, "What's new", 'Novedades', 'Новое', 'Novidades'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                for (final edition in editions)
+                  for (final highlight in text.highlightsFor(edition.version))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text('• $highlight'),
+                    ),
+                const SizedBox(height: 16),
+              ],
               Text(
                 uiText(
                   lang,

@@ -87,6 +87,46 @@ class WhatsNewText {
     'Boas-vindas à comunidade brasileira! 🇧🇷',
   );
   String fixesFor(String version) => version == '1.5.1' ? fixes : '';
+  List<String> highlightsFor(String version) => version == '1.5.1'
+      ? [
+          uiText(
+            language,
+            'Brazilian Portuguese is now available.',
+            'Disponible el portugués de Brasil.',
+            'Доступен португальский язык (Бразилия).',
+            'Disponível em português do Brasil.',
+          ),
+          uiText(
+            language,
+            'Explore the Grounded 1 catalog and encounter maps.',
+            'Explora el catálogo y los mapas de encuentros de Grounded 1.',
+            'Изучайте каталог и карты встреч Grounded 1.',
+            'Explore o catálogo e os mapas de encontros de Grounded 1.',
+          ),
+          uiText(
+            language,
+            'The updated recommender explains its estimates.',
+            'El recomendador renovado explica sus estimaciones.',
+            'Обновлённые рекомендации объясняют оценки.',
+            'O recomendador atualizado explica suas estimativas.',
+          ),
+          uiText(
+            language,
+            'Creature pages show mobility and stun resistance where verified.',
+            'Las fichas muestran movilidad y resistencia al aturdimiento cuando hay datos verificados.',
+            'В карточках показаны подвижность и сопротивление оглушению при наличии данных.',
+            'As fichas mostram mobilidade e resistência ao atordoamento quando verificadas.',
+          ),
+          uiText(
+            language,
+            'Loot displays item icons and individual roll chances.',
+            'El botín muestra iconos y probabilidades por tirada.',
+            'В добыче показаны значки предметов и шансы отдельных бросков.',
+            'O saque mostra ícones e chances por rolagem.',
+          ),
+        ]
+      : const [];
+
   String get fixes => uiText(
     language,
     'Owned weapon copies stay intact when you switch NG+. Equipment filters and combat panels have been corrected.',

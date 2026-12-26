@@ -40,7 +40,7 @@ class MobilityLabel extends StatelessWidget {
       ),
     };
     final mode = switch (mobility.mode) {
-      MobilityMode.ground => t('Ground', 'Tierra', 'Земля', 'Terra'),
+      MobilityMode.ground => t('Ground running', 'Carrera terrestre', 'Бег по земле', 'Corrida terrestre'),
       MobilityMode.water => t('Swimming', 'Natación', 'Плавание', 'Natação'),
       MobilityMode.flight => t('Flight', 'Vuelo', 'Полёт', 'Voo'),
       MobilityMode.walk => t('Walking', 'Caminar', 'Шаг', 'Caminhada'),
@@ -165,6 +165,12 @@ class _CreatureMobilitySectionState extends State<CreatureMobilitySection> {
               ),
               style: Theme.of(context).textTheme.titleMedium,
             ),
+            if (rows.isNotEmpty)
+              Text(uiText(lang,
+                'Levels compare the same movement mode with its reference.',
+                'Cada nivel compara el mismo modo de movimiento con su referencia.',
+                'Уровни сравнивают один режим движения с его эталоном.',
+                'Cada nível compara o mesmo modo de movimento com sua referência.')),
             if (rows.isEmpty)
               Text(
                 uiText(

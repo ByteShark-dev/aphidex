@@ -22,7 +22,8 @@ import '../models/enemy.dart';
 import '../models/catalog_entry_kind.dart';
 import '../models/creature_combat_context.dart';
 import '../services/g2_variant_profile.dart';
-import '../data/loot_summary.dart';
+import '../data/native_loot_repository.dart';
+import '../data/native_item_repository.dart';
 import '../data/loot_presentation.dart';
 import '../data/g1_encounter_repository.dart';
 import '../data/content_repositories.dart';
@@ -733,7 +734,8 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
       if (enemy.loot.isNotEmpty ||
           enemy.advancedLootTable.isNotEmpty ||
           enemy.lootTransformations.isNotEmpty ||
-          enemy.rewardUnlocks.isNotEmpty)
+          enemy.rewardUnlocks.isNotEmpty ||
+          NativeLootRepository.cached?.profiles(enemy.game, enemy.id).isNotEmpty == true)
         _DetailSection.loot,
       if (_hasVisibleLocalizedList(enemy.environments, languageCode) ||
           _hasLocalizedText(enemy.respawnInfo, languageCode) ||
@@ -771,7 +773,18 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
       body: SafeArea(
         top: false,
         minimum: const EdgeInsets.only(bottom: 12),
-        child: ListView(
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(pagePadding.left, 4, pagePadding.right, 4),
+              child: _DetailSectionPicker(
+                selected: activeSection,
+                sections: availableSections,
+                language: languageCode,
+                onSelected: _selectDetailSection,
+              ),
+            ),
+            Expanded(child: ListView(
           controller: _detailScrollController,
           padding: EdgeInsets.fromLTRB(
             pagePadding.left,
@@ -818,7 +831,8 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
               ),
               const SizedBox(height: 12),
             ],
-            useSummaryRow
+            if (activeSection == _DetailSection.summary)
+              useSummaryRow
                 ? Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -896,13 +910,6 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
               ),
               const SizedBox(height: 12),
             ],
-            _DetailSectionPicker(
-              selected: activeSection,
-              sections: availableSections,
-              language: languageCode,
-              onSelected: (section) => setState(() => _detailSection = section),
-            ),
-            const SizedBox(height: 16),
             if (activeSection == _DetailSection.summary) ...[
               const SizedBox(height: 18),
               if (enemy.healthDisplay.shouldRender && !enemy.hideHealth) ...[
@@ -942,8 +949,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                 ),
               if (availableSections.contains(_DetailSection.combat))
                 TextButton.icon(
-                  onPressed: () =>
-                      setState(() => _detailSection = _DetailSection.combat),
+                  onPressed: () => _selectDetailSection(_DetailSection.combat),
                   icon: const Icon(Icons.sports_mma),
                   label: Text(
                     uiText(
@@ -1437,8 +1443,10 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
             if (activeSection == _DetailSection.loot) ...[
               if (enemy.loot.isNotEmpty ||
                   enemy.advancedLootTable.isNotEmpty ||
-                  enemy.lootTransformations.isNotEmpty) ...[
-                _LootSection(
+                  enemy.lootTransformations.isNotEmpty ||
+                  NativeLootRepository.cached?.profiles(enemy.game, enemy.id).isNotEmpty == true) ...[
+                CreatureLootSection(
+                  creatureId: enemy.id,
                   game: enemy.game,
                   loot: enemy.loot,
                   advancedLoot: enemy.advancedLootTable,
@@ -1488,9 +1496,17 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
               child: const InlineBannerAdCard(),
             ),
           ],
+        )),
+          ],
         ),
       ),
     );
+  }
+
+  void _selectDetailSection(_DetailSection section) {
+    if (_detailSection == section) return;
+    setState(() => _detailSection = section);
+    if (_detailScrollController.hasClients) _detailScrollController.jumpTo(0);
   }
 }
 
@@ -1528,13 +1544,14 @@ class _DetailSectionPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    runSpacing: 4,
+    spacing: 6,
+    runSpacing: 2,
     children: [
       for (final section in sections)
         ChoiceChip(
           label: Text(_label(section)),
           showCheckmark: false,
+          visualDensity: VisualDensity.compact,
           selected: selected == section,
           onSelected: (_) => onSelected(section),
         ),
@@ -1946,6 +1963,10 @@ class _DetailSummarySidebar extends StatelessWidget {
             ),
           ],
         ),
+        if (g1NonDuelIds.contains(enemy.id) || enemy.id == 'g2_crow' || isKoiEncounter(enemy.id))
+          Text(uiText(Localizations.localeOf(context).languageCode,
+            'Colossus · Non-combat encounter', 'Coloso · Encuentro sin combate',
+            'Колосс · Встреча без боя', 'Colosso · Encontro sem combate')),
         if (showCreatureCards && enemy.hasCreatureCard) ...[
           const SizedBox(height: 16),
           ValueListenableBuilder<CreatureCardProgressMap>(
@@ -2966,6 +2987,7 @@ class _CreatureAppearanceSection extends StatelessWidget {
         enemy.collectionGroup == 'ogrr' ||
         (enemy.technicalId ?? '').toLowerCase().contains('ogre');
     final eventOnly =
+        enemy.game != 'g1' &&
         enemy.id != GarterSnakeRouteRepository.targetId &&
         enemy.locations.isEmpty &&
         enemy.eventAppearances.isNotEmpty;
@@ -2999,7 +3021,7 @@ class _CreatureAppearanceSection extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            Text(
+            if (enemy.game != 'g1') Text(
               '${_t('Appearance', 'Aparición', 'Появление')}: ${isKoiEncounter(enemy.id)
                   ? uiText(languageCode, 'Encounter area', 'Zona de encuentro', 'Область встречи', 'Área de encontro')
                   : enemy.id == 'g2_crow'
@@ -3059,11 +3081,11 @@ class _CreatureAppearanceSection extends StatelessWidget {
                       'Существ OGRR можно освободить из лаборатории у пугала. После этого они могут появляться в разных местах, преимущественно ночью.',
                     ),
               ),
-            if (!eventOnly && !isOgrr)
+            if (!eventOnly && !isOgrr && (surface > 0 || abyss > 0))
               Text(
                 [
-                  if (surface > 0) 'Surface: $surface',
-                  if (abyss > 0) 'Abyss: $abyss',
+                  if (surface > 0) '${uiText(languageCode, 'Surface', 'Superficie', 'Поверхность', 'Superfície')}: $surface',
+                  if (abyss > 0) '${uiText(languageCode, 'Abyss', 'Abismo', 'Бездна', 'Abismo')}: $abyss',
                 ].join(' · '),
               ),
             if (hasStoryRoute)
@@ -3237,9 +3259,12 @@ class _G1CreatureLocations extends StatelessWidget {
         if (!snapshot.hasData) return const SizedBox.shrink();
         final encounters = snapshot.data![0] as G1EncounterData;
         final defenses = snapshot.data![1] as DefenseDetail;
-        final natural = encounters.records.values.any(
-          (r) => r['target'] == enemy.id,
-        );
+        final natural = encounters.markers.where(
+          (r) => r.targetId == enemy.id,
+        ).toList();
+        final centers = natural.where((r) => r.type == 'encounter');
+        final unconditional = centers.where((r) => !r.conditional).length;
+        final conditional = centers.length - unconditional;
         final events = defenses.variants.where(
           (v) => v.groups.any(
             (g) => g.creatures.any((r) => r.publicId == enemy.id),
@@ -3248,7 +3273,15 @@ class _G1CreatureLocations extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (natural)
+            if (unconditional > 0)
+              Text('${uiText(lang, 'Unconditional encounter centers', 'Centros de encuentro sin condiciones', 'Центры встреч без условий', 'Centros de encontro sem condições')} · $unconditional'),
+            if (conditional > 0)
+              Text('${uiText(lang, 'Conditional encounter centers', 'Centros de encuentro condicionados', 'Центры встреч с условиями', 'Centros de encontro condicionais')} · $conditional'),
+            if (natural.any((r) => r.type == 'static_bird_perch'))
+              Text('${uiText(lang, 'Perch locations', 'Ubicaciones de perchas', 'Места посадки', 'Locais de pouso')} · ${natural.where((r) => r.type == 'static_bird_perch').length}'),
+            if (natural.any((r) => r.type == 'static_interactable_queen_lair'))
+              Text('${uiText(lang, 'Queen lairs', 'Guaridas de reinas', 'Логова маток', 'Covas de rainhas')} · ${natural.where((r) => r.type == 'static_interactable_queen_lair').length}'),
+            if (natural.isNotEmpty)
               FilledButton.icon(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -3378,209 +3411,346 @@ class _CombatStatsSection extends StatelessWidget {
   }
 }
 
-class _LootSection extends StatelessWidget {
-  final String game;
-  final List<LootEntry> loot;
-  final List<AdvancedLootEntry> advancedLoot;
-  final List<LootTransformationInfo> transformations;
-  final AppLocalizations l10n;
-  final String languageCode;
-  final bool embedded;
-
-  const _LootSection({
+class CreatureLootSection extends StatelessWidget {
+  const CreatureLootSection({
+    super.key,
+    required this.creatureId,
     required this.game,
     required this.loot,
-    this.advancedLoot = const [],
-    this.transformations = const [],
+    required this.advancedLoot,
+    required this.transformations,
     required this.l10n,
     required this.languageCode,
     this.embedded = false,
   });
 
+  final String creatureId, game, languageCode;
+  final List<LootEntry> loot;
+  final List<AdvancedLootEntry> advancedLoot;
+  final List<LootTransformationInfo> transformations;
+  final AppLocalizations l10n;
+  final bool embedded;
+
+  String t(String en, String es, String ru, String pt) =>
+      uiText(languageCode, en, es, ru, pt);
+
+  // Editorial names are used only to suppress an already represented row.
+  // Native identity and profile selection always come from the binding.
+  bool represents(Map item, String? english) {
+    if (english == null) return false;
+    final name = (item['names'] as Map?)?['en'];
+    if (name == english) return true;
+    return const {
+          'g2_red_worker_ant': {
+            'Ant Head': 'Red Ant Head',
+            'Ant Part': 'Red Ant Part',
+          },
+        }[creatureId]?[english] ==
+        name;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final grouped = <String, List<LootEntry>>{};
-    for (final entry in loot) {
-      grouped.putIfAbsent(entry.section, () => <LootEntry>[]).add(entry);
-    }
+    final data = NativeLootRepository.cached;
+    final items = NativeItemRepository.cached;
+    if (data != null && items != null) return _content(context, data, items);
+    return FutureBuilder<(NativeLootData, NativeItemData)>(
+      future: _lootFuture,
+      builder: (context, snapshot) => _content(context, snapshot.data?.$1, snapshot.data?.$2),
+    );
+  }
 
-    final summary = summarizeLoot(loot, advancedLoot);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (!embedded) ...[
-          Text(
-            l10n.lootTitle,
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-        ],
-        for (final row in summary)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _LootItemLabel(
-                    label: localizedLootName(row.name, languageCode),
-                    english: row.name.en,
-                    game: game,
-                    language: languageCode,
-                  ),
-                ),
-                Text(row.quantities.join(' / ')),
-              ],
+  Widget _content(BuildContext context, NativeLootData? data, NativeItemData? items) {
+      final profiles = data?.profiles(game, creatureId) ?? const <Map>[];
+      final rows = [
+        for (final profile in profiles)
+          for (final row in (profile['rows'] as List).cast<Map>()) row,
+      ];
+      Map? represented(String? english) {
+        if (items == null) return null;
+        for (final row in rows) {
+          final item = items.item(game, row['id'] as String);
+          if (item != null && represents(item, english)) return item;
+        }
+        return null;
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!embedded)
+            Text(
+              l10n.lootTitle,
+              style: const TextStyle(fontWeight: FontWeight.w800),
             ),
-          ),
-        if (grouped.isNotEmpty ||
-            advancedLoot.isNotEmpty ||
-            transformations.isNotEmpty)
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            title: Text(l10n.advancedLootTitle),
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.black12),
+          for (var i = 0; i < profiles.length; i++) ...[
+            if (profiles.length > 1)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  profiles[i]['wave'] == true
+                      ? t(
+                          'Wave profile',
+                          'Perfil de oleada',
+                          'Профиль волны',
+                          'Perfil de onda',
+                        )
+                      : '${t('Encounter profile', 'Perfil de encuentro', 'Профиль встречи', 'Perfil de encontro')} ${i + 1}',
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
+              ),
+            for (final group in _groupRows(profiles[i]).entries)
+              _nativeGroup(context, group.key, group.value, items!),
+          ],
+          for (final entry in loot)
+            if (represented(entry.item.en) == null &&
+                !(entry.section == 'loot' && entry.notes == null &&
+                    advancedLoot.any((a) => a.item.en == entry.item.en)))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ...grouped.entries.map(
-                      (section) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.lootSectionLabel(section.key),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            ...section.value.map(
-                              (entry) => Padding(
-                                padding: const EdgeInsets.only(bottom: 6),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      child: _LootItemLabel(
-                                        label: localizedLootName(
-                                          entry.item,
-                                          languageCode,
-                                        ),
-                                        english: entry.item.en,
-                                        game: game,
-                                        language: languageCode,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Text('${entry.minCount}-${entry.maxCount}'),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    _LootItemLabel(
+                      label: localizedLootName(entry.item, languageCode),
+                      english: entry.item.en,
+                      game: game,
+                      language: languageCode,
                     ),
-                    if (advancedLoot.isNotEmpty) ...[
-                      if (grouped.isNotEmpty) const SizedBox(height: 4),
-                      Text(
-                        l10n.advancedLootTitle,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: 8),
-                      ...advancedLoot.map(
-                        (entry) => Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _LootItemLabel(
-                                label: localizedLootName(
-                                  entry.item,
-                                  languageCode,
-                                ),
-                                english: entry.item.en,
-                                game: game,
-                                language: languageCode,
-                              ),
-                              Text(
-                                '${uiText(languageCode, 'Quantity', 'Cantidad', 'Количество', 'Quantidade')} · ${entry.countLabel}',
-                              ),
-                              Text(
-                                '${uiText(languageCode, 'Chance per roll', 'Probabilidad por tirada', 'Шанс за бросок', 'Chance por rolagem')} · ${entry.chancePct}%',
-                              ),
-                              LinearProgressIndicator(
-                                value: entry.chancePct.clamp(0, 100) / 100,
-                                minHeight: 8,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              if (entry.rollCount > 1)
-                                Text(
-                                  '${uiText(languageCode, 'Rolls', 'Tiradas', 'Броски', 'Rolagens')} · ${entry.rollCount}',
-                                ),
-                              if (entry.notes != null)
-                                Text(entry.notes!.resolve(languageCode)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                    if (transformations.isNotEmpty) ...[
-                      if (grouped.isNotEmpty || advancedLoot.isNotEmpty)
-                        const SizedBox(height: 8),
-                      Text(
-                        l10n.lootTransformationsTitle,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: 8),
-                      ...transformations.map(
-                        (entry) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (entry.effects.isNotEmpty) ...[
-                                Wrap(
-                                  spacing: 4,
-                                  children: entry.effects
-                                      .map(
-                                        (effectId) => IconBadge.asset(
-                                          assetName: UiMapper.effectIcon(
-                                            effectId,
-                                          ),
-                                          size: 22,
-                                        ),
-                                      )
-                                      .toList(),
-                                ),
-                                const SizedBox(width: 10),
-                              ],
-                              Expanded(
-                                child: Text(
-                                  entry.description.resolve(languageCode),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                    Text(l10n.lootSectionLabel(entry.section)),
+                    Text(
+                      '${t('Quantity', 'Cantidad', 'Количество', 'Quantidade')} · ${entry.minCount == entry.maxCount ? entry.minCount : '${entry.minCount}–${entry.maxCount}'}',
+                    ),
+                    if (entry.notes != null)
+                      Text(entry.notes!.resolve(languageCode)),
                   ],
                 ),
               ),
+          for (final entry in advancedLoot)
+            if (represented(entry.item.en) == null ||
+                !_matchesAdvanced(entry, rows, items))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _LootItemLabel(
+                      label: localizedLootName(entry.item, languageCode),
+                      english: entry.item.en,
+                      game: game,
+                      language: languageCode,
+                    ),
+                    Text(
+                      '${t('Quantity', 'Cantidad', 'Количество', 'Quantidade')} · ${entry.countLabel}',
+                    ),
+                    _chance(entry.chancePct / 100),
+                    Text(
+                      '${t('Rolls', 'Tiradas', 'Броски', 'Rolagens')} · ${entry.rollCount}',
+                    ),
+                    if (entry.notes != null)
+                      Text(entry.notes!.resolve(languageCode)),
+                  ],
+                ),
+              ),
+          if (transformations.isNotEmpty) ...[
+            Text(
+              l10n.lootTransformationsTitle,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            for (final entry in transformations)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final effect in entry.effects)
+                      IconBadge.asset(
+                        assetName: UiMapper.effectIcon(effect),
+                        size: 22,
+                      ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(entry.description.resolve(languageCode)),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ],
+      );
+  }
+
+  static final Future<(NativeLootData, NativeItemData)> _lootFuture = _loadLoot();
+
+  static Future<(NativeLootData, NativeItemData)> _loadLoot() async {
+    final data = await Future.wait<Object>([
+      NativeLootRepository.load(),
+      NativeItemRepository.load(),
+    ]);
+    return (data[0] as NativeLootData, data[1] as NativeItemData);
+  }
+
+  bool _matchesAdvanced(
+    AdvancedLootEntry entry,
+    List<Map> rows,
+    NativeItemData? items,
+  ) {
+    if (items == null) return false;
+    return rows.any((row) {
+      final item = items.item(game, row['id'] as String);
+      return item != null &&
+          represents(item, entry.item.en) &&
+          '${row['quantity']}' == entry.countLabel &&
+          row['chance'] is num &&
+          (((row['chance'] as num) * 100) - entry.chancePct).abs() < 0.00001 &&
+          (row['rolls'] as int) >= advancedLoot
+              .where((other) => represents(item, other.item.en) &&
+                  other.countLabel == entry.countLabel &&
+                  other.chancePct == entry.chancePct)
+              .fold<int>(0, (count, other) => count + other.rollCount) &&
+          row['conditional'] != true &&
+          row['minNg'] == 0;
+    });
+  }
+
+  Map<String, List<Map>> _groupRows(Map profile) {
+    final groups = <String, List<Map>>{};
+    for (final row in (profile['rows'] as List).cast<Map>()) {
+      groups.putIfAbsent(row['id'] as String, () => []).add(row);
+    }
+    return groups;
+  }
+
+  Widget _chance(double chance) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        '${t('Chance per roll', 'Probabilidad por tirada', 'Шанс за бросок', 'Chance por rolagem')} · ${(chance * 100).toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')}%',
+      ),
+      LinearProgressIndicator(
+        value: chance.clamp(0.0, 1.0),
+        minHeight: 8,
+        borderRadius: BorderRadius.circular(999),
+      ),
+    ],
+  );
+
+  Widget _nativeGroup(
+    BuildContext context,
+    String id,
+    List<Map> rows,
+    NativeItemData items,
+  ) {
+    final item = items.item(game, id)!;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            NativeItemLabel(
+              game: game,
+              language: languageCode,
+              itemId: id,
+              fallback: items.name(item, languageCode) ??
+                  _editorialName(item) ?? (item['names'] as Map)['en'] as String,
+              size: 36,
+            ),
+            for (final entry in loot)
+              if (entry.section != 'loot' && represents(item, entry.item.en)) ...[
+                Text(l10n.lootSectionLabel(entry.section)),
+                if (entry.notes != null) Text(entry.notes!.resolve(languageCode)),
+              ],
+            for (final note in {
+              for (final entry in advancedLoot)
+                if (entry.notes != null && _matchesAdvanced(entry, rows, items))
+                  entry.notes!.resolve(languageCode),
+            })
+              Text(note),
+            for (final row in rows) ...[
+              const SizedBox(height: 10),
+              Text(
+                '${t('Quantity per roll', 'Cantidad por tirada', 'Количество за бросок', 'Quantidade por rolagem')} · ${row['quantity']}',
+              ),
+              Text(
+                '${t('Rolls', 'Tiradas', 'Броски', 'Rolagens')} · ${row['rolls']}',
+              ),
+              if (row['chance'] is num)
+                _chance((row['chance'] as num).toDouble()),
+              Text(_source(row['source'] as String)),
+              if ((row['minNg'] as num? ?? 0) > 0)
+                Text(
+                  'NG+ · ${t('Minimum', 'Mínimo', 'Минимум', 'Mínimo')} ${row['minNg']}',
+                ),
+              if ((row['maxNg'] as num? ?? -1) >= 0)
+                Text(
+                  'NG+ · ${t('Maximum', 'Máximo', 'Максимум', 'Máximo')} ${row['maxNg']}',
+                ),
+              if (row['conditional'] == true)
+                Text(
+                  t(
+                    'Additional conditions apply',
+                    'Se aplican condiciones adicionales',
+                    'Есть дополнительные условия',
+                    'Há condições adicionais',
+                  ),
+                ),
+              if (row['decay'] == true)
+                Text(
+                  t(
+                    'On decay',
+                    'Al descomponerse',
+                    'При разложении',
+                    'Ao se decompor',
+                  ),
+                ),
+              if (row['ignoreLuck'] == true)
+                Text(
+                  t(
+                    'Unaffected by luck',
+                    'Sin modificadores de suerte',
+                    'Не зависит от удачи',
+                    'Sem modificadores de sorte',
+                  ),
+                ),
             ],
-          ),
-      ],
+          ],
+        ),
+      ),
     );
   }
+
+  String? _editorialName(Map item) {
+    for (final entry in loot) {
+      if (represents(item, entry.item.en)) {
+        return localizedLootName(entry.item, languageCode);
+      }
+    }
+    for (final entry in advancedLoot) {
+      if (represents(item, entry.item.en)) {
+        return localizedLootName(entry.item, languageCode);
+      }
+    }
+    return null;
+  }
+
+  String _source(String source) => switch (source) {
+    'SpawnOnHit' => t('On hit', 'Al golpear', 'При попадании', 'Ao atingir'),
+    'SpawnOnDeath' => t('On death', 'Al morir', 'При смерти', 'Ao morrer'),
+    'SpawnOnInteract' => t(
+      'On interaction',
+      'Al interactuar',
+      'При взаимодействии',
+      'Ao interagir',
+    ),
+    _ => t(
+      'Source unavailable',
+      'Origen no disponible',
+      'Источник неизвестен',
+      'Origem indisponível',
+    ),
+  };
 }
 
 class _LootItemLabel extends StatelessWidget {
@@ -3597,15 +3767,7 @@ class _LootItemLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isRawScience = UiMapper.isRawScienceLabel(label);
-    if (!isRawScience) {
-      return NativeItemLabel(
-        game: game,
-        language: language,
-        legacyEnglish: english,
-        fallback: label,
-        size: 24,
-      );
-    }
+    if (!isRawScience) return Text(label);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

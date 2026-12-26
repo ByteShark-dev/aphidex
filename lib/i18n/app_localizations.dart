@@ -1199,6 +1199,32 @@ class AppLocalizations {
   }
 
   String lootSectionLabel(String id) {
+    if (languageCode == 'pt-BR') {
+      return switch (id) {
+        'rare' => 'Saque raro',
+        'ng_plus' => 'Saque de NG+',
+        'passive' => 'Saque passivo',
+        _ => 'Saque',
+      };
+    }
+    return switch (id) {
+      'rare' => switch (languageCode) {
+        'es' => 'Botín raro',
+        _ => _legacyLootSectionLabel(id),
+      },
+      'ng_plus' => switch (languageCode) {
+        'es' => 'Botín de NG+',
+        _ => _legacyLootSectionLabel(id),
+      },
+      'passive' => switch (languageCode) {
+        'es' => 'Botín pasivo',
+        _ => _legacyLootSectionLabel(id),
+      },
+      _ => _legacyLootSectionLabel(id),
+    };
+  }
+
+  String _legacyLootSectionLabel(String id) {
     switch (id) {
       case 'rare':
         switch (languageCode) {
@@ -1517,6 +1543,12 @@ class AppLocalizations {
   }
 
   String weaponFamilyLabel(String id) {
+    if (id == 'crossbow') {
+      return switch (languageCode) {
+        'es' => 'Ballesta', 'ru' => 'Арбалет',
+        'pt-BR' || 'pt' => 'Besta', _ => 'Crossbow',
+      };
+    }
     if (languageCode == 'pt-BR') {
       return PtBrPreviewValues.messages['weaponFamilyLabel/$id'] ?? id;
     }
@@ -1567,6 +1599,7 @@ class AppLocalizations {
         return _t('damageAny');
       case 'chopping and slashing':
         return _t('damageChoppingAndSlashing');
+      case 'stabbingArrowsOnly':
       case 'stabbing_arrows_only':
       case 'stabbing_arrrows':
       case 'projectile_piercing':

@@ -60,6 +60,7 @@ flutter:
     - assets/data/g1_armor_protection_v1.json
     - assets/data/g2_garter_snake_route_v1.json
     - assets/data/native_item_presentation_v1.json
+    - assets/data/native_loot_bindings_v1.json
     - assets/data/g1_attack_presentation_links_v1.json
     - assets/data/g1_defenses_v1.json
     - assets/data/g1_mobility_v1.json

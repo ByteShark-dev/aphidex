@@ -133,13 +133,13 @@ class _WeaponRecommendationsSectionState
   String _estimateLabel(WeaponEstimate r, WeaponOptions options) =>
       '+${r.level} · T${r.tier} · ${WeaponPresentation.upgrade(r.flavor, _language)}\n'
       '${r.ammo.isEmpty ? '' : '${_ammo(options, r.ammo)}${options.ammoTiers[r.ammo] == null ? '' : ' T${options.ammoTiers[r.ammo]}'} · '}${WeaponPresentation.mode(r.attackMode, _language)} · '
-      '${r.group == 'unmodeled' ? _t('Unmodeled', 'Sin modelo', 'Нет модели') : '${r.wins}/${r.cases}'}';
+      '${r.group == 'unmodeled' ? _t('Unmodeled', 'Sin modelo', 'Нет модели') : '${_ui('Scenarios won', 'Escenarios con victoria', 'Побед в сценариях', 'Cenários vencidos')} · ${r.wins}/${r.cases}'}';
 
   String _timeLabel(WeaponEstimate r) => r.fastest == null
       ? '—'
-      : r.fastest == r.slowest
-      ? '${r.fastest!.toStringAsFixed(1)} s'
-      : '${r.fastest!.toStringAsFixed(1)}–${r.slowest!.toStringAsFixed(1)} s';
+      : '${_ui('Estimated time to defeat', 'Tiempo estimado para vencer', 'Оценка времени до победы', 'Tempo estimado para vencer')} · ${r.fastest == r.slowest
+        ? r.fastest!.toStringAsFixed(1)
+        : '${r.fastest!.toStringAsFixed(1)}–${r.slowest!.toStringAsFixed(1)}'} s';
 
   Widget _resultGroups(
     List<WeaponEstimate> results,
@@ -160,8 +160,9 @@ class _WeaponRecommendationsSectionState
               onTap: () => _details(options, encounter, group.value.first),
               leading: _WeaponThumbnail(game: options.game, id: group.key),
               title: Text(_name(options, group.key)),
-              subtitle: _EstimatePresentation(result: group.value.first, options: options, label: _estimateLabel(group.value.first, options)),
-              trailing: Text(_timeLabel(group.value.first)),
+              subtitle: _EstimatePresentation(result: group.value.first, options: options,
+                label: '${_estimateLabel(group.value.first, options)}\n${_timeLabel(group.value.first)}'),
+              isThreeLine: true,
             )
           else
             ExpansionTile(
@@ -173,8 +174,8 @@ class _WeaponRecommendationsSectionState
               children: [
                 for (final result in group.value)
                   ListTile(
-                    title: _EstimatePresentation(result: result, options: options, label: _estimateLabel(result, options)),
-                    trailing: Text(_timeLabel(result)),
+                    title: _EstimatePresentation(result: result, options: options,
+                      label: '${_estimateLabel(result, options)}\n${_timeLabel(result)}'),
                     onTap: () => _details(options, encounter, result),
                   ),
               ],
@@ -298,8 +299,8 @@ class _WeaponRecommendationsSectionState
               ),
               Text(
                 _t(
-                  'Experimental model. Timing, enemy behavior and upgrade rules contain assumptions. Counts are not probabilities.',
-                  'Modelo experimental. La cadencia, el comportamiento y las mejoras incluyen hipótesis. Los recuentos no son probabilidades.',
+                  'Experimental model. Times estimate defeat across simulated scenarios. Counts are scenarios won, not probabilities. Timing and behavior contain assumptions.',
+                  'Modelo experimental. El tiempo estima la derrota en escenarios simulados. Los recuentos indican escenarios con victoria. La cadencia y el comportamiento incluyen hipótesis.',
                   'Экспериментальная модель. Время, поведение и улучшения содержат допущения. Числа не являются вероятностями.',
                 ),
               ),
