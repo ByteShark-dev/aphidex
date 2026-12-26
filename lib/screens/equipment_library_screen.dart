@@ -1333,7 +1333,10 @@ class _EquipmentDetailSheet extends StatelessWidget {
                     .toList(),
               ),
               ...item.acquisition.recipes.map(
-                (recipe) => _RecipeCard(recipe: recipe, language: language),
+                (recipe) => _RecipeCard(
+                  recipe: recipe, language: language,
+                  currentItemId: item.id, onOpenItem: onOpenItem,
+                ),
               ),
               if (item.acquisition.lootSourceReferences.isNotEmpty) ...[
                 const SizedBox(height: 12),
@@ -1387,6 +1390,7 @@ class _EquipmentDetailSheet extends StatelessWidget {
                 ),
               ],
             ],
+            _EquipmentRecipeUsers(itemId: item.id, language: language, onOpen: onOpenItem),
             if (item.repair.isNotEmpty) ...[
               const Divider(),
               Text(
@@ -1936,10 +1940,17 @@ class _EquipmentAttackCard extends StatelessWidget {
 }
 
 class _RecipeCard extends StatelessWidget {
-  const _RecipeCard({required this.recipe, required this.language});
+  const _RecipeCard({
+    required this.recipe,
+    required this.language,
+    required this.currentItemId,
+    required this.onOpenItem,
+  });
 
   final EquipmentRecipe recipe;
   final String language;
+  final String currentItemId;
+  final ValueChanged<EquipmentItem> onOpenItem;
 
   String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
     'lib/screens/equipment_library_screen.dart',
@@ -1975,12 +1986,105 @@ class _RecipeCard extends StatelessWidget {
             )
           else
             ...recipe.requirements.map(
-              (ingredient) => Text(
-                '• ${EquipmentPresentation.cleanIdentifier(ingredient.itemId)} ×${ingredient.count}',
+              (ingredient) => _EquipmentIngredientLink(
+                ingredient: ingredient,
+                language: language,
+                currentItemId: currentItemId,
+                onOpen: onOpenItem,
               ),
             ),
         ],
       ),
     ),
+  );
+}
+
+class _EquipmentIngredientLink extends StatelessWidget {
+  const _EquipmentIngredientLink({
+    required this.ingredient,
+    required this.language,
+    required this.currentItemId,
+    required this.onOpen,
+  });
+  final EquipmentIngredient ingredient;
+  final String language;
+  final String currentItemId;
+  final ValueChanged<EquipmentItem> onOpen;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<EquipmentCatalog>(
+    future: EquipmentRepository.load(
+      ptBrPreview: PtBrOverlay.isPreview(language),
+    ),
+    builder: (context, snapshot) {
+      final matches = snapshot.data?.items.where(
+        (item) => item.id == ingredient.itemId,
+      );
+      final item = matches == null || matches.isEmpty ? null : matches.first;
+      final name =
+          item?.name.resolve(language) ??
+          EquipmentPresentation.cleanIdentifier(ingredient.itemId);
+      final label = Text('$name ×${ingredient.count}');
+      if (item == null || item.id == currentItemId) return label;
+      return ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: label,
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => onOpen(item),
+      );
+    },
+  );
+}
+
+class _EquipmentRecipeUsers extends StatelessWidget {
+  const _EquipmentRecipeUsers({
+    required this.itemId,
+    required this.language,
+    required this.onOpen,
+  });
+  final String itemId;
+  final String language;
+  final ValueChanged<EquipmentItem> onOpen;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<EquipmentCatalog>(
+    future: EquipmentRepository.load(
+      ptBrPreview: PtBrOverlay.isPreview(language),
+    ),
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return Text(uiText(language, 'Recipe links unavailable', 'Enlaces de recetas no disponibles',
+            'Связи рецептов недоступны', 'Links de receitas indisponíveis'));
+      }
+      if (!snapshot.hasData) return const LinearProgressIndicator();
+      final items = snapshot.data!
+          .recipeUsers(itemId)
+          .where((item) => item.id != itemId)
+          .toList();
+      if (items.isEmpty) return const SizedBox.shrink();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Divider(),
+          Text(
+            uiText(
+              language,
+              'Used in recipes',
+              'Se usa en recetas',
+              'Используется в рецептах',
+              'Usado em receitas',
+            ),
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          for (final item in items)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(item.name.resolve(language)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => onOpen(item),
+            ),
+        ],
+      );
+    },
   );
 }

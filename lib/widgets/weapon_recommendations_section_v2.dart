@@ -7,6 +7,8 @@ import '../i18n/ui_text.dart';
 import '../screens/owned_armor_screen.dart';
 import '../models/creature_combat_context.dart';
 import '../services/weapon_recommendations_v2.dart';
+import '../services/g2_variant_profile.dart';
+import 'g2_variant_source_information.dart';
 import '../services/weapon_simulation_recommendations.dart';
 
 class WeaponRecommendationsSection extends StatefulWidget {
@@ -48,11 +50,19 @@ class _WeaponRecommendationsSectionState
     _profiles = WeaponRecommendationRepository.profiles(game);
     _data = Future.wait<dynamic>([
       WeaponRecommendationRepository.options(game),
-      WeaponSimulationRepository.encounter(
-        game,
-        widget.enemy.id,
-        _mediumChoice,
-      ),
+      if (unresolvedContext)
+        WeaponSimulationRepository.variant(
+          game,
+          widget.enemy.id,
+          encounterId: widget.combatContext?.encounter?.id,
+          infusionId: widget.combatContext?.infusion?.id,
+        )
+      else
+        WeaponSimulationRepository.encounter(
+          game,
+          widget.enemy.id,
+          _mediumChoice,
+        ),
     ]).then((v) => (v[0] as WeaponOptions, v[1] as Map<String, dynamic>));
   }
 
@@ -353,8 +363,10 @@ class _WeaponRecommendationsSectionState
         final key =
             '$contextIdentity:$medium:${encounter['modelId']}:$_mode:$_ng:$_perfect:'
             '${_profiles.map((p) => p.toJson().toString()).join('|')}';
+        final canSimulateContext =
+            !unresolvedContext || encounter['variantModelVerified'] == true;
         if (_expanded &&
-            !unresolvedContext &&
+            canSimulateContext &&
             medium != 'unknown' &&
             key != _resultKey) {
           _resultKey = key;
@@ -370,7 +382,7 @@ class _WeaponRecommendationsSectionState
         }
         return FutureBuilder<List<WeaponEstimate>>(
           key: ValueKey('results:$contextIdentity'),
-          future: _expanded && !unresolvedContext && medium != 'unknown'
+          future: _expanded && canSimulateContext && medium != 'unknown'
               ? _results
               : null,
           builder: (context, resultSnapshot) {
@@ -580,13 +592,25 @@ class _WeaponRecommendationsSectionState
                           'Сценарии рассчитываются локально. Максимальные конфигурации и эффекты гипотетические.',
                         ),
                       ),
-                      if (unresolvedContext ||
+                      if (encounter['sourceVariant']
+                          case final G2VariantProfile profile)
+                        G2VariantSourceInformation(profile: profile),
+                      if (!canSimulateContext ||
                           encounter['contextRequired'] == true)
                         Text(
                           _t(
                             'This selected encounter variant or infusion has no validated model result.',
                             'La variante o infusión seleccionada no tiene un resultado modelado validado.',
                             'Для выбранного варианта или усиления нет проверенного расчёта.',
+                          ),
+                        ),
+                      if (unresolvedContext && !canSimulateContext)
+                        Text(
+                          _ui(
+                            'Timed results are unavailable for this variant. Target-specific hit and action conditions remain unverified.',
+                            'No hay resultados temporales para esta variante. Faltan datos verificados de impactos y condiciones de acción para este objetivo.',
+                            'Расчёт времени для варианта недоступен. Условия попаданий и действий для этой цели не проверены.',
+                            'Não há resultados temporais para esta variante. Faltam dados verificados de impactos e condições de ação para este alvo.',
                           ),
                         ),
                       if (unresolvedContext && widget.contextLabel != null)

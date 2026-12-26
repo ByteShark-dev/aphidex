@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'g1_weapon_simulator.dart';
+import 'g2_variant_profile.dart';
 import 'g2_weapon_simulator.dart';
 import 'recommendation_model_codec.dart';
 import 'weapon_recommendations_v2.dart';
@@ -11,6 +12,49 @@ import 'weapon_recommendations_v2.dart';
 /// Loads only the selected encounter. Coverage describes static evidence and
 /// keeps unresolved identities separate from the executable models.
 class WeaponSimulationRepository {
+  static Future<G2VariantProfiles>? _variantProfiles;
+
+  static Future<G2VariantProfiles> variantProfiles() =>
+      _variantProfiles ??= () async {
+        final json =
+            jsonDecode(
+                  await rootBundle.loadString(
+                    'assets/data/weapon_models_v2/g2_variant_profiles.json',
+                  ),
+                )
+                as Map<String, dynamic>;
+        return G2VariantProfiles(json);
+      }();
+
+  static Future<Map<String, dynamic>> variant(
+    String game,
+    String id, {
+    String? encounterId,
+    String? infusionId,
+  }) async {
+    final profile = game == 'g2'
+        ? (await variantProfiles()).resolve(
+            id,
+            encounterId: encounterId,
+            infusionId: infusionId,
+          )
+        : null;
+    if (profile != null &&
+        encounterId != null &&
+        profile.data['baseModelReuseCandidate'] == true) {
+      final base = await encounter(game, id);
+      if (profile.matchesBaseModel(base)) {
+        return {
+          ...base,
+          'sourceVariant': profile,
+          'variant': true,
+          'variantModelVerified': true,
+        };
+      }
+    }
+    return {'medium': 'unknown', 'sourceVariant': profile, 'variant': true};
+  }
+
   static Future<Map<String, dynamic>>? _coverage;
   static final _constants = <String, Future<Map<String, dynamic>>>{};
   static Future<Map<String, dynamic>> coverage() =>
@@ -107,6 +151,11 @@ List<WeaponEstimate> simulateWeaponRecommendations(SimulationRequest request) =>
 class WeaponSimulationEngine {
   const WeaponSimulationEngine();
 
+  /// Modificador directo de la fuente para un tipo. No es daño final y no
+  /// incorpora efectos globales, condiciones, estados ni acumulaciones.
+  double? directVariantModifier(G2VariantProfile profile, String damageType) =>
+      profile.directDamageModifier(damageType);
+
   List<WeaponEstimate> recommend({
     required Map<String, dynamic> encounter,
     required WeaponOptions options,
@@ -116,7 +165,10 @@ class WeaponSimulationEngine {
     List<WeaponChoice> profiles = const [],
     bool perfect = false,
   }) {
-    if (encounter['medium'] != medium ||
+    // Los perfiles estáticos de variante carecen de impactos retargeteados.
+    if ((encounter['variant'] == true &&
+            encounter['variantModelVerified'] != true) ||
+        encounter['medium'] != medium ||
         encounter['plans'] is! List ||
         (options.game == 'g2' && ng != 0)) {
       return [];

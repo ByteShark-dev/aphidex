@@ -20,6 +20,7 @@ import '../i18n/app_localizations.dart';
 import '../layout/app_breakpoints.dart';
 import '../models/enemy.dart';
 import '../models/creature_combat_context.dart';
+import '../services/g2_variant_profile.dart';
 import '../data/loot_summary.dart';
 import '../widgets/progression_sections.dart';
 import '../widgets/global_damage_reduction.dart';
@@ -548,12 +549,24 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
         selectedEncounter?.name.resolve(languageCode).trim().isNotEmpty == true
         ? selectedEncounter!.name.resolve(languageCode)
         : enemy.name.resolve(languageCode);
-    final selectedInfusion = enemy.infusions.isEmpty
+    final requestedInfusionIndex = enemy.infusions.isEmpty
+        ? 0
+        : _selectedInfusionIndex.clamp(0, enemy.infusions.length - 1);
+    final effectiveInfusionIndex =
+        enemy.infusions.isNotEmpty &&
+            enemy.game == 'g2' &&
+            isUnverifiedG2Infusion(
+              enemy.id,
+              enemy.infusions[requestedInfusionIndex].id,
+            )
+        ? enemy.infusions.indexWhere(
+            (i) => !isUnverifiedG2Infusion(enemy.id, i.id),
+          )
+        : requestedInfusionIndex;
+    final selectedInfusion =
+        enemy.infusions.isEmpty || effectiveInfusionIndex < 0
         ? null
-        : enemy.infusions[_selectedInfusionIndex.clamp(
-            0,
-            enemy.infusions.length - 1,
-          )];
+        : enemy.infusions[effectiveInfusionIndex];
     final visiblePhotoAsset = EntityAssetResolver.resolveCreature(
       game: enemy.game,
       usage: selectedInfusion == null
@@ -827,10 +840,13 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
             if (enemy.infusions.length > 1) ...[
               _InfusionSwitcher(
                 infusions: enemy.infusions,
-                selectedIndex: _selectedInfusionIndex.clamp(
-                  0,
-                  enemy.infusions.length - 1,
-                ),
+                selectedIndex: effectiveInfusionIndex,
+                unverifiedIds: {
+                  if (enemy.game == 'g2')
+                    for (final infusion in enemy.infusions)
+                      if (isUnverifiedG2Infusion(enemy.id, infusion.id))
+                        infusion.id,
+                },
                 languageCode: languageCode,
                 onChanged: (index) =>
                     setState(() => _selectedInfusionIndex = index),
@@ -2018,12 +2034,14 @@ class _InfusionSwitcher extends StatelessWidget {
   final List<CreatureInfusion> infusions;
   final int selectedIndex;
   final String languageCode;
+  final Set<String> unverifiedIds;
   final ValueChanged<int> onChanged;
 
   const _InfusionSwitcher({
     required this.infusions,
     required this.selectedIndex,
     required this.languageCode,
+    required this.unverifiedIds,
     required this.onChanged,
   });
 
@@ -2090,7 +2108,18 @@ class _InfusionSwitcher extends StatelessWidget {
                     color: palette.border,
                     width: selected ? 1.5 : 1,
                   ),
-                  onSelected: (_) => onChanged(index),
+                  tooltip: unverifiedIds.contains(infusion.id)
+                      ? uiText(
+                          languageCode,
+                          'Spawn unverified',
+                          'Aparición sin verificar',
+                          'Появление не проверено',
+                          'Surgimento não verificado',
+                        )
+                      : null,
+                  onSelected: unverifiedIds.contains(infusion.id)
+                      ? null
+                      : (_) => onChanged(index),
                 ),
               );
             }),

@@ -424,4 +424,14 @@ class EquipmentCatalog {
   final List<ArmorSet> armorSets;
 
   const EquipmentCatalog({required this.items, required this.armorSets});
+
+  /// Relaciones de fabricación por ID exacto del ingrediente.
+  List<EquipmentItem> recipeUsers(String ingredientId) => [
+    for (final item in items)
+      if (item.acquisition.recipes.any(
+        (recipe) =>
+            recipe.requirements.any((part) => part.itemId == ingredientId),
+      ))
+        item,
+  ];
 }
