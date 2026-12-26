@@ -52,3 +52,47 @@ text, and review status. Keep Aphidex editorial overrides separate from
 official game labels. Never match variants just by localized names and
 never treat a failed or fallback dump as official. Review missing/ambiguous
 joins before updating any public catalog; keep raw dumps out of Git.
+
+## Preparación pt-BR para 1.5.0
+
+El idioma permanece deshabilitado. Las dos memorias en `tool/l10n` contienen
+datos de preparación para revisión y no se incluyen como idioma de ejecución.
+La memoria nativa guarda etiquetas, IDs técnicos y procedencia, sin volcados
+ni descripciones nativas. La memoria editorial contiene borradores separados
+para UI, mensajes dinámicos, mapas, equipo, efectos y recomendaciones.
+Un borrador requiere revisión lingüística antes de aprobarse.
+
+Desde la raíz del proyecto:
+
+```sh
+python3 -B tool/pt_br_localization.py validate
+python3 -B tool/pt_br_localization.py inventory --output /tmp/pt_br_pending.jsonl
+python3 -B tool/pt_br_localization.py gate
+python3 -B -m unittest discover -s tool/tests -p test_pt_br_localization.py
+```
+
+El comando `gate` termina con código 1 mientras existan pendientes y también
+requiere revisión de ejecución. El archivo versionado
+`tool/l10n/pt_br_pending.jsonl` enumera campos, superficies, huellas y estados.
+Los ingredientes sin etiqueta corroborada conservan los IDs de receta y objeto.
+La proyección nativa puede reproducirse con el handoff privado autorizado:
+
+```sh
+python3 -B tool/pt_br_localization.py project-native --handoff PRIVATE_DIRECTORY --output tool/l10n/pt_br_native.json
+```
+
+La herramienta comprueba los cuatro hashes del handoff, los builds, los
+snapshots y los hashes de recursos. G1 usa los enlaces de identidad V2
+actuales. G2 contrasta los IDs públicos y técnicos con V2, cuyo snapshot de
+extracción difiere del snapshot de localización del mismo build. Un nombre
+editorial distinto del nativo conserva su identidad editorial. Las recetas y
+los efectos compartidos requieren IDs técnicos explícitos. Las correspondencias
+ausentes o contradictorias quedan pendientes.
+
+El validador incremental comprueba hashes de fuente, contexto, marcadores,
+Unicode y etiquetas de formato. Las formas plurales enteras pueden prepararse
+con `pluralForms` y se validan sus categorías y marcadores. Las ramas plurales
+de ejecución, textos dinámicos e insertados sin registrar, recursos nativos de
+idioma y la paridad de índices y fichas para pt-BR requieren revisión antes de
+habilitarlo. El inventario cubre las superficies registradas o inspeccionadas.
+ES/EN/RU continúan siendo los idiomas disponibles.
