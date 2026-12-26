@@ -8,6 +8,7 @@ import '../data/ui_mapper.dart';
 import '../i18n/pt_br_overlay.dart';
 import '../models/defense_event.dart';
 import '../widgets/scheduled_group_timeline.dart';
+import '../widgets/native_item_label.dart';
 import '../widgets/defense_loadout_section.dart';
 import '../services/defense_loadout_coverage.dart';
 import '../services/weapon_recommendations_v2.dart';
@@ -27,6 +28,7 @@ class DefenseDetailScreen extends StatefulWidget {
     this.enemiesOverride,
     this.coverageLoaderOverride,
     this.coverageOptionsOverride,
+    this.initialVariantId,
   });
 
   final String defenseId;
@@ -35,6 +37,7 @@ class DefenseDetailScreen extends StatefulWidget {
   final List<EnemyIndexEntry>? enemiesOverride;
   final DefenseCoverageLoader? coverageLoaderOverride;
   final WeaponOptions? coverageOptionsOverride;
+  final String? initialVariantId;
 
   @override
   State<DefenseDetailScreen> createState() => _DefenseDetailScreenState();
@@ -47,6 +50,7 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
   late final ScrollController _scrollController;
   int _variant = 0;
   int _section = 0;
+  bool _initialVariantApplied = false;
   final Map<int, int> _groupByVariant = {};
 
   String get _variantKey => 'defense_${widget.defenseId}_selected_variant_v1';
@@ -111,6 +115,13 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
           return const Center(child: Text('Defense data unavailable'));
         }
         final language = Localizations.localeOf(context).languageCode;
+        if (!_initialVariantApplied) {
+          _initialVariantApplied = true;
+          final requested = defense.variants.indexWhere(
+            (v) => v.id == widget.initialVariantId,
+          );
+          if (requested >= 0) _variant = requested;
+        }
         _variant = _variant.clamp(0, defense.variants.length - 1);
         final variant = defense.variants[_variant];
         final selectedGroup =
@@ -142,6 +153,9 @@ class _DefenseDetailScreenState extends State<DefenseDetailScreen>
                     ),
                     if (defense.variants.length > 1) ...[
                       const SizedBox(height: 12),
+                      Text(uiText(language, 'Select defense', 'Seleccionar defensa',
+                          'Выбрать оборону', 'Selecionar defesa'),
+                          style: Theme.of(context).textTheme.labelLarge),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
@@ -514,8 +528,10 @@ class _RewardsCard extends StatelessWidget {
             ),
           for (final item in rewards.equipment)
             ListTile(
-              leading: const Icon(Icons.gavel_outlined),
-              title: Text(_rewardName(item.id)),
+              title: NativeItemLabel(
+                game: 'g2', language: language, itemId: item.id,
+                fallback: _rewardName(item.id),
+              ),
             ),
           for (final item in rewards.recipes)
             ListTile(

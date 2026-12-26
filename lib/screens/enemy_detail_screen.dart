@@ -24,6 +24,9 @@ import '../models/creature_combat_context.dart';
 import '../services/g2_variant_profile.dart';
 import '../data/loot_summary.dart';
 import '../data/loot_presentation.dart';
+import '../data/g1_encounter_repository.dart';
+import '../widgets/native_item_label.dart';
+import 'g1_equipment_map_screen.dart';
 import '../widgets/progression_sections.dart';
 import '../widgets/global_damage_reduction.dart';
 import '../widgets/combat_information.dart';
@@ -727,6 +730,8 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
       if (_hasVisibleLocalizedList(enemy.environments, languageCode) ||
           _hasLocalizedText(enemy.respawnInfo, languageCode) ||
           enemy.locations.isNotEmpty ||
+          (enemy.game == 'g1' &&
+              G1EncounterData.creatureIds.contains(enemy.id)) ||
           enemy.eventAppearances.isNotEmpty ||
           enemy.appearanceType != 'unknown')
         _DetailSection.location,
@@ -893,29 +898,54 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
             if (activeSection == _DetailSection.summary) ...[
               const SizedBox(height: 18),
               if (enemy.healthDisplay.shouldRender && !enemy.hideHealth) ...[
-                _HealthBar(health: effectiveHealth, displayMode: enemy.healthDisplay),
+                _HealthBar(
+                  health: effectiveHealth,
+                  displayMode: enemy.healthDisplay,
+                ),
                 const SizedBox(height: 12),
               ],
               if (normalizedElementalWeaknesses.isNotEmpty ||
                   normalizedDamageWeaknesses.isNotEmpty) ...[
-                Text(l10n.weaknessesTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
-                _BonusWrap(bonuses: [...normalizedElementalWeaknesses, ...normalizedDamageWeaknesses]),
+                Text(
+                  l10n.weaknessesTitle,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                _BonusWrap(
+                  bonuses: [
+                    ...normalizedElementalWeaknesses,
+                    ...normalizedDamageWeaknesses,
+                  ],
+                ),
                 const SizedBox(height: 12),
               ],
               if (specificResistance.isNotEmpty) ...[
-                Text(l10n.resistancesTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(
+                  l10n.resistancesTitle,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
                 _BonusWrap(bonuses: specificResistance, dim: true),
                 const SizedBox(height: 12),
               ],
               if (globalReduction != null)
                 GlobalDamageReductionNotice(
-                  bonus: globalReduction, language: languageCode, condition: globalCondition,
+                  bonus: globalReduction,
+                  language: languageCode,
+                  condition: globalCondition,
                 ),
               if (availableSections.contains(_DetailSection.combat))
                 TextButton.icon(
-                  onPressed: () => setState(() => _detailSection = _DetailSection.combat),
+                  onPressed: () =>
+                      setState(() => _detailSection = _DetailSection.combat),
                   icon: const Icon(Icons.sports_mma),
-                  label: Text(uiText(languageCode, 'View combat', 'Ver combate', 'Посмотреть бой', 'Ver combate')),
+                  label: Text(
+                    uiText(
+                      languageCode,
+                      'View combat',
+                      'Ver combate',
+                      'Посмотреть бой',
+                      'Ver combate',
+                    ),
+                  ),
                 ),
               if (CreatureKillTracking.supportsEnemy(enemy)) ...[
                 _KillCountSection(enemyId: enemy.id),
@@ -1340,6 +1370,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   enemy.advancedLootTable.isNotEmpty ||
                   enemy.lootTransformations.isNotEmpty) ...[
                 _LootSection(
+                  game: enemy.game,
                   loot: enemy.loot,
                   advancedLoot: enemy.advancedLootTable,
                   transformations: enemy.lootTransformations,
@@ -2997,6 +3028,19 @@ class _CreatureAppearanceSection extends StatelessWidget {
                 groups: const [],
                 declared: null,
               ),
+            if (enemy.game == 'g1' &&
+                G1EncounterData.creatureIds.contains(enemy.id)) ...[
+              const SizedBox(height: 10),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => G1MapScreen(initialCreatureId: enemy.id),
+                  ),
+                ),
+                icon: const Icon(Icons.map),
+                label: Text(_t('Open map', 'Abrir mapa', 'Открыть карту')),
+              ),
+            ],
             if (canOpenMap) ...[
               const SizedBox(height: 10),
               FilledButton.icon(
@@ -3071,20 +3115,12 @@ class _CreatureAppearanceSection extends StatelessWidget {
 
   Future<void> _openMixr(BuildContext context) async {
     final eventId = enemy.eventAppearances.first;
-    final variant = switch (eventId) {
-      'mixr_picnic' => 1,
-      'mixr_resting' => 2,
-      _ => 0,
-    };
-    await LocalStorage.setInt(
-      'defense_g2_mixr_defenses_selected_variant_v1',
-      variant,
-    );
-    if (!context.mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            const DefenseDetailScreen(defenseId: 'g2_mixr_defenses'),
+        builder: (_) => DefenseDetailScreen(
+          defenseId: 'g2_mixr_defenses',
+          initialVariantId: eventId,
+        ),
       ),
     );
   }
@@ -3181,6 +3217,7 @@ class _CombatStatsSection extends StatelessWidget {
 }
 
 class _LootSection extends StatelessWidget {
+  final String game;
   final List<LootEntry> loot;
   final List<AdvancedLootEntry> advancedLoot;
   final List<LootTransformationInfo> transformations;
@@ -3189,6 +3226,7 @@ class _LootSection extends StatelessWidget {
   final bool embedded;
 
   const _LootSection({
+    required this.game,
     required this.loot,
     this.advancedLoot = const [],
     this.transformations = const [],
@@ -3221,7 +3259,12 @@ class _LootSection extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: _LootItemLabel(label: localizedLootName(row.name, languageCode)),
+                  child: _LootItemLabel(
+                    label: localizedLootName(row.name, languageCode),
+                    english: row.name.en,
+                    game: game,
+                    language: languageCode,
+                  ),
                 ),
                 Text(row.quantities.join(' / ')),
               ],
@@ -3265,7 +3308,13 @@ class _LootSection extends StatelessWidget {
                                   children: [
                                     Expanded(
                                       child: _LootItemLabel(
-                                        label: localizedLootName(entry.item, languageCode),
+                                        label: localizedLootName(
+                                          entry.item,
+                                          languageCode,
+                                        ),
+                                        english: entry.item.en,
+                                        game: game,
+                                        language: languageCode,
                                       ),
                                     ),
                                     const SizedBox(width: 12),
@@ -3291,16 +3340,30 @@ class _LootSection extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _LootItemLabel(label: localizedLootName(entry.item, languageCode)),
-                              Text('${uiText(languageCode, 'Quantity', 'Cantidad', 'Количество', 'Quantidade')} · ${entry.countLabel}'),
-                              Text('${uiText(languageCode, 'Chance per roll', 'Probabilidad por tirada', 'Шанс за бросок', 'Chance por rolagem')} · ${entry.chancePct}%'),
+                              _LootItemLabel(
+                                label: localizedLootName(
+                                  entry.item,
+                                  languageCode,
+                                ),
+                                english: entry.item.en,
+                                game: game,
+                                language: languageCode,
+                              ),
+                              Text(
+                                '${uiText(languageCode, 'Quantity', 'Cantidad', 'Количество', 'Quantidade')} · ${entry.countLabel}',
+                              ),
+                              Text(
+                                '${uiText(languageCode, 'Chance per roll', 'Probabilidad por tirada', 'Шанс за бросок', 'Chance por rolagem')} · ${entry.chancePct}%',
+                              ),
                               LinearProgressIndicator(
                                 value: entry.chancePct.clamp(0, 100) / 100,
                                 minHeight: 8,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               if (entry.rollCount > 1)
-                                Text('${uiText(languageCode, 'Rolls', 'Tiradas', 'Броски', 'Rolagens')} · ${entry.rollCount}'),
+                                Text(
+                                  '${uiText(languageCode, 'Rolls', 'Tiradas', 'Броски', 'Rolagens')} · ${entry.rollCount}',
+                                ),
                               if (entry.notes != null)
                                 Text(entry.notes!.resolve(languageCode)),
                             ],
@@ -3359,13 +3422,28 @@ class _LootSection extends StatelessWidget {
 }
 
 class _LootItemLabel extends StatelessWidget {
-  const _LootItemLabel({required this.label});
+  const _LootItemLabel({
+    required this.label,
+    required this.english,
+    required this.game,
+    required this.language,
+  });
 
-  final String label;
+  final String label, game, language;
+  final String? english;
 
   @override
   Widget build(BuildContext context) {
     final isRawScience = UiMapper.isRawScienceLabel(label);
+    if (!isRawScience) {
+      return NativeItemLabel(
+        game: game,
+        language: language,
+        legacyEnglish: english,
+        fallback: label,
+        size: 24,
+      );
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

@@ -646,7 +646,6 @@ class _MapScreenState extends State<MapScreen>
   }
 }
 
-@visibleForTesting
 String mapCreatureCardAsset(EnemyIndexEntry creature) =>
     EntityAssetResolver.resolveEnemyIndex(
       creature,
@@ -690,10 +689,29 @@ Widget buildMapCanvas({
   required List<LocationRecord> markers,
   required ValueChanged<LocationRecord> onMarkerTap,
   bool focusResults = true,
+  Map<String, ({String name, String image})> creaturePresentations = const {},
+  Map<String, ({String name, String image})> equipmentPresentations = const {},
+  Map<String, ({String name, String image})> defensePresentations = const {},
 }) => _MapCanvas(
   definition: definition,
   markers: markers,
-  presentations: const <String, _MarkerPresentation>{},
+  presentations: {
+    for (final entry in creaturePresentations.entries)
+      _presentationKey(MapTargetType.creature, entry.key): _MarkerPresentation(
+        name: entry.value.name,
+        image: entry.value.image,
+      ),
+    for (final entry in equipmentPresentations.entries)
+      _presentationKey(MapTargetType.equipment, entry.key): _MarkerPresentation(
+        name: entry.value.name,
+        image: entry.value.image,
+      ),
+    for (final entry in defensePresentations.entries)
+      _presentationKey(MapTargetType.defense, entry.key): _MarkerPresentation(
+        name: entry.value.name,
+        image: entry.value.image,
+      ),
+  },
   focusResults: focusResults,
   onMarkerTap: onMarkerTap,
 );
@@ -908,7 +926,7 @@ class _MapCanvasState extends State<_MapCanvas> {
                 child: isCluster
                     ? _MapClusterMarker(
                         count: cluster.markers.length,
-                        onTap: () => _zoomToCluster(cluster, viewport),
+                        onTap: () => _openCluster(cluster, viewport),
                       )
                     : mode == _MapRenderMode.cards
                     ? _MapMiniCardMarker(
@@ -1001,6 +1019,52 @@ class _MapCanvasState extends State<_MapCanvas> {
       normalizedBounds: MapViewportTransform.boundsFor(cluster.markers),
       padding: 70,
     );
+  }
+
+  Future<void> _openCluster(MapCluster cluster, Size viewport) async {
+    final markers = cluster.markers;
+    final coincident = markers.length > 1 && markers.every(
+      (m) => (m.u - markers.first.u).abs() < .000001 &&
+          (m.v - markers.first.v).abs() < .000001,
+    );
+    final framed = MapViewportTransform.frame(
+      viewport: viewport,
+      texture: widget.definition.textureSize,
+      normalizedBounds: MapViewportTransform.boundsFor(markers),
+      padding: 70,
+    );
+    final canZoom = framed.getMaxScaleOnAxis() >
+        _controller.value.getMaxScaleOnAxis() * 1.05;
+    if (!coincident && canZoom) {
+      _zoomToCluster(cluster, viewport);
+      return;
+    }
+    final selected = await showModalBottomSheet<LocationRecord>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView.builder(
+          shrinkWrap: true,
+          itemCount: markers.length,
+          itemBuilder: (context, index) {
+            final marker = markers[index];
+            final presentation = widget.presentations[
+              _presentationKey(marker.targetType, marker.targetId)
+            ];
+            return ListTile(
+              leading: const Icon(Icons.place_outlined),
+              title: Text(presentation?.name ?? uiText(
+                Localizations.localeOf(context).languageCode,
+                'Location ${index + 1}', 'Ubicación ${index + 1}',
+                'Место ${index + 1}', 'Local ${index + 1}',
+              )),
+              onTap: () => Navigator.pop(context, marker),
+            );
+          },
+        ),
+      ),
+    );
+    if (selected != null && mounted) widget.onMarkerTap(selected);
   }
 }
 
@@ -1121,9 +1185,10 @@ class _MapMiniCardMarker extends StatelessWidget {
                     children: [
                       SizedBox.square(
                         dimension: 46,
-                        child: Image.asset(
-                          data?.image ??
-                              EntityAssetResolver.creatureCardFallback,
+                        child: data == null || data.image.isEmpty
+                          ? const Icon(Icons.location_on_outlined)
+                          : Image.asset(
+                          data.image,
                           fit: BoxFit.contain,
                           errorBuilder: (_, _, _) =>
                               const Icon(Icons.pest_control),
@@ -1135,10 +1200,10 @@ class _MapMiniCardMarker extends StatelessWidget {
                           data?.name ??
                               uiText(
                                 Localizations.localeOf(context).languageCode,
-                                'Marker',
-                                'Marcador',
+                                'Map location',
+                                'Ubicación del mapa',
                                 'Метка',
-                                'Marcador',
+                                'Local do mapa',
                               ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,

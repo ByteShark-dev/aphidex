@@ -168,7 +168,12 @@ class _OwnedArmorScreenState extends State<OwnedArmorScreen> {
             ),
             for (final group in grouped.entries)
               ExpansionTile(
-                title: Text(items[group.key] ?? group.key),
+                title: Text(items[group.key] ?? t(
+                  'Unidentified armor piece',
+                  'Pieza de armadura sin identificar',
+                  'Неопознанная часть брони',
+                  'Peça de armadura não identificada',
+                )),
                 subtitle: Text('× ${group.value.length}'),
                 children: [
                   for (final copy in group.value)

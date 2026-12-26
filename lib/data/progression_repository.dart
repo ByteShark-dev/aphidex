@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../i18n/pt_br_overlay.dart';
 import '../i18n/pt_br_preview_values.dart';
+import '../i18n/ui_text.dart';
 
 /// Proyección estática de la evidencia de Onix. No acredita estado de partida.
 class ProgressionData {
@@ -23,14 +24,10 @@ class ProgressionData {
       final label = PtBrPreviewValues.progressionNames[id];
       if (label != null) return label;
     }
-    final fallback = id
-        .split(':')
-        .last
-        .replaceAllMapped(
-          RegExp(r'([a-z0-9])([A-Z])'),
-          (match) => '${match[1]} ${match[2]}',
-        );
-    return (names?[language] ?? names?['en'] ?? fallback).toString();
+    return (names?[language] ?? names?['en'] ?? uiText(
+      language, 'Unidentified item', 'Objeto sin identificar',
+      'Неопознанный предмет', 'Item não identificado',
+    )).toString();
   }
 
   List<Map> loot(String creatureId) =>

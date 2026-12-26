@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../data/progression_repository.dart';
+import 'native_item_label.dart';
+import 'g1_ng_weapon_artwork.dart';
 import '../i18n/pt_br_overlay.dart';
 
 String progressionText(String language, String en, String es, String ru) =>
@@ -115,7 +117,8 @@ class RecipeUnlockSection extends StatelessWidget {
           ),
         ),
         for (final row in rows) ...[
-          if (rows.length > 1) Text(row['id'].toString().split(':').last),
+          if (rows.length > 1)
+            Text('${t('Recipe option', 'Opción de receta', 'Вариант рецепта')} · ${rows.indexOf(row) + 1}'),
           if ((row['methods'] as List).isEmpty)
             Text(
               t(
@@ -125,7 +128,16 @@ class RecipeUnlockSection extends StatelessWidget {
               ),
             ),
           for (final m in (row['methods'] as List).cast<Map>()) ...[
-            Text('• ${method(m)}'),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (m['sourceItemId'] is String) ...[
+                  NativeItemIcon(game: game, itemId: m['sourceItemId'] as String),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(child: Text('• ${method(m)}')),
+              ],
+            ),
             if (onLocation != null && m['sourceItemId'] is String)
               for (final loc in data.locations(
                 game,
@@ -196,7 +208,12 @@ class G1ProgressionLoot extends StatelessWidget {
                 width: 28,
                 height: 28,
               ),
-              title: Text(data.name(row['itemId'] as String, language)),
+              title: NativeItemLabel(
+                game: 'g1',
+                language: language,
+                itemId: row['itemId'] as String,
+                fallback: data.name(row['itemId'] as String, language),
+              ),
               subtitle: Text(ngMinimum(language, row['minNgPlus'])),
             ),
         ],
@@ -267,6 +284,16 @@ class G1ItemProgression extends StatelessWidget {
           .expand((rows) => rows.cast<Map>())
           .where((row) => row['itemId'] == itemId)
           .toList();
+      final recipeLevel = g1NgWeaponRecipeLevels[itemId.split(':').last];
+      if (recipeLevel != null) {
+        return Row(
+          children: [
+            Image.asset('assets/g1/ngplus_tinted_toast.png', width: 24, height: 24),
+            const SizedBox(width: 8),
+            Expanded(child: Text(ngMinimum(language, recipeLevel))),
+          ],
+        );
+      }
       if (conditions.isEmpty) return const SizedBox.shrink();
       return Row(
         children: [

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../i18n/ui_text.dart';
 import '../models/defense_event.dart';
+import 'subject_v_artwork.dart';
 
 /// Source schedule groups are independent of official encounter phases.
 class ScheduledGroupTimeline extends StatelessWidget {
@@ -27,7 +28,10 @@ class ScheduledGroupTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (groups.isEmpty) return const SizedBox.shrink();
-    final groupLabel = t('Group', 'Grupo', 'Группа', 'Grupo');
+    final subjectV = storageScope.startsWith('g2_masked_stranger');
+    final groupLabel = subjectV
+        ? t('Wave', 'Oleada', 'Волна', 'Onda')
+        : t('Group', 'Grupo', 'Группа', 'Grupo');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -50,6 +54,7 @@ class ScheduledGroupTimeline extends StatelessWidget {
             key: PageStorageKey<String>(
               'schedule:$storageScope:${groups[i].sourceIndex}:$i:${selected == i}',
             ),
+            leading: subjectV ? const SubjectVWave() : null,
             initiallyExpanded: selected == i,
             tilePadding: EdgeInsets.zero,
             title: Text('$groupLabel ${groups[i].displayOrdinal}'),

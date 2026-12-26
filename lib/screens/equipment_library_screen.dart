@@ -1,3 +1,5 @@
+import '../widgets/subject_v_artwork.dart';
+import '../widgets/native_item_label.dart';
 import '../i18n/pt_br_overlay.dart';
 import '../i18n/app_localizations.dart';
 import 'dart:async';
@@ -238,6 +240,7 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
                     '${_t('Tier', 'Nivel', 'Уровень')} ${item.tier}',
                 ].where((value) => value.isNotEmpty).join(' · '),
                 icon: EntityAssetResolver.resolveEquipment(item).asset,
+                itemId: item.id,
                 onTap: () => _showItem(item),
               ),
             for (final item in ammo)
@@ -298,6 +301,7 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
                     '${_t('Tier', 'Nivel', 'Уровень')} ${item.tier}',
                 ].where((text) => text.isNotEmpty).join(' · '),
                 icon: EntityAssetResolver.resolveEquipment(item).asset,
+                itemId: item.id,
                 onTap: () => _showItem(item),
               ),
           ],
@@ -349,6 +353,7 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
               ),
           ].join(' · '),
           icon: EntityAssetResolver.resolveEquipment(item).asset,
+                itemId: item.id,
           onTap: () => _showItem(item),
         );
       },
@@ -489,6 +494,7 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
                     '${_t('Tier', 'Nivel', 'Уровень')} ${item.tier}',
                 ].where((value) => value.isNotEmpty).join(' · '),
                 icon: EntityAssetResolver.resolveEquipment(item).asset,
+                itemId: item.id,
                 onTap: () {
                   Navigator.pop(sheetContext);
                   WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -612,81 +618,7 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
     _ => _t('Other ammunition', 'Otra munición', 'Другие боеприпасы'),
   };
 
-  String _projectileLabel(String id) {
-    const es = <String, String>{
-      'Arrow': 'Flecha',
-      'ArrowCrow': 'Flecha de cuervo',
-      'ArrowEMP': 'Flecha PEM',
-      'ArrowGas': 'Flecha de gas',
-      'ArrowHealing': 'Flecha curativa',
-      'ArrowLips': 'Flecha Lips',
-      'ArrowMint': 'Flecha fresca',
-      'ArrowPoison': 'Flecha venenosa',
-      'ArrowPollen': 'Flecha de polen',
-      'ArrowSour': 'Flecha agria',
-      'ArrowSpicy': 'Flecha picante',
-      'ArrowSplinter': 'Flecha de astilla',
-      'ArrowSplinterGas': 'Flecha de astilla gaseosa',
-      'ArrowUnderwater': 'Flecha subacuática',
-      'GreatArrowCrow': 'Flecha grande de cuervo',
-      'GreatArrowLips': 'Flecha grande Lips',
-      'GreatArrowMint': 'Flecha grande fresca',
-      'GreatArrowSour': 'Flecha grande agria',
-      'GreatArrowSpicy': 'Flecha grande picante',
-      'GreatArrowVenom': 'Flecha grande venenosa',
-      'PaintballBlue': 'Bola de pintura azul',
-      'PaintballGreen': 'Bola de pintura verde',
-      'PaintballOrange': 'Bola de pintura naranja',
-      'PaintballPurple': 'Bola de pintura morada',
-      'PaintballRed': 'Bola de pintura roja',
-      'PaintballWash': 'Bola de pintura de lavado',
-      'PaintballYellow': 'Bola de pintura amarilla',
-      'SplinterShot': 'Munición de astillas',
-      'SplinterShotMint': 'Munición de astillas fresca',
-      'SplinterShotSour': 'Munición de astillas agria',
-      'SplinterShotSpicy': 'Munición de astillas picante',
-    };
-    const en = <String, String>{
-      'Arrow': 'Arrow',
-      'ArrowCrow': 'Crow Arrow',
-      'ArrowEMP': 'EMP Arrow',
-      'ArrowGas': 'Gas Arrow',
-      'ArrowHealing': 'Healing Arrow',
-      'ArrowLips': 'Lips Arrow',
-      'ArrowMint': 'Fresh Arrow',
-      'ArrowPoison': 'Poison Arrow',
-      'ArrowPollen': 'Pollen Arrow',
-      'ArrowSour': 'Sour Arrow',
-      'ArrowSpicy': 'Spicy Arrow',
-      'ArrowSplinter': 'Splinter Arrow',
-      'ArrowSplinterGas': 'Gas Splinter Arrow',
-      'ArrowUnderwater': 'Underwater Arrow',
-      'GreatArrowCrow': 'Great Crow Arrow',
-      'GreatArrowLips': 'Great Lips Arrow',
-      'GreatArrowMint': 'Great Fresh Arrow',
-      'GreatArrowSour': 'Great Sour Arrow',
-      'GreatArrowSpicy': 'Great Spicy Arrow',
-      'GreatArrowVenom': 'Great Venom Arrow',
-      'PaintballBlue': 'Blue Paintball',
-      'PaintballGreen': 'Green Paintball',
-      'PaintballOrange': 'Orange Paintball',
-      'PaintballPurple': 'Purple Paintball',
-      'PaintballRed': 'Red Paintball',
-      'PaintballWash': 'Wash Paintball',
-      'PaintballYellow': 'Yellow Paintball',
-      'SplinterShot': 'Splinter Ammunition',
-      'SplinterShotMint': 'Fresh Splinter Ammunition',
-      'SplinterShotSour': 'Sour Splinter Ammunition',
-      'SplinterShotSpicy': 'Spicy Splinter Ammunition',
-    };
-    // No official RU strings were supplied by the projectile extractor. Keep
-    // the stable, readable English fallback rather than inventing translations.
-    return switch (_language) {
-      'es' => es[id] ?? EquipmentPresentation.cleanIdentifier(id),
-      'en' => en[id] ?? EquipmentPresentation.cleanIdentifier(id),
-      _ => en[id] ?? EquipmentPresentation.cleanIdentifier(id),
-    };
-  }
+  String _projectileLabel(String id) => _projectileLabelFor(id, _language);
 
   void _openInitialOnce(EquipmentCatalog catalog) {
     if (_openedInitial ||
@@ -840,17 +772,21 @@ class _EquipmentCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.icon,
+    this.itemId,
     required this.onTap,
   });
   final String title;
   final String subtitle;
   final String icon;
+  final String? itemId;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Card(
     child: ListTile(
-      leading: SizedBox.square(
+      leading: SubjectVArtwork(
+        game: 'g2', id: itemId ?? '',
+        child: SizedBox.square(
         dimension: 48,
         child: icon.isEmpty
             ? const Icon(Icons.inventory_2_outlined)
@@ -861,6 +797,7 @@ class _EquipmentCard extends StatelessWidget {
                 errorBuilder: (_, _, _) =>
                     const Icon(Icons.inventory_2_outlined),
               ),
+      ),
       ),
       title: Text(title),
       subtitle: subtitle.isEmpty ? null : Text(subtitle),
@@ -968,7 +905,9 @@ class _EquipmentDetailSheet extends StatelessWidget {
           children: [
             Row(
               children: [
-                SizedBox.square(
+                SubjectVArtwork(
+                  game: 'g2', id: item.id,
+                  child: SizedBox.square(
                   dimension: 64,
                   child: icon.isEmpty
                       ? const Icon(Icons.inventory_2_outlined, size: 42)
@@ -977,6 +916,7 @@ class _EquipmentDetailSheet extends StatelessWidget {
                           errorBuilder: (_, _, _) =>
                               const Icon(Icons.inventory_2_outlined, size: 42),
                         ),
+                ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -1242,10 +1182,10 @@ class _EquipmentDetailSheet extends StatelessWidget {
                       for (final value in ammo)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.arrow_outward),
-                          title: Text(
-                            EquipmentPresentation.cleanIdentifier(value.id),
-                          ),
+                          leading: Image.asset(value.icon, width: 36, height: 36,
+                            cacheWidth: 72, cacheHeight: 72, fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => const Icon(Icons.arrow_outward)),
+                          title: Text(_projectileLabelFor(value.id, language)),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => onOpenProjectile(value),
                         ),
@@ -1401,8 +1341,14 @@ class _EquipmentDetailSheet extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               ...item.repair.map(
-                (ingredient) => Text(
-                  '• ${EquipmentPresentation.cleanIdentifier(ingredient.itemId)} ×${ingredient.count}',
+                (ingredient) => Row(
+                  children: [
+                    Expanded(child: NativeItemLabel(game: 'g2', language: language,
+                      itemId: ingredient.itemId,
+                      fallback: uiText(language, 'Unidentified material', 'Material sin identificar',
+                        'Неопознанный материал', 'Material não identificado'))),
+                    Text('×${ingredient.count}'),
+                  ],
                 ),
               ),
             ],
@@ -1629,6 +1575,9 @@ class _EquipmentLinks extends StatelessWidget {
           for (final item in items)
             ListTile(
               contentPadding: EdgeInsets.zero,
+              leading: Image.asset(EntityAssetResolver.resolveEquipment(item).asset,
+                width: 36, height: 36, cacheWidth: 72, cacheHeight: 72,
+                errorBuilder: (_, _, _) => const Icon(Icons.inventory_2_outlined)),
               title: Text(item.name.resolve(language)),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => onOpen(item),
@@ -2025,8 +1974,17 @@ class _EquipmentIngredientLink extends StatelessWidget {
       final item = matches == null || matches.isEmpty ? null : matches.first;
       final name =
           item?.name.resolve(language) ??
-          EquipmentPresentation.cleanIdentifier(ingredient.itemId);
-      final label = Text('$name ×${ingredient.count}');
+          uiText(language, 'Unidentified material', 'Material sin identificar',
+            'Неопознанный материал', 'Material não identificado');
+      final label = Row(
+        children: [
+          Expanded(child: NativeItemLabel(
+            game: 'g2', language: language, itemId: ingredient.itemId,
+            fallback: name,
+          )),
+          Text('×${ingredient.count}'),
+        ],
+      );
       if (item == null || item.id == currentItemId) return label;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2139,6 +2097,9 @@ class _EquipmentRecipeUsers extends StatelessWidget {
           for (final item in items)
             ListTile(
               contentPadding: EdgeInsets.zero,
+              leading: Image.asset(EntityAssetResolver.resolveEquipment(item).asset,
+                width: 36, height: 36, cacheWidth: 72, cacheHeight: 72,
+                errorBuilder: (_, _, _) => const Icon(Icons.inventory_2_outlined)),
               title: Text(item.name.resolve(language)),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => onOpen(item),
@@ -2148,3 +2109,79 @@ class _EquipmentRecipeUsers extends StatelessWidget {
     },
   );
 }
+
+String _projectileLabelFor(String id, String language) {
+    const es = <String, String>{
+      'Arrow': 'Flecha',
+      'ArrowCrow': 'Flecha de cuervo',
+      'ArrowEMP': 'Flecha PEM',
+      'ArrowGas': 'Flecha de gas',
+      'ArrowHealing': 'Flecha curativa',
+      'ArrowLips': 'Flecha Lips',
+      'ArrowMint': 'Flecha fresca',
+      'ArrowPoison': 'Flecha venenosa',
+      'ArrowPollen': 'Flecha de polen',
+      'ArrowSour': 'Flecha agria',
+      'ArrowSpicy': 'Flecha picante',
+      'ArrowSplinter': 'Flecha de astilla',
+      'ArrowSplinterGas': 'Flecha de astilla gaseosa',
+      'ArrowUnderwater': 'Flecha subacuática',
+      'GreatArrowCrow': 'Flecha grande de cuervo',
+      'GreatArrowLips': 'Flecha grande Lips',
+      'GreatArrowMint': 'Flecha grande fresca',
+      'GreatArrowSour': 'Flecha grande agria',
+      'GreatArrowSpicy': 'Flecha grande picante',
+      'GreatArrowVenom': 'Flecha grande venenosa',
+      'PaintballBlue': 'Bola de pintura azul',
+      'PaintballGreen': 'Bola de pintura verde',
+      'PaintballOrange': 'Bola de pintura naranja',
+      'PaintballPurple': 'Bola de pintura morada',
+      'PaintballRed': 'Bola de pintura roja',
+      'PaintballWash': 'Bola de pintura de lavado',
+      'PaintballYellow': 'Bola de pintura amarilla',
+      'SplinterShot': 'Munición de astillas',
+      'SplinterShotMint': 'Munición de astillas fresca',
+      'SplinterShotSour': 'Munición de astillas agria',
+      'SplinterShotSpicy': 'Munición de astillas picante',
+    };
+    const en = <String, String>{
+      'Arrow': 'Arrow',
+      'ArrowCrow': 'Crow Arrow',
+      'ArrowEMP': 'EMP Arrow',
+      'ArrowGas': 'Gas Arrow',
+      'ArrowHealing': 'Healing Arrow',
+      'ArrowLips': 'Lips Arrow',
+      'ArrowMint': 'Fresh Arrow',
+      'ArrowPoison': 'Poison Arrow',
+      'ArrowPollen': 'Pollen Arrow',
+      'ArrowSour': 'Sour Arrow',
+      'ArrowSpicy': 'Spicy Arrow',
+      'ArrowSplinter': 'Splinter Arrow',
+      'ArrowSplinterGas': 'Gas Splinter Arrow',
+      'ArrowUnderwater': 'Underwater Arrow',
+      'GreatArrowCrow': 'Great Crow Arrow',
+      'GreatArrowLips': 'Great Lips Arrow',
+      'GreatArrowMint': 'Great Fresh Arrow',
+      'GreatArrowSour': 'Great Sour Arrow',
+      'GreatArrowSpicy': 'Great Spicy Arrow',
+      'GreatArrowVenom': 'Great Venom Arrow',
+      'PaintballBlue': 'Blue Paintball',
+      'PaintballGreen': 'Green Paintball',
+      'PaintballOrange': 'Orange Paintball',
+      'PaintballPurple': 'Purple Paintball',
+      'PaintballRed': 'Red Paintball',
+      'PaintballWash': 'Wash Paintball',
+      'PaintballYellow': 'Yellow Paintball',
+      'SplinterShot': 'Splinter Ammunition',
+      'SplinterShotMint': 'Fresh Splinter Ammunition',
+      'SplinterShotSour': 'Sour Splinter Ammunition',
+      'SplinterShotSpicy': 'Spicy Splinter Ammunition',
+    };
+    // No official RU strings were supplied by the projectile extractor. Keep
+    // the stable, readable English fallback rather than inventing translations.
+    return switch (language) {
+      'es' => es[id] ?? EquipmentPresentation.cleanIdentifier(id),
+      'en' => en[id] ?? EquipmentPresentation.cleanIdentifier(id),
+      _ => en[id] ?? EquipmentPresentation.cleanIdentifier(id),
+    };
+  }

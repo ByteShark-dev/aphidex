@@ -1,9 +1,16 @@
 import '../i18n/pt_br_overlay.dart';
 import '../i18n/pt_br_preview_values.dart';
 import 'package:flutter/material.dart';
+import 'global_damage_reduction.dart';
 
 import '../models/enemy.dart';
+import '../models/catalog_entry_kind.dart';
 import '../data/weapon_presentation.dart';
+import '../data/ui_mapper.dart';
+import '../data/content_repositories.dart';
+import '../models/combat_recommendation.dart';
+import 'subject_v_artwork.dart';
+import 'g1_ng_weapon_artwork.dart';
 import '../data/search_text.dart';
 import '../data/weapon_route_eligibility.dart';
 import '../controllers/combat_recommendation_preferences_controller.dart';
@@ -108,6 +115,21 @@ class _WeaponRecommendationsSectionState
   String _ammo(WeaponOptions options, String id) =>
       WeaponPresentation.item(options.game, id, _language);
 
+  String _gapLabel(Object? gap) => switch (gap) {
+    'timed_attacks_missing' || 'no_resolved_offensive_ability' =>
+      _ui('Attack timing unavailable', 'Cadencia de ataque sin verificar', 'Время атак не подтверждено', 'Tempo de ataque não verificado'),
+    'reaction_missing' => _ui('Reaction profile unavailable', 'Reacción sin verificar', 'Реакция не подтверждена', 'Reação não verificada'),
+    'movement_missing' || 'speed_missing' || 'aquatic_locomotion_unresolved' || 'aquatic_speed_not_serialized' =>
+      _ui('Movement data unavailable', 'Movimiento sin verificar', 'Движение не подтверждено', 'Movimento não verificado'),
+    'health_missing' || 'hidden_health' || 'catalog_HP_missing' =>
+      _ui('Health unavailable', 'Salud sin verificar', 'Здоровье не подтверждено', 'Vida não verificada'),
+    'editorial_no_individual_identity' || 'dummy_without_combat_profile' =>
+      _ui('No verified individual combat profile', 'Sin perfil individual de combate verificado', 'Нет подтверждённого индивидуального профиля боя', 'Sem perfil individual de combate verificado'),
+    'choose_environment_variant' =>
+      _ui('Select a combat environment', 'Selecciona el entorno de combate', 'Выберите среду боя', 'Selecione o ambiente de combate'),
+    _ => _ui('Source profile unavailable', 'Perfil de origen sin verificar', 'Исходный профиль не подтверждён', 'Perfil de origem não verificado'),
+  };
+
   String _estimateLabel(WeaponEstimate r, WeaponOptions options) =>
       '+${r.level} · T${r.tier} · ${WeaponPresentation.upgrade(r.flavor, _language)}\n'
       '${r.ammo.isEmpty ? '' : '${_ammo(options, r.ammo)}${options.ammoTiers[r.ammo] == null ? '' : ' T${options.ammoTiers[r.ammo]}'} · '}${WeaponPresentation.mode(r.attackMode, _language)} · '
@@ -138,7 +160,7 @@ class _WeaponRecommendationsSectionState
               onTap: () => _details(options, encounter, group.value.first),
               leading: _WeaponThumbnail(game: options.game, id: group.key),
               title: Text(_name(options, group.key)),
-              subtitle: Text(_estimateLabel(group.value.first, options)),
+              subtitle: _EstimatePresentation(result: group.value.first, options: options, label: _estimateLabel(group.value.first, options)),
               trailing: Text(_timeLabel(group.value.first)),
             )
           else
@@ -151,7 +173,7 @@ class _WeaponRecommendationsSectionState
               children: [
                 for (final result in group.value)
                   ListTile(
-                    title: Text(_estimateLabel(result, options)),
+                    title: _EstimatePresentation(result: result, options: options, label: _estimateLabel(result, options)),
                     trailing: Text(_timeLabel(result)),
                     onTap: () => _details(options, encounter, result),
                   ),
@@ -231,8 +253,7 @@ class _WeaponRecommendationsSectionState
                 ),
               if (r.group == 'unmodeled')
                 Text(
-                  '${_t('Model evidence pending', 'Evidencia de modelo pendiente', 'Недостаточно данных модели')} · '
-                  '${(encounter['weaponGaps'] as Map?)?[r.weapon] ?? 'route_or_effect_not_modeled'}',
+                  _ui('This configuration has no validated model result.', 'Esta configuración no tiene un resultado validado.', 'Для этой конфигурации нет проверенного расчёта.', 'Esta configuração não tem resultado validado.'),
                 ),
               if (analysis != null)
                 FutureBuilder<InfusedAnalysis>(
@@ -337,6 +358,10 @@ class _WeaponRecommendationsSectionState
 
   @override
   Widget build(BuildContext context) {
+    if (!widget.enemy.isKillable || widget.enemy.hideHealth ||
+        widget.enemy.entryKind != CatalogEntryKind.creature) {
+      return const SizedBox.shrink();
+    }
     if (!_expanded) {
       return Card(
         child: Padding(
@@ -477,14 +502,21 @@ class _WeaponRecommendationsSectionState
                         ),
                       if (options.game == 'g2')
                         Text(g2PracticalAmmoNotice(_language)),
+                      if (globalDamageReduction(
+                        widget.combatContext?.resistances ?? widget.enemy.resistancesV2,
+                      ) case final bonus?)
+                        GlobalDamageReductionNotice(bonus: bonus, language: _language,
+                          condition: widget.contextLabel),
                       if (encounter['gaps'] is List)
                         Text(
-                          '${_t('Missing model evidence', 'Evidencia de modelo pendiente', 'Недостаточно данных модели')} · ${(encounter['gaps'] as List).join(', ')}',
+                          (encounter['gaps'] as List).map(_gapLabel).toSet().join(' · '),
                         ),
-                      if (encounter['coverageDetails'] case final Map details)
+                      if (encounter['coverageDetails'] != null)
                         Text(
-                          '${_t('Required evidence', 'Evidencia necesaria', 'Необходимые данные')} · '
-                          '${(details['required'] as List).join('; ')}',
+                          _ui('Additional source evidence is required for this encounter.',
+                            'Este encuentro requiere datos de origen adicionales.',
+                            'Для этой встречи нужны дополнительные исходные данные.',
+                            'Este encontro exige dados de origem adicionais.'),
                         ),
                       if (encounter['variantDetails'] != null)
                         Text(
@@ -520,7 +552,7 @@ class _WeaponRecommendationsSectionState
                                   options.game == 'g1'
                                       ? '${_t('Raw damage per confirmed hit', 'Daño base por impacto confirmado', 'Исходный урон за подтверждённое попадание')} · ${(entry.value as Map)['normalDamage']}\n'
                                             "${_t('Charged source value, eligibility unverified', 'Valor de carga, uso sin verificar', 'Заряд, условия не проверены')} · ${(entry.value as Map)['chargedDamage']}\n"
-                                            "${((entry.value as Map)['missing'] as List).join('; ')}"
+                                            "${_ui('Timing and hit eligibility remain unverified.', 'Tiempo y validez del impacto sin verificar.', 'Время и условия попадания не подтверждены.', 'Tempo e validade do acerto não verificados.')}"
                                       : switch ((entry.value
                                             as Map)['classification']) {
                                           'consumable' => _t(
@@ -777,6 +809,72 @@ String _weaponName(WeaponOptions options, String id, String language) {
   return WeaponPresentation.item(options.game, id, language);
 }
 
+class _EstimatePresentation extends StatelessWidget {
+  const _EstimatePresentation({required this.result, required this.options, required this.label});
+  final WeaponEstimate result;
+  final WeaponOptions options;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final ammoIcon = result.ammo.isEmpty ? null : WeaponPresentation.icon(options.game, result.ammo);
+    final flavor = result.flavor.replaceFirst('WeaponUpgrade.', '');
+    final element = switch (flavor) {
+      'Mint' => 'fresh',
+      'Salt' || 'Salty' => 'salty',
+      'Sour' => 'sour',
+      'Spicy' => 'spicy',
+      _ => null,
+    };
+    final color = switch (result.tier) {
+      1 => const Color(0xff637c55),
+      2 => const Color(0xff35759a),
+      3 => const Color(0xff9263a5),
+      _ => const Color(0xff876b43),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Wrap(
+          spacing: 6, crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(6)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                child: Text('T${result.tier}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              ),
+            ),
+            if (ammoIcon != null)
+              Image.asset(ammoIcon, width: 24, height: 24, cacheWidth: 48, cacheHeight: 48, fit: BoxFit.contain),
+            if (element != null)
+              Image.asset(UiMapper.effectIcon(element), width: 24, height: 24,
+                cacheWidth: 48, cacheHeight: 48, fit: BoxFit.contain),
+            if (options.game == 'g2')
+              FutureBuilder<CombatRecommendationCatalog>(
+                future: CombatRecommendationRepository.load(),
+                builder: (context, snapshot) {
+                  final compatible = snapshot.data?.weapons.any(
+                    (w) => w.id == result.weapon && w.shieldCompatible,
+                  ) ?? false;
+                  if (!compatible) return const SizedBox.shrink();
+                  return Tooltip(
+                    message: uiText(Localizations.localeOf(context).languageCode,
+                      'Shield compatible', 'Compatible con escudo',
+                      'Совместимо со щитом', 'Compatível com escudo'),
+                    child: const Icon(Icons.shield_outlined, size: 24),
+                  );
+                },
+              ),
+          ],
+        ),
+        Text(label),
+      ],
+    );
+  }
+}
+
 class _WeaponThumbnail extends StatelessWidget {
   const _WeaponThumbnail({required this.game, required this.id});
   final String game;
@@ -786,18 +884,16 @@ class _WeaponThumbnail extends StatelessWidget {
   Widget build(BuildContext context) {
     final icon = WeaponPresentation.icon(game, id);
     const fallback = Icon(Icons.gavel_outlined);
-    return SizedBox.square(
+    final image = SizedBox.square(
       dimension: 44,
       child: icon == null
           ? fallback
-          : Image.asset(
-              icon,
-              cacheWidth: 128,
-              cacheHeight: 128,
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => fallback,
-            ),
+          : Image.asset(icon, cacheWidth: 88, cacheHeight: 88,
+              fit: BoxFit.contain, errorBuilder: (_, _, _) => fallback),
     );
+    return game == 'g1'
+        ? G1NgWeaponArtwork(id: id, child: image)
+        : SubjectVArtwork(game: game, id: id, child: image);
   }
 }
 

@@ -56,6 +56,8 @@ flutter:
     - assets/data/creatures/ru/details/
     - assets/data/creature_effect_relations_v1.json
     - assets/data/progression_v1.json
+    - assets/data/native_item_presentation_v1.json
+    - assets/data/g1_encounter_centers_v1.json
     - assets/data/g1_v2_identity_links.json
     - assets/data/g1_map_reference_anchors.json
     - assets/data/g1_unique_item_sources_v2.json
@@ -73,6 +75,8 @@ flutter:
     - assets/g2/equipment/projectiles/
     - assets/g2/map/
     - assets/g2/defenses/
+    - assets/native_items/
+    - assets/g2/subjectv/
     - assets/global/
     - assets/global/branding/
     - assets/global/effects_damage/
