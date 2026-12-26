@@ -4,8 +4,6 @@ import 'effect_catalog.dart';
 class UiMapper {
   static String canonicalDangerLevel(String level) {
     switch (level.trim().toLowerCase()) {
-      case 'media':
-        return 'intermedia';
       case 'imposible_alt':
       case 'imposible_alta':
       case 'imposible_superior':
@@ -19,7 +17,8 @@ class UiMapper {
     if (score < 0 || score > 100) {
       throw RangeError.range(score, 0, 100, 'score');
     }
-    if (score <= 19) return 'baja';
+    if (score <= 9) return 'baja';
+    if (score <= 19) return 'media';
     if (score <= 39) return 'intermedia';
     if (score <= 59) return 'alta';
     if (score <= 74) return 'muy_alta';
@@ -27,6 +26,19 @@ class UiMapper {
     if (score <= 89) return 'imposible_superior';
     return 'extrema';
   }
+
+  static int dangerRank(String level) => switch (canonicalDangerLevel(level)) {
+    'baja' => 1,
+    'media' => 2,
+    'intermedia' => 3,
+    'alta' => 4,
+    'muy_alta' => 5,
+    'imposible' => 6,
+    'imposible_superior' => 7,
+    'extrema' => 8,
+    'proximamente' => 9,
+    _ => 99,
+  };
 
   // ================= EFFECT / DAMAGE ICONS =================
   static String effectIcon(String id) {

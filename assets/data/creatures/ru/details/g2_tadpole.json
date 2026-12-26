@@ -66,7 +66,7 @@
     "stunThreshold": 70,
     "stunCooldownSeconds": 5
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Мирное существо, плавающее в водоёмах и на мелководье. При гибели оставляет сырое мясо головастика.",
   "localizationStatus": "ru_automatic_pending_review",
   "listIconAsset": "",
   "hasCreatureCard": true,

@@ -25,7 +25,7 @@
     "rating": 3,
     "value": 938
   },
-  "description": "A relative of the bombardier beetle with a pyromaniac bent. Can drop rust beetle parts and the highly volatile boiling gland on death.",
+  "description": "A relative of the bombardier beetle with a toxic personality. Can drop rust beetle parts and the highly volatile boiling gland on death.",
   "behavior": "It holds its position and punishes any target that tries to get too close.",
   "interactionWithPlayer": "It attacks the player on sight and uses its spray to cover the front.",
   "interactionWithCreatures": "It usually ignores other enemies unless they get trapped inside its zone.",

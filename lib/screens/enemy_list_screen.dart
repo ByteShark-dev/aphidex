@@ -926,30 +926,7 @@ class _EnemyListScreenState extends State<EnemyListScreen>
     List<EnemyDisplayGroup> order,
   ) => order.indexOf(temperament);
 
-  int _dangerRank(String danger) {
-    switch (_canonicalDanger(danger)) {
-      case 'baja':
-        return 1;
-      case 'media':
-        return 2;
-      case 'intermedia':
-        return 3;
-      case 'alta':
-        return 4;
-      case 'muy_alta':
-        return 5;
-      case 'imposible':
-        return 6;
-      case 'imposible_superior':
-        return 7;
-      case 'extrema':
-        return 8;
-      case 'proximamente':
-        return 9;
-      default:
-        return 99;
-    }
-  }
+  int _dangerRank(String danger) => UiMapper.dangerRank(danger);
 
   List<String> _availableDangers(List<EnemyIndexEntry> enemies) {
     final values = enemies

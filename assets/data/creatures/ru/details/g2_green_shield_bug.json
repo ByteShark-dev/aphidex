@@ -232,7 +232,7 @@
     "stunThreshold": 120,
     "stunCooldownSeconds": 60
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Огромное зловонное существо, патрулирующее территорию вокруг сарая. При гибели может оставить прочную грязь, часть вонючего клопа и сверхмощную вонючую железу.",
   "localizationStatus": "ru_automatic_pending_review",
   "listIconAsset": "",
   "hasCreatureCard": true,

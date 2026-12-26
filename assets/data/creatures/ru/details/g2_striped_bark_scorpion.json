@@ -284,7 +284,7 @@
     "stunThreshold": 120,
     "stunCooldownSeconds": 5
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Агрессивный полосатый древесный скорпион, который зарывается в землю для засады. При гибели может оставить части скорпиона и его яд.",
   "localizationStatus": "ru_automatic_pending_review",
   "listIconAsset": "",
   "hasCreatureCard": true,

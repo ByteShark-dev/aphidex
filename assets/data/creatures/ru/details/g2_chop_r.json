@@ -210,7 +210,7 @@
     "stunThreshold": 60,
     "stunCooldownSeconds": 2
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Раньше входил в отряд роботов-уборщиков и фритюрниц у Роби, а теперь патрулирует научные лаборатории парка. При победе над ним можно получить сырую науку.",
   "localizationStatus": "ru_automatic_pending_review",
   "listIconAsset": "",
   "hasCreatureCard": true,

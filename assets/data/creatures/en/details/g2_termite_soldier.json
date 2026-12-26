@@ -626,5 +626,9 @@
     "gold": "T_UI_Tier3_TermiteSoldier_G",
     "goldChance": 0.01,
     "status": "source_texture_resolved_asset_not_distributed"
-  }
+  },
+  "behavior": "It stays inside the termite nest and protects the colony. It may explode when defeated. Its role is to buy time for the rest of the group: it reaches the front line later but punishes players who allow themselves to be surrounded.",
+  "interactionWithPlayer": "It attacks immediately on detection, using bites, short attack chains and an explosive sacrifice.",
+  "interactionWithCreatures": "It usually follows workers and other termites, letting the group initiate combat.",
+  "strategy": "Prioritize it over workers when the group closes in and move away as soon as it falls to avoid the explosion. Do not rush to collect loot; first make sure the sacrifice’s blast has ended."
 }

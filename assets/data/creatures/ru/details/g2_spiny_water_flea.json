@@ -108,7 +108,7 @@
     "stunThreshold": 75,
     "stunCooldownSeconds": 5
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Колючая разновидность этого жуткого существа, обитающая во враждебных водах верхнего двора. Может оставить мясо водяной блохи и прудовой мох.",
   "localizationStatus": "ru_automatic_pending_review",
   "listIconAsset": "",
   "hasCreatureCard": true,

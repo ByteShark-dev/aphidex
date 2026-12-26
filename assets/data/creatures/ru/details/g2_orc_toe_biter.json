@@ -856,7 +856,7 @@
     "stunThreshold": 70,
     "stunCooldownSeconds": 10
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Чрезвычайно агрессивный водяной клоп под контролем O.R.C. При гибели может оставить приёмник O.R.C. и части существа.",
   "localizationStatus": "ru_automatic_pending_review",
   "listIconAsset": "",
   "hasCreatureCard": true,

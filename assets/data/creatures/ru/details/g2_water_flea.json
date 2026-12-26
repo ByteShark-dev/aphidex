@@ -108,7 +108,7 @@
     "stunThreshold": 75,
     "stunCooldownSeconds": 5
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Жутковатое водное существо, свободно плавающее в поисках добычи. При гибели оставляет мясо водяной блохи.",
   "localizationStatus": "ru_automatic_pending_review",
   "listIconAsset": "",
   "hasCreatureCard": true,

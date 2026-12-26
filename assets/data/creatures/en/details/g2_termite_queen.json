@@ -104,5 +104,9 @@
     "Conversation interaction",
     "Offerings: OfferingTermiteQueenCentipede; OfferingTermiteQueenPoisoned",
     "Interaction reward: 1 Termite Part"
-  ]
+  ],
+  "behavior": "It rules from the depths of the termite nest while larvae and termites sustain the colony. It does not fight and waits for offerings. This entry describes the colony’s social authority, not a combat target.",
+  "interactionWithPlayer": "The player interacts through offerings. There are two food routes; the extractor confirms an interaction reward, not a death drop. The important decision is which offering to deliver, not how to kill the queen.",
+  "interactionWithCreatures": "It is the center of the colony: its subjects protect it and it maintains the larval cycle even while separated from the king.",
+  "strategy": "This is not a combat encounter. Review the two offering choices before interacting; treat their rewards as interaction outcomes, not loot from killing the queen."
 }

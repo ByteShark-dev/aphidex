@@ -168,7 +168,7 @@
     {
       "id": "phase4",
       "label": "Fase 4",
-      "trigger": "Comienza cuando la O.R.C. Broodmother llega al 40% de vida total.",
+      "trigger": "En cuanto a la Broodmother C.R.O. le quedan dos quintas partes de vida (40 %), prepárate para la fase de combate simultáneo.",
       "summary": "Se desmonta otra vez, pero ahora ambos jefes atacan al mismo tiempo. La presión del dúo sube y ambos ganan 70% de resistencia general al daño.",
       "newPatterns": [
         "La versión avanzada de Reposition deja tang en el suelo y ya no puedes contar con una pausa segura tras romper su guardia."

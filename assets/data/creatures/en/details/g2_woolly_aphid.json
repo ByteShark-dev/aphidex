@@ -5,7 +5,7 @@
   "name": "Woolly Aphid",
   "game": "g2",
   "tier": 3,
-  "danger": "baja",
+  "danger": "media",
   "isBoss": false,
   "order": 323,
   "defaultGold": false,
@@ -1254,7 +1254,7 @@
   "eventAppearances": [],
   "appearanceType": "natural",
   "presentationOverrideProvenance": "explicit_editorial",
-  "dangerOverrideProvenance": "community_calibrated_2026_08_22",
+  "dangerOverrideProvenance": "owner_confirmed_2026_12_25",
   "immunities": [],
   "advancedLootTable": [
     {
@@ -1356,5 +1356,6 @@
       "notes": null
     }
   ],
-  "sourceStatus": "extractor_merged"
+  "sourceStatus": "extractor_merged",
+  "historicalDangerOverrideProvenance": "community_calibrated_2026_08_22"
 }

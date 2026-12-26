@@ -25,7 +25,7 @@
     "rating": 3,
     "value": 938
   },
-  "description": "Un pariente del escarabajo bombardero con tendencias pirómanas. Al morir, puede soltar partes de escarabajo oxidado y la glándula hirviente altamente volátil.",
+  "description": "Un pariente del escarabajo bombardero con una personalidad tóxica. Al morir, puede soltar partes de escarabajo oxidado y la glándula hirviente altamente volátil.",
   "behavior": "Mantiene su posición y castiga a cualquier objetivo que intente acercarse demasiado.",
   "interactionWithPlayer": "Ataca al jugador en cuanto lo ve y usa su spray para cubrir el frente.",
   "interactionWithCreatures": "Suele ignorar a otros enemigos salvo cuando quedan atrapados dentro de su zona.",

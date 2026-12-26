@@ -1239,5 +1239,9 @@
     ],
     "damageMultiplier": 2.0,
     "stunMultiplier": 8.0
-  }
+  },
+  "behavior": "It clings to the arena walls and drops down to run over the player. As its health falls, it alternates between burrowing, ambushes and reinforcements. Unlike an ordinary opponent, it controls the vertical space of the arena; watch the floor and walls together.",
+  "interactionWithPlayer": "It fights like a miniboss. Its stomps and routes with multiple damage zones make blocking the entire sequence unreliable. Its main threat is a series of smaller hits as it moves over you, rather than a single blow.",
+  "interactionWithCreatures": "Termites worship it and offer it larvae. It can heal by consuming a larva; this is a ritual of exploitation rather than an equal partnership. Ignoring the larvae can extend an already demanding fight.",
+  "strategy": "Eliminate falling larvae immediately to prevent healing. Ranged weapons can punish its movement; in melee, seek a stun and strike the exposed underside. Save stamina for its changes of position. Chasing it while it burrows usually leaves you vulnerable."
 }

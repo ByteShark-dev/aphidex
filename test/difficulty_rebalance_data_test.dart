@@ -18,6 +18,14 @@ const _release06Ids = {
   'g2_buggy_potato_beetle',
 };
 
+// Runtime editorial corrections. The historical import remains unchanged.
+const _restoredDanger = {
+  'g2_larva',
+  'g2_orb_weaver_jr',
+  'g2_spiderling',
+  'g2_woolly_aphid',
+};
+
 const _sourceMissingDanger = {
   'g2_centipede': 'imposible',
   'g2_ogre_diving_bell_spider': 'muy_alta',
@@ -92,12 +100,11 @@ void main() {
             );
             continue;
           }
-          expect(item['danger'], sourceItem['danger'], reason: '$language/$id');
-          expect(
-            detail['danger'],
-            sourceItem['danger'],
-            reason: '$language/$id',
-          );
+          final expectedDanger = _restoredDanger.contains(id)
+              ? 'media'
+              : sourceItem['danger'];
+          expect(item['danger'], expectedDanger, reason: '$language/$id');
+          expect(detail['danger'], expectedDanger, reason: '$language/$id');
           expect(
             detail['underConstruction'] == true,
             sourceItem['underConstruction'] == true,

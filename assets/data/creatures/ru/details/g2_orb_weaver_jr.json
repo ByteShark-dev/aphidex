@@ -5,7 +5,7 @@
   "name": "Малый кругопряд",
   "game": "g2",
   "tier": 1,
-  "danger": "intermedia",
+  "danger": "media",
   "isBoss": false,
   "order": 282,
   "defaultGold": false,
@@ -5896,5 +5896,6 @@
       "notes": null
     }
   ],
-  "sourceStatus": "extractor_merged"
+  "sourceStatus": "extractor_merged",
+  "dangerOverrideProvenance": "editorial_scale_restored_2026_12_25"
 }

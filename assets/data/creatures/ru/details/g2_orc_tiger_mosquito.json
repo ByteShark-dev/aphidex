@@ -767,7 +767,7 @@
     "stunThreshold": 30,
     "stunCooldownSeconds": 20
   },
-  "description": "Мы готовим эту информацию для вас.",
+  "description": "Голодный тигровый комар под контролем O.R.C. При гибели может оставить приёмник O.R.C. и части существа.",
   "localizationStatus": "ru_automatic_pending_review",
   "listIconAsset": "",
   "hasCreatureCard": true,
