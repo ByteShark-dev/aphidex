@@ -36,6 +36,7 @@ import '../widgets/combat_information.dart';
 import '../widgets/stun_resistance_panel.dart';
 import '../widgets/creature_mobility_section.dart';
 import '../widgets/g1_attack_impacts.dart';
+import '../widgets/g2_attack_effect_details.dart';
 import '../models/enemy_index_entry.dart';
 import '../models/game_pick.dart';
 import '../models/location.dart';
@@ -73,6 +74,7 @@ bool _hasVisibleLocalizedList(
 /// Single navigation guard shared by the detail UI and isolation tests.
 bool canOpenCreatureMap(Enemy enemy) {
   if (enemy.game != 'g2') return false;
+  if (enemy.id == 'g2_crow') return true;
   if (enemy.id == GarterSnakeRouteRepository.targetId) return true;
   if (enemy.locations.isNotEmpty) return true;
   return enemy.eventAppearances.isNotEmpty;
@@ -1000,9 +1002,11 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                 const SizedBox(height: 18),
               ],
               if ((enemy.game == 'g1' || enemy.game == 'g2') &&
+                  enemy.isKillable &&
                   enemy.entryKind == CatalogEntryKind.creature)
                 CreatureMobilitySection(combat: combatContext),
               if ((enemy.game == 'g1' || enemy.game == 'g2') &&
+                  enemy.isKillable &&
                   selectedEncounter == null &&
                   selectedInfusion == null)
                 CombatProfileLink(
@@ -1358,7 +1362,8 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                 ),
                 const SizedBox(height: 18),
               ],
-              if ((_hasCombatMoves(enemy) || effectiveAttacks.isNotEmpty) &&
+              if (!g1NonDuelIds.contains(enemy.id) &&
+                  (_hasCombatMoves(enemy) || effectiveAttacks.isNotEmpty) &&
                   enemy.bossPhases.isEmpty) ...[
                 _CollapsibleCardSection(
                   title: enemy.abilities.isNotEmpty
@@ -1377,9 +1382,33 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                               enemy.game == 'g1' && !combatContext.isVariant
                               ? enemy.id
                               : null,
+                          g2EnemyId:
+                              enemy.game == 'g2' && !combatContext.isVariant
+                              ? enemy.id
+                              : null,
                           embedded: true,
                         ),
                 ),
+                if (enemy.game == 'g2' &&
+                    !combatContext.isVariant &&
+                    enemy.abilities.isNotEmpty &&
+                    effectiveAttacks.any((a) => a.statusEffects.isNotEmpty))
+                  _CollapsibleCardSection(
+                    title: uiText(
+                      languageCode,
+                      'Effects by attack',
+                      'Efectos por ataque',
+                      'Эффекты атак',
+                      'Efeitos por ataque',
+                    ),
+                    child: _AttackListSection(
+                      attacks: effectiveAttacks
+                          .where((a) => a.statusEffects.isNotEmpty)
+                          .toList(),
+                      g2EnemyId: enemy.id,
+                      embedded: true,
+                    ),
+                  ),
                 const SizedBox(height: 18),
               ],
               if (behavior != null) ...[
@@ -1863,11 +1892,16 @@ class _DetailSummarySidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isBuggy = enemy.collectionGroup == 'buggy';
+    final showDanger =
+        !isBuggy &&
+        !g1NonDuelIds.contains(enemy.id) &&
+        enemy.id != 'g2_crow' &&
+        !isKoiEncounter(enemy.id);
     return Column(
       children: [
         Row(
           children: [
-            if (!isBuggy)
+            if (showDanger)
               Expanded(
                 child: _SummaryStatCard(
                   icon: IconBadge.asset(
@@ -1888,7 +1922,7 @@ class _DetailSummarySidebar extends StatelessWidget {
                         ),
                 ),
               ),
-            if (!isBuggy) const SizedBox(width: 10),
+            if (showDanger) const SizedBox(width: 10),
             Expanded(
               child: _SummaryStatCard(
                 icon: Image.asset(
@@ -2966,7 +3000,11 @@ class _CreatureAppearanceSection extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              '${_t('Appearance', 'Aparición', 'Появление')}: ${_appearanceTypeLabel(enemy.appearanceType)}',
+              '${_t('Appearance', 'Aparición', 'Появление')}: ${isKoiEncounter(enemy.id)
+                  ? uiText(languageCode, 'Encounter area', 'Zona de encuentro', 'Область встречи', 'Área de encontro')
+                  : enemy.id == 'g2_crow'
+                  ? uiText(languageCode, 'Perch locations', 'Ubicaciones de perchas', 'Места посадки', 'Locais de pouso')
+                  : _appearanceTypeLabel(enemy.appearanceType)}',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             if (environments.isNotEmpty) ...[
@@ -3114,7 +3152,8 @@ class _CreatureAppearanceSection extends StatelessWidget {
                       ),
                       focus: MapFocus(
                         preferredLayer:
-                            enemy.id == GarterSnakeRouteRepository.targetId
+                            enemy.id == GarterSnakeRouteRepository.targetId ||
+                                enemy.id == 'g2_crow'
                             ? MapLayer.surface
                             : enemy.locations.first.layer,
                       ),
@@ -3122,7 +3161,17 @@ class _CreatureAppearanceSection extends StatelessWidget {
                   );
                 },
                 icon: const Icon(Icons.map),
-                label: Text(_t('Open map', 'Abrir mapa', 'Открыть карту')),
+                label: Text(
+                  isKoiEncounter(enemy.id) || enemy.id == 'g2_crow'
+                      ? uiText(
+                          languageCode,
+                          'Open encounter map',
+                          'Abrir mapa de encuentros',
+                          'Открыть карту встреч',
+                          'Abrir mapa de encontros',
+                        )
+                      : _t('Open map', 'Abrir mapa', 'Открыть карту'),
+                ),
               ),
             ],
           ],
@@ -3755,11 +3804,13 @@ class _AttackListSection extends StatelessWidget {
   final List<EnemyAttack> attacks;
   final bool embedded;
   final String? enemyId;
+  final String? g2EnemyId;
 
   const _AttackListSection({
     required this.attacks,
     this.embedded = false,
     this.enemyId,
+    this.g2EnemyId,
   });
 
   @override
@@ -3775,7 +3826,11 @@ class _AttackListSection extends StatelessWidget {
           const SizedBox(height: 8),
         ],
         ...attacks.map(
-          (attack) => _AttackTile(attack: attack, enemyId: enemyId),
+          (attack) => _AttackTile(
+            attack: attack,
+            enemyId: enemyId,
+            g2EnemyId: g2EnemyId,
+          ),
         ),
       ],
     );
@@ -4200,8 +4255,9 @@ class _WeakPointCard extends StatelessWidget {
 class _AttackTile extends StatelessWidget {
   final EnemyAttack attack;
   final String? enemyId;
+  final String? g2EnemyId;
 
-  const _AttackTile({required this.attack, this.enemyId});
+  const _AttackTile({required this.attack, this.enemyId, this.g2EnemyId});
 
   String? _resolve(LocalizedText? text, String languageCode) {
     if (text == null) {
@@ -4320,7 +4376,7 @@ class _AttackTile extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
-          if (attack.statusEffects.isNotEmpty) ...[
+          if (attack.statusEffects.isNotEmpty && g2EnemyId == null) ...[
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
@@ -4355,6 +4411,8 @@ class _AttackTile extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
+          if (g2EnemyId != null)
+            G2AttackEffectDetails(enemyId: g2EnemyId!, attack: attack),
           if (tell != null) _kv(l10n.attackTell, tell),
           if (howToAvoid != null) _kv(l10n.attackAvoid, howToAvoid),
           if (notes != null) _kv(l10n.attackNotes, notes),

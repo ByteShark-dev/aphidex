@@ -54,7 +54,7 @@ void main() {
     () async {
       MapRepository.clearCache();
       final catalog = await MapRepository.load();
-      expect(catalog.markers, hasLength(4565));
+      expect(catalog.markers, hasLength(4578));
       expect(
         catalog.markers,
         everyElement(

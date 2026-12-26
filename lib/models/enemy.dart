@@ -4,6 +4,25 @@ import 'creature_card_support.dart';
 import 'catalog_entry_kind.dart';
 import 'location.dart';
 
+/// Colosos de G1 con interacción ambiental o de diálogo.
+const g1NonDuelIds = {
+  'g1_crow',
+  'g1_koi_fish',
+  'g1_red_ant_queen',
+  'g1_black_ant_queen',
+  'g1_fire_ant_queen',
+  'g1_infected_ant_queen',
+};
+
+bool isKoiEncounter(String id) =>
+    id == 'g1_koi_fish' ||
+    const {
+      'g2_koi_sunny',
+      'g2_koi_calico',
+      'g2_koi_oriole',
+      'g2_koi_dagon',
+    }.contains(id);
+
 enum BossCardStyle {
   red,
   yellow;
@@ -95,6 +114,7 @@ class Enemy implements CreatureCardCarrier {
   final LocalizedText? appearanceCondition;
   final String? appearanceSourceId;
   final String? appearanceSourceTargetId;
+
   /// Extractor-backed availability, kept separate from editorial presentation.
   final String availabilityStatus;
   final BuggyProfile? buggyProfile;
@@ -176,7 +196,8 @@ class Enemy implements CreatureCardCarrier {
   });
 
   factory Enemy.fromJson(Map<String, dynamic> json) {
-    final isKillable = json['isKillable'] as bool? ?? true;
+    final nonDuel = g1NonDuelIds.contains(json['id']);
+    final isKillable = !nonDuel && (json['isKillable'] as bool? ?? true);
     final healthInfo = (json['health'] is Map)
         ? HealthInfo.fromJson((json['health'] as Map).cast<String, dynamic>())
         : null;
@@ -357,16 +378,18 @@ class Enemy implements CreatureCardCarrier {
       mapMarkerAsset: (json['mapMarkerAsset'] as String? ?? '').trim(),
       customAsset: (json['customAsset'] as String? ?? '').trim(),
       entryKind: CatalogEntryKind.fromJson(json['entityType']),
-      hideHealth: json['hideHealth'] == true,
+      hideHealth: nonDuel || json['hideHealth'] == true,
       isKillable: isKillable,
       weaknesses: List<String>.from(json['weaknesses'] ?? const []),
       resistances: List<String>.from(json['resistances'] ?? const []),
       health: healthInfo,
-      healthDisplay: HealthDisplayMode.fromJson(
-        json['healthDisplay'],
-        health: healthInfo,
-        isKillable: isKillable,
-      ),
+      healthDisplay: nonDuel
+          ? HealthDisplayMode.hidden
+          : HealthDisplayMode.fromJson(
+              json['healthDisplay'],
+              health: healthInfo,
+              isKillable: isKillable,
+            ),
       elementalWeaknesses: bonusList('elementalWeaknesses'),
       damageWeaknesses: bonusList('damageWeaknesses'),
       resistancesV2: bonusList('resistancesV2'),
@@ -423,8 +446,7 @@ class Enemy implements CreatureCardCarrier {
       ),
       appearanceSourceId: json['appearanceSourceId']?.toString(),
       appearanceSourceTargetId: json['appearanceSourceTargetId']?.toString(),
-      availabilityStatus:
-          json['availabilityStatus']?.toString() ?? 'confirmed',
+      availabilityStatus: json['availabilityStatus']?.toString() ?? 'confirmed',
       buggyProfile: json['buggyProfile'] is Map
           ? BuggyProfile.fromJson(
               (json['buggyProfile'] as Map).cast<String, dynamic>(),
@@ -858,6 +880,7 @@ class AttackStatusEffect {
 }
 
 class EnemyAttack {
+  final String? technicalId;
   final LocalizedText name;
   final List<String> tags;
   final LocalizedText? tell;
@@ -878,6 +901,7 @@ class EnemyAttack {
 
   const EnemyAttack({
     required this.name,
+    this.technicalId,
     this.tags = const [],
     this.tell,
     this.howToAvoid,
@@ -897,6 +921,7 @@ class EnemyAttack {
   });
 
   factory EnemyAttack.fromJson(Map<String, dynamic> json) => EnemyAttack(
+    technicalId: json['technicalId']?.toString(),
     name: LocalizedText.fromJson(json['name']),
     tags: (json['tags'] as List?)?.cast<String>() ?? const [],
     tell: LocalizedText.maybeFromJson(json['tell']),

@@ -43,6 +43,22 @@ class MobilityLabel extends StatelessWidget {
       MobilityMode.ground => t('Ground', 'Tierra', 'Земля', 'Terra'),
       MobilityMode.water => t('Swimming', 'Natación', 'Плавание', 'Natação'),
       MobilityMode.flight => t('Flight', 'Vuelo', 'Полёт', 'Voo'),
+      MobilityMode.walk => t('Walking', 'Caminar', 'Шаг', 'Caminhada'),
+      MobilityMode.sprint => t('Running', 'Carrera', 'Бег', 'Corrida'),
+      MobilityMode.swim => t('Swimming', 'Natación', 'Плавание', 'Natação'),
+      MobilityMode.swimSprint => t(
+        'Fast swimming',
+        'Natación rápida',
+        'Быстрое плавание',
+        'Natação rápida',
+      ),
+      MobilityMode.fly => t('Flying', 'Vuelo', 'Полёт', 'Voo'),
+      MobilityMode.flySprint => t(
+        'Fast flight',
+        'Vuelo rápido',
+        'Быстрый полёт',
+        'Voo rápido',
+      ),
     };
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -75,6 +91,9 @@ class _CreatureMobilitySectionState extends State<CreatureMobilitySection> {
   Future<List<CreatureMobility>> load() {
     final c = widget.combat;
     return cache.putIfAbsent(c.identity, () async {
+      if (c.enemy.game == 'g1') {
+        return c.isVariant ? const [] : CreatureMobility.g1(c.enemy.id);
+      }
       if (c.enemy.game != 'g2') return const [];
       final player =
           (await WeaponSimulationRepository.constants('g2'))['player'] as Map;

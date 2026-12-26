@@ -107,7 +107,11 @@ void main() {
       {'bCanWalk': true, 'bCanSwim': true, 'bCanFly': true},
       {'MaxSprintSpeed': 600, 'MaxSwimSpeed': 330},
     );
-    expect(modes.map((m) => m.mode), MobilityMode.values);
+    expect(modes.map((m) => m.mode), [
+      MobilityMode.ground,
+      MobilityMode.water,
+      MobilityMode.flight,
+    ]);
     expect(modes.last.level, MobilityLevel.medium);
     expect(
       CreatureMobility.g2({'MaxFlySpeed': 2750}, {'bCanWalk': true}, {}),

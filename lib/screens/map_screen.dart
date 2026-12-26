@@ -600,6 +600,20 @@ class _MapScreenState extends State<MapScreen>
   }
 
   String _appearanceLabel(String type) => switch (type) {
+    'static_bird_perch' => uiText(
+      _language,
+      'Perch area · visits vary',
+      'Percha · visitas variables',
+      'Место посадки · посещения различаются',
+      'Poleiro · visitas variáveis',
+    ),
+    'placed_encounter' => uiText(
+      _language,
+      'Encounter area · current position unverified',
+      'Zona de encuentro · posición actual sin verificar',
+      'Область встречи · текущее положение не подтверждено',
+      'Área de encontro · posição atual não verificada',
+    ),
     'native_static_pickup' => _t(
       /* l10n:map.nativeStaticPickup */ 'Native fixed source; in-game presence unverified',
       'Fuente fija nativa; presencia en el juego sin verificar',

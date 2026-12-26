@@ -62,6 +62,8 @@ flutter:
     - assets/data/native_item_presentation_v1.json
     - assets/data/g1_attack_presentation_links_v1.json
     - assets/data/g1_defenses_v1.json
+    - assets/data/g1_mobility_v1.json
+    - assets/data/g2_attack_effect_presentation_v1.json
     - assets/data/g1_encounter_centers_v1.json
     - assets/data/g1_v2_identity_links.json
     - assets/data/g1_map_reference_anchors.json
