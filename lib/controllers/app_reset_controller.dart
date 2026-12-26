@@ -27,7 +27,11 @@ class AppResetController {
 
   Future<void> wipeForFreshStart() async {
     await LocalStorage.clearAll(
-      preserveKeys: MonetizationController.persistentKeys,
+      preserveKeys: {
+        ...MonetizationController.persistentKeys,
+        'installation_opened_v1',
+        'whats_new_seen',
+      },
     );
     await FavoritesController.instance.reset();
     await GoldController.instance.reset();

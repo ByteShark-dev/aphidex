@@ -44,7 +44,7 @@ class DataManagementStrings {
       'confirmBody':
           'Esta acción eliminará solo los datos indicados. Los demás datos se conservarán.',
       'allConfirmBody':
-          'Se eliminarán progreso, perfil, favoritos, eliminaciones, filtros y tutorial. La compra para quitar anuncios se conservará.',
+          'Se eliminarán progreso, perfil, favoritos, eliminaciones, filtros, tutorial, armas y armaduras propias. La compra para quitar anuncios se conservará.',
       'success': 'Datos actualizados.',
       'error': 'No se pudieron actualizar los datos. Inténtalo de nuevo.',
     },
@@ -76,7 +76,7 @@ class DataManagementStrings {
       'confirmBody':
           'This only removes the listed data. All other data will be kept.',
       'allConfirmBody':
-          'This removes progress, profile, favorites, defeats, filters, and tutorial. Your Remove Ads purchase will be kept.',
+          'This removes progress, profile, favorites, defeats, filters, tutorial, and owned weapons and armor. Your Remove Ads purchase will be kept.',
       'success': 'Data updated.',
       'error': 'Data could not be updated. Please try again.',
     },
@@ -108,7 +108,7 @@ class DataManagementStrings {
       'confirmBody':
           'Будут удалены только указанные данные. Остальные данные сохранятся.',
       'allConfirmBody':
-          'Будут удалены прогресс, профиль, избранное, победы, фильтры и обучение. Покупка отключения рекламы сохранится.',
+          'Будут удалены прогресс, профиль, избранное, победы, фильтры, обучение и личное оружие и броня. Покупка отключения рекламы сохранится.',
       'success': 'Данные обновлены.',
       'error': 'Не удалось обновить данные. Повторите попытку.',
     },

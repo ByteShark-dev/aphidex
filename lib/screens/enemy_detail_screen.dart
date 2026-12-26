@@ -19,9 +19,11 @@ import '../data/weakpoint_resolver.dart';
 import '../i18n/app_localizations.dart';
 import '../layout/app_breakpoints.dart';
 import '../models/enemy.dart';
+import '../models/catalog_entry_kind.dart';
 import '../models/creature_combat_context.dart';
 import '../services/g2_variant_profile.dart';
 import '../data/loot_summary.dart';
+import '../data/loot_presentation.dart';
 import '../widgets/progression_sections.dart';
 import '../widgets/global_damage_reduction.dart';
 import '../widgets/combat_information.dart';
@@ -890,6 +892,31 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
             const SizedBox(height: 16),
             if (activeSection == _DetailSection.summary) ...[
               const SizedBox(height: 18),
+              if (enemy.healthDisplay.shouldRender && !enemy.hideHealth) ...[
+                _HealthBar(health: effectiveHealth, displayMode: enemy.healthDisplay),
+                const SizedBox(height: 12),
+              ],
+              if (normalizedElementalWeaknesses.isNotEmpty ||
+                  normalizedDamageWeaknesses.isNotEmpty) ...[
+                Text(l10n.weaknessesTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+                _BonusWrap(bonuses: [...normalizedElementalWeaknesses, ...normalizedDamageWeaknesses]),
+                const SizedBox(height: 12),
+              ],
+              if (specificResistance.isNotEmpty) ...[
+                Text(l10n.resistancesTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+                _BonusWrap(bonuses: specificResistance, dim: true),
+                const SizedBox(height: 12),
+              ],
+              if (globalReduction != null)
+                GlobalDamageReductionNotice(
+                  bonus: globalReduction, language: languageCode, condition: globalCondition,
+                ),
+              if (availableSections.contains(_DetailSection.combat))
+                TextButton.icon(
+                  onPressed: () => setState(() => _detailSection = _DetailSection.combat),
+                  icon: const Icon(Icons.sports_mma),
+                  label: Text(uiText(languageCode, 'View combat', 'Ver combate', 'Посмотреть бой', 'Ver combate')),
+                ),
               if (CreatureKillTracking.supportsEnemy(enemy)) ...[
                 _KillCountSection(enemyId: enemy.id),
                 const SizedBox(height: 18),
@@ -928,7 +955,9 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   label: enemy.name.resolve(languageCode),
                 ),
               if ((enemy.game == 'g1' || enemy.game == 'g2') &&
-                  !enemy.hideHealth) ...[
+                  enemy.isKillable &&
+                  !enemy.hideHealth &&
+                  enemy.entryKind == CatalogEntryKind.creature) ...[
                 WeaponRecommendationsSection(
                   enemy: enemy,
                   combatContext: combatContext,
@@ -1405,6 +1434,7 @@ class _DetailSectionPicker extends StatelessWidget {
       for (final section in sections)
         ChoiceChip(
           label: Text(_label(section)),
+          showCheckmark: false,
           selected: selected == section,
           onSelected: (_) => onSelected(section),
         ),
@@ -3191,7 +3221,7 @@ class _LootSection extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: _LootItemLabel(label: row.name.resolve(languageCode)),
+                  child: _LootItemLabel(label: localizedLootName(row.name, languageCode)),
                 ),
                 Text(row.quantities.join(' / ')),
               ],
@@ -3235,7 +3265,7 @@ class _LootSection extends StatelessWidget {
                                   children: [
                                     Expanded(
                                       child: _LootItemLabel(
-                                        label: entry.item.resolve(languageCode),
+                                        label: localizedLootName(entry.item, languageCode),
                                       ),
                                     ),
                                     const SizedBox(width: 12),
@@ -3256,27 +3286,25 @@ class _LootSection extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       ...advancedLoot.map(
-                        (entry) => ExpansionTile(
-                          tilePadding: EdgeInsets.zero,
-                          title: _LootItemLabel(
-                            label: entry.item.resolve(languageCode),
-                          ),
-                          subtitle: Text(
-                            '${entry.countLabel} · ${entry.chancePct}%',
-                          ),
-                          children: [
-                            LinearProgressIndicator(
-                              value: entry.chancePct.clamp(0, 100) / 100,
-                              minHeight: 8,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            if (entry.rollCount > 1)
-                              Text(
-                                '${uiText(languageCode, 'Rolls', 'Tiradas', 'Броски', 'Rolagens')} · ${entry.rollCount}',
+                        (entry) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _LootItemLabel(label: localizedLootName(entry.item, languageCode)),
+                              Text('${uiText(languageCode, 'Quantity', 'Cantidad', 'Количество', 'Quantidade')} · ${entry.countLabel}'),
+                              Text('${uiText(languageCode, 'Chance per roll', 'Probabilidad por tirada', 'Шанс за бросок', 'Chance por rolagem')} · ${entry.chancePct}%'),
+                              LinearProgressIndicator(
+                                value: entry.chancePct.clamp(0, 100) / 100,
+                                minHeight: 8,
+                                borderRadius: BorderRadius.circular(999),
                               ),
-                            if (entry.notes != null)
-                              Text(entry.notes!.resolve(languageCode)),
-                          ],
+                              if (entry.rollCount > 1)
+                                Text('${uiText(languageCode, 'Rolls', 'Tiradas', 'Броски', 'Rolagens')} · ${entry.rollCount}'),
+                              if (entry.notes != null)
+                                Text(entry.notes!.resolve(languageCode)),
+                            ],
+                          ),
                         ),
                       ),
                     ],

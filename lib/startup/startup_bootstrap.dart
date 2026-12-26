@@ -10,6 +10,7 @@ import '../controllers/locale_controller.dart';
 import '../controllers/monetization_controller.dart';
 import '../controllers/review_prompt_controller.dart';
 import '../controllers/theme_controller.dart';
+import '../controllers/whats_new_controller.dart';
 import '../data/enemy_repository.dart';
 import '../models/enemy_index_entry.dart';
 import '../models/game_pick.dart';
@@ -35,6 +36,7 @@ class StartupBootstrap {
   static Future<StartupBootstrapData> loadCriticalPath() async {
     await Hive.initFlutter();
     await Hive.openBox('aphidex');
+    await WhatsNewController.initialize();
     StartupProfiler.instance.mark('preferences ready');
 
     ThemeController.instance;

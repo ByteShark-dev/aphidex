@@ -134,6 +134,30 @@ class WeaponOptions {
     Set<String>.from(json['encounter_ids'] as List? ?? const []),
   );
 
+  /// A missing route can be explicitly reselected in the editor. Identity,
+  /// progression and saved effect values must remain representable.
+  bool canOpenEditor(WeaponChoice choice, int ng) {
+    final w = weapons[choice.weapon];
+    if (w == null ||
+        !w.tiers.contains(choice.tier) ||
+        !w.flavors(ng, choice.level).contains(choice.flavor) ||
+        (w.routes('surface').isEmpty && w.routes('underwater').isEmpty)) {
+      return false;
+    }
+    if (w.infused) {
+      return ng >= 4 &&
+          choice.rolls.length == 2 &&
+          choice.rolls.toSet().length == 2 &&
+          choice.rolls.every(rolls.contains);
+    }
+    return choice.rolls.isEmpty;
+  }
+
+  /// Editing must never substitute another item when the current progression
+  /// cannot represent a saved copy. Both combat media are valid editor routes.
+  bool canEdit(WeaponChoice choice, int ng) =>
+      valid(choice, ng, 'surface') || valid(choice, ng, 'underwater');
+
   bool valid(WeaponChoice choice, int ng, String medium) {
     final w = weapons[choice.weapon];
     if (w == null ||

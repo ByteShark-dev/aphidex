@@ -23,7 +23,9 @@ class CombatInformationSection extends StatefulWidget {
     this.game = 'g2',
     this.profileId,
     this.profileLabel,
+    this.showHeading = true,
   });
+  final bool showHeading;
   final String game;
   final String? profileId;
   final String? profileLabel;
@@ -64,10 +66,11 @@ class _CombatInformationSectionState extends State<CombatInformationSection> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        t('Combat information', 'Información de combate', 'Информация о бое'),
-        style: Theme.of(context).textTheme.titleLarge,
-      ),
+      if (widget.showHeading)
+        Text(
+          t('Combat information', 'Información de combate', 'Информация о бое'),
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
       const SizedBox(height: 8),
       Wrap(
         spacing: 8,
@@ -211,7 +214,7 @@ class CombatProfileExample extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Aphidex V2 · ${game.toUpperCase()} · $id',
+                game == 'g1' ? 'Grounded' : 'Grounded 2',
                 style: Theme.of(context).textTheme.labelLarge,
               ),
               Text(
@@ -302,6 +305,7 @@ class CombatInformationScreen extends StatelessWidget {
         game: game,
         profileId: profileId,
         profileLabel: profileLabel,
+        showHeading: false,
       ),
     ),
   );

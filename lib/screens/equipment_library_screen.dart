@@ -856,6 +856,8 @@ class _EquipmentCard extends StatelessWidget {
             ? const Icon(Icons.inventory_2_outlined)
             : Image.asset(
                 icon,
+                cacheWidth: 128,
+                cacheHeight: 128,
                 errorBuilder: (_, _, _) =>
                     const Icon(Icons.inventory_2_outlined),
               ),

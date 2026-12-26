@@ -90,7 +90,7 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
         }
         final filtered = catalog.items.where((item) {
           if (_tier != null && item['tier'] != _tier) return false;
-          if (_query.isEmpty && _category != 'all' && _g1Category(item) != _category) return false;
+          if (_category != 'all' && _g1Category(item) != _category) return false;
           final names = item['name'] is Map ? (item['name'] as Map).values.whereType<String>() : const <String>[];
           return matchesSearch(_query, [G1CatalogData.name(item, _language), ...names, item['id'].toString()]);
         }).toList(growable: false);
@@ -368,6 +368,8 @@ Widget _g1Icon(Map<String, dynamic> item, {required double size}) {
         ? const Icon(Icons.help_outline)
         : Image.asset(
             icon,
+            cacheWidth: (size * 2).round().clamp(48, 256),
+            cacheHeight: (size * 2).round().clamp(48, 256),
             fit: BoxFit.contain,
             errorBuilder: (_, _, _) => const Icon(Icons.help_outline),
           ),
@@ -508,11 +510,11 @@ class _G1MapScreenState extends State<G1MapScreen> {
         builder: (context) => SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('${_t(
+            child: Text(_t(
               'Static visual orientation control; in-game activation unverified.',
               'Control visual de orientación estático; activación en el juego sin verificar.',
               'Статическая контрольная точка; появление в игре не подтверждено.',
-            )}\n${marker.technicalId ?? marker.id}'),
+            )),
           ),
         ),
       );

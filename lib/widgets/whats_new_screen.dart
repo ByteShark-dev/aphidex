@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+
+import '../data/whats_new.dart';
+import '../i18n/ui_text.dart';
+
+class WhatsNewDialog extends StatelessWidget {
+  const WhatsNewDialog({super.key, required this.editions});
+  final List<WhatsNewEdition> editions;
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = Localizations.localeOf(context).languageCode;
+    final text = WhatsNewText(lang);
+    return AlertDialog(
+      icon: const Icon(Icons.auto_awesome),
+      title: Text(
+        uiText(
+          lang,
+          "What's new · ${currentWhatsNew.version}",
+          'Novedades · ${currentWhatsNew.version}',
+          'Что нового · ${currentWhatsNew.version}',
+          'Novidades · ${currentWhatsNew.version}',
+        ),
+      ),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                text.greeting,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              Text(text.welcome),
+              const SizedBox(height: 16),
+              Text(
+                uiText(
+                  lang,
+                  'Corrections',
+                  'Correcciones',
+                  'Исправления',
+                  'Correções',
+                ),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              for (final edition in editions) ...[
+                if (editions.length > 1)
+                  Text(
+                    edition.version,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                if (text.fixesFor(edition.version).isNotEmpty)
+                  Text(text.fixesFor(edition.version)),
+              ],
+              const SizedBox(height: 8),
+              Text(text.closing),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(
+            uiText(lang, 'Continue', 'Continuar', 'Продолжить', 'Continuar'),
+          ),
+        ),
+      ],
+    );
+  }
+}

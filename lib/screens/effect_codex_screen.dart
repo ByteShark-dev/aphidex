@@ -16,12 +16,17 @@ import '../widgets/combat_information.dart';
 import '../widgets/creature_effect_relations_section.dart';
 import 'equipment_library_screen.dart';
 
-Future<void> openEffectCodex(BuildContext context, {String? initialEffectId}) {
+Future<void> openEffectCodex(
+  BuildContext context, {
+  String? initialEffectId,
+  String initialGame = 'g2',
+}) {
   return Navigator.push(
     context,
     MaterialPageRoute(
       builder: (_) => EffectCodexScreen(
         initialEffectId: initialEffectId,
+        initialGame: initialGame,
         detailOnly: initialEffectId != null,
       ),
     ),
@@ -47,6 +52,7 @@ Future<void> showEffectInfoSheet(
 
 class EffectCodexScreen extends StatefulWidget {
   final String? initialEffectId;
+  final String initialGame;
   final bool autoScrollToInitialEffect;
   final bool detailOnly;
   final Future<EquipmentEffectIndex>? equipmentIndex;
@@ -56,6 +62,7 @@ class EffectCodexScreen extends StatefulWidget {
   const EffectCodexScreen({
     super.key,
     this.initialEffectId,
+    this.initialGame = 'g2',
     this.autoScrollToInitialEffect = true,
     this.detailOnly = false,
     this.equipmentIndex,
@@ -133,6 +140,7 @@ class _EffectCodexScreenState extends State<EffectCodexScreen> {
         effectCatalogEntries
             .where(
               (entry) =>
+                  entry.isPlayerFacing &&
                   (_category == null || entry.category == _category) &&
                   matchesSearch(_query, [
                     entry.id,
@@ -207,6 +215,7 @@ class _EffectCodexScreenState extends State<EffectCodexScreen> {
                           MaterialPageRoute<void>(
                             builder: (_) => EffectCodexScreen(
                               initialEffectId: entry.id,
+                              initialGame: widget.initialGame,
                               detailOnly: true,
                               autoScrollToInitialEffect: false,
                               equipmentIndex: _equipmentIndex,
@@ -255,9 +264,9 @@ class _EffectCodexScreenState extends State<EffectCodexScreen> {
                         ),
                       ),
                     ),
-                    body: const SingleChildScrollView(
-                      padding: EdgeInsets.all(16),
-                      child: CombatInformationSection(),
+                    body: SingleChildScrollView(
+                      padding: const EdgeInsets.all(16),
+                      child: CombatInformationSection(game: widget.initialGame),
                     ),
                   ),
                 ),
@@ -285,7 +294,7 @@ class _EffectCodexScreenState extends State<EffectCodexScreen> {
                       ),
                       const SizedBox(height: 18),
                       if (!widget.detailOnly) ...[
-                        const CombatInformationSection(),
+                        CombatInformationSection(game: widget.initialGame),
                         const SizedBox(height: 18),
                       ],
                       for (final category in EffectCategory.values)
@@ -316,7 +325,9 @@ class _EffectCodexScreenState extends State<EffectCodexScreen> {
                           const SizedBox(height: 18),
                         ],
                       if (widget.detailOnly && _highlightedId != null)
-                        CreatureEffectRelationsSection(effectId: _highlightedId),
+                        CreatureEffectRelationsSection(
+                          effectId: _highlightedId,
+                        ),
                     ],
                   ),
                 ),

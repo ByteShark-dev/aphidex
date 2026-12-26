@@ -2,7 +2,7 @@ name: aphidex
 description: "Aphidex"
 publish_to: 'none'
 
-version: 1.5.0+28
+version: 1.5.1+29
 
 environment:
   sdk: ^3.10.7

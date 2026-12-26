@@ -10,6 +10,7 @@ import '../controllers/gold_controller.dart';
 import '../controllers/monetization_controller.dart';
 import '../controllers/review_prompt_controller.dart';
 import '../controllers/tutorial_controller.dart';
+import '../controllers/whats_new_controller.dart';
 import '../data/aphidex_view_state.dart';
 import '../config/feature_flags.dart';
 import '../data/creature_card_state.dart';
@@ -286,6 +287,7 @@ class _EnemyListScreenState extends State<EnemyListScreen>
   @override
   void initState() {
     super.initState();
+    TutorialController.instance.addListener(_checkWhatsNew);
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       StartupProfiler.instance.markOnce('first frame');
@@ -428,8 +430,18 @@ class _EnemyListScreenState extends State<EnemyListScreen>
         _loadEnemiesForCurrentGame(languageCode);
   }
 
+  void _checkWhatsNew() {
+    if (TutorialController.instance.isActive || TutorialController.instance.isBusy) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        WhatsNewController.maybeShow(context);
+      }
+    });
+  }
+
   @override
   void dispose() {
+    TutorialController.instance.removeListener(_checkWhatsNew);
     GameSelectionController.instance.gamePick.removeListener(
       _onSharedGamePickChanged,
     );
@@ -1695,7 +1707,10 @@ class _EnemyListScreenState extends State<EnemyListScreen>
                     key: const ValueKey('open-effect-codex'),
                     icon: const Icon(Icons.menu_book),
                     tooltip: l10n.effectCodexTooltip,
-                    onPressed: () => openEffectCodex(context),
+                    onPressed: () => openEffectCodex(
+                      context,
+                      initialGame: gamePick == GamePick.g1 ? 'g1' : 'g2',
+                    ),
                   ),
                 ),
                 Container(
@@ -1845,7 +1860,9 @@ class _EnemyListScreenState extends State<EnemyListScreen>
                           TutorialController.instance.maybeStart(
                             context,
                             enemies,
-                          );
+                          ).then((_) {
+                            if (context.mounted) WhatsNewController.maybeShow(context);
+                          });
                         }
                       });
                     }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../models/enemy.dart';
 import '../data/weapon_presentation.dart';
+import '../data/search_text.dart';
 import '../data/weapon_route_eligibility.dart';
 import '../controllers/combat_recommendation_preferences_controller.dart';
 import '../i18n/ui_text.dart';
@@ -38,7 +39,8 @@ class _WeaponRecommendationsSectionState
   int _ng = 0;
   bool _expanded = false;
   bool _perfect = false;
-  final _preferences = CombatRecommendationPreferencesController.instance..load();
+  final _preferences = CombatRecommendationPreferencesController.instance
+    ..load();
   String? _mediumChoice;
   String? _resultKey;
   Future<List<WeaponEstimate>>? _results;
@@ -128,16 +130,20 @@ class _WeaponRecommendationsSectionState
     }
     return Column(
       children: [
-        for (final group in groups.entries.take(_preferences.weaponRecommendationCount.value))
+        for (final group in groups.entries.take(
+          _preferences.weaponRecommendationCount.value,
+        ))
           if (group.value.length == 1)
             ListTile(
               onTap: () => _details(options, encounter, group.value.first),
+              leading: _WeaponThumbnail(game: options.game, id: group.key),
               title: Text(_name(options, group.key)),
               subtitle: Text(_estimateLabel(group.value.first, options)),
               trailing: Text(_timeLabel(group.value.first)),
             )
           else
             ExpansionTile(
+              leading: _WeaponThumbnail(game: options.game, id: group.key),
               title: Text(_name(options, group.key)),
               subtitle: Text(
                 '${_ui('Configurations', 'Configuraciones', 'Конфигурации', 'Configurações')} · ${group.value.length}',
@@ -155,19 +161,8 @@ class _WeaponRecommendationsSectionState
     );
   }
 
-  String _name(WeaponOptions options, String id) {
-    final language = Localizations.localeOf(context).languageCode;
-    if (PtBrOverlay.isPreview(language)) {
-      final label =
-          PtBrPreviewValues.labels['recommendation:${options.game}/$id/name'];
-      if (label != null) return label;
-    }
-    final name = options.weapons[id]?.data['name'] as Map?;
-    return (name?[Localizations.localeOf(context).languageCode] ??
-            name?['en'] ??
-            id)
-        .toString();
-  }
+  String _name(WeaponOptions options, String id) =>
+      _weaponName(options, id, _language);
 
   void _details(
     WeaponOptions options,
@@ -207,12 +202,25 @@ class _WeaponRecommendationsSectionState
               Text(
                 '${_t('Forge', 'Forja', 'Улучшение')} +${r.level} · ${WeaponPresentation.upgrade(r.flavor, _language)}',
               ),
-              Text('${_t('Attack', 'Ataque', 'Атака')} · ${WeaponPresentation.mode(r.attackMode, _language)}'),
-              Text(WeaponPresentation.routeFor(
-                r.attackRoute, _language,
-                options.weapons[r.weapon]?.routes(medium).map((row) => row['attack_route'] as String) ?? const <String>[],
-              )),
-              if (r.rolls.isNotEmpty) Text(r.rolls.map((v) => WeaponPresentation.roll(v, _language)).join(' · ')),
+              Text(
+                '${_t('Attack', 'Ataque', 'Атака')} · ${WeaponPresentation.mode(r.attackMode, _language)}',
+              ),
+              Text(
+                WeaponPresentation.routeFor(
+                  r.attackRoute,
+                  _language,
+                  options.weapons[r.weapon]
+                          ?.routes(medium)
+                          .map((row) => row['attack_route'] as String) ??
+                      const <String>[],
+                ),
+              ),
+              if (r.rolls.isNotEmpty)
+                Text(
+                  r.rolls
+                      .map((v) => WeaponPresentation.roll(v, _language))
+                      .join(' · '),
+                ),
               if (r.group == 'conditional')
                 Text(
                   _t(
@@ -676,7 +684,11 @@ class _WeaponRecommendationsSectionState
                               'Для некоторых сохранённых конфигураций нет расчёта этого боя. Их можно редактировать.',
                             ),
                           ),
-                        if (_profiles.any((p) => isPracticalWeaponRoute(options.game, p.ammo)) && results.isEmpty)
+                        if (_profiles.any(
+                              (p) =>
+                                  isPracticalWeaponRoute(options.game, p.ammo),
+                            ) &&
+                            results.isEmpty)
                           Text(
                             _t(
                               'No modeled result for these configurations. Your selections are retained.',
@@ -707,24 +719,29 @@ class _WeaponRecommendationsSectionState
                             'Нет поддерживаемой оценки для этого боя и прогресса.',
                           ),
                         ),
-                      if (_mode == WeaponRecommendationMode.equipment && _profiles.isEmpty)
-                        Text(_ui(
-                          'No saved weapons yet. Add a weapon to see your equipment results.',
-                          'Aún no hay armas guardadas. Añade un arma para ver los resultados de tu equipo.',
-                          'Оружие ещё не сохранено. Добавьте оружие для расчёта снаряжения.',
-                          'Nenhuma arma salva ainda. Adicione uma arma para ver os resultados do seu equipamento.',
-                        )),
+                      if (_mode == WeaponRecommendationMode.equipment &&
+                          _profiles.isEmpty)
+                        Text(
+                          _ui(
+                            'No saved weapons yet. Add a weapon to see your equipment results.',
+                            'Aún no hay armas guardadas. Añade un arma para ver los resultados de tu equipo.',
+                            'Оружие ещё не сохранено. Добавьте оружие для расчёта снаряжения.',
+                            'Nenhuma arma salva ainda. Adicione uma arma para ver os resultados do seu equipamento.',
+                          ),
+                        ),
                       ValueListenableBuilder<int>(
                         valueListenable: _preferences.weaponRecommendationCount,
                         builder: (context, count, _) => Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(_ui(
-                              'Showing up to $count weapons · ${results.map((r) => r.weapon).toSet().length} available',
-                              'Hasta $count armas · ${results.map((r) => r.weapon).toSet().length} disponibles',
-                              'Лимит оружия: $count · доступно: ${results.map((r) => r.weapon).toSet().length}',
-                              'Até $count armas · ${results.map((r) => r.weapon).toSet().length} disponíveis',
-                            )),
+                            Text(
+                              _ui(
+                                'Showing up to $count weapons · ${results.map((r) => r.weapon).toSet().length} available',
+                                'Hasta $count armas · ${results.map((r) => r.weapon).toSet().length} disponibles',
+                                'Лимит оружия: $count · доступно: ${results.map((r) => r.weapon).toSet().length}',
+                                'Até $count armas · ${results.map((r) => r.weapon).toSet().length} disponíveis',
+                              ),
+                            ),
                             _resultGroups(results, options, encounter),
                           ],
                         ),
@@ -742,6 +759,48 @@ class _WeaponRecommendationsSectionState
 }
 
 /// The same saved configurations and editor used by combat recommendations.
+String _weaponName(WeaponOptions options, String id, String language) {
+  final option = options.weapons[id];
+  if (option?.infused == true) {
+    return WeaponPresentation.item(options.game, id, language);
+  }
+  if (PtBrOverlay.isPreview(language)) {
+    final label =
+        PtBrPreviewValues.labels['recommendation:${options.game}/$id/name'];
+    if (label != null) return label;
+  }
+  final raw = option?.data['name'];
+  if (raw is Map) {
+    final label = raw[language] ?? raw['en'];
+    if (label is String && label.isNotEmpty) return label;
+  }
+  return WeaponPresentation.item(options.game, id, language);
+}
+
+class _WeaponThumbnail extends StatelessWidget {
+  const _WeaponThumbnail({required this.game, required this.id});
+  final String game;
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = WeaponPresentation.icon(game, id);
+    const fallback = Icon(Icons.gavel_outlined);
+    return SizedBox.square(
+      dimension: 44,
+      child: icon == null
+          ? fallback
+          : Image.asset(
+              icon,
+              cacheWidth: 128,
+              cacheHeight: 128,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => fallback,
+            ),
+    );
+  }
+}
+
 class OwnedWeaponLibraryScreen extends StatefulWidget {
   const OwnedWeaponLibraryScreen({
     super.key,
@@ -772,6 +831,29 @@ class _OwnedWeaponLibraryScreenState extends State<OwnedWeaponLibraryScreen> {
     WeaponChoice? previous,
     bool duplicate = false,
   }) async {
+    final practical = practicalWeaponOptions(options);
+    if (previous != null && !practical.canOpenEditor(previous, ng)) {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Text(
+            t(
+              'This copy cannot be edited at the current progression. Change NG+ to a compatible level. Your copy is unchanged.',
+              'Esta copia no se puede editar con la progresión actual. Cambia a un NG+ compatible. Tu copia no ha cambiado.',
+              'Эту копию нельзя редактировать на текущем уровне NG+. Выберите совместимый уровень. Копия сохранена.',
+              'Esta cópia não pode ser editada nesta progressão. Selecione um NG+ compatível. Sua cópia permanece intacta.',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     final original = previous;
     final draft = duplicate && original != null
         ? WeaponChoice(
@@ -792,21 +874,17 @@ class _OwnedWeaponLibraryScreenState extends State<OwnedWeaponLibraryScreen> {
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => _WeaponEditor(
-        options: practicalWeaponOptions(options),
+        options: practical,
         ng: ng,
         previous: draft,
         initialWeapon: previous == null && game == widget.initialGame
             ? widget.initialWeapon
             : null,
-        name: (id) => options.weapons[id]?.data['name'] is Map
-            ? ((options.weapons[id]!.data['name']
-                          as Map)[Localizations.localeOf(
-                        context,
-                      ).languageCode] ??
-                      (options.weapons[id]!.data['name'] as Map)['en'] ??
-                      id)
-                  .toString()
-            : id,
+        name: (id) => _weaponName(
+          options,
+          id,
+          Localizations.localeOf(context).languageCode,
+        ),
       ),
     );
     if (!mounted || choice == null) return;
@@ -869,16 +947,11 @@ class _OwnedWeaponLibraryScreenState extends State<OwnedWeaponLibraryScreen> {
             });
           }
         }
-        String name(String id) {
-          final raw = options.weapons[id]?.data['name'];
-          final lang = Localizations.localeOf(context).languageCode;
-          if (PtBrOverlay.isPreview(lang)) {
-            final label =
-                PtBrPreviewValues.labels['recommendation:$game/$id/name'];
-            if (label != null) return label;
-          }
-          return raw is Map ? (raw[lang] ?? raw['en'] ?? id).toString() : id;
-        }
+        String name(String id) => _weaponName(
+          options,
+          id,
+          Localizations.localeOf(context).languageCode,
+        );
 
         final groups = <String, List<WeaponChoice>>{};
         for (final p in profiles) {
@@ -956,7 +1029,15 @@ class _OwnedWeaponLibraryScreenState extends State<OwnedWeaponLibraryScreen> {
                 children: [
                   for (final p in group.value)
                     ListTile(
-                      title: Text('+${p.level} · T${p.tier} · ${WeaponPresentation.upgrade(p.flavor, Localizations.localeOf(context).languageCode)}'),
+                      title: Text(
+                        '+${p.level} · T${p.tier} · ${WeaponPresentation.upgrade(p.flavor, Localizations.localeOf(context).languageCode)}',
+                      ),
+                      subtitle: !options.canOpenEditor(p, ng)
+                          ? Text(
+                              '${t('Compatible progression', 'Progresión compatible', 'Совместимая прогрессия', 'Progressão compatível')} · ${[for (var n = 0; n <= 4; n++)
+                                if (options.canEdit(p, n)) 'NG+ $n'].join(', ')}',
+                            )
+                          : null,
                       onTap: () => edit(options, previous: p),
                       leading: Checkbox(
                         value: p.equipped,
@@ -1040,6 +1121,7 @@ class _WeaponEditorState extends State<_WeaponEditor> {
   late String _weapon, _flavor, _route;
   late int _level, _tier;
   List<String> _rolls = [];
+  String _query = '';
 
   WeaponOption get _option => widget.options.weapons[_weapon]!;
   List<Map<String, dynamic>> get _routes => [
@@ -1108,13 +1190,21 @@ class _WeaponEditorState extends State<_WeaponEditor> {
 
   String _routeLabel(String key) {
     final parts = key.split('|');
-    if (parts.length != 3) return WeaponPresentation.unknown(Localizations.localeOf(context).languageCode);
+    if (parts.length != 3) {
+      return WeaponPresentation.unknown(
+        Localizations.localeOf(context).languageCode,
+      );
+    }
     final l = Localizations.localeOf(context).languageCode;
     return [
-      if (parts[0].isNotEmpty) WeaponPresentation.item(widget.options.game, parts[0], l),
+      if (parts[0].isNotEmpty)
+        WeaponPresentation.item(widget.options.game, parts[0], l),
       WeaponPresentation.mode(parts[1], l),
-      WeaponPresentation.routeFor(parts[2], l,
-        _routes.map((row) => row['attack_route'] as String)),
+      WeaponPresentation.routeFor(
+        parts[2],
+        l,
+        _routes.map((row) => row['attack_route'] as String),
+      ),
     ].join(' · ');
   }
 
@@ -1154,23 +1244,47 @@ class _WeaponEditorState extends State<_WeaponEditor> {
               ),
               style: Theme.of(context).textTheme.titleLarge,
             ),
+            TextField(
+              decoration: InputDecoration(
+                labelText: uiText(
+                  Localizations.localeOf(context).languageCode,
+                  'Search weapons',
+                  'Buscar armas',
+                  'Поиск оружия',
+                  'Buscar armas',
+                ),
+                prefixIcon: const Icon(Icons.search),
+              ),
+              onChanged: (value) => setState(() => _query = value),
+            ),
             DropdownButton<String>(
               isExpanded: true,
               value: _weapon,
               items: [
                 for (final w in available)
-                  DropdownMenuItem(
-                    value: w.id,
-                    child: Text(
-                      widget.name(w.id),
-                      overflow: TextOverflow.ellipsis,
+                  if (w.id == _weapon ||
+                      matchesSearch(_query, [widget.name(w.id)]))
+                    DropdownMenuItem(
+                      value: w.id,
+                      child: Text(
+                        widget.name(w.id),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
               ],
               onChanged: (v) => setState(() {
                 _weapon = v!;
                 _reset();
               }),
+            ),
+            Text(
+              uiText(
+                Localizations.localeOf(context).languageCode,
+                'Upgrade level',
+                'Nivel de mejora',
+                'Уровень улучшения',
+                'Nível de melhoria',
+              ),
             ),
             DropdownButton<int>(
               value: _level,
@@ -1183,6 +1297,15 @@ class _WeaponEditorState extends State<_WeaponEditor> {
                 _flavor = _option.flavors(widget.ng, _level).first;
               }),
             ),
+            Text(
+              uiText(
+                Localizations.localeOf(context).languageCode,
+                'Tier',
+                'Tier',
+                'Ранг',
+                'Tier',
+              ),
+            ),
             DropdownButton<int>(
               value: _tier,
               items: [
@@ -1191,6 +1314,15 @@ class _WeaponEditorState extends State<_WeaponEditor> {
               ],
               onChanged: (v) => setState(() => _tier = v!),
             ),
+            Text(
+              uiText(
+                Localizations.localeOf(context).languageCode,
+                'Upgrade path',
+                'Ruta de mejora',
+                'Путь улучшения',
+                'Rota de melhoria',
+              ),
+            ),
             DropdownButton<String>(
               isExpanded: true,
               value: _flavor,
@@ -1198,31 +1330,58 @@ class _WeaponEditorState extends State<_WeaponEditor> {
                 for (final f in _option.flavors(widget.ng, _level))
                   DropdownMenuItem(
                     value: f,
-                    child: Text(WeaponPresentation.upgrade(f, Localizations.localeOf(context).languageCode), overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      WeaponPresentation.upgrade(
+                        f,
+                        Localizations.localeOf(context).languageCode,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
               ],
               onChanged: (v) => setState(() => _flavor = v!),
             ),
             if (routeKeys.isNotEmpty)
+              Text(
+                uiText(
+                  Localizations.localeOf(context).languageCode,
+                  'Ammunition and attack',
+                  'Munición y ataque',
+                  'Боеприпасы и атака',
+                  'Munição e ataque',
+                ),
+              ),
+            if (routeKeys.isNotEmpty)
               DropdownButton<String>(
                 isExpanded: true,
                 value: routeKeys.contains(_route) ? _route : null,
-                hint: Text(uiText(
-                  Localizations.localeOf(context).languageCode,
-                  'Select an attack route', 'Elige una ruta de ataque',
-                  'Выберите маршрут атаки', 'Selecione uma rota de ataque',
-                )),
+                hint: Text(
+                  uiText(
+                    Localizations.localeOf(context).languageCode,
+                    'Select an attack route',
+                    'Elige una ruta de ataque',
+                    'Выберите маршрут атаки',
+                    'Selecione uma rota de ataque',
+                  ),
+                ),
                 items: [
                   for (final r in routeKeys)
                     DropdownMenuItem(
                       value: r,
-                      child: Text(_routeLabel(r), overflow: TextOverflow.ellipsis),
+                      child: Text(
+                        _routeLabel(r),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                 ],
                 onChanged: (v) => setState(() => _route = v!),
               ),
             if (widget.options.game == 'g2')
-              Text(g2PracticalAmmoNotice(Localizations.localeOf(context).languageCode)),
+              Text(
+                g2PracticalAmmoNotice(
+                  Localizations.localeOf(context).languageCode,
+                ),
+              ),
             if (_option.infused)
               for (var i = 0; i < 2; i++)
                 DropdownButton<String>(
@@ -1242,7 +1401,14 @@ class _WeaponEditorState extends State<_WeaponEditor> {
                     for (final (index, r) in widget.options.rolls.indexed)
                       DropdownMenuItem(
                         value: r,
-                        child: Text(WeaponPresentation.roll(r, Localizations.localeOf(context).languageCode, ordinal: index + 1), overflow: TextOverflow.ellipsis),
+                        child: Text(
+                          WeaponPresentation.roll(
+                            r,
+                            Localizations.localeOf(context).languageCode,
+                            ordinal: index + 1,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                   ],
                   onChanged: (v) => setState(() {

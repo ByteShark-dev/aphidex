@@ -11,6 +11,9 @@ class WeaponPresentation {
   const WeaponPresentation._();
 
   static final _names = <String, Map<String, dynamic>>{};
+  static final _icons = <String, Map<String, String>>{};
+
+  static String? icon(String game, String id) => _icons[game]?[id];
   static final _loads = <String, Future<void>>{};
 
   static Future<void> load(String game) => _loads.putIfAbsent(game, () async {
@@ -21,6 +24,11 @@ class WeaponPresentation {
     _names[game] = {
       for (final item in (document['items'] as List).whereType<Map>())
         item['id'].toString(): item['name'],
+    };
+    _icons[game] = {
+      for (final item in (document['items'] as List).whereType<Map>())
+        if (item['icon'] is String && (item['icon'] as String).isNotEmpty)
+          item['id'].toString(): item['icon'] as String,
     };
   });
 
@@ -59,6 +67,92 @@ class WeaponPresentation {
   };
 
   static String item(String game, String id, String l) {
+    final infused = RegExp(
+      r'^Infused(Axe|BombGlove|Bow|Club|Crossbow|Dagger|Greatsword|Hammer|Scythe|Spear|Sword)(\d*)$',
+    ).firstMatch(id);
+    if (infused != null) {
+      final names = <String, String>{
+        'Axe': _t(
+          l,
+          'Infused axe',
+          'Hacha infundida',
+          'Наполненный топор',
+          'Machado imbuído',
+        ),
+        'BombGlove': _t(
+          l,
+          'Infused bomb glove',
+          'Guante bomba infundido',
+          'Наполненная бомбовая перчатка',
+          'Luva-bomba imbuída',
+        ),
+        'Bow': _t(
+          l,
+          'Infused bow',
+          'Arco infundido',
+          'Наполненный лук',
+          'Arco imbuído',
+        ),
+        'Club': _t(
+          l,
+          'Infused club',
+          'Garrote infundido',
+          'Наполненная дубина',
+          'Clava imbuída',
+        ),
+        'Crossbow': _t(
+          l,
+          'Infused crossbow',
+          'Ballesta infundida',
+          'Наполненный арбалет',
+          'Besta imbuída',
+        ),
+        'Dagger': _t(
+          l,
+          'Infused dagger',
+          'Daga infundida',
+          'Наполненный кинжал',
+          'Adaga imbuída',
+        ),
+        'Greatsword': _t(
+          l,
+          'Infused greatsword',
+          'Mandoble infundido',
+          'Наполненный двуручный меч',
+          'Espadão imbuído',
+        ),
+        'Hammer': _t(
+          l,
+          'Infused hammer',
+          'Martillo infundido',
+          'Наполненный молот',
+          'Martelo imbuído',
+        ),
+        'Scythe': _t(
+          l,
+          'Infused scythe',
+          'Guadaña infundida',
+          'Наполненная коса',
+          'Foice imbuída',
+        ),
+        'Spear': _t(
+          l,
+          'Infused spear',
+          'Lanza infundida',
+          'Наполненное копьё',
+          'Lança imbuída',
+        ),
+        'Sword': _t(
+          l,
+          'Infused sword',
+          'Espada infundida',
+          'Наполненный меч',
+          'Espada imbuída',
+        ),
+      };
+      final suffix = infused.group(2)!;
+      return '${names[infused.group(1)]!}${suffix.isEmpty ? '' : ' · T$suffix'}';
+    }
     if (l == 'ru' && _ruAmmo.containsKey(id)) return _ruAmmo[id]!;
     final raw = _names[game]?[id];
     if (l == 'pt' || l == 'pt-BR') {

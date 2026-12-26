@@ -18,9 +18,45 @@ class EffectCatalogEntry {
     required this.description,
   });
 
-  String nameFor(String language) => language == 'pt' || language == 'pt-BR'
-      ? PtBrPreviewValues.labels['effect:$id/name'] ?? name.resolve(language)
-      : name.resolve(language);
+  /// Generated extraction labels with untranslated technical words should not
+  /// appear in the player index until an editorial label is available.
+  bool get isPlayerFacing {
+    if (_playerLabels.containsKey(id)) return true;
+    if (!generatedEquipmentEffectCatalogEntries.contains(this)) return true;
+    return !RegExp(r'[A-Za-z]{3,}').hasMatch(name.ru ?? '') &&
+        !RegExp(
+          r'\b(breathing|begin|multiplier|rate|trigger)\b',
+          caseSensitive: false,
+        ).hasMatch(name.es ?? '');
+  }
+
+  static const _playerLabels = <String, LocalizedText>{
+    'water_breathing_rate': LocalizedText(
+      en: 'Water breathing rate',
+      es: 'Ritmo de respiración bajo el agua',
+      ru: 'Темп дыхания под водой',
+      ptBr: 'Ritmo de respiração subaquática',
+    ),
+    'crouch_move_speed': LocalizedText(
+      en: 'Crouched movement speed',
+      es: 'Velocidad al agacharse',
+      ru: 'Скорость передвижения в приседе',
+      ptBr: 'Velocidade agachado',
+    ),
+    'attack_charge_time_multiplier': LocalizedText(
+      en: 'Attack charge time multiplier',
+      es: 'Multiplicador del tiempo de carga del ataque',
+      ru: 'Множитель времени зарядки атаки',
+      ptBr: 'Multiplicador do tempo de carga do ataque',
+    ),
+  };
+
+  String nameFor(String language) =>
+      _playerLabels[id]?.resolve(language) ??
+      (language == 'pt' || language == 'pt-BR'
+          ? PtBrPreviewValues.labels['effect:$id/name'] ??
+                name.resolve(language)
+          : name.resolve(language));
 
   String descriptionFor(String language) =>
       language == 'pt' || language == 'pt-BR'
