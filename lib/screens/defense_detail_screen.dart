@@ -627,8 +627,6 @@ class _ScheduledEncounterView extends StatelessWidget {
   final int players;
 
   String conditions(ScheduleConditions c) => [
-    if (c.startActivated != null)
-      '${uiText(language, 'Starts activated', 'Inicia activado', 'Активен в начале', 'Inicia ativado')} · ${c.startActivated! ? uiText(language, 'Yes', 'Sí', 'Да', 'Sim') : uiText(language, 'No', 'No', 'Нет', 'Não')}',
     if (c.minimumPlayers != null)
       '${uiText(language, 'Minimum players', 'Jugadores mínimos', 'Минимум игроков', 'Mínimo de jogadores')} · ${c.minimumPlayers}',
   ].join(' · ');
@@ -787,8 +785,19 @@ class _RewardsCard extends StatelessWidget {
           for (final item in rewards.recipes)
             ListTile(
               leading: const Icon(Icons.menu_book_outlined),
-              title: Text(
-                '${_t('Recipe', 'Receta', 'Рецепт')}: ${_rewardName(item.id)}',
+              title: Row(
+                children: [
+                  Text('${uiText(language, 'Recipe', 'Receta', 'Рецепт', 'Receita')}: '),
+                  Expanded(
+                    child: NativeItemLabel(
+                      game: game,
+                      language: language,
+                      itemId: item.id,
+                      fallback: _rewardName(item.id),
+                      size: 24,
+                    ),
+                  ),
+                ],
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => _open(context, item.id),
@@ -848,9 +857,9 @@ class _RewardsCard extends StatelessWidget {
     'KatanaSpicy' => uiText(
       language,
       'Spicy Coaltana',
-      'Spicy Coaltana',
-      'Острая Кобальтана',
-      'Coaltana Picante',
+      'Brasatana picante',
+      'Острая угольная катана',
+      'Carvana Picante',
     ),
     _ => _t('Special reward', 'Recompensa especial', 'Особая награда'),
   };

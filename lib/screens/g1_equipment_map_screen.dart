@@ -105,23 +105,6 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
         }).toList(growable: false);
         return Column(
           children: [
-            Card(
-              margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    const Icon(Icons.info_outline),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text(_t(
-                      'Equipment with available information. Availability and unlocks may vary.',
-                      'El equipo mostrado tiene datos disponibles. La disponibilidad y los desbloqueos pueden variar.',
-                      'Кандидаты из данных игры. Доступность и условия открытия не подтверждены.',
-                    ))),
-                  ],
-                ),
-              ),
-            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: Row(children: [
@@ -201,11 +184,7 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                   return ListTile(
                     leading: _g1Icon(item, size: 44),
                     title: Text(G1CatalogData.name(item, _language)),
-                    subtitle: Text(sites == 0
-                        ? _t('No verified fixed map source',
-                            'Sin fuente fija de mapa verificada',
-                            'Нет подтверждённого фиксированного источника')
-                        : PtBrOverlay.isPreview(_language)
+                    subtitle: sites == 0 ? null : Text(PtBrOverlay.isPreview(_language)
                         ? PtBrOverlay.template(
                             'inline:map/lib/screens/g1_equipment_map_screen.dart/3d7c9d0b2fe6b221bb45',
                             {'sites': sites},
@@ -233,8 +212,6 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
     if (!mounted) return;
     final recipes = (item['recipeCandidates'] as List).cast<Map>();
     final sites = (item['mapSiteIds'] as List).cast<String>();
-    final coverage = catalog.coverageById[item['id']];
-    final status = coverage?['status']?.toString();
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -261,40 +238,16 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
               if (_g1Category(item) == 'armor')
                 G1ArmorDetails(id: item['id'].toString()),
               if (item['tier'] != null)
-                Text('${_t('Tier', 'Nivel', 'Уровень')}: ${item['tier']}'),
-              const SizedBox(height: 10),
-              Text(_t(
-                'Static native evidence; in-game availability is unverified.',
-                'Evidencia nativa estática; disponibilidad en el juego sin verificar.',
-                'Статические данные игры; доступность не подтверждена.',
-              )),
+                Text('${uiText(_language, 'Tier', 'Tier', 'Ранг', 'Tier')}: ${item['tier']}'),
               if (item['iconStatus'] ==
                   'native_material_icon_base_verified_not_render')
-                Text(_t(
-                  'Icon uses a verified material base; final rendering is unknown.',
-                  'El icono usa una base de material verificada; el acabado final es desconocido.',
-                  'Значок использует проверенную основу материала; итоговый вид неизвестен.',
+                Text(uiText(
+                  _language,
+                  'The icon may look different in the game.',
+                  'El icono puede verse distinto en el juego.',
+                  'В игре значок может выглядеть иначе.',
+                  'O ícone pode ter outra aparência no jogo.',
                 )),
-              if (item['icon'] == null)
-                Text(_t(
-                  'Exact icon is unresolved.',
-                  'El icono exacto está pendiente.',
-                  'Точный значок не найден.',
-                )),
-              const SizedBox(height: 12),
-              Text(
-                status == 'native_map_source'
-                    ? _t('Approximate native source available on map.',
-                        'Ubicación aproximada disponible en el mapa.',
-                        'Приблизительный источник показан на карте.')
-                    : status == 'loot_or_crafting_source_only'
-                    ? _t('Crafting or loot source; no fixed pickup point.',
-                        'Fuente de fabricación o botín; sin punto fijo de recogida.',
-                        'Изготовление или добыча; фиксированной точки нет.')
-                    : _t('No corroborated fixed pickup point.',
-                        'Sin punto fijo de recogida corroborado.',
-                        'Подтверждённой фиксированной точки нет.'),
-              ),
               if (sites.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 FilledButton.icon(
@@ -341,6 +294,13 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                 game: 'g1',
                 itemId: item['nativeId'].toString(),
                 language: _language,
+                hideWhenUnknown: true,
+                onDefense: (id) {
+                  Navigator.pop(sheetContext);
+                  Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => DefenseDetailScreen(defenseId: id),
+                  ));
+                },
                 knownSiteIds: catalog.sites.map((site) => site['id'].toString()).toSet(),
                 onLocation: (id) {
                   Navigator.pop(sheetContext);
@@ -351,9 +311,9 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
               ),
               if (recipes.isNotEmpty) ...[
                 const SizedBox(height: 18),
-                Text(_t('Corroborated recipe candidates',
-                        'Recetas candidatas corroboradas',
-                        'Подтверждённые варианты рецептов'),
+                Text(uiText(_language, 'Crafting materials',
+                        'Materiales de fabricación',
+                        'Материалы для изготовления', 'Materiais de fabricação'),
                     style: Theme.of(context).textTheme.titleMedium),
                 Text(_t('Ingredients', 'Ingredientes', 'Ингредиенты')),
                 for (final recipe in recipes) ...[

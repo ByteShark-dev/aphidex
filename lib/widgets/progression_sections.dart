@@ -4,6 +4,7 @@ import '../data/progression_repository.dart';
 import 'native_item_label.dart';
 import 'g1_ng_weapon_artwork.dart';
 import '../i18n/pt_br_overlay.dart';
+import '../i18n/ui_text.dart';
 
 String progressionText(String language, String en, String es, String ru) =>
     PtBrOverlay.surfacePresentation(
@@ -33,6 +34,8 @@ class RecipeUnlockSection extends StatelessWidget {
     required this.itemId,
     required this.language,
     this.onLocation,
+    this.onDefense,
+    this.hideWhenUnknown = false,
     this.knownSiteIds = const {},
   });
 
@@ -40,6 +43,8 @@ class RecipeUnlockSection extends StatelessWidget {
   final String itemId;
   final String language;
   final ValueChanged<Map>? onLocation;
+  final ValueChanged<String>? onDefense;
+  final bool hideWhenUnknown;
   final Set<String> knownSiteIds;
 
   String t(String en, String es, String ru) =>
@@ -60,6 +65,7 @@ class RecipeUnlockSection extends StatelessWidget {
   Widget _content(BuildContext context, ProgressionData data) {
     final rows = data.recipes(game, itemId);
     if (rows.isEmpty) {
+      if (hideWhenUnknown) return const SizedBox.shrink();
       return Text(
         t(
           'Recipe unlock not verified.',
@@ -69,6 +75,13 @@ class RecipeUnlockSection extends StatelessWidget {
       );
     }
     String name(Object? id) => data.name(id.toString(), language);
+    // The G1 recipe note unlocks KatanaSpicy through the Coaltana defense.
+    String? defenseFor(Map method) =>
+        game == 'g1' &&
+            itemId == 'grounded1:item:KatanaSpicy' &&
+            method['sourceItemId'] == 'grounded1:item:RecipeSpicyKatana'
+        ? 'g1_spicy_coaltana_event'
+        : null;
     String method(Map m) => switch (m['method']) {
       'analyze_resource' =>
         '${t('Analyze', 'Analizar', 'Проанализировать')} · ${name(m['sourceItemId'])}',
@@ -78,7 +91,15 @@ class RecipeUnlockSection extends StatelessWidget {
         'Получить этот предмет',
       ),
       'pickup_other_item_or_note' =>
-        '${t('Pick up document or item', 'Recoger documento u objeto', 'Подобрать документ или предмет')} · ${name(m['sourceItemId'])}',
+        defenseFor(m) != null
+            ? uiText(
+                language,
+                'Complete the Spicy Coaltana defense',
+                'Completa la defensa de Brasatana picante',
+                'Завершите оборону «Острая угольная катана»',
+                'Conclua a defesa da Carvana Picante',
+              )
+            : '${t('Pick up document or item', 'Recoger documento u objeto', 'Подобрать документ или предмет')}${(data.raw['names'] as Map).containsKey(m['sourceItemId']) ? ' · ${name(m['sourceItemId'])}' : ''}',
       'brainpower' =>
         t('Research', 'Investigación', 'Исследование') +
             (m['researchPointThreshold'] != null
@@ -109,16 +130,19 @@ class RecipeUnlockSection extends StatelessWidget {
           ),
           style: Theme.of(context).textTheme.titleMedium,
         ),
-        Text(
-          t(
-            'Alternative methods where listed. In-game availability is unverified.',
-            'Métodos alternativos cuando se listan. Disponibilidad en partida sin verificar.',
-            'Перечислены альтернативные способы. Доступность в игре не проверена.',
+        if (game != 'g1')
+          Text(
+            t(
+              'Alternative methods where listed. In-game availability is unverified.',
+              'Métodos alternativos cuando se listan. Disponibilidad en partida sin verificar.',
+              'Перечислены альтернативные способы. Доступность в игре не проверена.',
+            ),
           ),
-        ),
         for (final row in rows) ...[
           if (rows.length > 1)
-            Text('${t('Recipe option', 'Opción de receta', 'Вариант рецепта')} · ${rows.indexOf(row) + 1}'),
+            Text(
+              '${t('Recipe option', 'Opción de receta', 'Вариант рецепта')} · ${rows.indexOf(row) + 1}',
+            ),
           if ((row['methods'] as List).isEmpty)
             Text(
               t(
@@ -132,12 +156,29 @@ class RecipeUnlockSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (m['sourceItemId'] is String) ...[
-                  NativeItemIcon(game: game, itemId: m['sourceItemId'] as String),
+                  NativeItemIcon(
+                    game: game,
+                    itemId: m['sourceItemId'] as String,
+                  ),
                   const SizedBox(width: 8),
                 ],
                 Expanded(child: Text('• ${method(m)}')),
               ],
             ),
+            if (onDefense != null && defenseFor(m) != null)
+              TextButton.icon(
+                onPressed: () => onDefense!(defenseFor(m)!),
+                icon: const Icon(Icons.shield_outlined),
+                label: Text(
+                  uiText(
+                    language,
+                    'View defense',
+                    'Ver defensa',
+                    'Открыть оборону',
+                    'Ver defesa',
+                  ),
+                ),
+              ),
             if (onLocation != null && m['sourceItemId'] is String)
               for (final loc in data.locations(
                 game,
@@ -288,7 +329,11 @@ class G1ItemProgression extends StatelessWidget {
       if (recipeLevel != null) {
         return Row(
           children: [
-            Image.asset('assets/g1/ngplus_tinted_toast.png', width: 24, height: 24),
+            Image.asset(
+              'assets/g1/ngplus_tinted_toast.png',
+              width: 24,
+              height: 24,
+            ),
             const SizedBox(width: 8),
             Expanded(child: Text(ngMinimum(language, recipeLevel))),
           ],
