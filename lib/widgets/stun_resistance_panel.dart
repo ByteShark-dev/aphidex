@@ -10,9 +10,13 @@ class StunResistancePanel extends StatefulWidget {
   const StunResistancePanel({
     super.key,
     required this.combat,
+    this.airborneSelection,
+    this.onAirborneChanged,
     this.modelLoader,
   });
   final CreatureCombatContext combat;
+  final bool? airborneSelection;
+  final ValueChanged<bool>? onAirborneChanged;
   @visibleForTesting
   final Future<Map<String, dynamic>> Function()? modelLoader;
 
@@ -22,8 +26,14 @@ class StunResistancePanel extends StatefulWidget {
 
 class _StunResistancePanelState extends State<StunResistancePanel> {
   late Future<Map<String, dynamic>> future = load();
-  bool airborne = false;
+  bool? airborne;
   String? medium;
+
+  @override
+  void initState() {
+    super.initState();
+    airborne = widget.airborneSelection;
+  }
 
   Future<Map<String, dynamic>> load() async {
     if (widget.modelLoader != null) return widget.modelLoader!();
@@ -74,9 +84,11 @@ class _StunResistancePanelState extends State<StunResistancePanel> {
   void didUpdateWidget(covariant StunResistancePanel oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.combat.identity != widget.combat.identity) {
-      airborne = false;
+      airborne = widget.airborneSelection;
       medium = null;
       future = load();
+    } else if (oldWidget.airborneSelection != widget.airborneSelection) {
+      airborne = widget.airborneSelection;
     }
   }
 
@@ -104,9 +116,16 @@ class _StunResistancePanelState extends State<StunResistancePanel> {
             ? {...model, ...variant.data}
             : model;
         final reaction = data['reaction'] as Map?;
-        final canFly =
-            data['fly'] == true ||
-            (data['movement'] as Map?)?['bCanFly'] == true;
+        final flightFlag =
+            (data['navigation'] as Map?)?['bCanFly'] ??
+            data['fly'] ??
+            (data['movement'] as Map?)?['bCanFly'];
+        final underwater =
+            model['selectedMedium'] == 'underwater' ||
+            model['medium'] == 'underwater' ||
+            model['affinityMedium'] == 'underwater';
+        final canFly = flightFlag == true && !underwater;
+        final inFlight = canFly && (airborne ?? true);
         final immune = data['stunImmune'] == true;
         final value = StunPresentation.resolve(
           reaction: reaction,
@@ -117,7 +136,7 @@ class _StunResistancePanelState extends State<StunResistancePanel> {
               ? null
               : model['constants'] as Map?,
           immune: immune,
-          airborne: airborne,
+          airborne: inFlight,
           canFly: canFly,
           immuneFlying: data['immuneFlyingStun'] == true,
         );
@@ -207,7 +226,6 @@ class _StunResistancePanelState extends State<StunResistancePanel> {
                     if (value != null) {
                       setState(() {
                         medium = value;
-                        airborne = false;
                         future = load();
                       });
                     }
@@ -261,8 +279,11 @@ class _StunResistancePanelState extends State<StunResistancePanel> {
                   title: Text(
                     t('Airborne context', 'En vuelo', 'В полёте', 'Em voo'),
                   ),
-                  value: airborne,
-                  onChanged: (v) => setState(() => airborne = v),
+                  value: inFlight,
+                  onChanged: (v) {
+                    setState(() => airborne = v);
+                    widget.onAirborneChanged?.call(v);
+                  },
                 ),
               if (value.availability == StunAvailability.available &&
                   value.blocks! > 20)

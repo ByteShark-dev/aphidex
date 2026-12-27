@@ -176,6 +176,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
   _DetailSection _detailSection = _DetailSection.summary;
   bool _initialCombatContextPending = true;
   final _detailScrollController = ScrollController();
+  final _airborneSelections = <String, bool>{};
   TutorialStep? _lastTutorialStep;
 
   void _syncTutorialSection() {
@@ -1036,7 +1037,14 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                     enemy.entryKind == CatalogEntryKind.creature) ...[
                   const SizedBox(height: 8),
                   if (enemy.bossPhases.isEmpty)
-                    StunResistancePanel(combat: combatContext)
+                    StunResistancePanel(
+                      combat: combatContext,
+                      airborneSelection:
+                          _airborneSelections[combatContext.identity],
+                      onAirborneChanged: (value) {
+                        _airborneSelections[combatContext.identity] = value;
+                      },
+                    )
                   else
                     Text(
                       uiText(
