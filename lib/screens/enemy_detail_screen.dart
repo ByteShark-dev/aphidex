@@ -3769,6 +3769,37 @@ class CreatureLootSection extends StatelessWidget {
     if (items == null) return false;
     final id = _nativeId(items, entry.item.en, nativeIds);
     if (id == null) return false;
+    final minimum = _legacyNgMinimum(entry.notes);
+    if (_hasNgNote(entry.notes) && minimum == null) {
+      // A variant or other qualification cannot be inferred from the NG+ tier.
+      return false;
+    }
+    if (minimum != null) {
+      final candidates = rows.where((row) =>
+          row['id'] == id &&
+          _matchesQuantity(row['quantity'], entry.countLabel) &&
+          row['chance'] is num &&
+          (((row['chance'] as num) * 100) - entry.chancePct).abs() < 0.00001 &&
+          row['minNg'] == minimum && row['maxNg'] == -1 &&
+          row['source'] == 'SpawnOnInteract' &&
+          row['location'] == 'ELootLocationType::Inventory' &&
+          row['conditional'] == false && row['decay'] == false &&
+          row['conditionKey'] == null);
+      final editorialRolls = advancedLoot.where((other) =>
+          _nativeId(items, other.item.en, nativeIds) == id &&
+          other.countLabel == entry.countLabel &&
+          other.chancePct == entry.chancePct &&
+          _legacyNgMinimum(other.notes) == minimum)
+          .fold<int>(0, (count, other) => count + other.rollCount);
+      // Do not combine rolls with different native conditions to establish
+      // equivalence. The native card still displays each condition separately.
+      return candidates.any((row) => candidates.where((other) =>
+          const ['source', 'location', 'minNg', 'maxNg', 'conditional',
+            'decay', 'ignoreLuck', 'stealable', 'conditionKey']
+              .every((key) => row[key] == other[key]))
+          .fold<int>(0, (count, other) => count + (other['rolls'] as int))
+              >= editorialRolls);
+    }
     // A legacy table can list several rolls with the same quantity and
     // chance. Count coverage within one profile, while the native cards
     // continue to display rows with different conditions separately.
@@ -3783,9 +3814,34 @@ class CreatureLootSection extends StatelessWidget {
     final editorialRolls = advancedLoot
         .where((other) => _nativeId(items, other.item.en, nativeIds) == id &&
             other.countLabel == entry.countLabel &&
-            other.chancePct == entry.chancePct)
+            other.chancePct == entry.chancePct &&
+            !_hasNgNote(other.notes))
         .fold<int>(0, (count, other) => count + other.rollCount);
     return nativeRolls >= editorialRolls;
+  }
+
+  bool _hasNgNote(LocalizedText? notes) => game == 'g1' &&
+      notes != null &&
+      [notes.en, notes.es, notes.ru, notes.ptBr]
+          .whereType<String>().any((note) => note.contains('NG+'));
+
+  int? _legacyNgMinimum(LocalizedText? notes) {
+    if (game != 'g1' || notes == null) return null;
+    final values = [notes.en, notes.es, notes.ru, notes.ptBr].whereType<String>();
+    final pattern = RegExp(
+      r'^(?:NG\+([0-9]+)? only|(?:Solo|Только|Apenas|Somente) NG\+([0-9]+)?)$',
+    );
+    int? minimum;
+    for (final value in values) {
+      final match = pattern.firstMatch(value);
+      if (match == null) return null;
+      final parsed = int.tryParse(match.group(1) ?? match.group(2) ?? '1');
+      if (parsed == null || parsed < 1 || (minimum != null && minimum != parsed)) {
+        return null;
+      }
+      minimum = parsed;
+    }
+    return minimum;
   }
 
   bool _matchesQuantity(Object? quantity, String label) {
@@ -3866,7 +3922,8 @@ class CreatureLootSection extends StatelessWidget {
               ],
             for (final note in {
               for (final entry in advancedLoot)
-                if (entry.notes != null && _matchesAdvanced(entry, rows, items, nativeIds))
+                if (entry.notes != null && _legacyNgMinimum(entry.notes) == null &&
+                    _matchesAdvanced(entry, rows, items, nativeIds))
                   entry.notes!.resolve(languageCode),
             })
               Text(note),
