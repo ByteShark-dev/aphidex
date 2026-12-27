@@ -11,6 +11,7 @@ import '../data/effect_catalog.dart';
 import '../data/entity_asset_resolver.dart';
 import '../data/equipment_presentation.dart';
 import '../data/equipment_attack_presentation.dart';
+import '../data/equipment_effect_presentation.dart';
 import '../data/weapon_presentation.dart';
 import '../data/search_text.dart';
 import '../data/equipment_filters.dart';
@@ -897,6 +898,11 @@ class _EquipmentDetailSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final icon = EntityAssetResolver.resolveEquipment(item).asset;
     final slot = EquipmentPresentation.slotLabel(item.slot, language);
+    final effectViews = EquipmentEffectPresentation.views(
+      item.effectRelations,
+      language,
+      legacyEffects: item.effects,
+    );
     final protection = (item.raw['protection'] as Map? ?? const {})
         .cast<String, dynamic>();
     return SafeArea(
@@ -1031,7 +1037,7 @@ class _EquipmentDetailSheet extends StatelessWidget {
                 ),
               ),
             ],
-            if (item.effectRelations.isNotEmpty || item.effects.isNotEmpty) ...[
+            if (effectViews.isNotEmpty) ...[
               const Divider(),
               Text(
                 _t(
@@ -1042,31 +1048,9 @@ class _EquipmentDetailSheet extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 8),
-              if (item.effectRelations.isNotEmpty)
-                ..._uniqueEffectRelations(item.effectRelations).map(
-                  (relation) => _EquipmentEffectRelationCard(
-                    relation: relation,
-                    language: language,
-                  ),
-                )
-              else
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: item.effects.map((effect) {
-                    final effectType = normalizedTechnicalEffectId(effect);
-                    return Chip(
-                      avatar: IconBadge.asset(
-                        assetName: UiMapper.effectIcon(effectType),
-                        size: 18,
-                        padding: EdgeInsets.zero,
-                      ),
-                      label: Text(
-                        EquipmentPresentation.effectLabel(effect, language),
-                      ),
-                    );
-                  }).toList(),
-                ),
+              ...effectViews.map(
+                (view) => _EquipmentEffectRelationCard(view: view),
+              ),
             ],
             FutureBuilder<CombatRecommendationCatalog>(
               future: CombatRecommendationRepository.load(),
@@ -1698,90 +1682,25 @@ class _ProjectileDetailSheet extends StatelessWidget {
   }
 }
 
-/// Attack profiles often repeat an identical verified effect. The library is
-/// about the equipment, so present each effect once instead of repeating the
-/// same card for every combo/profile row.
-List<EquipmentEffectRelation> _uniqueEffectRelations(
-  List<EquipmentEffectRelation> relations,
-) {
-  final byEffect = <String, EquipmentEffectRelation>{};
-  for (final relation in relations) {
-    final id = effectCatalogIdForTechnicalType(relation.effectId);
-    final current = byEffect[id];
-    // Prefer an inherent/equipped relation over an attack-only duplicate; it
-    // describes the broadest source-backed availability for the same effect.
-    if (current == null ||
-        (current.origin == 'attack' && relation.origin != 'attack')) {
-      byEffect[id] = relation;
-    }
-  }
-  return byEffect.values.toList(growable: false);
-}
-
 class _EquipmentEffectRelationCard extends StatelessWidget {
-  const _EquipmentEffectRelationCard({
-    required this.relation,
-    required this.language,
-  });
+  const _EquipmentEffectRelationCard({required this.view});
 
-  final EquipmentEffectRelation relation;
-  final String language;
-
-  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
-    'lib/screens/equipment_library_screen.dart',
-    language,
-    en,
-    switch (language) {
-      'es' => es,
-      'ru' => ru,
-      _ => en,
-    },
-  );
+  final EquipmentEffectView view;
 
   @override
-  Widget build(BuildContext context) {
-    final effectId = effectCatalogIdForTechnicalType(relation.effectId);
-    final entry = effectCatalogEntryById(effectId);
-    final values = <String>[
-      _originLabel(relation.origin),
-      if (relation.activation != null && relation.activation!.isNotEmpty)
-        '${_t('Activation', 'Activación', 'Активация')}: ${EquipmentPresentation.cleanIdentifier(relation.activation!)}',
-      if (relation.value != null)
-        '${_t('Value', 'Valor', 'Значение')}: ${_number(relation.value!)}',
-      if (relation.duration != null && relation.duration! > 0)
-        '${_t('Duration', 'Duración', 'Длительность')}: ${_number(relation.duration!)} s',
-    ];
-    return Card(
-      margin: const EdgeInsets.only(bottom: 6),
-      child: ListTile(
-        dense: true,
-        leading: IconBadge.asset(
-          assetName: UiMapper.effectIcon(effectId),
-          size: 24,
-          padding: EdgeInsets.zero,
-        ),
-        title: Text(
-          entry?.nameFor(language) ??
-              EquipmentPresentation.effectLabel(relation.effectId, language),
-        ),
-        subtitle: Text(values.join(' · ')),
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.only(bottom: 6),
+    child: ListTile(
+      dense: true,
+      leading: IconBadge.asset(
+        assetName: UiMapper.effectIcon(view.id),
+        size: 24,
+        padding: EdgeInsets.zero,
       ),
-    );
-  }
-
-  String _originLabel(String origin) => switch (origin) {
-    'upgrade' => _t('Upgrade route', 'Ruta de mejora', 'Путь улучшения'),
-    'attack' => _t(
-      'Attack-applied',
-      'Aplicado por ataque',
-      'Накладывается атакой',
+      title: Text(view.label),
+      subtitle: view.detail.isEmpty ? null : Text(view.detail),
     ),
-    _ => _t('Equipped', 'Equipado', 'Экипировано'),
-  };
-
-  String _number(double value) => value == value.roundToDouble()
-      ? '${value.round()}'
-      : value.toStringAsFixed(2);
+  );
 }
 
 class _EquipmentAttackCard extends StatelessWidget {
