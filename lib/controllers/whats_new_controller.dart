@@ -29,17 +29,25 @@ class WhatsNewController {
       'owned_armor_copies_v1_g2',
     };
     final existing = legacyKeys.any(LocalStorage.hasKey);
-    if (!existing) await LocalStorage.setString(_seen, currentWhatsNew.version);
+    if (!existing) {
+      await LocalStorage.setString(_seen, currentWhatsNew.displayVersion);
+    }
     await LocalStorage.setBool(_opened, true);
   }
 
   static Future<void> maybeShow(BuildContext context) async {
-    if (_showing || PromptSession.supportVisible ||
+    if (_showing ||
+        PromptSession.supportVisible ||
         !context.mounted ||
         !LocalStorage.getBool(TutorialController.completionKey) ||
         TutorialController.instance.isActive ||
         TutorialController.instance.isBusy ||
-        LocalStorage.getString(_seen) == currentWhatsNew.version) {
+        (LocalStorage.getString(_seen) != null &&
+            WhatsNewCatalog.compareDisplays(
+                  LocalStorage.getString(_seen)!,
+                  currentWhatsNew.displayVersion,
+                ) >=
+                0)) {
       return;
     }
     final editions = WhatsNewCatalog.forUpdate(
@@ -56,7 +64,7 @@ class WhatsNewController {
         barrierDismissible: false,
         builder: (_) => WhatsNewDialog(editions: editions),
       );
-      await LocalStorage.setString(_seen, currentWhatsNew.version);
+      await LocalStorage.setString(_seen, currentWhatsNew.displayVersion);
     } finally {
       _showing = false;
     }

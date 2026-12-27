@@ -121,7 +121,10 @@ void main() {
           expect(find.text(headName), findsNWidgets(game == 'g2' ? 2 : 1));
           expect(find.text(partName), findsNWidgets(game == 'g2' ? 2 : 1));
           final rolls = switch (language) {
-            'es' => 'Tiradas', 'ru' => 'Броски', 'pt' => 'Rolagens', _ => 'Rolls',
+            'es' => 'Tiradas',
+            'ru' => 'Броски',
+            'pt' => 'Rolagens',
+            _ => 'Rolls',
           };
           expect(find.text('$rolls · 3'), findsNWidgets(game == 'g2' ? 2 : 1));
           expect(find.byType(LinearProgressIndicator), findsWidgets);
@@ -181,20 +184,26 @@ void main() {
     ) async {
       await tester.pumpWidget(
         app(
-          const Scaffold(body: WhatsNewDialog(editions: [currentWhatsNew])),
+          const Scaffold(
+            body: WhatsNewDialog(editions: [whatsNew150, currentWhatsNew]),
+          ),
           locale,
         ),
       );
       await tester.pumpAndSettle();
       expect(
         WhatsNewText(locale.languageCode).highlightsFor('1.5.1'),
-        hasLength(6),
+        hasLength(2),
       );
-      final taming = WhatsNewText(locale.languageCode).highlightsFor('1.5.1')[4];
+      final taming = WhatsNewText(
+        locale.languageCode,
+      ).highlightsFor('1.5.1')[1];
+      expect(find.text('1.5.0.28'), findsOneWidget);
+      expect(find.text('1.5.1.29'), findsWidgets);
       expect(find.text('• $taming'), findsOneWidget);
       expect(find.textContaining('Grounded 1'), findsOneWidget);
       expect(
-        find.text(WhatsNewText(locale.languageCode).fixes),
+        find.text('• ${WhatsNewText(locale.languageCode).fixes}'),
         findsOneWidget,
       );
       expect(

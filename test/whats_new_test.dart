@@ -21,7 +21,10 @@ void main() {
 
   test('fresh installation does not show an update notice', () async {
     await WhatsNewController.initialize();
-    expect(LocalStorage.getString('whats_new_seen'), currentWhatsNew.version);
+    expect(
+      LocalStorage.getString('whats_new_seen'),
+      currentWhatsNew.displayVersion,
+    );
   });
 
   test(
@@ -49,6 +52,50 @@ void main() {
     expect(edition.retainsMainNotes(null), isFalse);
     expect(edition.retainsMainNotes(DateTime(2026, 11, 30)), isFalse);
     expect(currentWhatsNew.retainsMainNotes(DateTime(2026, 12, 26)), isFalse);
+  });
+  test('split editions preserve semantic order and distinguish builds', () {
+    expect(WhatsNewCatalog.editions.map((e) => e.displayVersion), [
+      '1.5.0.28',
+      '1.5.1.29',
+    ]);
+    expect(WhatsNewCatalog.compareVersions('1.5.10', '1.5.2'), greaterThan(0));
+    expect(
+      WhatsNewCatalog.compareDisplays('1.5.1.30', '1.5.1.29'),
+      greaterThan(0),
+    );
+    expect(WhatsNewCatalog.compareDisplays('1.5.1', '1.5.1.29'), 0);
+    expect(
+      WhatsNewCatalog.forUpdate(
+        currentWhatsNew,
+        '1.5.0.28',
+        WhatsNewCatalog.editions,
+      ).map((e) => e.displayVersion),
+      ['1.5.1.29'],
+    );
+    expect(
+      WhatsNewCatalog.forUpdate(
+        currentWhatsNew,
+        '1.4.0',
+        WhatsNewCatalog.editions,
+      ).map((e) => e.displayVersion),
+      ['1.5.0.28', '1.5.1.29'],
+    );
+    expect(
+      WhatsNewCatalog.forUpdate(
+        currentWhatsNew,
+        '1.5.1',
+        WhatsNewCatalog.editions,
+      ),
+      isEmpty,
+    );
+    expect(
+      WhatsNewCatalog.forUpdate(
+        currentWhatsNew,
+        '1.5.1.29',
+        WhatsNewCatalog.editions,
+      ),
+      isEmpty,
+    );
   });
   test(
     'updates collect unseen notes and retain main notes only within window',

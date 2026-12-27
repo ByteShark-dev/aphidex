@@ -4,16 +4,19 @@ import '../i18n/ui_text.dart';
 class WhatsNewEdition {
   const WhatsNewEdition(
     this.version, {
+    this.build,
     this.mainVersion,
     this.mainPublished,
     this.published,
   });
   final String version;
+  final int? build;
   final String? mainVersion;
   final DateTime? mainPublished;
   final DateTime? published;
 
   String get family => mainVersion ?? version;
+  String get displayVersion => build == null ? version : '$version.$build';
 
   bool retainsMainNotes(DateTime? releaseDate) {
     final start = mainPublished;
@@ -29,12 +32,13 @@ class WhatsNewEdition {
   }
 }
 
-const currentWhatsNew = WhatsNewEdition('1.5.1');
+const whatsNew150 = WhatsNewEdition('1.5.0', build: 28);
+const currentWhatsNew = WhatsNewEdition('1.5.1', build: 29);
 
 /// Only published editorial entries belong here. Unknown publication dates
 /// never establish a 30-day retention window.
 class WhatsNewCatalog {
-  static const editions = [currentWhatsNew];
+  static const editions = [whatsNew150, currentWhatsNew];
 
   static int compareVersions(String a, String b) {
     final left = a.split('.').map(int.parse).toList();
@@ -44,6 +48,16 @@ class WhatsNewCatalog {
       if (result != 0) return result;
     }
     return 0;
+  }
+
+  /// Older preferences contain only the three-part version. Treat them as
+  /// already seen for that version when the build is unknown.
+  static int compareDisplays(String a, String b) {
+    final left = a.split('.');
+    final right = b.split('.');
+    final version = compareVersions(a, b);
+    if (version != 0 || left.length < 4 || right.length < 4) return version;
+    return int.parse(left[3]).compareTo(int.parse(right[3]));
   }
 
   static List<WhatsNewEdition> forUpdate(
@@ -56,13 +70,14 @@ class WhatsNewCatalog {
         installed.retainsMainNotes(installed.published);
     return [
       for (final entry in entries)
-        if (compareVersions(entry.version, installed.version) <= 0 &&
+        if (compareDisplays(entry.displayVersion, installed.displayVersion) <=
+                0 &&
             (installed.mainVersion == null ||
                 keepFamily ||
                 entry.family != installed.family ||
                 entry.version == installed.version) &&
             (seen == null ||
-                compareVersions(entry.version, seen) > 0 ||
+                compareDisplays(entry.displayVersion, seen) > 0 ||
                 (keepFamily && entry.version == installed.mainVersion)))
           entry,
     ];
@@ -86,60 +101,42 @@ class WhatsNewText {
     'Добро пожаловать, бразильское сообщество! 🇧🇷',
     'Boas-vindas à comunidade brasileira! 🇧🇷',
   );
-  String fixesFor(String version) => version == '1.5.1' ? fixes : '';
-  List<String> highlightsFor(String version) => version == '1.5.1'
-      ? [
-          uiText(
-            language,
-            'Brazilian Portuguese is now available.',
-            'Disponible el portugués de Brasil.',
-            'Доступен португальский язык (Бразилия).',
-            'Disponível em português do Brasil.',
-          ),
-          uiText(
-            language,
-            'Explore the Grounded 1 catalog and encounter maps.',
-            'Explora el catálogo y los mapas de encuentros de Grounded 1.',
-            'Изучайте каталог и карты встреч Grounded 1.',
-            'Explore o catálogo e os mapas de encontros de Grounded 1.',
-          ),
-          uiText(
-            language,
-            'The updated recommender explains its estimates.',
-            'El recomendador renovado explica sus estimaciones.',
-            'Обновлённые рекомендации объясняют оценки.',
-            'O recomendador atualizado explica suas estimativas.',
-          ),
-          uiText(
-            language,
-            'Creature pages show mobility and stun resistance where verified.',
-            'Las fichas muestran movilidad y resistencia al aturdimiento cuando hay datos verificados.',
-            'В карточках показаны подвижность и сопротивление оглушению при наличии данных.',
-            'As fichas mostram mobilidade e resistência ao atordoamento quando verificadas.',
-          ),
-          uiText(
-            language,
-            'Explore the Grounded 2 taming guide for eggs, ingredients and unlocks.',
-            'Consulta la guía de domesticación de Grounded 2 con huevos, ingredientes y desbloqueos.',
-            'В руководстве по приручению Grounded 2 доступны яйца, ингредиенты и разблокировки.',
-            'Consulte o guia de domesticação de Grounded 2 com ovos, ingredientes e desbloqueios.',
-          ),
-          uiText(
-            language,
-            'Loot displays item icons and individual roll chances.',
-            'El botín muestra iconos y probabilidades por tirada.',
-            'В добыче показаны значки предметов и шансы отдельных бросков.',
-            'O saque mostra ícones e chances por rolagem.',
-          ),
-        ]
-      : const [];
+  List<String> highlightsFor(String version) => switch (version) {
+    '1.5.0' => [
+      uiText(
+        language,
+        'Brazilian Portuguese, an expanded Grounded 1 catalog, maps, equipment and revamped recommendations.',
+        'Portugués de Brasil, catálogo ampliado de Grounded 1, mapas, equipo y recomendador renovado.',
+        'Бразильский португальский, расширенный каталог Grounded 1, карты, снаряжение и новые рекомендации.',
+        'Português do Brasil, catálogo ampliado de Grounded 1, mapas, equipamentos e recomendações renovadas.',
+      ),
+    ],
+    '1.5.1' => [
+      uiText(
+        language,
+        'Improved creature pages, loot, maps and defenses.',
+        'Fichas, botín, mapas y defensas mejorados.',
+        'Улучшены карточки, добыча, карты и оборона.',
+        'Melhorias nas fichas, saque, mapas e defesas.',
+      ),
+      uiText(
+        language,
+        'Grounded 2 taming guide with eggs and recipes.',
+        'Guía de domesticación de Grounded 2 con huevos y recetas.',
+        'Приручение в Grounded 2: яйца и рецепты.',
+        'Guia de domesticação de Grounded 2 com ovos e receitas.',
+      ),
+    ],
+    _ => const [],
+  };
 
+  String fixesFor(String version) => version == '1.5.1' ? fixes : '';
   String get fixes => uiText(
     language,
-    'Owned weapon copies stay intact when you switch NG+. Equipment filters and combat panels have been corrected.',
-    'Las copias de armas propias se conservan al cambiar de NG+. Corregimos los filtros de equipo y los paneles de combate.',
-    'Копии оружия сохраняются при смене NG+. Исправлены фильтры снаряжения и панели боя.',
-    'As cópias de armas ficam intactas ao mudar de NG+. Corrigimos os filtros de equipamento e os painéis de combate.',
+    'New Game+, location and flight fixes.',
+    'Correcciones de New Game+, ubicaciones y vuelo.',
+    'Исправления New Game+, местоположения и полёта.',
+    'Correções de New Game+, locais e voo.',
   );
   String get closing => uiText(
     language,
