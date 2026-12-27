@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import '../i18n/ui_text.dart';
+import '../widgets/g2_taming_guide.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -10,6 +13,7 @@ import '../controllers/gold_controller.dart';
 import '../controllers/monetization_controller.dart';
 import '../controllers/review_prompt_controller.dart';
 import '../controllers/tutorial_controller.dart';
+import '../controllers/whats_new_controller.dart';
 import '../data/aphidex_view_state.dart';
 import '../config/feature_flags.dart';
 import '../data/creature_card_state.dart';
@@ -286,6 +290,7 @@ class _EnemyListScreenState extends State<EnemyListScreen>
   @override
   void initState() {
     super.initState();
+    TutorialController.instance.addListener(_checkWhatsNew);
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       StartupProfiler.instance.markOnce('first frame');
@@ -428,8 +433,18 @@ class _EnemyListScreenState extends State<EnemyListScreen>
         _loadEnemiesForCurrentGame(languageCode);
   }
 
+  void _checkWhatsNew() {
+    if (TutorialController.instance.isActive || TutorialController.instance.isBusy) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        WhatsNewController.maybeShow(context);
+      }
+    });
+  }
+
   @override
   void dispose() {
+    TutorialController.instance.removeListener(_checkWhatsNew);
     GameSelectionController.instance.gamePick.removeListener(
       _onSharedGamePickChanged,
     );
@@ -1082,7 +1097,7 @@ class _EnemyListScreenState extends State<EnemyListScreen>
             countProgress: false,
           );
       if (context.mounted && !consumedByAdsPrompt) {
-        await ReviewPromptController.instance.registerScreenClose(context);
+        await ReviewPromptController.instance.registerScreenClose(context, useful: true);
       }
       _scheduleViewStatePersist(
         detailOpen: false,
@@ -1224,6 +1239,15 @@ class _EnemyListScreenState extends State<EnemyListScreen>
                                 _scheduleViewStatePersist();
                               });
                             },
+                          ),
+                        if (classOptions.contains(EnemyDisplayGroup.buggy))
+                          ActionChip(
+                            avatar: const Icon(Icons.egg_outlined, size: 18),
+                            label: Text(uiText(Localizations.localeOf(context).languageCode,
+                              'Taming guide', 'Guía de domesticación', 'Руководство по приручению', 'Guia de domesticação')),
+                            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => const G2TamingGuideScreen(),
+                            )),
                           ),
                       ],
                     ),
@@ -1500,7 +1524,7 @@ class _EnemyListScreenState extends State<EnemyListScreen>
 
   Widget _buildLoadingState(AppLocalizations l10n) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: AphidexLoadingPanel(
           gamePick: gamePick,
@@ -1695,7 +1719,10 @@ class _EnemyListScreenState extends State<EnemyListScreen>
                     key: const ValueKey('open-effect-codex'),
                     icon: const Icon(Icons.menu_book),
                     tooltip: l10n.effectCodexTooltip,
-                    onPressed: () => openEffectCodex(context),
+                    onPressed: () => openEffectCodex(
+                      context,
+                      initialGame: gamePick == GamePick.g1 ? 'g1' : 'g2',
+                    ),
                   ),
                 ),
                 Container(
@@ -1845,7 +1872,9 @@ class _EnemyListScreenState extends State<EnemyListScreen>
                           TutorialController.instance.maybeStart(
                             context,
                             enemies,
-                          );
+                          ).then((_) {
+                            if (context.mounted) WhatsNewController.maybeShow(context);
+                          });
                         }
                       });
                     }
@@ -1933,7 +1962,7 @@ class _EnemyListScreenState extends State<EnemyListScreen>
                                       );
                               if (context.mounted && !consumedByAdsPrompt) {
                                 await ReviewPromptController.instance
-                                    .registerScreenClose(context);
+                                    .registerScreenClose(context, useful: true);
                               }
                             }
                             setState(
@@ -1982,7 +2011,7 @@ class _EnemyListScreenState extends State<EnemyListScreen>
                                   );
                           if (context.mounted && !consumedByAdsPrompt) {
                             await ReviewPromptController.instance
-                                .registerScreenClose(context);
+                                .registerScreenClose(context, useful: true);
                           }
                           _scheduleViewStatePersist(
                             detailOpen: false,

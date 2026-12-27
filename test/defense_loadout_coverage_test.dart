@@ -396,17 +396,21 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.ensureVisible(find.text('Equipment'));
-    await tester.tap(find.text('Equipment'));
+    await tester.ensureVisible(find.text('Equipment and rewards'));
+    await tester.tap(find.text('Equipment and rewards'));
     await tester.pump();
     expect(find.text('Weapon coverage'), findsOneWidget);
     expect(find.textContaining('72 / 72'), findsOneWidget);
     final picnic = defense.variants.singleWhere((v) => v.id == 'mixr_picnic');
-    await tester.ensureVisible(find.text(picnic.name.resolve('en')));
-    await tester.tap(find.text(picnic.name.resolve('en')));
+    final selector = find.byType(DropdownButtonFormField<int>);
+    await tester.ensureVisible(selector);
     await tester.pump();
-    await tester.ensureVisible(find.text('Equipment'));
-    await tester.tap(find.text('Equipment'));
+    await tester.tap(selector);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(picnic.name.resolve('en')).last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Equipment and rewards'));
+    await tester.tap(find.text('Equipment and rewards'));
     await tester.pump();
     expect(find.textContaining('38 / 38'), findsOneWidget);
     expect(find.textContaining('72 / 72'), findsNothing);

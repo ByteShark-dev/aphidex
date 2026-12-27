@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:aphidex/controllers/tutorial_controller.dart';
+import 'package:aphidex/controllers/review_prompt_controller.dart';
+import 'package:aphidex/models/enemy_index_entry.dart';
 import 'package:aphidex/data/content_repositories.dart';
 import 'package:aphidex/data/enemy_repository.dart';
 import 'package:aphidex/data/effect_catalog.dart';
@@ -179,6 +181,91 @@ void main() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMessageHandler('flutter/assets', null);
     });
+
+    for (final game in ['g1', 'g2']) {
+      testWidgets('tutorial codex uses the selected $game variant', (
+        tester,
+      ) async {
+        final variants = [
+          for (final variantGame in ['g1', 'g2'])
+            EnemyIndexEntry.fromJson(
+              _indexEntry({
+                ..._sampleEnemyJson,
+                'id': '${variantGame}_test_enemy',
+                'game': variantGame,
+              }),
+            ),
+        ];
+        final tutorial = TutorialController.instance;
+        tutorial.debugResetForTests();
+        addTearDown(tutorial.debugResetForTests);
+        tutorial.debugConfigureDetailTutorialForTests(
+          enemy: variants.last,
+          variants: variants,
+          effectId: 'gas',
+        );
+        tutorial.debugStartStepForTests(TutorialStep.detailLocation);
+        tutorial.selectDemoVariant('${game}_test_enemy');
+        await tester.pumpWidget(
+          DefaultAssetBundle(
+            bundle: _TestAssetBundle(),
+            child: MaterialApp(
+              navigatorKey: ReviewPromptController.navigatorKey,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              home: const Scaffold(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tutorial.demoEffectId, isNotNull);
+        expect(ReviewPromptController.navigatorKey.currentContext, isNotNull);
+        final opening = tutorial.debugOpenDemoCodexForTests();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump();
+        await opening;
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<EffectCodexScreen>(find.byType(EffectCodexScreen))
+              .initialGame,
+          game,
+        );
+        ReviewPromptController.navigatorKey.currentState!.pop();
+        await tester.pumpAndSettle();
+        tutorial.debugResetForTests();
+        await tester.pumpWidget(const SizedBox.shrink());
+      });
+
+      testWidgets('effect links from $game detail retain the game', (
+        tester,
+      ) async {
+        final enemy = Enemy.fromJson({
+          ..._sampleEnemyJson,
+          'id': '${game}_test_enemy',
+          'game': game,
+        });
+        await tester.pumpWidget(
+          _buildTestApp(EnemyDetailScreen(enemy: enemy, initialCombat: true)),
+        );
+        await tester.pumpAndSettle();
+        final resistance = find
+            .byKey(const ValueKey('effect-bonus-resistance-gas'))
+            .first;
+        await tester.ensureVisible(resistance);
+        await tester.tap(resistance);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Effect Codex'));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<EffectCodexScreen>(find.byType(EffectCodexScreen))
+              .initialGame,
+          game,
+        );
+      });
+    }
 
     testWidgets('opens from an enemy resistance icon', (tester) async {
       await tester.pumpWidget(

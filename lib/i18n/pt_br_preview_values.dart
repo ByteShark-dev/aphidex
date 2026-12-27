@@ -271,7 +271,7 @@ class PtBrPreviewValues {
     "dangerLevelLabel/proximamente": "Em breve",
     "dataManagement/all": "Apagar todos os dados locais",
     "dataManagement/allBody": "Apaga o progresso e as preferências locais.",
-    "dataManagement/allConfirmBody": "Isso remove o progresso, o perfil, os favoritos, as derrotas, os filtros e o tutorial. Sua compra para remover anúncios será mantida.",
+    "dataManagement/allConfirmBody": "Isso remove o progresso, o perfil, os favoritos, as derrotas, os filtros, o tutorial e as armas e armaduras possuídas. Sua compra para remover anúncios será mantida.",
     "dataManagement/cancel": "Cancelar",
     "dataManagement/cards": "Progresso dos cartões de criaturas",
     "dataManagement/cardsBody": "Redefine os cartões de criaturas obtidos e dourados.",

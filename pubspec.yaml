@@ -2,7 +2,7 @@ name: aphidex
 description: "Aphidex"
 publish_to: 'none'
 
-version: 1.5.0+28
+version: 1.5.1+29
 
 environment:
   sdk: ^3.10.7
@@ -40,6 +40,7 @@ flutter:
     - assets/g1/creatures/cards/gold/
     - assets/g1/creatures/photos/
     - assets/g1/equipment/icons_v2/
+    - assets/mobility/
     - assets/g1/native_schematic_v2.png
     - assets/g1/ngplus_tinted_toast.png
     - assets/g2/creatures/cards/
@@ -56,6 +57,19 @@ flutter:
     - assets/data/creatures/ru/details/
     - assets/data/creature_effect_relations_v1.json
     - assets/data/progression_v1.json
+    - assets/data/g1_armor_protection_v1.json
+    - assets/data/g2_taming_v1.json
+    - assets/data/g2_garter_snake_route_v1.json
+    - assets/data/native_item_presentation_v1.json
+    - assets/data/native_loot_bindings_v1.json
+    - assets/data/g1_attack_presentation_links_v1.json
+    - assets/data/defense_presentation_v1.json
+    - assets/data/g1_weapon_details_v1.json
+    - assets/data/g1_defenses_v1.json
+    - assets/data/g1_mobility_v1.json
+    - assets/data/g2_attack_effect_presentation_v1.json
+    - assets/data/g1_encounter_centers_v1.json
+    - assets/data/g1_encounter_waypoint_overlay_v4.json
     - assets/data/g1_v2_identity_links.json
     - assets/data/g1_map_reference_anchors.json
     - assets/data/g1_unique_item_sources_v2.json
@@ -73,6 +87,8 @@ flutter:
     - assets/g2/equipment/projectiles/
     - assets/g2/map/
     - assets/g2/defenses/
+    - assets/native_items/
+    - assets/g2/subjectv/
     - assets/global/
     - assets/global/branding/
     - assets/global/effects_damage/

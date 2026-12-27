@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import '../controllers/locale_controller.dart';
 import '../data/creature_card_state.dart';
 import 'legacy_text_repair.dart';
+import 'tutorial_copy.dart';
 import 'pt_br_overlay.dart';
 import 'pt_br_preview_values.dart';
 
@@ -1199,6 +1200,32 @@ class AppLocalizations {
   }
 
   String lootSectionLabel(String id) {
+    if (languageCode == 'pt-BR') {
+      return switch (id) {
+        'rare' => 'Saque raro',
+        'ng_plus' => 'Saque de NG+',
+        'passive' => 'Saque passivo',
+        _ => 'Saque',
+      };
+    }
+    return switch (id) {
+      'rare' => switch (languageCode) {
+        'es' => 'Botín raro',
+        _ => _legacyLootSectionLabel(id),
+      },
+      'ng_plus' => switch (languageCode) {
+        'es' => 'Botín de NG+',
+        _ => _legacyLootSectionLabel(id),
+      },
+      'passive' => switch (languageCode) {
+        'es' => 'Botín pasivo',
+        _ => _legacyLootSectionLabel(id),
+      },
+      _ => _legacyLootSectionLabel(id),
+    };
+  }
+
+  String _legacyLootSectionLabel(String id) {
     switch (id) {
       case 'rare':
         switch (languageCode) {
@@ -1380,31 +1407,9 @@ class AppLocalizations {
   String autoLanguageDescription(String languageName) =>
       _t('autoLanguageDescription').replaceFirst('{language}', languageName);
 
-  String tutorialStepTitle(String id) => _t('tutorial_${id}_title');
+  String tutorialStepTitle(String id) => TutorialCopy.title(id, languageCode);
 
-  String tutorialStepBody(String id) {
-    if (id == 'search') {
-      switch (languageCode) {
-        case 'en':
-          return 'Use this bar to find any creature by name. Creature Scanner is being refined and will return in a future update.';
-        case 'ru':
-          return '\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0439 \u044D\u0442\u0443 \u0441\u0442\u0440\u043E\u043A\u0443, \u0447\u0442\u043E\u0431\u044B \u043D\u0430\u0439\u0442\u0438 \u043B\u044E\u0431\u043E\u0435 \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u043E \u043F\u043E \u0438\u043C\u0435\u043D\u0438. Creature Scanner \u0441\u0435\u0439\u0447\u0430\u0441 \u0434\u043E\u0440\u0430\u0431\u0430\u0442\u044B\u0432\u0430\u0435\u0442\u0441\u044F \u0438 \u0432\u0435\u0440\u043D\u0451\u0442\u0441\u044F \u0432 \u043E\u0434\u043D\u043E\u043C \u0438\u0437 \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0445 \u043E\u0431\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u0439.';
-        default:
-          return 'Usa esta barra para encontrar cualquier criatura por nombre. Creature Scanner se está ajustando y volverá en una próxima actualización.';
-      }
-    }
-    if (id == 'settings') {
-      switch (languageCode) {
-        case 'en':
-          return 'In settings you can change the theme, language, reset data, restart this tutorial, and disable ads if you prefer an ad-free experience. Aphidex includes ads to support development.';
-        case 'ru':
-          return '\u0412 \u043D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0430\u0445 \u043C\u043E\u0436\u043D\u043E \u043F\u043E\u043C\u0435\u043D\u044F\u0442\u044C \u0442\u0435\u043C\u0443, \u044F\u0437\u044B\u043A, \u0441\u0431\u0440\u043E\u0441\u0438\u0442\u044C \u0434\u0430\u043D\u043D\u044B\u0435, \u0437\u0430\u043D\u043E\u0432\u043E \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C \u043E\u0431\u0443\u0447\u0435\u043D\u0438\u0435 \u0438 \u043E\u0442\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0440\u0435\u043A\u043B\u0430\u043C\u0443, \u0435\u0441\u043B\u0438 \u0445\u043E\u0447\u0435\u0448\u044C \u0438\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u044C Aphidex \u0431\u0435\u0437 \u043D\u0435\u0451. \u0420\u0435\u043A\u043B\u0430\u043C\u0430 \u0432 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u0438 \u043F\u043E\u043C\u043E\u0433\u0430\u0435\u0442 \u043F\u043E\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0442\u044C \u0435\u0433\u043E \u0440\u0430\u0437\u0432\u0438\u0442\u0438\u0435.';
-        default:
-          return 'En configuraci\u00F3n puedes cambiar tema, idioma, reiniciar datos, volver a abrir este tutorial y quitar los anuncios si prefieres usar Aphidex sin publicidad. Aphidex cuenta con anuncios para apoyar su desarrollo.';
-      }
-    }
-    return _t('tutorial_${id}_body');
-  }
+  String tutorialStepBody(String id) => TutorialCopy.body(id, languageCode);
 
   String languageNameForCode(String code) {
     switch (code) {
@@ -1517,6 +1522,12 @@ class AppLocalizations {
   }
 
   String weaponFamilyLabel(String id) {
+    if (id == 'crossbow') {
+      return switch (languageCode) {
+        'es' => 'Ballesta', 'ru' => 'Арбалет',
+        'pt-BR' || 'pt' => 'Besta', _ => 'Crossbow',
+      };
+    }
     if (languageCode == 'pt-BR') {
       return PtBrPreviewValues.messages['weaponFamilyLabel/$id'] ?? id;
     }
@@ -1567,6 +1578,7 @@ class AppLocalizations {
         return _t('damageAny');
       case 'chopping and slashing':
         return _t('damageChoppingAndSlashing');
+      case 'stabbingArrowsOnly':
       case 'stabbing_arrows_only':
       case 'stabbing_arrrows':
       case 'projectile_piercing':

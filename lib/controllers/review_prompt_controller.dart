@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../data/local_storage.dart';
 import '../i18n/app_localizations.dart';
+import 'support_prompt_controller.dart';
 
 class ReviewPromptController with WidgetsBindingObserver {
   ReviewPromptController._();
@@ -31,6 +32,7 @@ class ReviewPromptController with WidgetsBindingObserver {
 
   bool _isInitialized = false;
   bool _isDialogVisible = false;
+  bool _handlingClose = false;
   DateTime Function() now = DateTime.now;
 
   bool get isSupportedPlatform {
@@ -62,8 +64,26 @@ class ReviewPromptController with WidgetsBindingObserver {
     }
   }
 
-  Future<void> registerScreenClose(BuildContext context) async {
-    if (!isSupportedPlatform || _isOptedOut) {
+  Future<void> registerScreenClose(BuildContext context, {bool useful = false}) async {
+    if (PromptSession.supportVisible || _handlingClose) return;
+    if (!isSupportedPlatform) {
+      if (useful) await SupportPromptController.recordClose();
+      if (useful && context.mounted) await SupportPromptController.maybeShow(context);
+      return;
+    }
+    _handlingClose = true;
+    try {
+      await _registerScreenClose(context, useful: useful);
+    } finally {
+      _handlingClose = false;
+    }
+  }
+
+  Future<void> _registerScreenClose(BuildContext context, {required bool useful}) async {
+    if (useful) await SupportPromptController.recordClose();
+    if (!context.mounted) return;
+    if (_isOptedOut) {
+      if (useful) await SupportPromptController.maybeShow(context);
       return;
     }
 
@@ -94,6 +114,7 @@ class ReviewPromptController with WidgetsBindingObserver {
       isDialogVisible: _isDialogVisible,
       isPendingStoreReturn: _isPendingStoreReturn,
     )) {
+      if (useful && context.mounted) await SupportPromptController.maybeShow(context);
       return;
     }
 
@@ -144,6 +165,7 @@ class ReviewPromptController with WidgetsBindingObserver {
     }
 
     _isDialogVisible = true;
+    PromptSession.markBlockingPrompt();
     await LocalStorage.setInt(_kLastPromptAt, shownAt.millisecondsSinceEpoch);
     if (!context.mounted) {
       _isDialogVisible = false;
@@ -218,6 +240,7 @@ class ReviewPromptController with WidgetsBindingObserver {
     }
 
     _isDialogVisible = true;
+    PromptSession.markBlockingPrompt();
     try {
       final confirmed = await showDialog<bool>(
         context: context,

@@ -5,7 +5,8 @@ class CreatureKillTracking {
   const CreatureKillTracking._();
 
   static const _excludedGroups = {'buggy', 'other'};
-  static const _excludedIds = {'g1_crow', 'g2_crow'};
+  static bool _excluded(String id) =>
+      g1NonDuelIds.contains(id) || id == 'g2_crow' || isKoiEncounter(id);
 
   static bool supports({
     required String id,
@@ -15,7 +16,7 @@ class CreatureKillTracking {
   }) {
     return (game == 'g1' || game == 'g2') &&
         !isUnderConstruction &&
-        !_excludedIds.contains(id) &&
+        !_excluded(id) &&
         !_excludedGroups.contains(collectionGroup);
   }
 

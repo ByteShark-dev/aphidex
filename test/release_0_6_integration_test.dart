@@ -62,6 +62,7 @@ void main() {
         );
         final hasRecoveredSpawn = const {
           'g2_centipede',
+          'g2_ogre_diving_bell_spider',
           'g2_ogre_termite_king',
           'g2_termite_nymph',
           'g2_termite_queen',
@@ -192,13 +193,13 @@ void main() {
         .where((marker) => marker['targetId'] == 'g2_termite_queen')
         .toList();
     expect(queenMarkers, hasLength(1));
-    expect(
-      markers.where(
-        (marker) => marker['targetId'] == 'g2_ogre_diving_bell_spider',
-      ),
-      isEmpty,
+    final irgoMarkers = markers.where(
+      (marker) => marker['targetId'] == 'g2_ogre_diving_bell_spider',
     );
-    for (final marker in [...centipedeMarkers, ...queenMarkers]) {
+    expect(irgoMarkers, hasLength(1));
+    expect(irgoMarkers.single['id'], 'spawn_irgo_diving_bell_static');
+    expect(irgoMarkers.single['map'], 'surface');
+    for (final marker in [...centipedeMarkers, ...queenMarkers, ...irgoMarkers]) {
       expect(marker['u'], isA<num>());
       expect(marker['v'], isA<num>());
       expect(marker['u'], inInclusiveRange(0, 1));
@@ -232,10 +233,12 @@ void main() {
         );
         expect(spider['availabilityStatus'], 'confirmed');
         expect(spider['underConstruction'], isFalse);
-        expect(spider['locations'], isEmpty);
+        expect(spider['locations'], hasLength(1));
+        expect(spider['locations'].single['id'], 'spawn_irgo_diving_bell_static');
+        expect(spider['locations'].single['map'], 'surface');
         expect(
           spider['sourceProvenance']['spawn'],
-          'user_confirmed_editorial_no_coordinates',
+          'static_surface_candidate_runtime_unverified',
         );
         expect(spider['behavior'], isNotEmpty);
         final nearby = {

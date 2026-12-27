@@ -31,7 +31,7 @@
       "slashing"
     ]
   },
-  "description": "The tank mount of Grounded 2. It hatches from 1 Ladybug Egg, 3 Chrysalis Leather, and 4 Black Ant Part, turning the normal ladybug into a heavy support mount with a water cannon, busting shoves, and more durability than any other buggy.",
+  "description": "A heavy support mount with a water cannon and powerful shoves.",
   "behavior": "It does not move as fast as the spider or haul as brutally as the ants, but it outlasts every other mount and can keep firing while advancing. Its natural pattern is to absorb pressure, hold mid-range, and use its body to shove once something gets too close.",
   "interactionWithPlayer": "The rider can move and fire at the same time through its water cannon. It can also roar to heal 160 health, refill water from any source or a filled canteen, and continue building or carrying medium resources while mounted.",
   "interactionWithCreatures": "It works best as an anchor against groups and flying enemies. Water shots are especially good at knocking flyers around, pushing lighter targets back, and clearing both natural and enemy-made Tang puddles.",

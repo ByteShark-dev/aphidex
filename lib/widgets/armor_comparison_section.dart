@@ -4,6 +4,7 @@ import '../data/content_repositories.dart';
 import '../i18n/pt_br_overlay.dart';
 import '../i18n/ui_text.dart';
 import '../models/equipment.dart';
+import 'g1_armor_comparison.dart';
 
 /// Solo campos base identificados en el catálogo. No calcula la reducción
 /// efectiva ni extrapola niveles de mejora.
@@ -16,7 +17,9 @@ class ArmorProtectionSnapshot {
     if (item.domain != EquipmentDomain.armor) return null;
     final protection = item.raw['protection'] as Map?;
     final flat = protection?['flatDamageReductionRaw'];
-    final fraction = protection?['percentageDamageReduction'];
+    final fraction =
+        protection?['percentageDamageReduction'] ??
+        protection?['percentageDamageReductionRaw'];
     if (flat is! num ||
         fraction is! num ||
         !flat.isFinite ||
@@ -61,15 +64,8 @@ class _ArmorComparisonSectionState extends State<ArmorComparisonSection> {
         ),
       ),
       children: [
-        if (widget.game != 'g2')
-          Text(
-            t(
-              'Verified protection values are unavailable for this game.',
-              'No hay valores de protección verificados para este juego.',
-              'Проверенные значения защиты для этой игры недоступны.',
-              'Não há valores de proteção verificados para este jogo.',
-            ),
-          )
+        if (widget.game == 'g1')
+          G1ArmorComparison(initialItemId: widget.initialItemId)
         else
           FutureBuilder<EquipmentCatalog>(
             future: EquipmentRepository.load(
@@ -142,6 +138,10 @@ class _ArmorComparisonSectionState extends State<ArmorComparisonSection> {
                     Text(
                       '${t('Base flat value', 'Valor plano base', 'Базовое значение', 'Valor fixo base')} · ${selected.flat}',
                     ),
+                    if (selected.item.raw['durability'] is num)
+                      Text(
+                        '${t('Durability', 'Durabilidad', 'Прочность', 'Durabilidade')} · ${selected.item.raw['durability']}',
+                      ),
                     Text(
                       '${t('Base percentage field', 'Campo porcentual base', 'Базовое процентное поле', 'Campo percentual base')} · ${(selected.fraction * 100).toStringAsFixed(2)}%',
                     ),

@@ -163,7 +163,7 @@ void main() {
         );
         await tester.runAsync(() => Future<void>.delayed(Duration.zero));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Bow'));
+        await tester.tap(find.text('Sprig Bow'));
         await tester.pumpAndSettle();
         await tester.tap(find.byType(ListTile).last);
         await tester.pumpAndSettle();

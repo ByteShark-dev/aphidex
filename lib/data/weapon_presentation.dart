@@ -5,15 +5,49 @@ import 'package:flutter/services.dart';
 import '../i18n/pt_br_preview_values.dart';
 import '../i18n/ui_text.dart';
 import 'effect_catalog.dart';
+import 'native_item_repository.dart';
+import 'g1_weapon_details.dart';
 
 /// Presentation of source IDs. Stored choices always retain their original IDs.
 class WeaponPresentation {
   const WeaponPresentation._();
 
   static final _names = <String, Map<String, dynamic>>{};
+  static final _icons = <String, Map<String, String>>{};
+
+  static String? icon(String game, String id) =>
+      _icons[game]?[id] ??
+      NativeItemRepository.cached?.item(game, id)?['icon'] as String?;
   static final _loads = <String, Future<void>>{};
+  static final _g2EditorialSpanish = <String>{};
 
   static Future<void> load(String game) => _loads.putIfAbsent(game, () async {
+    final extraIcons = <String, String>{};
+    if (game == 'g2') await NativeItemRepository.load();
+    if (game == 'g2') {
+      final equipment =
+          jsonDecode(
+                await rootBundle.loadString('assets/data/g2/equipment.json'),
+              )
+              as Map;
+      _g2EditorialSpanish.addAll([
+        for (final item in (equipment['items'] as List).whereType<Map>())
+          if ((item['translationStatus'] as Map?)?['es'] ==
+              'aphidex_translation')
+            item['id'].toString(),
+      ]);
+      for (final item in (equipment['items'] as List).whereType<Map>()) {
+        if (item['icon'] is String && (item['icon'] as String).isNotEmpty) {
+          extraIcons[item['id'].toString()] = item['icon'] as String;
+        }
+      }
+    } else if (game == 'g1') {
+      final details = await G1WeaponDetails.load();
+      for (final entry in details.weapons.entries) {
+        final icon = (entry.value as Map)['icon'];
+        if (icon is String && icon.isNotEmpty) extraIcons[entry.key] = icon;
+      }
+    }
     final path = game == 'g1'
         ? 'assets/data/g1_catalog_candidates_v2.json'
         : 'assets/data/g2/catalog_candidates_v2.json';
@@ -22,6 +56,12 @@ class WeaponPresentation {
       for (final item in (document['items'] as List).whereType<Map>())
         item['id'].toString(): item['name'],
     };
+    _icons[game] = {
+      for (final item in (document['items'] as List).whereType<Map>())
+        if (item['icon'] is String && (item['icon'] as String).isNotEmpty)
+          item['id'].toString(): item['icon'] as String,
+      ...extraIcons,
+    };
   });
 
   static String _t(String l, String en, String es, String ru, String pt) =>
@@ -29,6 +69,26 @@ class WeaponPresentation {
 
   static String unknown(String l) =>
       _t(l, 'Unknown', 'Desconocido', 'Неизвестно', 'Desconhecido');
+
+  /// Only exact same-game identities may override editorial labels.
+  static String? nativeName(String game, String id, String language) {
+    final data = NativeItemRepository.cached;
+    final item = data?.item(game, id);
+    if (item == null) return null;
+    final name = data!.name(item, language);
+    return name == null || name.isEmpty ? null : name;
+  }
+
+  // Preserve reviewed Spanish and editorial Russian. Other languages use
+  // the exact same-game item identity when a native name is available.
+  static String? preferredWeaponName(String game, String id, String language) {
+    if (game != 'g2' ||
+        language == 'ru' ||
+        (language == 'es' && _g2EditorialSpanish.contains(id))) {
+      return null;
+    }
+    return nativeName(game, id, language);
+  }
 
   // Catalog names are available in English, Spanish and pt-BR for these
   // ammunition IDs. These Russian labels are editorial translations.
@@ -59,6 +119,96 @@ class WeaponPresentation {
   };
 
   static String item(String game, String id, String l) {
+    final infused = RegExp(
+      r'^Infused(Axe|BombGlove|Bow|Club|Crossbow|Dagger|Greatsword|Hammer|Scythe|Spear|Sword)(\d*)$',
+    ).firstMatch(id);
+    if (infused != null) {
+      final names = <String, String>{
+        'Axe': _t(
+          l,
+          'Infused axe',
+          'Hacha infundida',
+          'Наполненный топор',
+          'Machado imbuído',
+        ),
+        'BombGlove': _t(
+          l,
+          'Infused bomb glove',
+          'Guante bomba infundido',
+          'Наполненная бомбовая перчатка',
+          'Luva-bomba imbuída',
+        ),
+        'Bow': _t(
+          l,
+          'Infused bow',
+          'Arco infundido',
+          'Наполненный лук',
+          'Arco imbuído',
+        ),
+        'Club': _t(
+          l,
+          'Infused club',
+          'Garrote infundido',
+          'Наполненная дубина',
+          'Clava imbuída',
+        ),
+        'Crossbow': _t(
+          l,
+          'Infused crossbow',
+          'Ballesta infundida',
+          'Наполненный арбалет',
+          'Besta imbuída',
+        ),
+        'Dagger': _t(
+          l,
+          'Infused dagger',
+          'Daga infundida',
+          'Наполненный кинжал',
+          'Adaga imbuída',
+        ),
+        'Greatsword': _t(
+          l,
+          'Infused greatsword',
+          'Mandoble infundido',
+          'Наполненный двуручный меч',
+          'Espadão imbuído',
+        ),
+        'Hammer': _t(
+          l,
+          'Infused hammer',
+          'Martillo infundido',
+          'Наполненный молот',
+          'Martelo imbuído',
+        ),
+        'Scythe': _t(
+          l,
+          'Infused scythe',
+          'Guadaña infundida',
+          'Наполненная коса',
+          'Foice imbuída',
+        ),
+        'Spear': _t(
+          l,
+          'Infused spear',
+          'Lanza infundida',
+          'Наполненное копьё',
+          'Lança imbuída',
+        ),
+        'Sword': _t(
+          l,
+          'Infused sword',
+          'Espada infundida',
+          'Наполненный меч',
+          'Espada imbuída',
+        ),
+      };
+      final suffix = infused.group(2)!;
+      return '${names[infused.group(1)]!}${suffix.isEmpty ? '' : ' · T$suffix'}';
+    }
+    if (game == 'g2') {
+      final native = preferredWeaponName(game, id, l);
+      if (native != null) return native;
+    }
     if (l == 'ru' && _ruAmmo.containsKey(id)) return _ruAmmo[id]!;
     final raw = _names[game]?[id];
     if (l == 'pt' || l == 'pt-BR') {

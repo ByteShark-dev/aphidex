@@ -1,0 +1,898 @@
+{
+  "items": {
+    "grounded2:item:AcornShell": {
+      "names": {
+        "en": "Acorn Shell",
+        "es": "Cáscara de bellota",
+        "pt": "Casca da Noz",
+        "ru": "Скорлупа жёлудя"
+      },
+      "icon": "assets/native_items/524c0f1bc064ec52be40fd777aa5ea71b2cf329bec9b9792c79730586f2d88f6.png"
+    },
+    "grounded2:item:AntMandibles": {
+      "names": {
+        "en": "Red Ant Mandibles",
+        "es": "Mandíbulas de hormiga roja",
+        "pt": "Mandíbulas de Formiga Vermelha",
+        "ru": "Жвалы красного муравья"
+      },
+      "icon": "assets/native_items/ad841c23609e19c0fb64e211c96098a81baaa67efc5ffa4d8a781a2c0f556cab.png"
+    },
+    "grounded2:item:AntPartBlack": {
+      "names": {
+        "en": "Black Ant Part",
+        "es": "Parte de hormiga negra",
+        "pt": "Parte de Formiga Preta",
+        "ru": "Часть чёрного муравья"
+      },
+      "icon": "assets/native_items/f174b0d9d2b1e3d251a582fecf60e617a85df136f5020f80cf1a49971a9f3d72.png"
+    },
+    "grounded2:item:Bone": {
+      "names": {
+        "en": "Sunken Bone",
+        "es": "Hueso hundido",
+        "pt": "Osso Afundado",
+        "ru": "Утонувшая кость"
+      },
+      "icon": "assets/native_items/c42d546fe7228422eca9712792612dc9c8334f2077290d494e08f603b767202a.png"
+    },
+    "grounded2:item:Fabric": {
+      "names": {
+        "en": "Blueberry Leather",
+        "es": "Piel de arándano",
+        "pt": "Couro de Mirtilo",
+        "ru": "Черничная кожа"
+      },
+      "icon": "assets/native_items/c8f1c28eed3904ee11b8e23ca409fc86e0dc10eaeffac5b40747ec9b131bae71.png"
+    },
+    "grounded2:item:GrubHide": {
+      "names": {
+        "en": "Grub Hide",
+        "es": "Piel de gusano",
+        "pt": "Pele de Larvinha",
+        "ru": "Шкура личинки"
+      },
+      "icon": "assets/native_items/c07a0d0e58dcb4d0dcd95ab44c6b3c04187bd88237155528cbf478ebcabf788b.png"
+    },
+    "grounded2:item:Horsetail": {
+      "names": {
+        "en": "Horsetail Stem",
+        "es": "Tallo de equiseto",
+        "pt": "Talo de Cavalinha",
+        "ru": "Стебель хвоща"
+      },
+      "icon": "assets/native_items/b386f02215f665d6fa714f98dbd2b4147d87352e79816dee5f7fbd859cb18b7f.png"
+    },
+    "grounded2:item:KoiFishScale": {
+      "names": {
+        "en": "Koi Fish Scale",
+        "es": "Escama de pez koi",
+        "pt": "Escama de Koi",
+        "ru": "Чешуя кои"
+      },
+      "icon": "assets/native_items/465a12e1c2644ade3d48580dbd651447f5f1dbc97f9310f1337e22d97c6d6222.png"
+    },
+    "grounded2:item:LeatherChrysalis": {
+      "names": {
+        "en": "Chrysalis Leather",
+        "es": "Piel de crisálida",
+        "pt": "Couro de Crisálida",
+        "ru": "Кожа куколки"
+      },
+      "icon": "assets/native_items/a029f15436a67a8fedd55860dbe885369e6315c7d0bf145266c04c444a597a78.png"
+    },
+    "grounded2:item:PIneconePiece": {
+      "names": {
+        "en": "Pinecone Piece",
+        "es": "Pieza de piña de pino",
+        "pt": "Pedaço de Pinha",
+        "ru": "Часть шишки"
+      },
+      "icon": "assets/native_items/6aa04e4aff12c9ad719bdd9b71f95603cc723188e89c209e97fc1d49b5dcbf33.png"
+    },
+    "grounded2:item:PineNeedle": {
+      "names": {
+        "en": "Pine Needle",
+        "es": "Aguja de pino",
+        "pt": "Agulha de Pinheiro",
+        "ru": "Сосновая иголка"
+      },
+      "icon": "assets/native_items/fd8ab6c3c0de258646d29ff3bcb7e6328e4565d4f86cf10989f1f75337f97ac7.png"
+    },
+    "grounded2:item:PondMoss": {
+      "names": {
+        "en": "Pond Moss",
+        "es": "Musgo de estanque",
+        "pt": "Musgo da Lagoa",
+        "ru": "Прудовый мох"
+      },
+      "icon": "assets/native_items/1bb7b5686618179280608bcfb93e0ba49acec8b1a7a80ad8b5c49b4c8766b160.png"
+    },
+    "grounded2:item:PumpkinBits": {
+      "names": {
+        "en": "Pumpkin Bits",
+        "es": "Pedacitos de calabaza",
+        "pt": "Pedaços de Abóbora",
+        "ru": "Кусочки тыквы"
+      },
+      "icon": "assets/native_items/757385abac81467debdd7584c3ad78dfc17e1e3fd818f05ae03b5ab0d2fc00dc.png"
+    },
+    "grounded2:item:Rubber": {
+      "names": {
+        "en": "Bug Rubber",
+        "es": "Goma de insecto",
+        "pt": "Borracha de Inseto",
+        "ru": "Резина насекомого"
+      },
+      "icon": "assets/native_items/b07a9b09d4a0d21ff32a47c8a991c640bef64d05e0e1fb944eb492a79862de29.png"
+    },
+    "grounded2:item:Taming_EggAnt": {
+      "names": {
+        "en": "Red Soldier Ant Egg",
+        "es": "Huevo de hormiga soldado roja",
+        "pt": "Ovo de Formiga-Vermelha Soldado",
+        "ru": "Яйцо красного солдата"
+      },
+      "icon": "assets/native_items/3dc310255d56b0ad266f84957e5373f3e00a0eb0aad6e424e05d1e160a2be44f.png"
+    },
+    "grounded2:item:Taming_EggBlackAnt": {
+      "names": {
+        "en": "Black Soldier Ant Egg",
+        "es": "Huevo de hormiga soldado negra",
+        "pt": "Ovo de Formiga-Preta Soldado",
+        "ru": "Яйцо чёрного солдата"
+      },
+      "icon": "assets/native_items/36d4df74643c5f773a975d4d672f161f58e3d8f464fcc782ac932a827572495a.png"
+    },
+    "grounded2:item:Taming_EggLadybug": {
+      "names": {
+        "en": "Ladybug Egg",
+        "es": "Huevo de catarinita",
+        "pt": "Ovo de Joaninha",
+        "ru": "Яйцо божьей коровки"
+      },
+      "icon": "assets/native_items/48518388a908d406182a49028e36b7a53b5f8d448ffe0cb3f7039dd58e4b720e.png"
+    },
+    "grounded2:item:Taming_EggOrb": {
+      "names": {
+        "en": "Orb Weaver Egg",
+        "es": "Huevo de araña tejedora",
+        "pt": "Ovo de Aranha-Tecedeira",
+        "ru": "Яйцо паука-кругопряда"
+      },
+      "icon": "assets/native_items/1109f1f249279736f4134e56e780aa9f25638341e22409bc0619a8880befc699.png"
+    },
+    "grounded2:item:Taming_EggPotatoBug": {
+      "names": {
+        "en": "Potato Beetle Egg",
+        "es": "Huevo del escarabajo de la papa",
+        "pt": "Ovo de Escaravelho-da-Batata",
+        "ru": "Яйцо картофельного жука"
+      },
+      "icon": "assets/native_items/3daa9db89b66c9b1cceced04e7fe4c1995d04facc664605a33914b5163917386.png"
+    },
+    "grounded2:item:Taming_EggToeBiter": {
+      "names": {
+        "en": "Toe Biter Egg",
+        "es": "Huevo de mordedor de dedos",
+        "pt": "Ovo de Barata-d'Água",
+        "ru": "Яйцо водяного клопа"
+      },
+      "icon": "assets/native_items/15e09fb122aadc4058825f3e88467814132dfe0efdc03f6452d6f4bc2e8e9aa8.png"
+    },
+    "grounded2:item:TechChip_Ominent_Alternate_Mountain": {
+      "names": {
+        "en": "Gnarly Bark AQUATIC Optical Disk",
+        "es": "Disco óptico ACUÁTICO de Corteza Retorcida",
+        "pt": "Disco Ótico AQUÁTICO da Casca Retorcida",
+        "ru": "Оптический диск Gnarly Bark AQUATIC"
+      },
+      "icon": "assets/native_items/c925070da2439e88b959e1e6f40c616dacceca62f17302d93b8a7a860e9bd365.png"
+    },
+    "grounded2:item:TechChip_Ominent_PergolaNest": {
+      "names": {
+        "en": "Pergola Optical Disk",
+        "es": "Disco óptico de la pérgola",
+        "pt": "Disco Ótico da Pérgola",
+        "ru": "Оптический диск Pergola"
+      },
+      "icon": "assets/native_items/35c5c3e2cd1bc5e86b2d12dde4b639da53a97037299db2e84b643d345e3c10d9.png"
+    },
+    "grounded2:item:TechChip_Ominent_Super_BlackAnthill": {
+      "names": {
+        "en": "Sinkhole Anthill TURBO Optical Disk",
+        "es": "Disco óptico TURBO del hormiguero del sumidero",
+        "pt": "Disco Ótico TURBO do Formigueiro da Dolina",
+        "ru": "Оптический диск Sinkhole Anthill TURBO"
+      },
+      "icon": "assets/native_items/dcff888564fd8dab6ed96efdc27dcf241e8dfdd95e4ed1e0c2fc68f43acce3f1.png"
+    },
+    "grounded2:item:TechChip_Ominent_Super_NetworkCenter": {
+      "names": {
+        "en": "Network Center TURBO Optical Disk",
+        "es": "Superdisco óptico del Centro de Redes",
+        "pt": "Disco Ótico TURBO do Centro de Rede",
+        "ru": "Оптический диск Network Center TURBO"
+      },
+      "icon": "assets/native_items/dcff888564fd8dab6ed96efdc27dcf241e8dfdd95e4ed1e0c2fc68f43acce3f1.png"
+    },
+    "grounded2:item:TechChip_Ominent_Super_Snackbar": {
+      "names": {
+        "en": "Snackbar TURBO Optical Disk",
+        "es": "Superdisco óptico de la cafetería",
+        "pt": "Disco Ótico TURBO da Lanchonete",
+        "ru": "Оптический диск Snackbar TURBO"
+      },
+      "icon": "assets/native_items/dcff888564fd8dab6ed96efdc27dcf241e8dfdd95e4ed1e0c2fc68f43acce3f1.png"
+    },
+    "grounded2:item:TechChip_Ominent_Super_Waterlogged": {
+      "names": {
+        "en": "Fairy TURBO Optical Disk",
+        "es": "Disco óptico TURBO de j. encantado",
+        "pt": "Disco ótico TURBO de fada",
+        "ru": "Оптический диск Fairy TURBO"
+      },
+      "icon": "assets/native_items/dcff888564fd8dab6ed96efdc27dcf241e8dfdd95e4ed1e0c2fc68f43acce3f1.png"
+    },
+    "grounded2:item:Twig": {
+      "names": {
+        "en": "Sprig",
+        "es": "Ramita",
+        "pt": "Raminhos",
+        "ru": "Веточка"
+      },
+      "icon": "assets/native_items/f81d02ea962532d9dcc762553f33b1898f12648a71d64f8db423fc24ebd2d74a.png"
+    }
+  },
+  "records": [
+    {
+      "creatureId": "g2_buggy_red_soldier_ant",
+      "eggId": "grounded2:item:Taming_EggAnt",
+      "ingredients": [
+        {
+          "itemId": "grounded2:item:GrubHide",
+          "count": 2
+        },
+        {
+          "itemId": "grounded2:item:Twig",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:AcornShell",
+          "count": 1
+        },
+        {
+          "itemId": "grounded2:item:Taming_EggAnt",
+          "count": 1
+        }
+      ],
+      "station": "Hatchery",
+      "unlock": {
+        "chipItemIds": [
+          "grounded2:item:TechChip_Ominent_Super_Snackbar"
+        ],
+        "cost": 500
+      },
+      "acquisition": {
+        "kind": "map_points",
+        "points": [
+          {
+            "guid": "CDF3BDB3-4186C55D-E98A6BA5-6FAF99CF",
+            "map": "surface",
+            "u": 0.04608194790752122,
+            "v": 0.8250939218483851,
+            "world": {
+              "x": -249198.28,
+              "y": 124927.516,
+              "z": 1357.1603
+            }
+          },
+          {
+            "guid": "883C85C1-416AF20B-0141A181-ADD0453B",
+            "map": "surface",
+            "u": 0.3107670307287094,
+            "v": 0.7219285943165528,
+            "world": {
+              "x": -178539.77,
+              "y": 101032.25,
+              "z": -1535.1217
+            }
+          },
+          {
+            "guid": "281DFC9D-4D89CF42-2AF10AA1-2C94C90E",
+            "map": "surface",
+            "u": 0.49903446532045653,
+            "v": 0.797898013660511,
+            "world": {
+              "x": -128281.19,
+              "y": 118628.37,
+              "z": -9151.775
+            }
+          },
+          {
+            "guid": "578CA466-4DDC4B40-590D70A1-A6784C4E",
+            "map": "surface",
+            "u": 0.31057467486098916,
+            "v": 0.7231290678809343,
+            "world": {
+              "x": -178591.12,
+              "y": 101310.305,
+              "z": -1540.9304
+            }
+          },
+          {
+            "guid": "8538CDB4-475FBE61-22C63393-7672EE2D",
+            "map": "surface",
+            "u": 0.4991659116183787,
+            "v": 0.7981926327683615,
+            "world": {
+              "x": -128246.1,
+              "y": 118696.61,
+              "z": -9152.567
+            }
+          },
+          {
+            "guid": "AB9413B9-4BC75C8A-18E0C3A5-0FEDE7ED",
+            "map": "surface",
+            "u": 0.31076556979806846,
+            "v": 0.7360909486465975,
+            "world": {
+              "x": -178540.16,
+              "y": 104312.55,
+              "z": -2035.6808
+            }
+          },
+          {
+            "guid": "D59E038F-44B98CC1-519D0CB0-A236D5CA",
+            "map": "surface",
+            "u": 0.3101462850453614,
+            "v": 0.7225893286111813,
+            "world": {
+              "x": -178705.48,
+              "y": 101185.29,
+              "z": -1534.5708
+            }
+          },
+          {
+            "guid": "3CE463C5-4E3A30CE-71F22F9D-1A0FBFB5",
+            "map": "surface",
+            "u": 0.4998152166227685,
+            "v": 0.7980006813390673,
+            "world": {
+              "x": -128072.766,
+              "y": 118652.15,
+              "z": -9157.697
+            }
+          },
+          {
+            "guid": "81FB3788-4652F931-64730DAF-7C9A6B3E",
+            "map": "surface",
+            "u": 0.31002656365232656,
+            "v": 0.736329640205751,
+            "world": {
+              "x": -178737.44,
+              "y": 104367.836,
+              "z": -2049.4167
+            }
+          },
+          {
+            "guid": "978046C2-4C6C4030-2CBFC984-8DE68EA1",
+            "map": "surface",
+            "u": 0.04582602282704124,
+            "v": 0.8260668643224555,
+            "world": {
+              "x": -249266.6,
+              "y": 125152.87,
+              "z": 1363.5063
+            }
+          },
+          {
+            "guid": "BB8B4695-40BC9294-7A0F729C-03135946",
+            "map": "surface",
+            "u": 0.31042843195785774,
+            "v": 0.7368549982291932,
+            "world": {
+              "x": -178630.16,
+              "y": 104489.52,
+              "z": -2046.0339
+            }
+          },
+          {
+            "guid": "73DBCCCF-44859C0C-DBD717B4-4C4A2047",
+            "map": "surface",
+            "u": 0.0454883230904302,
+            "v": 0.8254018126317565,
+            "world": {
+              "x": -249356.75,
+              "y": 124998.83,
+              "z": 1334.2914
+            }
+          },
+          {
+            "guid": "4B4BC3CC-46F00371-082C28A5-31490CD2",
+            "map": "surface",
+            "u": 0.5536269335674568,
+            "v": 0.7473018619445148,
+            "world": {
+              "x": -113707.56,
+              "y": 106909.234,
+              "z": -9408.238
+            }
+          },
+          {
+            "guid": "A30588E6-48F27AAC-8D3022AD-165AA100",
+            "map": "surface",
+            "u": 0.5543206321334504,
+            "v": 0.7475904626022432,
+            "world": {
+              "x": -113522.375,
+              "y": 106976.08,
+              "z": -9412.399
+            }
+          },
+          {
+            "guid": "61EEF697-494CB1DC-9321C5AE-B9F7C128",
+            "map": "surface",
+            "u": 0.31035954345917477,
+            "v": 0.7359017776203728,
+            "world": {
+              "x": -178648.55,
+              "y": 104268.734,
+              "z": -2044.9349
+            }
+          },
+          {
+            "guid": "D42D2448-420C1CE1-9FFCF980-D18FA4AF",
+            "map": "surface",
+            "u": 0.3094900275095112,
+            "v": 0.7212277514124293,
+            "world": {
+              "x": -178880.67,
+              "y": 100869.92,
+              "z": -1548.9392
+            }
+          },
+          {
+            "guid": "905999F7-411215C6-E26D84B1-CEF8FC7A",
+            "map": "surface",
+            "u": 0.045085630670178525,
+            "v": 0.8257422824858757,
+            "world": {
+              "x": -249464.25,
+              "y": 125077.69,
+              "z": 1350.9985
+            }
+          },
+          {
+            "guid": "404CC1E6-45DA720F-69F8DBB4-53592393",
+            "map": "surface",
+            "u": 0.5536061059408839,
+            "v": 0.7464306373218653,
+            "world": {
+              "x": -113713.12,
+              "y": 106707.44,
+              "z": -9402.511
+            }
+          },
+          {
+            "guid": "783DD714-4249F8E8-A256B587-0D7F19F2",
+            "map": "surface",
+            "u": 0.4996773871817384,
+            "v": 0.7984409262163757,
+            "world": {
+              "x": -128109.56,
+              "y": 118754.12,
+              "z": -9054.194
+            }
+          },
+          {
+            "guid": "3F20DAE3-4AF3397E-C0EF8ABC-2A294C36",
+            "map": "surface",
+            "u": 0.5542195095112672,
+            "v": 0.7469359453579559,
+            "world": {
+              "x": -113549.37,
+              "y": 106824.48,
+              "z": -9408.04
+            }
+          }
+        ]
+      }
+    },
+    {
+      "creatureId": "g2_buggy_orb_weaver",
+      "eggId": "grounded2:item:Taming_EggOrb",
+      "ingredients": [
+        {
+          "itemId": "grounded2:item:Fabric",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:AntMandibles",
+          "count": 4
+        },
+        {
+          "itemId": "grounded2:item:AcornShell",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:Taming_EggOrb",
+          "count": 1
+        }
+      ],
+      "station": "Hatchery",
+      "unlock": {
+        "chipItemIds": [
+          "grounded2:item:TechChip_Ominent_Super_NetworkCenter"
+        ],
+        "cost": 5000
+      },
+      "acquisition": {
+        "kind": "map_points",
+        "points": [
+          {
+            "guid": "09E15F52-45A78DAB-9476E98A-11705710",
+            "map": "surface",
+            "u": 0.02393843488440153,
+            "v": 0.4896937441605533,
+            "world": {
+              "x": -255109.56,
+              "y": 47241.76,
+              "z": 4874.8555
+            }
+          },
+          {
+            "guid": "EF17F999-491550AA-8DC71887-52E84627",
+            "map": "surface",
+            "u": 0.019996769095698023,
+            "v": 0.4793301112066784,
+            "world": {
+              "x": -256161.8,
+              "y": 44841.324,
+              "z": 5128.53
+            }
+          },
+          {
+            "guid": "4D818AD5-42163109-854A3EA9-16AD0396",
+            "map": "surface",
+            "u": 0.019906828211881777,
+            "v": 0.5350986933805549,
+            "world": {
+              "x": -256185.81,
+              "y": 57758.504,
+              "z": 5099.3394
+            }
+          },
+          {
+            "guid": "2100B35F-457DAD38-E0DF5388-81C5FD33",
+            "map": "surface",
+            "u": 0.013562006438396302,
+            "v": 0.5372982037608567,
+            "world": {
+              "x": -257879.58,
+              "y": 58267.957,
+              "z": 5306.9243
+            }
+          },
+          {
+            "guid": "F628CD0B-421807FE-2D38FCB9-0C624E17",
+            "map": "surface",
+            "u": 0.01935628211881768,
+            "v": 0.5199888346740872,
+            "world": {
+              "x": -256332.78,
+              "y": 54258.742,
+              "z": 5155.1943
+            }
+          },
+          {
+            "guid": "11604C6E-4B46E542-5D61F0B0-DC8B0AE2",
+            "map": "surface",
+            "u": 0.014750304945858992,
+            "v": 0.48065288796694494,
+            "world": {
+              "x": -257562.36,
+              "y": 45147.707,
+              "z": 5128.53
+            }
+          }
+        ]
+      }
+    },
+    {
+      "creatureId": "g2_buggy_ladybug",
+      "eggId": "grounded2:item:Taming_EggLadybug",
+      "ingredients": [
+        {
+          "itemId": "grounded2:item:Fabric",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:Rubber",
+          "count": 2
+        },
+        {
+          "itemId": "grounded2:item:PumpkinBits",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:Taming_EggLadybug",
+          "count": 1
+        }
+      ],
+      "station": "Hatchery",
+      "unlock": {
+        "chipItemIds": [
+          "grounded2:item:TechChip_Ominent_Super_Waterlogged"
+        ],
+        "cost": 2000
+      },
+      "acquisition": {
+        "kind": "map_points",
+        "points": [
+          {
+            "guid": "47C6A3DB-40692967-73A1D293-0234F85C",
+            "map": "surface",
+            "u": 0.1983506654960491,
+            "v": 0.064717009933384,
+            "world": {
+              "x": -208549.67,
+              "y": -51191.816,
+              "z": 2032.7073
+            }
+          },
+          {
+            "guid": "45C82D29-449F3E28-43079CA7-2F96EE5C",
+            "map": "surface",
+            "u": 0.21308962013462104,
+            "v": 0.06178205703684968,
+            "world": {
+              "x": -204615.06,
+              "y": -51871.613,
+              "z": 2219.1506
+            }
+          },
+          {
+            "guid": "61824C5A-42EA4489-A4214DA3-5B63B839",
+            "map": "surface",
+            "u": 0.20055756979806846,
+            "v": 0.0556206406611013,
+            "world": {
+              "x": -207960.53,
+              "y": -53298.727,
+              "z": 1933.7911
+            }
+          },
+          {
+            "guid": "AF2133B3-4796A842-4DFC41BC-4CCA6DF8",
+            "map": "surface",
+            "u": 0.19923254316652034,
+            "v": 0.05685153891559151,
+            "world": {
+              "x": -208314.25,
+              "y": -53013.625,
+              "z": 1853.5184
+            }
+          },
+          {
+            "guid": "5D59F05C-4A77396E-0B56CAAD-045CB591",
+            "map": "surface",
+            "u": 0.19690692888498687,
+            "v": 0.06963116512353489,
+            "world": {
+              "x": -208935.08,
+              "y": -50053.594,
+              "z": 2085.8286
+            }
+          },
+          {
+            "guid": "814F359F-460F74DE-CBECB98D-60D9A737",
+            "map": "surface",
+            "u": 0.211400035118525,
+            "v": 0.05651346521629144,
+            "world": {
+              "x": -205066.1,
+              "y": -53091.93,
+              "z": 2006.0565
+            }
+          }
+        ]
+      }
+    },
+    {
+      "creatureId": "g2_buggy_black_soldier_ant",
+      "eggId": "grounded2:item:Taming_EggBlackAnt",
+      "ingredients": [
+        {
+          "itemId": "grounded2:item:LeatherChrysalis",
+          "count": 2
+        },
+        {
+          "itemId": "grounded2:item:PineNeedle",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:PIneconePiece",
+          "count": 2
+        },
+        {
+          "itemId": "grounded2:item:Taming_EggBlackAnt",
+          "count": 1
+        }
+      ],
+      "station": "Hatchery",
+      "unlock": {
+        "chipItemIds": [
+          "grounded2:item:TechChip_Ominent_Super_BlackAnthill"
+        ],
+        "cost": 2000
+      },
+      "acquisition": {
+        "kind": "map_points",
+        "points": [
+          {
+            "guid": "F249D7E0-4F62A2AA-25C090B1-4D20424D",
+            "map": "surface",
+            "u": 0.512824114720515,
+            "v": 0.22787924782865332,
+            "world": {
+              "x": -124600.0,
+              "y": -13400.0,
+              "z": -7150.0
+            }
+          },
+          {
+            "guid": "47D9052C-42D3AC9F-B73BB88D-4318AE87",
+            "map": "surface",
+            "u": 0.5120515071700322,
+            "v": 0.225489301425078,
+            "world": {
+              "x": -124806.25,
+              "y": -13953.562,
+              "z": -7040.82
+            }
+          },
+          {
+            "guid": "69EC90BF-42A9E08D-64AA0C87-B932A6A6",
+            "map": "surface",
+            "u": 0.5138092314896108,
+            "v": 0.22497205578885235,
+            "world": {
+              "x": -124337.02,
+              "y": -14073.367,
+              "z": -7150.0
+            }
+          },
+          {
+            "guid": "56208C71-4346684D-445E0F93-6AB144FB",
+            "map": "surface",
+            "u": 0.5103892303189933,
+            "v": 0.22593641959693064,
+            "world": {
+              "x": -125250.0,
+              "y": -13850.0,
+              "z": -7150.0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "creatureId": "g2_buggy_toe_biter",
+      "eggId": "grounded2:item:Taming_EggToeBiter",
+      "ingredients": [
+        {
+          "itemId": "grounded2:item:Horsetail",
+          "count": 2
+        },
+        {
+          "itemId": "grounded2:item:KoiFishScale",
+          "count": 1
+        },
+        {
+          "itemId": "grounded2:item:Bone",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:Taming_EggToeBiter",
+          "count": 1
+        },
+        {
+          "itemId": "grounded2:item:PondMoss",
+          "count": 4
+        }
+      ],
+      "station": "Hatchery",
+      "unlock": {
+        "chipItemIds": [
+          "grounded2:item:TechChip_Ominent_Alternate_Mountain"
+        ],
+        "cost": 5000
+      },
+      "acquisition": {
+        "kind": "creature_loot",
+        "creatureId": "g2_papa_toe_biter",
+        "quantity": 4,
+        "chancePct": 100
+      }
+    },
+    {
+      "creatureId": "g2_buggy_potato_beetle",
+      "eggId": "grounded2:item:Taming_EggPotatoBug",
+      "ingredients": [
+        {
+          "itemId": "grounded2:item:LeatherChrysalis",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:AntPartBlack",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:PIneconePiece",
+          "count": 3
+        },
+        {
+          "itemId": "grounded2:item:Taming_EggPotatoBug",
+          "count": 1
+        }
+      ],
+      "station": "Hatchery",
+      "unlock": {
+        "chipItemIds": [
+          "grounded2:item:TechChip_Ominent_PergolaNest"
+        ],
+        "cost": 5000
+      },
+      "acquisition": {
+        "kind": "map_points",
+        "points": [
+          {
+            "guid": "16406C0E-41D5BDEF-D94B069F-2306A0B6",
+            "map": "surface",
+            "u": 0.7325523160667252,
+            "v": 0.10126528307614471,
+            "world": {
+              "x": -65942.87,
+              "y": -42726.465,
+              "z": -1955.8563
+            }
+          },
+          {
+            "guid": "9BFA26BC-4B2A05B0-8D7CB391-F3307C2F",
+            "map": "surface",
+            "u": 0.7330587345624817,
+            "v": 0.10233718458554682,
+            "world": {
+              "x": -65807.68,
+              "y": -42478.19,
+              "z": -1947.4304
+            }
+          },
+          {
+            "guid": "CE8B0B58-43CDDA2B-E4743183-28E8A4B7",
+            "map": "surface",
+            "u": 0.7318839028387475,
+            "v": 0.10216379795935578,
+            "world": {
+              "x": -66121.305,
+              "y": -42518.35,
+              "z": -1981.792
+            }
+          },
+          {
+            "guid": "D7393E48-4A2420D1-25A50C80-0F7C415C",
+            "map": "surface",
+            "u": 0.7326723745976003,
+            "v": 0.10270380490766509,
+            "world": {
+              "x": -65910.82,
+              "y": -42393.273,
+              "z": -1941.8741
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

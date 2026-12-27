@@ -72,6 +72,23 @@
   },
   "markers": [
     {
+      "id": "spawn_irgo_diving_bell_static",
+      "targetType": "creature",
+      "targetId": "g2_ogre_diving_bell_spider",
+      "technicalId": "SpiderDivingBellOGRE",
+      "map": "surface",
+      "world": {
+        "x": -28800.74,
+        "y": 7415.3267,
+        "z": -11530.327
+      },
+      "u": 0.8716858437225636,
+      "v": 0.31774725752930266,
+      "type": "placed_encounter",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
       "id": "spawn_9b89641e6d34886f",
       "targetType": "creature",
       "targetId": "g2_black_soldier_ant",
@@ -78542,6 +78559,149 @@
       "environmentHazards": [],
       "runtimeConfirmed": false,
       "sourceMethod": "explicit_loot_row"
+    },
+    {
+      "id": "crow_perch_eb9bcf5a8cc17e88",
+      "targetType": "creature",
+      "targetId": "g2_crow",
+      "map": "surface",
+      "u": 0.45984578753292354,
+      "v": 0.15600989115439753,
+      "type": "static_bird_perch",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "crow_perch_03c4a59c85071f72",
+      "targetType": "creature",
+      "targetId": "g2_crow",
+      "map": "surface",
+      "u": 0.5970645970149254,
+      "v": 0.1233164914410996,
+      "type": "static_bird_perch",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "crow_perch_9c1f2ec6b71644e2",
+      "targetType": "creature",
+      "targetId": "g2_crow",
+      "map": "surface",
+      "u": 0.18492632367573897,
+      "v": 0.04808029547179353,
+      "type": "static_bird_perch",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "crow_perch_800c8278870ac3b1",
+      "targetType": "creature",
+      "targetId": "g2_crow",
+      "map": "surface",
+      "u": 0.6158931834942932,
+      "v": 0.5177786646428874,
+      "type": "static_bird_perch",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "crow_perch_2c0fdc9438f28edd",
+      "targetType": "creature",
+      "targetId": "g2_crow",
+      "map": "surface",
+      "u": 0.37835769856599355,
+      "v": 0.5954449069904715,
+      "type": "static_bird_perch",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "crow_perch_21aa3e5e6f54591a",
+      "targetType": "creature",
+      "targetId": "g2_crow",
+      "map": "surface",
+      "u": 0.1275393573309921,
+      "v": 0.6088203295387469,
+      "type": "static_bird_perch",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "crow_perch_0592863520223c23",
+      "targetType": "creature",
+      "targetId": "g2_crow",
+      "map": "surface",
+      "u": 0.74612803277729,
+      "v": 0.15000833932034746,
+      "type": "static_bird_perch",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "crow_perch_aee243f44090a899",
+      "targetType": "creature",
+      "targetId": "g2_crow",
+      "map": "surface",
+      "u": 0.9319270115305823,
+      "v": 0.3791889210220085,
+      "type": "static_bird_perch",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "crow_perch_28facb27aa57075b",
+      "targetType": "creature",
+      "targetId": "g2_crow",
+      "map": "surface",
+      "u": 0.28522175943810363,
+      "v": 0.3531545478033561,
+      "type": "static_bird_perch",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "crow_perch_123cb1556c7d542f",
+      "targetType": "creature",
+      "targetId": "g2_crow",
+      "map": "surface",
+      "u": 0.5865685220954053,
+      "v": 0.29245676086010625,
+      "type": "static_bird_perch",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "crow_perch_993d4f77bd7140bc",
+      "targetType": "creature",
+      "targetId": "g2_crow",
+      "map": "surface",
+      "u": 0.8549330523851331,
+      "v": 0.24791980166961805,
+      "type": "static_bird_perch",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "crow_perch_55f9f359a2e99103",
+      "targetType": "creature",
+      "targetId": "g2_crow",
+      "map": "surface",
+      "u": 0.6176622581211589,
+      "v": 0.7915809292520448,
+      "type": "static_bird_perch",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
+      "id": "crow_perch_b6f357aa52f7e5c3",
+      "targetType": "creature",
+      "targetId": "g2_crow",
+      "map": "surface",
+      "u": 0.2945419724904887,
+      "v": 0.6902044111645164,
+      "type": "static_bird_perch",
+      "conditional": false,
+      "environmentHazards": []
     }
   ],
   "outOfBounds": []

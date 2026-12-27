@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'defense_presentation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import '../models/enemy.dart';
@@ -56,11 +57,35 @@ class EnemyRepository {
     return _detailFutures.putIfAbsent(cacheKey, () async {
       try {
         final assetLanguage = PtBrOverlay.isPreview(language) ? 'en' : language;
-        final path = 'assets/data/creatures/$assetLanguage/details/$id.json';
+        // SUPER MIX.R shares the general defense description. Its schedule
+        // and locations are resolved separately by DefenseRepository.
+        final sourceId = id == 'g1_super_mixr_defenses'
+            ? 'g1_mixr_defenses'
+            : id;
+        final path =
+            'assets/data/creatures/$assetLanguage/details/$sourceId.json';
         final raw = await rootBundle.loadString(path);
         final decoded = await compute(_decodeEnemyDetailJsonMap, raw);
+        if (game == 'g1' && (assetLanguage == 'es' || assetLanguage == 'ru')) {
+          // Keep the English catalog identity alongside the translated loot
+          // label. The G1 localized files store only the translated string.
+          final englishRaw = await rootBundle.loadString(
+            'assets/data/creatures/en/details/$sourceId.json',
+          );
+          final english = await compute(_decodeEnemyDetailJsonMap, englishRaw);
+          _bindLootNames(decoded, english, assetLanguage);
+        }
         if (PtBrOverlay.isPreview(language)) {
-          (await PtBrOverlay.load()).creature(id, decoded);
+          (await PtBrOverlay.load()).creature(sourceId, decoded);
+        }
+        if (sourceId != id) {
+          decoded['id'] = id;
+          decoded['speciesKey'] = 'super_mixr_defenses';
+          decoded['favoriteKey'] = 'super_mixr_defenses';
+          decoded['name'] = {
+            for (final locale in ['en', 'es', 'ru', 'pt-BR'])
+              locale: 'SUPER MIX.R',
+          };
         }
         final enemy = Enemy.fromJson(decoded);
         if (enemy.game != game || enemy.id != id) {
@@ -77,6 +102,46 @@ class EnemyRepository {
         _detailFutures.remove(cacheKey);
       }
     });
+  }
+
+  static void _bindLootNames(
+    Map<String, dynamic> localized,
+    Map<String, dynamic> english,
+    String language,
+  ) {
+    for (final key in ['loot', 'advancedLootTable']) {
+      final translated = localized[key];
+      final source = english[key];
+      if (translated is! List ||
+          source is! List ||
+          translated.length != source.length) {
+        continue;
+      }
+      // Pair only tables with identical ordered gameplay fields. A changed
+      // table must retain its original labels until its identity is known.
+      Map metadata(Map row) => Map.of(row)
+        ..remove('item')
+        ..remove('notes');
+      if (!List.generate(source.length, (i) => i).every(
+        (i) =>
+            translated[i] is Map &&
+            source[i] is Map &&
+            mapEquals(
+              metadata(translated[i] as Map),
+              metadata(source[i] as Map),
+            ),
+      )) {
+        continue;
+      }
+      for (var i = 0; i < source.length; i++) {
+        final row = translated[i] as Map;
+        final original = (source[i] as Map)['item'];
+        final label = row['item'];
+        if (original is String && label is String) {
+          row['item'] = {'en': original, language: label};
+        }
+      }
+    }
   }
 
   static void warmUpGame(String game, String languageCode) {
@@ -97,18 +162,22 @@ class EnemyRepository {
     return [...g1, ...g2];
   }
 
-  static Future<List<EnemyIndexEntry>> _loadIndexFile(String game, String language) async {
+  static Future<List<EnemyIndexEntry>> _loadIndexFile(
+    String game,
+    String language,
+  ) async {
     final assetLanguage = PtBrOverlay.isPreview(language) ? 'en' : language;
     final path = 'assets/data/creatures/$assetLanguage/index_$game.json';
     try {
       final raw = await rootBundle.loadString(path);
-      final decoded = await compute(_decodeEnemyJsonMaps, raw);
+      final decoded = (await compute(_decodeEnemyJsonMaps, raw)).toList();
       if (PtBrOverlay.isPreview(language)) {
         final overlay = await PtBrOverlay.load();
         for (final entry in decoded) {
           overlay.indexEntry(entry);
         }
       }
+      if (game == 'g1') DefensePresentation.prepareG1Index(decoded);
       StartupProfiler.instance.mark('G1/G2 index read/parse ready: $path');
       StartupProfiler.instance.markOnce('repository/data init ready');
       return decoded.map(EnemyIndexEntry.fromJson).toList(growable: false);

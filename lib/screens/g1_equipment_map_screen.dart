@@ -1,3 +1,7 @@
+import '../widgets/g1_weapon_attack_section.dart';
+import '../widgets/g1_ng_weapon_artwork.dart';
+import '../widgets/g1_armor_details.dart';
+import '../data/g1_armor_repository.dart';
 import '../i18n/pt_br_overlay.dart';
 import 'dart:async';
 
@@ -5,6 +9,9 @@ import 'package:flutter/material.dart';
 
 import '../data/content_repositories.dart';
 import '../data/g1_catalog_repository.dart';
+import '../data/g1_encounter_repository.dart';
+import '../data/enemy_repository.dart';
+import '../models/enemy_index_entry.dart';
 import '../data/search_text.dart';
 import '../data/progression_repository.dart';
 import '../widgets/progression_sections.dart';
@@ -13,6 +20,8 @@ import '../services/weapon_recommendations_v2.dart';
 import '../i18n/ui_text.dart';
 import '../models/location.dart';
 import 'map_screen.dart';
+import 'defense_detail_screen.dart';
+import '../models/defense_event.dart';
 import 'owned_armor_screen.dart';
 
 String _g1Text(String language, String en, String es, String ru) =>
@@ -90,29 +99,12 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
         }
         final filtered = catalog.items.where((item) {
           if (_tier != null && item['tier'] != _tier) return false;
-          if (_query.isEmpty && _category != 'all' && _g1Category(item) != _category) return false;
+          if (_category != 'all' && _g1Category(item) != _category) return false;
           final names = item['name'] is Map ? (item['name'] as Map).values.whereType<String>() : const <String>[];
           return matchesSearch(_query, [G1CatalogData.name(item, _language), ...names, item['id'].toString()]);
         }).toList(growable: false);
         return Column(
           children: [
-            Card(
-              margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    const Icon(Icons.info_outline),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text(_t(
-                      'Native catalog candidates. In-game availability and unlocks are unverified.',
-                      'Candidatos del catálogo nativo. Disponibilidad y desbloqueos en el juego sin verificar.',
-                      'Кандидаты из данных игры. Доступность и условия открытия не подтверждены.',
-                    ))),
-                  ],
-                ),
-              ),
-            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: Row(children: [
@@ -192,11 +184,7 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                   return ListTile(
                     leading: _g1Icon(item, size: 44),
                     title: Text(G1CatalogData.name(item, _language)),
-                    subtitle: Text(sites == 0
-                        ? _t('No verified fixed map source',
-                            'Sin fuente fija de mapa verificada',
-                            'Нет подтверждённого фиксированного источника')
-                        : PtBrOverlay.isPreview(_language)
+                    subtitle: sites == 0 ? null : Text(PtBrOverlay.isPreview(_language)
                         ? PtBrOverlay.template(
                             'inline:map/lib/screens/g1_equipment_map_screen.dart/3d7c9d0b2fe6b221bb45',
                             {'sites': sites},
@@ -218,10 +206,12 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
 
   Future<void> _showItem(
       Map<String, dynamic> item, G1CatalogData catalog) async {
+    final armorPiece = _g1Category(item) == 'armor'
+        ? (await G1ArmorRepository.load()).piece(item['id'].toString())
+        : null;
+    if (!mounted) return;
     final recipes = (item['recipeCandidates'] as List).cast<Map>();
     final sites = (item['mapSiteIds'] as List).cast<String>();
-    final coverage = catalog.coverageById[item['id']];
-    final status = coverage?['status']?.toString();
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -245,43 +235,19 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              Text(item['nativeId'].toString(),
-                  style: Theme.of(context).textTheme.bodySmall),
+              if (_g1Category(item) == 'armor')
+                G1ArmorDetails(id: item['id'].toString()),
               if (item['tier'] != null)
-                Text('${_t('Tier', 'Nivel', 'Уровень')}: ${item['tier']}'),
-              const SizedBox(height: 10),
-              Text(_t(
-                'Static native evidence; in-game availability is unverified.',
-                'Evidencia nativa estática; disponibilidad en el juego sin verificar.',
-                'Статические данные игры; доступность не подтверждена.',
-              )),
+                Text('${uiText(_language, 'Tier', 'Tier', 'Ранг', 'Tier')}: ${item['tier']}'),
               if (item['iconStatus'] ==
                   'native_material_icon_base_verified_not_render')
-                Text(_t(
-                  'Icon uses a verified material base; final rendering is unknown.',
-                  'El icono usa una base de material verificada; el acabado final es desconocido.',
-                  'Значок использует проверенную основу материала; итоговый вид неизвестен.',
+                Text(uiText(
+                  _language,
+                  'The icon may look different in the game.',
+                  'El icono puede verse distinto en el juego.',
+                  'В игре значок может выглядеть иначе.',
+                  'O ícone pode ter outra aparência no jogo.',
                 )),
-              if (item['icon'] == null)
-                Text(_t(
-                  'Exact icon is unresolved.',
-                  'El icono exacto está pendiente.',
-                  'Точный значок не найден.',
-                )),
-              const SizedBox(height: 12),
-              Text(
-                status == 'native_map_source'
-                    ? _t('Approximate native source available on map.',
-                        'Fuente nativa aproximada disponible en el mapa.',
-                        'Приблизительный источник показан на карте.')
-                    : status == 'loot_or_crafting_source_only'
-                    ? _t('Crafting or loot source; no fixed pickup point.',
-                        'Fuente de fabricación o botín; sin punto fijo de recogida.',
-                        'Изготовление или добыча; фиксированной точки нет.')
-                    : _t('No corroborated fixed pickup point.',
-                        'Sin punto fijo de recogida corroborado.',
-                        'Подтверждённой фиксированной точки нет.'),
-              ),
               if (sites.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 FilledButton.icon(
@@ -296,7 +262,7 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                       'Ver posición aproximada', 'Показать примерное положение')),
                 ),
               ],
-              if (_g1Category(item) == 'armor')
+              if (_g1Category(item) == 'armor' && armorPiece?['petEquipment'] != true)
                 OutlinedButton.icon(
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                     builder: (_) => OwnedArmorScreen(game: 'g1', initialItemId: item['id'].toString()),
@@ -321,11 +287,20 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
                     );
                   },
                 ),
+              if (_g1Category(item) == 'weapon')
+                G1WeaponAttackSection(id: item['id'].toString(), language: _language),
               G1ItemProgression(itemId: item['nativeId'].toString(), language: _language),
               RecipeUnlockSection(
                 game: 'g1',
                 itemId: item['nativeId'].toString(),
                 language: _language,
+                hideWhenUnknown: true,
+                onDefense: (id) {
+                  Navigator.pop(sheetContext);
+                  Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => DefenseDetailScreen(defenseId: id),
+                  ));
+                },
                 knownSiteIds: catalog.sites.map((site) => site['id'].toString()).toSet(),
                 onLocation: (id) {
                   Navigator.pop(sheetContext);
@@ -336,9 +311,9 @@ class _G1EquipmentLibraryScreenState extends State<G1EquipmentLibraryScreen> {
               ),
               if (recipes.isNotEmpty) ...[
                 const SizedBox(height: 18),
-                Text(_t('Corroborated recipe candidates',
-                        'Recetas candidatas corroboradas',
-                        'Подтверждённые варианты рецептов'),
+                Text(uiText(_language, 'Crafting materials',
+                        'Materiales de fabricación',
+                        'Материалы для изготовления', 'Materiais de fabricação'),
                     style: Theme.of(context).textTheme.titleMedium),
                 Text(_t('Ingredients', 'Ingredientes', 'Ингредиенты')),
                 for (final recipe in recipes) ...[
@@ -368,10 +343,15 @@ Widget _g1Icon(Map<String, dynamic> item, {required double size}) {
         ? const Icon(Icons.help_outline)
         : Image.asset(
             icon,
+            cacheWidth: (size * 2).round().clamp(48, 256),
+            cacheHeight: (size * 2).round().clamp(48, 256),
             fit: BoxFit.contain,
             errorBuilder: (_, _, _) => const Icon(Icons.help_outline),
           ),
   );
+  if (g1NgWeaponRecipeLevels.containsKey(item['id'])) {
+    return G1NgWeaponArtwork(id: item['id'].toString(), background: size >= 64, child: image);
+  }
   if (item['iconBadge'] != '+') return image;
   return Stack(
     clipBehavior: Clip.none,
@@ -399,11 +379,14 @@ Widget _g1Icon(Map<String, dynamic> item, {required double size}) {
 }
 
 class G1MapScreen extends StatefulWidget {
-  const G1MapScreen({super.key, this.embedded = false, this.initialItemId, this.initialSiteId});
+  const G1MapScreen({super.key, this.embedded = false, this.initialItemId, this.initialSiteId, this.initialCreatureId, this.initialDefenseId, this.eventContextsOnly = false});
 
   final bool embedded;
   final String? initialItemId;
   final String? initialSiteId;
+  final String? initialCreatureId;
+  final String? initialDefenseId;
+  final bool eventContextsOnly;
 
   @override
   State<G1MapScreen> createState() => _G1MapScreenState();
@@ -411,15 +394,48 @@ class G1MapScreen extends StatefulWidget {
 
 class _G1MapScreenState extends State<G1MapScreen> {
   bool _ngOnly = false;
-  late final Future<(MapCatalog, G1CatalogData, ProgressionData)> _data = _load();
+  bool _showCreatures = false;
+  bool _showEventContexts = false;
+  late Future<(MapCatalog, G1CatalogData, ProgressionData, G1EncounterData, List<EnemyIndexEntry>, DefenseDetail)> _data;
+  String? _loadedLanguage;
 
-  Future<(MapCatalog, G1CatalogData, ProgressionData)> _load() async => (
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_loadedLanguage != _language) {
+      _loadedLanguage = _language;
+      _data = _load(_language);
+    }
+  }
+
+  Future<(MapCatalog, G1CatalogData, ProgressionData, G1EncounterData, List<EnemyIndexEntry>, DefenseDetail)> _load(String language) async => (
     await MapRepository.loadG1(),
     await G1CatalogRepository.load(),
     await ProgressionRepository.load(),
+    await G1EncounterRepository.load(),
+    await EnemyRepository.loadGame('g1', language),
+    await DefenseRepository.loadG1(),
   );
 
   String get _language => Localizations.localeOf(context).languageCode;
+  String _mt(String en, String es, String ru, String pt) =>
+      uiText(_language, en, es, ru, pt);
+
+  Iterable<String> _conditionValues(Map row) sync* {
+    if (row['ng'] != null) return;
+    final raw = row['condition'];
+    final conditions = raw is List ? raw : [raw];
+    for (final condition in conditions.whereType<Map>()) {
+      final value = (condition['GlobalVariableConditional'] as Map?)?['Value'] ??
+          condition['Value'];
+      if (value is num || value is bool) {
+        yield '${_mt('Condition value', 'Valor de condición', 'Значение условия', 'Valor da condição')} · $value';
+      }
+      if (condition['StartActivated'] == false) {
+        yield _mt('Starts inactive', 'Comienza inactivo', 'Начинается неактивным', 'Inicia inativo');
+      }
+    }
+  }
   String _t(String en, String es, String ru) =>
       _g1Text(_language, en, es, ru);
 
@@ -430,7 +446,7 @@ class _G1MapScreenState extends State<G1MapScreen> {
       title: Text(_t('Grounded 1 Schematic Map',
           'Mapa esquemático de Grounded 1', 'Схематическая карта Grounded 1')),
     ),
-    body: FutureBuilder<(MapCatalog, G1CatalogData, ProgressionData)>(
+    body: FutureBuilder<(MapCatalog, G1CatalogData, ProgressionData, G1EncounterData, List<EnemyIndexEntry>, DefenseDetail)>(
       future: _data,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
@@ -443,13 +459,14 @@ class _G1MapScreenState extends State<G1MapScreen> {
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
-        final (map, catalog, progression) = snapshot.data!;
+        final (map, catalog, progression, encounters, creatures, defenses) = snapshot.data!;
+        final creatureById = {for (final c in creatures) c.id: c};
         final item = widget.initialItemId == null
             ? null
             : catalog.itemById(widget.initialItemId!);
         final selectedSiteIds =
             (item?['mapSiteIds'] as List?)?.cast<String>().toSet();
-        final markers = map.markers
+        final siteMarkers = map.markers
             .where((marker) => (selectedSiteIds == null || selectedSiteIds.contains(marker.id)) &&
                 (widget.initialSiteId == null || marker.id == widget.initialSiteId))
             .map((marker) {
@@ -461,36 +478,108 @@ class _G1MapScreenState extends State<G1MapScreen> {
               final exclusive = progression.exclusiveSite(marker.id, sources);
               return marker.withProgression(min, exclusive: exclusive);
             })
-            .where((marker) => !_ngOnly || marker.ngPlusMin != null)
+            .where((marker) => !_ngOnly || marker.hasNgCondition)
+            .where((_) => widget.initialCreatureId == null)
+            .where((m) => widget.initialDefenseId == null ||
+                (m.targetType == MapTargetType.defense && m.targetId == widget.initialDefenseId))
             .toList(growable: false);
+        final equipmentPresentations = <String, ({String name, String image})>{};
+        final defensePresentations = <String, ({String name, String image})>{};
+        for (final marker in siteMarkers) {
+          if (marker.targetType == MapTargetType.equipment) {
+            final item = catalog.itemById(marker.targetId);
+            if (item != null) {
+              equipmentPresentations[marker.targetId] = (
+                name: G1CatalogData.name(item, _language),
+                image: item['icon']?.toString() ?? '',
+              );
+            }
+          } else if (marker.targetType == MapTargetType.defense) {
+            final defense = defenses.variants.where((v) => v.id == marker.targetId).firstOrNull;
+            if (defense != null) {
+              defensePresentations[marker.targetId] = (
+                name: defense.name.resolve(_language),
+                image: '',
+              );
+            }
+          }
+        }
+        final markers = [
+          ...siteMarkers,
+          if (widget.initialDefenseId == null && (widget.initialCreatureId != null ||
+              (_showCreatures && widget.initialItemId == null && widget.initialSiteId == null)))
+            for (final marker in [
+              if (!widget.eventContextsOnly) ...encounters.markers,
+              if (widget.eventContextsOnly || _showEventContexts) ...encounters.eventMarkers,
+            ])
+              if ((widget.initialCreatureId == null || marker.targetId == widget.initialCreatureId) &&
+                  (!_ngOnly || marker.hasNgCondition))
+                marker,
+        ];
         return Column(
           children: [
             Card(
               margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: Text(_t(
-                  'Schematic native map. Equipment pins are approximate level-relative sources, not confirmed pickups or live locations. Five visual controls aid orientation.',
-                  'Mapa nativo esquemático. Los pines de equipo son fuentes aproximadas relativas al nivel, no recogidas ni ubicaciones activas confirmadas. Cinco controles visuales ayudan a orientarse.',
-                  'Схематическая карта из данных игры. Точки снаряжения приблизительны и не подтверждают получение предмета или его наличие. Пять контрольных точек помогают ориентироваться.',
+                child: Text(widget.eventContextsOnly ? _mt(
+                  'Event appearance contexts. These markers do not indicate natural spawns.',
+                  'Contextos de aparición por evento. Estas marcas no indican apariciones naturales.',
+                  'Контексты появления в событиях. Эти метки не обозначают естественные появления.',
+                  'Contextos de aparição por evento. Estas marcas não indicam surgimentos naturais.',
+                ) : widget.initialCreatureId != null ? _mt(
+                  'Approximate encounter centers. Activation and exact in-game positions are unverified.',
+                  'Centros aproximados de encuentros. Activación y posiciones exactas sin verificar.',
+                  'Приблизительные центры встреч. Активация и точные позиции не подтверждены.',
+                  'Centros aproximados dos encontros. Ativação e posições exatas não verificadas.',
+                ) : widget.initialDefenseId != null ? _mt(
+                  'Approximate defense location. Current activation is unverified.',
+                  'Ubicación aproximada de la defensa. La activación actual no está verificada.',
+                  'Приблизительное место обороны. Текущая активация не подтверждена.',
+                  'Local aproximado da defesa. A ativação atual não foi verificada.',
+                ) : _mt(
+                  'Schematic map. Equipment and defense locations are approximate. Availability is unverified.',
+                  'Mapa esquemático. Las ubicaciones de equipo y defensas son aproximadas. Disponibilidad sin verificar.',
+                  'Схематическая карта. Места снаряжения и обороны приблизительны. Доступность не подтверждена.',
+                  'Mapa esquemático. Os locais de equipamento e defesa são aproximados. Disponibilidade não verificada.',
                 )),
               ),
             ),
-            Text(_t('NG+ badge marks a possible source or component.',
+            if (widget.initialCreatureId == null && widget.initialDefenseId == null) Text(_t('NG+ badge marks a possible source or component.',
                 'La insignia NG+ señala una fuente posible o un componente.',
                 'Метка NG+ обозначает возможный источник или его часть.')),
-            FilterChip(
+            if (widget.initialCreatureId == null && widget.initialDefenseId == null) FilterChip(
               avatar: Image.asset('assets/g1/ngplus_tinted_toast.png', width: 22, height: 22),
               label: Text(_t('Possible NG+ sources', 'Fuentes NG+ posibles', 'Возможные источники NG+')),
               selected: _ngOnly,
               onSelected: (value) => setState(() => _ngOnly = value),
             ),
+            if (widget.initialCreatureId == null && widget.initialItemId == null && widget.initialSiteId == null)
+              FilterChip(
+                label: Text(_mt('Creature encounters', 'Encuentros de criaturas', 'Встречи существ', 'Encontros com criaturas')),
+                selected: _showCreatures,
+                onSelected: (value) => setState(() => _showCreatures = value),
+              ),
+            if (_showCreatures && widget.initialCreatureId == null &&
+                widget.initialItemId == null && widget.initialSiteId == null &&
+                widget.initialDefenseId == null)
+              FilterChip(
+                label: Text(_mt('Event contexts', 'Contextos de evento', 'Контексты событий', 'Contextos de evento')),
+                selected: _showEventContexts,
+                onSelected: (value) => setState(() => _showEventContexts = value),
+              ),
             Expanded(
               child: buildMapCanvas(
                 definition: map.maps[MapLayer.surface]!,
                 markers: markers,
+                equipmentPresentations: equipmentPresentations,
+                defensePresentations: defensePresentations,
+                creaturePresentations: {
+                  for (final c in creatures)
+                    c.id: (name: c.name, image: mapCreatureCardAsset(c)),
+                },
                 focusResults: true,
-                onMarkerTap: (marker) => _showMarker(marker, catalog, progression),
+                onMarkerTap: (marker) => _showMarker(marker, catalog, progression, encounters, creatureById),
               ),
             ),
           ],
@@ -500,19 +589,114 @@ class _G1MapScreenState extends State<G1MapScreen> {
   );
 
   Future<void> _showMarker(
-      LocationRecord marker, G1CatalogData catalog, ProgressionData progression) async {
-    if (marker.type == 'static_visual_reference') {
+      LocationRecord marker, G1CatalogData catalog, ProgressionData progression,
+      G1EncounterData encounters, Map<String, EnemyIndexEntry> creatures) async {
+    if (marker.targetType == MapTargetType.defense) {
+      final defenses = await DefenseRepository.loadG1();
+      final defense = defenses.variants
+          .where((v) => v.id == marker.targetId)
+          .firstOrNull;
+      if (!mounted || defense == null) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (sheetContext) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  defense.name.resolve(_language),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                Text(
+                  _mt(
+                    'Approximate defense location.',
+                    'Ubicación aproximada de defensa.',
+                    'Приблизительное место обороны.',
+                    'Local aproximado da defesa.',
+                  ),
+                ),
+                FilledButton.icon(
+                  onPressed: () {
+                    Navigator.pop(sheetContext);
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DefenseDetailScreen(
+                          defenseId: defense.id,
+                          initialVariantId: defense.id,
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.shield),
+                  label: Text(
+                    _mt(
+                      'View defense',
+                      'Ver defensa',
+                      'Открыть оборону',
+                      'Ver defesa',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    final encounter = encounters.records[marker.id];
+    if (encounter != null) {
+      final rows = (encounter['rows'] as List).cast<Map>();
+      final creature = creatures[marker.targetId];
       await showModalBottomSheet<void>(
         context: context,
         showDragHandle: true,
         builder: (context) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text('${_t(
-              'Static visual orientation control; in-game activation unverified.',
-              'Control visual de orientación estático; activación en el juego sin verificar.',
-              'Статическая контрольная точка; появление в игре не подтверждено.',
-            )}\n${marker.technicalId ?? marker.id}'),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(20),
+            children: [
+              Text(creature?.name ?? _mt('Creature encounter', 'Encuentro de criatura', 'Встреча существа', 'Encontro com criatura'),
+                style: Theme.of(context).textTheme.titleLarge),
+              if (marker.type == 'event_context')
+                Text(_mt('Event appearance context, not a natural spawn.',
+                  'Contexto de aparición por evento, sin aparición natural en este punto.',
+                  'Контекст появления в событии, не естественное появление.',
+                  'Contexto de aparição por evento, sem surgimento natural neste ponto.')),
+              Text(_mt(
+                'Approximate encounter area. The exact position and current availability are unverified.',
+                'Área aproximada del encuentro. La posición exacta y la disponibilidad actual no están verificadas.',
+                'Приблизительная область встречи. Точное положение и доступность не подтверждены.',
+                'Área aproximada do encontro. A posição exata e a disponibilidade atual não foram verificadas.',
+              )),
+              if (marker.type == 'static_bird_perch')
+                Text(_mt('Crow perch', 'Percha de cuervo', 'Место посадки вороны', 'Poleiro de corvo')),
+              if (marker.type == 'static_interactable_queen_lair')
+                Text(_mt('Queen lair · activation depends on conditions', 'Guarida de reina · activación según condiciones', 'Логово королевы · активация зависит от условий', 'Covil da rainha · ativação depende das condições')),
+              for (final row in rows)
+                if (rows.length > 1 || marker.conditional || row['ng'] != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text([
+                      if (row['count'] != null) '${_mt('Spawn count', 'Cantidad programada', 'Число существ', 'Quantidade programada')} · ${row['count']}',
+                      if (row['variant'] == true) _mt('Character variant', 'Variante de personaje', 'Вариант персонажа', 'Variante de personagem'),
+                      if (row['condition'] != null && row['condition'].toString() != '{}')
+                        _mt('Conditional activation', 'Activación condicional', 'Условная активация', 'Ativação condicional'),
+                      if (row['ng'] is Map && (row['ng'] as Map).containsKey('minNgPlus') &&
+                          (row['ng'] as Map)['minNgPlus'] != null)
+                        '${_mt('Minimum NG+', 'NG+ mínimo', 'Минимум NG+', 'NG+ mínimo')} · ${(row['ng'] as Map)['minNgPlus']}',
+                      if (row['ng'] is Map && (row['ng'] as Map)['maxNgPlus'] != null)
+                        '${_mt('Maximum NG+', 'NG+ máximo', 'Максимум NG+', 'NG+ máximo')} · ${(row['ng'] as Map)['maxNgPlus']}',
+                      if (row['ng'] != null && !(row['ng'] as Map).containsKey('minNgPlus'))
+                        _mt('NG+ condition, minimum unverified', 'Condición NG+, mínimo sin verificar', 'Условие NG+, минимум не подтверждён', 'Condição NG+, mínimo não verificado'),
+                      ..._conditionValues(row),
+                    ].join(' · ')),
+                  ),
+            ],
           ),
         ),
       );
@@ -530,7 +714,7 @@ class _G1MapScreenState extends State<G1MapScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             Text(_t('Approximate native source',
-                'Fuente nativa aproximada', 'Приблизительный источник'),
+                'Ubicación aproximada', 'Приблизительный источник'),
                 style: Theme.of(context).textTheme.titleLarge),
             Text(_t(
               'Level-relative coordinates; availability and exact runtime position are unverified.',

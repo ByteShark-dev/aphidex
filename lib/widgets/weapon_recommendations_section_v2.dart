@@ -1,9 +1,17 @@
 import '../i18n/pt_br_overlay.dart';
 import '../i18n/pt_br_preview_values.dart';
 import 'package:flutter/material.dart';
+import 'global_damage_reduction.dart';
 
 import '../models/enemy.dart';
+import '../models/catalog_entry_kind.dart';
 import '../data/weapon_presentation.dart';
+import '../data/ui_mapper.dart';
+import '../data/content_repositories.dart';
+import '../models/combat_recommendation.dart';
+import 'subject_v_artwork.dart';
+import 'g1_ng_weapon_artwork.dart';
+import '../data/search_text.dart';
 import '../data/weapon_route_eligibility.dart';
 import '../controllers/combat_recommendation_preferences_controller.dart';
 import '../i18n/ui_text.dart';
@@ -11,7 +19,7 @@ import '../screens/owned_armor_screen.dart';
 import '../models/creature_combat_context.dart';
 import '../services/weapon_recommendations_v2.dart';
 import '../services/g2_variant_profile.dart';
-import 'g2_variant_source_information.dart';
+import '../services/weapon_affinity_recommendations.dart';
 import '../services/weapon_simulation_recommendations.dart';
 
 class WeaponRecommendationsSection extends StatefulWidget {
@@ -30,15 +38,35 @@ class WeaponRecommendationsSection extends StatefulWidget {
       _WeaponRecommendationsSectionState();
 }
 
+class _UnderwaterNotice extends StatelessWidget {
+  const _UnderwaterNotice({required this.language});
+  final String language;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(uiText(language, 'Underwater combat', 'Combate submarino',
+          'Подводный бой', 'Combate subaquático')),
+      Text(uiText(language, 'Weapon choices are limited underwater.',
+          'Hay menos opciones de armas bajo el agua.',
+          'Под водой выбор оружия ограничен.',
+          'As opções de armas são limitadas debaixo d’água.')),
+    ],
+  );
+}
+
 class _WeaponRecommendationsSectionState
     extends State<WeaponRecommendationsSection> {
   late Future<(WeaponOptions, Map<String, dynamic>)> _data;
   WeaponRecommendationMode _mode = WeaponRecommendationMode.base;
   List<WeaponChoice> _profiles = [];
   int _ng = 0;
+  int? _selectedTier;
   bool _expanded = false;
   bool _perfect = false;
-  final _preferences = CombatRecommendationPreferencesController.instance..load();
+  final _preferences = CombatRecommendationPreferencesController.instance
+    ..load();
   String? _mediumChoice;
   String? _resultKey;
   Future<List<WeaponEstimate>>? _results;
@@ -76,6 +104,7 @@ class _WeaponRecommendationsSectionState
         oldWidget.enemy.game != widget.enemy.game ||
         oldWidget.combatContext?.identity != widget.combatContext?.identity) {
       _mediumChoice = null;
+      _selectedTier = null;
       _resultKey = null;
       _results = null;
       if (oldWidget.enemy.game != widget.enemy.game) {
@@ -106,68 +135,114 @@ class _WeaponRecommendationsSectionState
   String _ammo(WeaponOptions options, String id) =>
       WeaponPresentation.item(options.game, id, _language);
 
-  String _estimateLabel(WeaponEstimate r, WeaponOptions options) =>
-      '+${r.level} · T${r.tier} · ${WeaponPresentation.upgrade(r.flavor, _language)}\n'
-      '${r.ammo.isEmpty ? '' : '${_ammo(options, r.ammo)}${options.ammoTiers[r.ammo] == null ? '' : ' T${options.ammoTiers[r.ammo]}'} · '}${WeaponPresentation.mode(r.attackMode, _language)} · '
-      '${r.group == 'unmodeled' ? _t('Unmodeled', 'Sin modelo', 'Нет модели') : '${r.wins}/${r.cases}'}';
-
-  String _timeLabel(WeaponEstimate r) => r.fastest == null
-      ? '—'
-      : r.fastest == r.slowest
-      ? '${r.fastest!.toStringAsFixed(1)} s'
-      : '${r.fastest!.toStringAsFixed(1)}–${r.slowest!.toStringAsFixed(1)} s';
-
   Widget _resultGroups(
     List<WeaponEstimate> results,
     WeaponOptions options,
     Map<String, dynamic> encounter,
   ) {
+    final tiers = results.map((r) => r.tier).toSet().toList()..sort();
+    final selected = tiers.contains(_selectedTier) ? _selectedTier : null;
+    final top = results.where((r) => r.tier <= widget.enemy.tier).toList();
+    final visible = selected == null
+        ? (top.isEmpty ? results : top)
+        : results.where((r) => r.tier == selected).toList();
     final groups = <String, List<WeaponEstimate>>{};
-    for (final result in results) {
+    for (final result in visible) {
       groups.putIfAbsent(result.weapon, () => []).add(result);
     }
+    final tierLanguage = _language;
+    final bestTime = visible
+        .where((r) => r.robust && r.slowest != null && r.group != 'unmodeled')
+        .fold<double?>(null, (best, r) =>
+            best == null || r.slowest! < best ? r.slowest : best);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final group in groups.entries.take(_preferences.weaponRecommendationCount.value))
-          if (group.value.length == 1)
-            ListTile(
-              onTap: () => _details(options, encounter, group.value.first),
-              title: Text(_name(options, group.key)),
-              subtitle: Text(_estimateLabel(group.value.first, options)),
-              trailing: Text(_timeLabel(group.value.first)),
-            )
-          else
-            ExpansionTile(
-              title: Text(_name(options, group.key)),
-              subtitle: Text(
-                '${_ui('Configurations', 'Configuraciones', 'Конфигурации', 'Configurações')} · ${group.value.length}',
+        if (tiers.isNotEmpty)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [
+              ChoiceChip(
+                label: Text(_ui('Top', 'Principales', 'Лучшие', 'Principais')),
+                selected: selected == null,
+                onSelected: (_) => setState(() => _selectedTier = null),
               ),
-              children: [
-                for (final result in group.value)
-                  ListTile(
-                    title: Text(_estimateLabel(result, options)),
-                    trailing: Text(_timeLabel(result)),
-                    onTap: () => _details(options, encounter, result),
-                  ),
+              for (final tier in tiers) ...[
+                const SizedBox(width: 6),
+                ChoiceChip(
+                  avatar: Image.asset(UiMapper.tierIcon(tier: tier, isBoss: false, game: options.game),
+                    width: 22, height: 22, cacheWidth: 44, cacheHeight: 44,
+                    errorBuilder: (_, _, _) => const Icon(Icons.layers_outlined, size: 20)),
+                  label: Text('Tier $tier'),
+                  selected: selected == tier,
+                  onSelected: (_) => setState(() => _selectedTier = tier),
+                ),
               ],
+            ]),
+          ),
+        ValueListenableBuilder<int>(
+          valueListenable: _preferences.weaponRecommendationCount,
+          builder: (context, count, _) => Row(children: [
+            Expanded(child: Text(uiText(tierLanguage, 'Showing up to $count weapons', 'Hasta $count armas',
+              'До $count единиц оружия', 'Até $count armas'))),
+            DropdownButton<int>(
+              value: count,
+              items: [for (var i = 3; i <= 8; i++)
+                DropdownMenuItem(value: i, child: Text('$i'))],
+              onChanged: (value) { if (value != null) _preferences.setCount(value); },
             ),
+          ]),
+        ),
+        for (final group in groups.entries.take(_preferences.weaponRecommendationCount.value))
+          Card(
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: _estimateColor(group.value.first, bestTime).withValues(alpha: .8)),
+            ),
+            child: group.value.length == 1
+                ? Semantics(
+                    button: true,
+                    label: '${_name(options, group.key)} · ${_ui('Estimate details', 'Detalles de estimación', 'Детали оценки', 'Detalhes da estimativa')}',
+                    child: InkWell(
+                      onTap: () => _details(options, encounter, group.value.first),
+                      child: _estimateRow(options, group.key, group.value.first, bestTime),
+                    ),
+                  )
+                : ExpansionTile(
+                    leading: _WeaponThumbnail(game: options.game, id: group.key),
+                    title: Text(_name(options, group.key), style: const TextStyle(fontWeight: FontWeight.w800)),
+                    subtitle: Text('${_ui('Configurations', 'Configuraciones', 'Конфигурации', 'Configurações')} · ${group.value.length}'),
+                    children: [
+                      for (final result in group.value)
+                        ListTile(
+                          title: _EstimatePresentation(result: result, options: options, language: _language, bestTime: bestTime),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _details(options, encounter, result),
+                        ),
+                    ],
+                  ),
+          ),
       ],
     );
   }
 
-  String _name(WeaponOptions options, String id) {
-    final language = Localizations.localeOf(context).languageCode;
-    if (PtBrOverlay.isPreview(language)) {
-      final label =
-          PtBrPreviewValues.labels['recommendation:${options.game}/$id/name'];
-      if (label != null) return label;
-    }
-    final name = options.weapons[id]?.data['name'] as Map?;
-    return (name?[Localizations.localeOf(context).languageCode] ??
-            name?['en'] ??
-            id)
-        .toString();
-  }
+  Widget _estimateRow(WeaponOptions options, String id, WeaponEstimate result, double? bestTime) =>
+      Padding(
+        padding: const EdgeInsets.all(10),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _WeaponThumbnail(game: options.game, id: id),
+          const SizedBox(width: 10),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_name(options, id), style: const TextStyle(fontWeight: FontWeight.w800)),
+            _EstimatePresentation(result: result, options: options, language: _language, bestTime: bestTime),
+          ])),
+          const Icon(Icons.chevron_right),
+        ]),
+      );
+
+  String _name(WeaponOptions options, String id) =>
+      _weaponName(options, id, _language);
 
   void _details(
     WeaponOptions options,
@@ -207,12 +282,25 @@ class _WeaponRecommendationsSectionState
               Text(
                 '${_t('Forge', 'Forja', 'Улучшение')} +${r.level} · ${WeaponPresentation.upgrade(r.flavor, _language)}',
               ),
-              Text('${_t('Attack', 'Ataque', 'Атака')} · ${WeaponPresentation.mode(r.attackMode, _language)}'),
-              Text(WeaponPresentation.routeFor(
-                r.attackRoute, _language,
-                options.weapons[r.weapon]?.routes(medium).map((row) => row['attack_route'] as String) ?? const <String>[],
-              )),
-              if (r.rolls.isNotEmpty) Text(r.rolls.map((v) => WeaponPresentation.roll(v, _language)).join(' · ')),
+              Text(
+                '${_t('Attack', 'Ataque', 'Атака')} · ${WeaponPresentation.mode(r.attackMode, _language)}',
+              ),
+              Text(
+                WeaponPresentation.routeFor(
+                  r.attackRoute,
+                  _language,
+                  options.weapons[r.weapon]
+                          ?.routes(medium)
+                          .map((row) => row['attack_route'] as String) ??
+                      const <String>[],
+                ),
+              ),
+              if (r.rolls.isNotEmpty)
+                Text(
+                  r.rolls
+                      .map((v) => WeaponPresentation.roll(v, _language))
+                      .join(' · '),
+                ),
               if (r.group == 'conditional')
                 Text(
                   _t(
@@ -223,8 +311,7 @@ class _WeaponRecommendationsSectionState
                 ),
               if (r.group == 'unmodeled')
                 Text(
-                  '${_t('Model evidence pending', 'Evidencia de modelo pendiente', 'Недостаточно данных модели')} · '
-                  '${(encounter['weaponGaps'] as Map?)?[r.weapon] ?? 'route_or_effect_not_modeled'}',
+                  _ui('No estimate for this configuration.', 'Sin estimación para esta configuración.', 'Нет оценки для этой конфигурации.', 'Sem estimativa para esta configuração.'),
                 ),
               if (analysis != null)
                 FutureBuilder<InfusedAnalysis>(
@@ -269,8 +356,8 @@ class _WeaponRecommendationsSectionState
               ),
               Text(
                 _t(
-                  'Experimental model. Timing, enemy behavior and upgrade rules contain assumptions. Counts are not probabilities.',
-                  'Modelo experimental. La cadencia, el comportamiento y las mejoras incluyen hipótesis. Los recuentos no son probabilidades.',
+                  'Experimental model. Times estimate defeat across simulated scenarios. Counts are scenarios won, not probabilities. Timing and behavior contain assumptions.',
+                  'Modelo experimental. El tiempo estima la derrota en escenarios simulados. Los recuentos indican escenarios con victoria. La cadencia y el comportamiento incluyen hipótesis.',
                   'Экспериментальная модель. Время, поведение и улучшения содержат допущения. Числа не являются вероятностями.',
                 ),
               ),
@@ -327,8 +414,34 @@ class _WeaponRecommendationsSectionState
     if (mounted) setState(() => _profiles = updated);
   }
 
+  Widget _loadingRecommendations() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (widget.contextLabel?.trim().isNotEmpty == true)
+        Text('${_ui('Selected context', 'Contexto seleccionado', 'Выбранный контекст', 'Contexto selecionado')} · ${widget.contextLabel}'),
+      const LinearProgressIndicator(),
+    ],
+  );
+
+  Widget _noRecommendations() => Card(child: ListTile(
+    title: Text(_ui('Weapon recommendations', 'Recomendaciones de armas',
+      'Рекомендации оружия', 'Recomendações de armas')),
+    subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (widget.contextLabel?.trim().isNotEmpty == true)
+        Text('${_ui('Selected context', 'Contexto seleccionado', 'Выбранный контекст', 'Contexto selecionado')} · ${widget.contextLabel}'),
+      Text(_ui('No recommendations for this encounter.',
+        'No hay recomendaciones para este encuentro.',
+        'Для этой встречи нет рекомендаций.', 'Não há recomendações para este encontro.')),
+    ]),
+  ));
+
   @override
   Widget build(BuildContext context) {
+    if (!widget.enemy.isKillable || widget.enemy.hideHealth ||
+        widget.enemy.collectionGroup == 'buggy' || widget.enemy.buggyProfile != null ||
+        widget.enemy.entryKind != CatalogEntryKind.creature) {
+      return const SizedBox.shrink();
+    }
     if (!_expanded) {
       return Card(
         child: Padding(
@@ -357,7 +470,7 @@ class _WeaponRecommendationsSectionState
       future: _data,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const LinearProgressIndicator();
+          return _loadingRecommendations();
         }
         if (snapshot.hasError || !snapshot.hasData) {
           return Text(
@@ -370,6 +483,25 @@ class _WeaponRecommendationsSectionState
         }
         final (options, encounter) = snapshot.data!;
         final medium = encounter['medium'] as String? ?? 'unknown';
+        if (unresolvedContext && encounter['variantModelVerified'] != true) {
+          final profile = encounter['sourceVariant'];
+          final affinityMedium = encounter['affinityMedium'] as String?;
+          if (profile is G2VariantProfile && affinityMedium != null) {
+            return _AffinityPanel(
+              key: ValueKey('$contextIdentity:$_mode:${_profiles.length}'),
+              options: options, profile: profile, medium: affinityMedium,
+              mode: _mode, profiles: _profiles, onMode: (mode) => setState(() => _mode = mode),
+              onEdit: () => _edit(options),
+              onEditChoice: (choice) => _edit(options, choice),
+              onRemove: _remove, language: _language, contextLabel: widget.contextLabel,
+              name: (id) => _name(options, id),
+            );
+          }
+          return _noRecommendations();
+        }
+        if (options.game == 'g2' && medium == 'unknown' && encounter['contextRequired'] != true) {
+          return _noRecommendations();
+        }
         final key =
             '$contextIdentity:$medium:${encounter['modelId']}:$_mode:$_ng:$_perfect:'
             '${_profiles.map((p) => p.toJson().toString()).join('|')}';
@@ -396,6 +528,10 @@ class _WeaponRecommendationsSectionState
               ? _results
               : null,
           builder: (context, resultSnapshot) {
+            if (canSimulateContext && medium != 'unknown' &&
+                resultSnapshot.connectionState != ConnectionState.done) {
+              return _loadingRecommendations();
+            }
             final results =
                 resultSnapshot.connectionState == ConnectionState.done
                 ? resultSnapshot.data ?? const <WeaponEstimate>[]
@@ -467,74 +603,24 @@ class _WeaponRecommendationsSectionState
                             ),
                           ),
                         ),
-                      if (options.game == 'g2')
-                        Text(g2PracticalAmmoNotice(_language)),
-                      if (encounter['gaps'] is List)
-                        Text(
-                          '${_t('Missing model evidence', 'Evidencia de modelo pendiente', 'Недостаточно данных модели')} · ${(encounter['gaps'] as List).join(', ')}',
-                        ),
-                      if (encounter['coverageDetails'] case final Map details)
-                        Text(
-                          '${_t('Required evidence', 'Evidencia necesaria', 'Необходимые данные')} · '
-                          '${(details['required'] as List).join('; ')}',
-                        ),
-                      if (encounter['variantDetails'] != null)
-                        Text(
-                          _t(
-                            'Variant-specific actor and attack evidence is pending.',
-                            'Falta evidencia del actor y los ataques de esta variante.',
-                            'Нет подтверждённых данных об атаках и акторе варианта.',
-                          ),
-                        ),
-                      if (encounter['nativeEvidence'] case final Map native)
-                        ExpansionTile(
-                          title: Text(
-                            _t(
-                              'Limited coverage evidence',
-                              'Evidencia de cobertura limitada',
-                              'Ограниченные данные',
-                            ),
-                          ),
-                          children: [
-                            Text(
-                              _t(
-                                'Source values only. These entries are excluded from timed rankings.',
-                                'Valores de origen. Estas opciones se excluyen del ranking temporal.',
-                                'Исходные значения. Эти записи исключены из рейтинга по времени.',
-                              ),
-                            ),
-                            for (final entry in native.entries)
-                              ListTile(
-                                title: Text(
-                                  _name(options, entry.key as String),
-                                ),
-                                subtitle: Text(
-                                  options.game == 'g1'
-                                      ? '${_t('Raw damage per confirmed hit', 'Daño base por impacto confirmado', 'Исходный урон за подтверждённое попадание')} · ${(entry.value as Map)['normalDamage']}\n'
-                                            "${_t('Charged source value, eligibility unverified', 'Valor de carga, uso sin verificar', 'Заряд, условия не проверены')} · ${(entry.value as Map)['chargedDamage']}\n"
-                                            "${((entry.value as Map)['missing'] as List).join('; ')}"
-                                      : switch ((entry.value
-                                            as Map)['classification']) {
-                                          'consumable' => _t(
-                                            'Situational consumable',
-                                            'Consumible situacional',
-                                            'Ситуативный расходник',
-                                          ),
-                                          'utility' => _t(
-                                            'Non-damage utility',
-                                            'Utilidad sin daño',
-                                            'Вспомогательный предмет без урона',
-                                          ),
-                                          _ => _t(
-                                            'Repeat cadence unverified',
-                                            'Cadencia de repetición sin validar',
-                                            'Частота повторения не проверена',
-                                          ),
-                                        },
-                                ),
-                              ),
-                          ],
-                        ),
+                      if (globalDamageReduction(
+                        widget.combatContext?.resistances ?? widget.enemy.resistancesV2,
+                      ) case final bonus?)
+                        GlobalDamageReductionNotice(bonus: bonus, language: _language,
+                          condition: widget.contextLabel),
+                      ExpansionTile(
+                        tilePadding: EdgeInsets.zero,
+                        title: Text(_ui('About these estimates', 'Sobre estas estimaciones',
+                          'Об этих оценках', 'Sobre estas estimativas')),
+                        children: [
+                          Text(_ui(
+                            'Estimates depend on skill, equipment and combat conditions. Ranges are not probabilities. Maximum configurations are hypothetical.',
+                            'Las estimaciones dependen de la habilidad, el equipo y las condiciones. Los rangos no son probabilidades. Las configuraciones máximas son hipotéticas.',
+                            'Оценки зависят от навыка, снаряжения и условий. Диапазоны не являются вероятностями. Максимальные конфигурации гипотетичны.',
+                            'As estimativas dependem da habilidade, do equipamento e das condições. Intervalos não são probabilidades. Configurações máximas são hipotéticas.',
+                          )),
+                        ],
+                      ),
                       Wrap(
                         spacing: 8,
                         children: [
@@ -571,61 +657,11 @@ class _WeaponRecommendationsSectionState
                           ],
                           onChanged: (v) => setState(() => _ng = v ?? 0),
                         ),
-                      Text(
-                        medium == 'underwater'
-                            ? _t(
-                                'Underwater combat',
-                                'Combate submarino',
-                                'Подводный бой',
-                              )
-                            : medium == 'surface'
-                            ? _t(
-                                'Surface combat',
-                                'Combate en superficie',
-                                'Наземный бой',
-                              )
-                            : _t(
-                                'Combat environment unresolved',
-                                'Entorno de combate sin resolver',
-                                'Среда боя не определена',
-                              ),
-                      ),
-                      Text(
-                        _t(
-                          'Orientative estimate. Results depend on skill, equipment, target and combat conditions. Sensitivity ranges are not probabilities.',
-                          'Estimación orientativa. El resultado depende de tu habilidad, equipo, criatura y condiciones de combate. Los rangos de sensibilidad no son probabilidades.',
-                          'Ориентировочная оценка зависит от навыка, снаряжения, цели и условий боя. Диапазоны чувствительности не являются вероятностями.',
-                        ),
-                      ),
-                      Text(
-                        _t(
-                          'Timed scenarios are simulated locally. Maximum configurations and effects are hypothetical.',
-                          'Los escenarios se simulan localmente. Las configuraciones máximas y sus efectos son hipotéticos.',
-                          'Сценарии рассчитываются локально. Максимальные конфигурации и эффекты гипотетические.',
-                        ),
-                      ),
-                      if (encounter['sourceVariant']
-                          case final G2VariantProfile profile)
-                        G2VariantSourceInformation(profile: profile),
-                      if (!canSimulateContext ||
-                          encounter['contextRequired'] == true)
-                        Text(
-                          _t(
-                            'This selected encounter variant or infusion has no validated model result.',
-                            'La variante o infusión seleccionada no tiene un resultado modelado validado.',
-                            'Для выбранного варианта или усиления нет проверенного расчёта.',
-                          ),
-                        ),
-                      if (unresolvedContext && !canSimulateContext)
-                        Text(
-                          _ui(
-                            'Timed results are unavailable for this variant. Target-specific hit and action conditions remain unverified.',
-                            'No hay resultados temporales para esta variante. Faltan datos verificados de impactos y condiciones de acción para este objetivo.',
-                            'Расчёт времени для варианта недоступен. Условия попаданий и действий для этой цели не проверены.',
-                            'Não há resultados temporais para esta variante. Faltam dados verificados de impactos e condições de ação para este alvo.',
-                          ),
-                        ),
-                      if (unresolvedContext && widget.contextLabel != null)
+                      if (medium == 'underwater')
+                        _UnderwaterNotice(language: _language)
+                      else if (medium == 'surface')
+                        Text(_ui('Surface combat', 'Combate en superficie', 'Наземный бой', 'Combate na superfície')),
+                      if (unresolvedContext && widget.contextLabel?.trim().isNotEmpty == true)
                         Text(
                           '${_t('Selected context', 'Contexto seleccionado', 'Выбранный контекст')} · ${widget.contextLabel}',
                         ),
@@ -664,35 +700,39 @@ class _WeaponRecommendationsSectionState
                                 ),
                             ],
                           ),
-                        if (_profiles.any(
+                        if (results.isNotEmpty && _profiles.any(
                           (p) =>
                               isPracticalWeaponRoute(options.game, p.ammo) &&
                               !results.any((r) => r.instanceId == p.instanceId),
                         ))
                           Text(
-                            _t(
-                              'Some saved configurations have no matching modeled result for this encounter. They remain available to edit.',
-                              'Algunas configuraciones guardadas no tienen un resultado modelado para este encuentro. Puedes seguir editándolas.',
-                              'Для некоторых сохранённых конфигураций нет расчёта этого боя. Их можно редактировать.',
+                            _ui(
+                              'Some saved weapons have no estimate for this encounter.',
+                              'Algunas armas guardadas no tienen estimación para este encuentro.',
+                              'Для части сохранённого оружия нет оценки этого боя.',
+                              'Algumas armas salvas não têm estimativa para este encontro.',
                             ),
                           ),
-                        if (_profiles.any((p) => isPracticalWeaponRoute(options.game, p.ammo)) && results.isEmpty)
+                        if (_profiles.any(
+                              (p) =>
+                                  isPracticalWeaponRoute(options.game, p.ammo),
+                            ) &&
+                            results.isEmpty)
                           Text(
-                            _t(
-                              'No modeled result for these configurations. Your selections are retained.',
-                              'No hay resultado modelado para estas configuraciones. Tus selecciones se conservan.',
-                              'Для этих конфигураций нет расчёта. Выбор сохранён.',
-                            ),
+                            _ui('No estimates for these saved weapons.',
+                              'No hay estimaciones para estas armas guardadas.',
+                              'Нет оценок для сохранённого оружия.', 'Sem estimativas para estas armas salvas.'),
                           ),
                       ],
                       if (options.game == 'g2')
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            _t(
-                              'Include perfect-charge hypotheses',
-                              'Incluir hipótesis de carga perfecta',
-                              'Учесть гипотезы идеального заряда',
+                            _ui(
+                              'Include perfect-charge scenarios',
+                              'Incluir escenarios de carga perfecta',
+                              'Учесть сценарии идеального заряда',
+                              'Incluir cenários de carga perfeita',
                             ),
                           ),
                           value: _perfect,
@@ -701,34 +741,21 @@ class _WeaponRecommendationsSectionState
                       if (results.isEmpty &&
                           _mode != WeaponRecommendationMode.equipment)
                         Text(
-                          _t(
-                            'No supported estimate for this encounter and progression.',
-                            'Sin estimación respaldada para este encuentro y progreso.',
-                            'Нет поддерживаемой оценки для этого боя и прогресса.',
+                          _ui('No recommendations for this encounter.',
+                            'No hay recomendaciones para este encuentro.',
+                            'Для этой встречи нет рекомендаций.', 'Não há recomendações para este encontro.'),
+                        ),
+                      if (_mode == WeaponRecommendationMode.equipment &&
+                          _profiles.isEmpty)
+                        Text(
+                          _ui(
+                            'No saved weapons yet. Add a weapon to see your equipment results.',
+                            'Aún no hay armas guardadas. Añade un arma para ver los resultados de tu equipo.',
+                            'Оружие ещё не сохранено. Добавьте оружие для расчёта снаряжения.',
+                            'Nenhuma arma salva ainda. Adicione uma arma para ver os resultados do seu equipamento.',
                           ),
                         ),
-                      if (_mode == WeaponRecommendationMode.equipment && _profiles.isEmpty)
-                        Text(_ui(
-                          'No saved weapons yet. Add a weapon to see your equipment results.',
-                          'Aún no hay armas guardadas. Añade un arma para ver los resultados de tu equipo.',
-                          'Оружие ещё не сохранено. Добавьте оружие для расчёта снаряжения.',
-                          'Nenhuma arma salva ainda. Adicione uma arma para ver os resultados do seu equipamento.',
-                        )),
-                      ValueListenableBuilder<int>(
-                        valueListenable: _preferences.weaponRecommendationCount,
-                        builder: (context, count, _) => Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(_ui(
-                              'Showing up to $count weapons · ${results.map((r) => r.weapon).toSet().length} available',
-                              'Hasta $count armas · ${results.map((r) => r.weapon).toSet().length} disponibles',
-                              'Лимит оружия: $count · доступно: ${results.map((r) => r.weapon).toSet().length}',
-                              'Até $count armas · ${results.map((r) => r.weapon).toSet().length} disponíveis',
-                            )),
-                            _resultGroups(results, options, encounter),
-                          ],
-                        ),
-                      ),
+                      _resultGroups(results, options, encounter),
                     ],
                   ],
                 ),
@@ -742,6 +769,129 @@ class _WeaponRecommendationsSectionState
 }
 
 /// The same saved configurations and editor used by combat recommendations.
+String _weaponName(WeaponOptions options, String id, String language) {
+  final option = options.weapons[id];
+  if (option?.infused == true) {
+    return WeaponPresentation.item(options.game, id, language);
+  }
+  if (options.game == 'g2') {
+    final native = WeaponPresentation.preferredWeaponName(options.game, id, language);
+    if (native != null) return native;
+  }
+  if (PtBrOverlay.isPreview(language)) {
+    final label =
+        PtBrPreviewValues.labels['recommendation:${options.game}/$id/name'];
+    if (label != null) return label;
+  }
+  final raw = option?.data['name'];
+  if (raw is Map) {
+    final label = raw[language] ?? raw['en'];
+    if (label is String && label.isNotEmpty) return label;
+  }
+  return WeaponPresentation.item(options.game, id, language);
+}
+
+Color _estimateColor(WeaponEstimate result, double? bestTime) {
+  if (result.cases <= 0 || result.fastest == null || result.group == 'unmodeled') {
+    return Colors.grey;
+  }
+  if (result.robust && result.slowest == bestTime) return Colors.green;
+  if (result.robust) return Colors.teal;
+  if (result.wins > 0) return Colors.orange;
+  return Colors.red;
+}
+
+class _EstimatePresentation extends StatelessWidget {
+  const _EstimatePresentation({required this.result, required this.options, required this.language, required this.bestTime});
+  final WeaponEstimate result;
+  final WeaponOptions options;
+  final String language;
+  final double? bestTime;
+
+  @override
+  Widget build(BuildContext context) {
+    String t(String en, String es, String ru, String pt) => uiText(language, en, es, ru, pt);
+    final color = _estimateColor(result, bestTime);
+    final ammoIcon = result.ammo.isEmpty ? null : WeaponPresentation.icon(options.game, result.ammo);
+    final element = switch (result.flavor.replaceFirst('WeaponUpgrade.', '')) {
+      'Mint' => 'fresh', 'Salt' || 'Salty' => 'salty', 'Sour' => 'sour',
+      'Spicy' => 'spicy', _ => null,
+    };
+    final coverage = result.cases <= 0 || result.fastest == null
+        ? t('No timed estimate', 'Sin estimación temporal', 'Нет оценки времени', 'Sem estimativa de tempo')
+        : result.wins == result.cases
+        ? t('Estimated win in all scenarios', 'Victoria estimada en todos los escenarios', 'Расчётная победа во всех сценариях', 'Vitória estimada em todos os cenários')
+        : t('Estimated win in some scenarios', 'Victoria estimada en algunos escenarios', 'Расчётная победа в части сценариев', 'Vitória estimada em alguns cenários');
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (result.robust && result.slowest != null && result.slowest == bestTime)
+        Text(t('Lowest worst-case estimate', 'Menor tiempo máximo estimado', 'Наименьшее расчётное время в худшем случае', 'Menor tempo máximo estimado'),
+          style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+      Text(coverage, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+      if (result.fastest != null)
+        Text('${t('Estimated time', 'Tiempo estimado', 'Оценка времени', 'Tempo estimado')} · '
+          '${result.fastest!.toStringAsFixed(1)}${result.slowest != null && result.slowest != result.fastest ? '–${result.slowest!.toStringAsFixed(1)}' : ''} s'),
+      Wrap(spacing: 5, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Image.asset(UiMapper.tierIcon(tier: result.tier, isBoss: false, game: options.game),
+          width: 22, height: 22, cacheWidth: 44, cacheHeight: 44,
+          errorBuilder: (_, _, _) => const Icon(Icons.layers_outlined, size: 20)),
+        Text('Tier ${result.tier} · +${result.level}'),
+        if (result.group == 'conditional')
+          Chip(visualDensity: VisualDensity.compact,
+            label: Text(t('Hypothesis', 'Hipótesis', 'Гипотеза', 'Hipótese'))),
+        if (element != null) Image.asset(UiMapper.effectIcon(element), width: 22, height: 22),
+        if (result.ammo.isNotEmpty)
+          Chip(visualDensity: VisualDensity.compact,
+            avatar: ammoIcon == null ? null : Image.asset(ammoIcon, width: 18, height: 18,
+              errorBuilder: (_, _, _) => const Icon(Icons.arrow_outward, size: 16)),
+            label: Text(WeaponPresentation.item(options.game, result.ammo, language))),
+        if (element != null || result.flavor != 'base')
+          Chip(visualDensity: VisualDensity.compact,
+            label: Text(WeaponPresentation.upgrade(result.flavor, language))),
+        if (result.attackRoute.isNotEmpty)
+          Chip(visualDensity: VisualDensity.compact,
+            label: Text(WeaponPresentation.route(result.attackRoute, language))),
+        if (options.game == 'g2')
+          FutureBuilder<CombatRecommendationCatalog>(
+            future: CombatRecommendationRepository.load(),
+            builder: (context, snapshot) {
+              final compatible = snapshot.data?.weapons.any(
+                (w) => w.id == result.weapon && w.shieldCompatible,
+              ) ?? false;
+              return compatible
+                  ? Chip(visualDensity: VisualDensity.compact,
+                      avatar: const Icon(Icons.shield_outlined, size: 16),
+                      label: Text(t('Shield compatible', 'Compatible con escudo', 'Совместимо со щитом', 'Compatível com escudo')))
+                  : const SizedBox.shrink();
+            },
+          ),
+      ]),
+      Text(WeaponPresentation.mode(result.attackMode, language)),
+    ]);
+  }
+}
+
+class _WeaponThumbnail extends StatelessWidget {
+  const _WeaponThumbnail({required this.game, required this.id});
+  final String game;
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = WeaponPresentation.icon(game, id);
+    const fallback = Icon(Icons.help_outline);
+    final image = SizedBox.square(
+      dimension: 44,
+      child: icon == null
+          ? fallback
+          : Image.asset(icon, cacheWidth: 88, cacheHeight: 88,
+              fit: BoxFit.contain, errorBuilder: (_, _, _) => fallback),
+    );
+    return game == 'g1'
+        ? G1NgWeaponArtwork(id: id, child: image)
+        : SubjectVArtwork(game: game, id: id, child: image);
+  }
+}
+
 class OwnedWeaponLibraryScreen extends StatefulWidget {
   const OwnedWeaponLibraryScreen({
     super.key,
@@ -772,6 +922,29 @@ class _OwnedWeaponLibraryScreenState extends State<OwnedWeaponLibraryScreen> {
     WeaponChoice? previous,
     bool duplicate = false,
   }) async {
+    final practical = practicalWeaponOptions(options);
+    if (previous != null && !practical.canOpenEditor(previous, ng)) {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Text(
+            t(
+              'This copy cannot be edited at the current progression. Change NG+ to a compatible level. Your copy is unchanged.',
+              'Esta copia no se puede editar con la progresión actual. Cambia a un NG+ compatible. Tu copia no ha cambiado.',
+              'Эту копию нельзя редактировать на текущем уровне NG+. Выберите совместимый уровень. Копия сохранена.',
+              'Esta cópia não pode ser editada nesta progressão. Selecione um NG+ compatível. Sua cópia permanece intacta.',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     final original = previous;
     final draft = duplicate && original != null
         ? WeaponChoice(
@@ -792,21 +965,17 @@ class _OwnedWeaponLibraryScreenState extends State<OwnedWeaponLibraryScreen> {
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => _WeaponEditor(
-        options: practicalWeaponOptions(options),
+        options: practical,
         ng: ng,
         previous: draft,
         initialWeapon: previous == null && game == widget.initialGame
             ? widget.initialWeapon
             : null,
-        name: (id) => options.weapons[id]?.data['name'] is Map
-            ? ((options.weapons[id]!.data['name']
-                          as Map)[Localizations.localeOf(
-                        context,
-                      ).languageCode] ??
-                      (options.weapons[id]!.data['name'] as Map)['en'] ??
-                      id)
-                  .toString()
-            : id,
+        name: (id) => _weaponName(
+          options,
+          id,
+          Localizations.localeOf(context).languageCode,
+        ),
       ),
     );
     if (!mounted || choice == null) return;
@@ -869,16 +1038,11 @@ class _OwnedWeaponLibraryScreenState extends State<OwnedWeaponLibraryScreen> {
             });
           }
         }
-        String name(String id) {
-          final raw = options.weapons[id]?.data['name'];
-          final lang = Localizations.localeOf(context).languageCode;
-          if (PtBrOverlay.isPreview(lang)) {
-            final label =
-                PtBrPreviewValues.labels['recommendation:$game/$id/name'];
-            if (label != null) return label;
-          }
-          return raw is Map ? (raw[lang] ?? raw['en'] ?? id).toString() : id;
-        }
+        String name(String id) => _weaponName(
+          options,
+          id,
+          Localizations.localeOf(context).languageCode,
+        );
 
         final groups = <String, List<WeaponChoice>>{};
         for (final p in profiles) {
@@ -956,7 +1120,15 @@ class _OwnedWeaponLibraryScreenState extends State<OwnedWeaponLibraryScreen> {
                 children: [
                   for (final p in group.value)
                     ListTile(
-                      title: Text('+${p.level} · T${p.tier} · ${WeaponPresentation.upgrade(p.flavor, Localizations.localeOf(context).languageCode)}'),
+                      title: Text(
+                        '+${p.level} · T${p.tier} · ${WeaponPresentation.upgrade(p.flavor, Localizations.localeOf(context).languageCode)}',
+                      ),
+                      subtitle: !options.canOpenEditor(p, ng)
+                          ? Text(
+                              '${t('Compatible progression', 'Progresión compatible', 'Совместимая прогрессия', 'Progressão compatível')} · ${[for (var n = 0; n <= 4; n++)
+                                if (options.canEdit(p, n)) 'NG+ $n'].join(', ')}',
+                            )
+                          : null,
                       onTap: () => edit(options, previous: p),
                       leading: Checkbox(
                         value: p.equipped,
@@ -1040,6 +1212,7 @@ class _WeaponEditorState extends State<_WeaponEditor> {
   late String _weapon, _flavor, _route;
   late int _level, _tier;
   List<String> _rolls = [];
+  String _query = '';
 
   WeaponOption get _option => widget.options.weapons[_weapon]!;
   List<Map<String, dynamic>> get _routes => [
@@ -1108,13 +1281,21 @@ class _WeaponEditorState extends State<_WeaponEditor> {
 
   String _routeLabel(String key) {
     final parts = key.split('|');
-    if (parts.length != 3) return WeaponPresentation.unknown(Localizations.localeOf(context).languageCode);
+    if (parts.length != 3) {
+      return WeaponPresentation.unknown(
+        Localizations.localeOf(context).languageCode,
+      );
+    }
     final l = Localizations.localeOf(context).languageCode;
     return [
-      if (parts[0].isNotEmpty) WeaponPresentation.item(widget.options.game, parts[0], l),
+      if (parts[0].isNotEmpty)
+        WeaponPresentation.item(widget.options.game, parts[0], l),
       WeaponPresentation.mode(parts[1], l),
-      WeaponPresentation.routeFor(parts[2], l,
-        _routes.map((row) => row['attack_route'] as String)),
+      WeaponPresentation.routeFor(
+        parts[2],
+        l,
+        _routes.map((row) => row['attack_route'] as String),
+      ),
     ].join(' · ');
   }
 
@@ -1154,23 +1335,47 @@ class _WeaponEditorState extends State<_WeaponEditor> {
               ),
               style: Theme.of(context).textTheme.titleLarge,
             ),
+            TextField(
+              decoration: InputDecoration(
+                labelText: uiText(
+                  Localizations.localeOf(context).languageCode,
+                  'Search weapons',
+                  'Buscar armas',
+                  'Поиск оружия',
+                  'Buscar armas',
+                ),
+                prefixIcon: const Icon(Icons.search),
+              ),
+              onChanged: (value) => setState(() => _query = value),
+            ),
             DropdownButton<String>(
               isExpanded: true,
               value: _weapon,
               items: [
                 for (final w in available)
-                  DropdownMenuItem(
-                    value: w.id,
-                    child: Text(
-                      widget.name(w.id),
-                      overflow: TextOverflow.ellipsis,
+                  if (w.id == _weapon ||
+                      matchesSearch(_query, [widget.name(w.id)]))
+                    DropdownMenuItem(
+                      value: w.id,
+                      child: Text(
+                        widget.name(w.id),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
               ],
               onChanged: (v) => setState(() {
                 _weapon = v!;
                 _reset();
               }),
+            ),
+            Text(
+              uiText(
+                Localizations.localeOf(context).languageCode,
+                'Upgrade level',
+                'Nivel de mejora',
+                'Уровень улучшения',
+                'Nível de melhoria',
+              ),
             ),
             DropdownButton<int>(
               value: _level,
@@ -1183,6 +1388,15 @@ class _WeaponEditorState extends State<_WeaponEditor> {
                 _flavor = _option.flavors(widget.ng, _level).first;
               }),
             ),
+            Text(
+              uiText(
+                Localizations.localeOf(context).languageCode,
+                'Tier',
+                'Tier',
+                'Ранг',
+                'Tier',
+              ),
+            ),
             DropdownButton<int>(
               value: _tier,
               items: [
@@ -1191,6 +1405,15 @@ class _WeaponEditorState extends State<_WeaponEditor> {
               ],
               onChanged: (v) => setState(() => _tier = v!),
             ),
+            Text(
+              uiText(
+                Localizations.localeOf(context).languageCode,
+                'Upgrade path',
+                'Ruta de mejora',
+                'Путь улучшения',
+                'Rota de melhoria',
+              ),
+            ),
             DropdownButton<String>(
               isExpanded: true,
               value: _flavor,
@@ -1198,31 +1421,58 @@ class _WeaponEditorState extends State<_WeaponEditor> {
                 for (final f in _option.flavors(widget.ng, _level))
                   DropdownMenuItem(
                     value: f,
-                    child: Text(WeaponPresentation.upgrade(f, Localizations.localeOf(context).languageCode), overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      WeaponPresentation.upgrade(
+                        f,
+                        Localizations.localeOf(context).languageCode,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
               ],
               onChanged: (v) => setState(() => _flavor = v!),
             ),
             if (routeKeys.isNotEmpty)
+              Text(
+                uiText(
+                  Localizations.localeOf(context).languageCode,
+                  'Ammunition and attack',
+                  'Munición y ataque',
+                  'Боеприпасы и атака',
+                  'Munição e ataque',
+                ),
+              ),
+            if (routeKeys.isNotEmpty)
               DropdownButton<String>(
                 isExpanded: true,
                 value: routeKeys.contains(_route) ? _route : null,
-                hint: Text(uiText(
-                  Localizations.localeOf(context).languageCode,
-                  'Select an attack route', 'Elige una ruta de ataque',
-                  'Выберите маршрут атаки', 'Selecione uma rota de ataque',
-                )),
+                hint: Text(
+                  uiText(
+                    Localizations.localeOf(context).languageCode,
+                    'Select an attack route',
+                    'Elige una ruta de ataque',
+                    'Выберите маршрут атаки',
+                    'Selecione uma rota de ataque',
+                  ),
+                ),
                 items: [
                   for (final r in routeKeys)
                     DropdownMenuItem(
                       value: r,
-                      child: Text(_routeLabel(r), overflow: TextOverflow.ellipsis),
+                      child: Text(
+                        _routeLabel(r),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                 ],
                 onChanged: (v) => setState(() => _route = v!),
               ),
             if (widget.options.game == 'g2')
-              Text(g2PracticalAmmoNotice(Localizations.localeOf(context).languageCode)),
+              Text(
+                g2PracticalAmmoNotice(
+                  Localizations.localeOf(context).languageCode,
+                ),
+              ),
             if (_option.infused)
               for (var i = 0; i < 2; i++)
                 DropdownButton<String>(
@@ -1242,7 +1492,14 @@ class _WeaponEditorState extends State<_WeaponEditor> {
                     for (final (index, r) in widget.options.rolls.indexed)
                       DropdownMenuItem(
                         value: r,
-                        child: Text(WeaponPresentation.roll(r, Localizations.localeOf(context).languageCode, ordinal: index + 1), overflow: TextOverflow.ellipsis),
+                        child: Text(
+                          WeaponPresentation.roll(
+                            r,
+                            Localizations.localeOf(context).languageCode,
+                            ordinal: index + 1,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                   ],
                   onChanged: (v) => setState(() {
@@ -1283,4 +1540,286 @@ class _WeaponEditorState extends State<_WeaponEditor> {
       ),
     );
   }
+}
+
+class _AffinityPanel extends StatefulWidget {
+  const _AffinityPanel({
+    super.key,
+    required this.options,
+    required this.profile,
+    required this.medium,
+    required this.mode,
+    required this.profiles,
+    required this.onMode,
+    required this.onEdit,
+    required this.onEditChoice,
+    required this.onRemove,
+    required this.language,
+    required this.name, this.contextLabel,
+  });
+  final WeaponOptions options;
+  final G2VariantProfile profile;
+  final String medium, language;
+  final WeaponRecommendationMode mode;
+  final List<WeaponChoice> profiles;
+  final ValueChanged<WeaponRecommendationMode> onMode;
+  final VoidCallback onEdit;
+  final ValueChanged<WeaponChoice> onEditChoice;
+  final ValueChanged<WeaponChoice> onRemove;
+  final String Function(String) name;
+  final String? contextLabel;
+
+  @override
+  State<_AffinityPanel> createState() => _AffinityPanelState();
+}
+
+class _AffinityPanelState extends State<_AffinityPanel> {
+  int? selectedTier;
+  WeaponOptions get options => widget.options;
+  G2VariantProfile get profile => widget.profile;
+  String get medium => widget.medium;
+  String get language => widget.language;
+  WeaponRecommendationMode get mode => widget.mode;
+  List<WeaponChoice> get profiles => widget.profiles;
+  ValueChanged<WeaponRecommendationMode> get onMode => widget.onMode;
+  VoidCallback get onEdit => widget.onEdit;
+  ValueChanged<WeaponChoice> get onEditChoice => widget.onEditChoice;
+  ValueChanged<WeaponChoice> get onRemove => widget.onRemove;
+  String Function(String) get name => widget.name;
+
+  String t(String en, String es, String ru, String pt) =>
+      uiText(language, en, es, ru, pt);
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) => FutureBuilder<CombatRecommendationCatalog>(
+    future: CombatRecommendationRepository.load(),
+    builder: (context, snapshot) {
+      if (snapshot.hasError) return const SizedBox.shrink();
+      if (!snapshot.hasData) return const LinearProgressIndicator();
+      final results = weaponAffinities(
+        profile: profile,
+        catalog: snapshot.data!,
+        options: options,
+        medium: medium,
+        mode: mode,
+        owned: profiles,
+      );
+      final tiers = results.map((r) => r.choice.tier).toSet().toList()..sort();
+      final shown = selectedTier == null
+          ? results
+          : results.where((r) => r.choice.tier == selectedTier).toList();
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                t(
+                  'Weapon recommendations',
+                  'Recomendaciones de armas',
+                  'Рекомендации оружия',
+                  'Recomendações de armas',
+                ),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              if (medium == 'underwater') _UnderwaterNotice(language: language),
+              if (results.isNotEmpty ||
+                  mode == WeaponRecommendationMode.equipment) ...[
+                Text(
+                  t(
+                    'Direct affinity',
+                    'Afinidad directa',
+                    'Прямая уязвимость',
+                    'Afinidade direta',
+                  ),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  t(
+                    'Compares direct damage types only. No defeat time is estimated.',
+                    'Compara solo tipos de daño directo. No estima el tiempo de derrota.',
+                    'Сравниваются только прямые типы урона. Время победы не оценивается.',
+                    'Compara apenas tipos de dano direto. Não estima o tempo de derrota.',
+                  ),
+                ),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    for (final m in WeaponRecommendationMode.values)
+                      ChoiceChip(
+                        selected: mode == m,
+                        onSelected: (_) => onMode(m),
+                        label: Text(switch (m) {
+                          WeaponRecommendationMode.base => t(
+                            'Base',
+                            'Base',
+                            'Базовый',
+                            'Base',
+                          ),
+                          WeaponRecommendationMode.equipment => t(
+                            'My equipment',
+                            'Mi equipo',
+                            'Моё снаряжение',
+                            'Meu equipamento',
+                          ),
+                          WeaponRecommendationMode.maximum => t(
+                            'Maximum',
+                            'Máxima',
+                            'Максимум',
+                            'Máxima',
+                          ),
+                        }),
+                      ),
+                  ],
+                ),
+                if (mode == WeaponRecommendationMode.equipment)
+                  TextButton.icon(
+                    onPressed: onEdit,
+                    icon: const Icon(Icons.add),
+                    label: Text(
+                      t(
+                        'Add owned weapon',
+                        'Añadir arma propia',
+                        'Добавить оружие',
+                        'Adicionar arma própria',
+                      ),
+                    ),
+                  ),
+                if (mode == WeaponRecommendationMode.equipment)
+                  for (final choice in profiles)
+                    ListTile(
+                      title: Text(name(choice.weapon)),
+                      subtitle: Text('T${choice.tier} · +${choice.level}'),
+                      onTap: () => onEditChoice(choice),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: MaterialLocalizations.of(
+                          context,
+                        ).deleteButtonTooltip,
+                        onPressed: () => onRemove(choice),
+                      ),
+                    ),
+              ],
+              if (tiers.isNotEmpty)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      ChoiceChip(
+                        label: Text(
+                          t('Top', 'Principales', 'Лучшие', 'Principais'),
+                        ),
+                        selected: selectedTier == null,
+                        onSelected: (_) => setState(() => selectedTier = null),
+                      ),
+                      for (final tier in tiers)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 6),
+                          child: ChoiceChip(
+                            avatar: Image.asset(
+                              UiMapper.tierIcon(
+                                tier: tier,
+                                isBoss: false,
+                                game: options.game,
+                              ),
+                              width: 22,
+                              height: 22,
+                              cacheWidth: 44,
+                              cacheHeight: 44,
+                              errorBuilder: (_, _, _) =>
+                                  const Icon(Icons.layers_outlined, size: 20),
+                            ),
+                            label: Text('Tier $tier'),
+                            selected: selectedTier == tier,
+                            onSelected: (_) =>
+                                setState(() => selectedTier = tier),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              if (results.isEmpty)
+                Text(
+                  t(
+                    'No recommendations for this encounter.',
+                    'No hay recomendaciones para este encuentro.',
+                    'Для этой встречи нет рекомендаций.',
+                    'Não há recomendações para este encontro.',
+                  ),
+                )
+              else
+                for (final result in shown.take(
+                  CombatRecommendationPreferencesController
+                      .instance
+                      .weaponRecommendationCount
+                      .value,
+                ))
+                  Card(
+                    child: ListTile(
+                      leading: _WeaponThumbnail(
+                        game: options.game,
+                        id: result.choice.weapon,
+                      ),
+                      title: Text(name(result.choice.weapon)),
+                      subtitle: Text(
+                        '${_affinityType(result.type, language)} · ×${result.modifier.toStringAsFixed(2)}'
+                        '${result.choice.ammo.isEmpty ? '' : ' · ${WeaponPresentation.item(options.game, result.choice.ammo, language)}'}',
+                      ),
+                      trailing: const Icon(Icons.info_outline),
+                      onTap: () => showDialog<void>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: Text(name(result.choice.weapon)),
+                          content: Text(
+                            t(
+                              'Direct affinity only. Damage over time, timing and enemy behavior are not included.',
+                              'Solo afinidad directa. No incluye daño periódico, tiempos ni comportamiento enemigo.',
+                              'Только прямая уязвимость. Периодический урон, время и поведение не учитываются.',
+                              'Somente afinidade direta. Não inclui dano periódico, tempos ou comportamento inimigo.',
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: Text(
+                                t('Close', 'Cerrar', 'Закрыть', 'Fechar'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+String _affinityType(String type, String language) {
+  final labels = <String, (String, String, String, String)>{
+    'general': ('General', 'General', 'Общий', 'Geral'),
+    'gas': ('Gas', 'Gas', 'Газ', 'Gás'),
+    'poison': ('Poison', 'Veneno', 'Яд', 'Veneno'),
+    'water': ('Water', 'Agua', 'Вода', 'Água'),
+    'slashing': ('Slashing', 'Cortante', 'Рубящий', 'Cortante'),
+    'stabbing': ('Stabbing', 'Perforante', 'Колющий', 'Perfurante'),
+    'busting': ('Busting', 'Demoledor', 'Дробящий', 'Demolidor'),
+    'fresh': ('Fresh', 'Fresco', 'Свежий', 'Fresco'),
+    'sour': ('Sour', 'Ácido', 'Кислый', 'Ácido'),
+    'spicy': ('Spicy', 'Picante', 'Острый', 'Picante'),
+    'salty': ('Salty', 'Salado', 'Солёный', 'Salgado'),
+    'venom': ('Venom', 'Veneno', 'Яд', 'Veneno'),
+    'explosive': ('Explosive', 'Explosivo', 'Взрывной', 'Explosivo'),
+    'shock': ('Shock', 'Eléctrico', 'Электрический', 'Elétrico'),
+  };
+  final value = labels[type];
+  return value == null
+      ? ''
+      : uiText(language, value.$1, value.$2, value.$3, value.$4);
 }

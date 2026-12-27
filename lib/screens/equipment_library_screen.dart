@@ -1,3 +1,5 @@
+import '../widgets/subject_v_artwork.dart';
+import '../widgets/native_item_label.dart';
 import '../i18n/pt_br_overlay.dart';
 import '../i18n/app_localizations.dart';
 import 'dart:async';
@@ -8,6 +10,9 @@ import '../data/content_repositories.dart';
 import '../data/effect_catalog.dart';
 import '../data/entity_asset_resolver.dart';
 import '../data/equipment_presentation.dart';
+import '../data/equipment_attack_presentation.dart';
+import '../data/equipment_effect_presentation.dart';
+import '../data/weapon_presentation.dart';
 import '../data/search_text.dart';
 import '../data/equipment_filters.dart';
 import '../widgets/equipment_filter_sheet.dart';
@@ -238,6 +243,7 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
                     '${_t('Tier', 'Nivel', 'Уровень')} ${item.tier}',
                 ].where((value) => value.isNotEmpty).join(' · '),
                 icon: EntityAssetResolver.resolveEquipment(item).asset,
+                itemId: item.id,
                 onTap: () => _showItem(item),
               ),
             for (final item in ammo)
@@ -298,6 +304,7 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
                     '${_t('Tier', 'Nivel', 'Уровень')} ${item.tier}',
                 ].where((text) => text.isNotEmpty).join(' · '),
                 icon: EntityAssetResolver.resolveEquipment(item).asset,
+                itemId: item.id,
                 onTap: () => _showItem(item),
               ),
           ],
@@ -349,6 +356,7 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
               ),
           ].join(' · '),
           icon: EntityAssetResolver.resolveEquipment(item).asset,
+                itemId: item.id,
           onTap: () => _showItem(item),
         );
       },
@@ -489,6 +497,7 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
                     '${_t('Tier', 'Nivel', 'Уровень')} ${item.tier}',
                 ].where((value) => value.isNotEmpty).join(' · '),
                 icon: EntityAssetResolver.resolveEquipment(item).asset,
+                itemId: item.id,
                 onTap: () {
                   Navigator.pop(sheetContext);
                   WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -612,81 +621,7 @@ class _EquipmentLibraryScreenState extends State<EquipmentLibraryScreen> {
     _ => _t('Other ammunition', 'Otra munición', 'Другие боеприпасы'),
   };
 
-  String _projectileLabel(String id) {
-    const es = <String, String>{
-      'Arrow': 'Flecha',
-      'ArrowCrow': 'Flecha de cuervo',
-      'ArrowEMP': 'Flecha PEM',
-      'ArrowGas': 'Flecha de gas',
-      'ArrowHealing': 'Flecha curativa',
-      'ArrowLips': 'Flecha Lips',
-      'ArrowMint': 'Flecha fresca',
-      'ArrowPoison': 'Flecha venenosa',
-      'ArrowPollen': 'Flecha de polen',
-      'ArrowSour': 'Flecha agria',
-      'ArrowSpicy': 'Flecha picante',
-      'ArrowSplinter': 'Flecha de astilla',
-      'ArrowSplinterGas': 'Flecha de astilla gaseosa',
-      'ArrowUnderwater': 'Flecha subacuática',
-      'GreatArrowCrow': 'Flecha grande de cuervo',
-      'GreatArrowLips': 'Flecha grande Lips',
-      'GreatArrowMint': 'Flecha grande fresca',
-      'GreatArrowSour': 'Flecha grande agria',
-      'GreatArrowSpicy': 'Flecha grande picante',
-      'GreatArrowVenom': 'Flecha grande venenosa',
-      'PaintballBlue': 'Bola de pintura azul',
-      'PaintballGreen': 'Bola de pintura verde',
-      'PaintballOrange': 'Bola de pintura naranja',
-      'PaintballPurple': 'Bola de pintura morada',
-      'PaintballRed': 'Bola de pintura roja',
-      'PaintballWash': 'Bola de pintura de lavado',
-      'PaintballYellow': 'Bola de pintura amarilla',
-      'SplinterShot': 'Munición de astillas',
-      'SplinterShotMint': 'Munición de astillas fresca',
-      'SplinterShotSour': 'Munición de astillas agria',
-      'SplinterShotSpicy': 'Munición de astillas picante',
-    };
-    const en = <String, String>{
-      'Arrow': 'Arrow',
-      'ArrowCrow': 'Crow Arrow',
-      'ArrowEMP': 'EMP Arrow',
-      'ArrowGas': 'Gas Arrow',
-      'ArrowHealing': 'Healing Arrow',
-      'ArrowLips': 'Lips Arrow',
-      'ArrowMint': 'Fresh Arrow',
-      'ArrowPoison': 'Poison Arrow',
-      'ArrowPollen': 'Pollen Arrow',
-      'ArrowSour': 'Sour Arrow',
-      'ArrowSpicy': 'Spicy Arrow',
-      'ArrowSplinter': 'Splinter Arrow',
-      'ArrowSplinterGas': 'Gas Splinter Arrow',
-      'ArrowUnderwater': 'Underwater Arrow',
-      'GreatArrowCrow': 'Great Crow Arrow',
-      'GreatArrowLips': 'Great Lips Arrow',
-      'GreatArrowMint': 'Great Fresh Arrow',
-      'GreatArrowSour': 'Great Sour Arrow',
-      'GreatArrowSpicy': 'Great Spicy Arrow',
-      'GreatArrowVenom': 'Great Venom Arrow',
-      'PaintballBlue': 'Blue Paintball',
-      'PaintballGreen': 'Green Paintball',
-      'PaintballOrange': 'Orange Paintball',
-      'PaintballPurple': 'Purple Paintball',
-      'PaintballRed': 'Red Paintball',
-      'PaintballWash': 'Wash Paintball',
-      'PaintballYellow': 'Yellow Paintball',
-      'SplinterShot': 'Splinter Ammunition',
-      'SplinterShotMint': 'Fresh Splinter Ammunition',
-      'SplinterShotSour': 'Sour Splinter Ammunition',
-      'SplinterShotSpicy': 'Spicy Splinter Ammunition',
-    };
-    // No official RU strings were supplied by the projectile extractor. Keep
-    // the stable, readable English fallback rather than inventing translations.
-    return switch (_language) {
-      'es' => es[id] ?? EquipmentPresentation.cleanIdentifier(id),
-      'en' => en[id] ?? EquipmentPresentation.cleanIdentifier(id),
-      _ => en[id] ?? EquipmentPresentation.cleanIdentifier(id),
-    };
-  }
+  String _projectileLabel(String id) => _projectileLabelFor(id, _language);
 
   void _openInitialOnce(EquipmentCatalog catalog) {
     if (_openedInitial ||
@@ -840,25 +775,32 @@ class _EquipmentCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.icon,
+    this.itemId,
     required this.onTap,
   });
   final String title;
   final String subtitle;
   final String icon;
+  final String? itemId;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Card(
     child: ListTile(
-      leading: SizedBox.square(
+      leading: SubjectVArtwork(
+        game: 'g2', id: itemId ?? '',
+        child: SizedBox.square(
         dimension: 48,
         child: icon.isEmpty
             ? const Icon(Icons.inventory_2_outlined)
             : Image.asset(
                 icon,
+                cacheWidth: 128,
+                cacheHeight: 128,
                 errorBuilder: (_, _, _) =>
                     const Icon(Icons.inventory_2_outlined),
               ),
+      ),
       ),
       title: Text(title),
       subtitle: subtitle.isEmpty ? null : Text(subtitle),
@@ -956,6 +898,11 @@ class _EquipmentDetailSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final icon = EntityAssetResolver.resolveEquipment(item).asset;
     final slot = EquipmentPresentation.slotLabel(item.slot, language);
+    final effectViews = EquipmentEffectPresentation.views(
+      item.effectRelations,
+      language,
+      legacyEffects: item.effects,
+    );
     final protection = (item.raw['protection'] as Map? ?? const {})
         .cast<String, dynamic>();
     return SafeArea(
@@ -966,7 +913,9 @@ class _EquipmentDetailSheet extends StatelessWidget {
           children: [
             Row(
               children: [
-                SizedBox.square(
+                SubjectVArtwork(
+                  game: 'g2', id: item.id,
+                  child: SizedBox.square(
                   dimension: 64,
                   child: icon.isEmpty
                       ? const Icon(Icons.inventory_2_outlined, size: 42)
@@ -975,6 +924,7 @@ class _EquipmentDetailSheet extends StatelessWidget {
                           errorBuilder: (_, _, _) =>
                               const Icon(Icons.inventory_2_outlined, size: 42),
                         ),
+                ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -1071,22 +1021,23 @@ class _EquipmentDetailSheet extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text('${row.key}: ${row.value}'),
               ),
-            if (item.attacks.isNotEmpty) ...[
+            if (EquipmentAttackPresentation.profiles(item.attacks).isNotEmpty) ...[
               const Divider(),
               Text(
                 _t('Attack profiles', 'Perfiles de ataque', 'Профили атаки'),
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 8),
-              ...item.attacks.asMap().entries.map(
+              ...EquipmentAttackPresentation.profiles(item.attacks).asMap().entries.map(
                 (entry) => _EquipmentAttackCard(
                   attack: entry.value,
                   ordinal: entry.key + 1,
                   language: language,
+                  ammunition: EquipmentAttackPresentation.ammunition(entry.value, item.attacks),
                 ),
               ),
             ],
-            if (item.effectRelations.isNotEmpty || item.effects.isNotEmpty) ...[
+            if (effectViews.isNotEmpty) ...[
               const Divider(),
               Text(
                 _t(
@@ -1097,31 +1048,9 @@ class _EquipmentDetailSheet extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 8),
-              if (item.effectRelations.isNotEmpty)
-                ..._uniqueEffectRelations(item.effectRelations).map(
-                  (relation) => _EquipmentEffectRelationCard(
-                    relation: relation,
-                    language: language,
-                  ),
-                )
-              else
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: item.effects.map((effect) {
-                    final effectType = normalizedTechnicalEffectId(effect);
-                    return Chip(
-                      avatar: IconBadge.asset(
-                        assetName: UiMapper.effectIcon(effectType),
-                        size: 18,
-                        padding: EdgeInsets.zero,
-                      ),
-                      label: Text(
-                        EquipmentPresentation.effectLabel(effect, language),
-                      ),
-                    );
-                  }).toList(),
-                ),
+              ...effectViews.map(
+                (view) => _EquipmentEffectRelationCard(view: view),
+              ),
             ],
             FutureBuilder<CombatRecommendationCatalog>(
               future: CombatRecommendationRepository.load(),
@@ -1240,10 +1169,10 @@ class _EquipmentDetailSheet extends StatelessWidget {
                       for (final value in ammo)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.arrow_outward),
-                          title: Text(
-                            EquipmentPresentation.cleanIdentifier(value.id),
-                          ),
+                          leading: Image.asset(value.icon, width: 36, height: 36,
+                            cacheWidth: 72, cacheHeight: 72, fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => const Icon(Icons.arrow_outward)),
+                          title: Text(_projectileLabelFor(value.id, language)),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => onOpenProjectile(value),
                         ),
@@ -1399,8 +1328,14 @@ class _EquipmentDetailSheet extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               ...item.repair.map(
-                (ingredient) => Text(
-                  '• ${EquipmentPresentation.cleanIdentifier(ingredient.itemId)} ×${ingredient.count}',
+                (ingredient) => Row(
+                  children: [
+                    Expanded(child: NativeItemLabel(game: 'g2', language: language,
+                      itemId: ingredient.itemId,
+                      fallback: uiText(language, 'Unidentified material', 'Material sin identificar',
+                        'Неопознанный материал', 'Material não identificado'))),
+                    Text('×${ingredient.count}'),
+                  ],
                 ),
               ),
             ],
@@ -1627,6 +1562,9 @@ class _EquipmentLinks extends StatelessWidget {
           for (final item in items)
             ListTile(
               contentPadding: EdgeInsets.zero,
+              leading: Image.asset(EntityAssetResolver.resolveEquipment(item).asset,
+                width: 36, height: 36, cacheWidth: 72, cacheHeight: 72,
+                errorBuilder: (_, _, _) => const Icon(Icons.inventory_2_outlined)),
               title: Text(item.name.resolve(language)),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => onOpen(item),
@@ -1744,90 +1682,25 @@ class _ProjectileDetailSheet extends StatelessWidget {
   }
 }
 
-/// Attack profiles often repeat an identical verified effect. The library is
-/// about the equipment, so present each effect once instead of repeating the
-/// same card for every combo/profile row.
-List<EquipmentEffectRelation> _uniqueEffectRelations(
-  List<EquipmentEffectRelation> relations,
-) {
-  final byEffect = <String, EquipmentEffectRelation>{};
-  for (final relation in relations) {
-    final id = effectCatalogIdForTechnicalType(relation.effectId);
-    final current = byEffect[id];
-    // Prefer an inherent/equipped relation over an attack-only duplicate; it
-    // describes the broadest source-backed availability for the same effect.
-    if (current == null ||
-        (current.origin == 'attack' && relation.origin != 'attack')) {
-      byEffect[id] = relation;
-    }
-  }
-  return byEffect.values.toList(growable: false);
-}
-
 class _EquipmentEffectRelationCard extends StatelessWidget {
-  const _EquipmentEffectRelationCard({
-    required this.relation,
-    required this.language,
-  });
+  const _EquipmentEffectRelationCard({required this.view});
 
-  final EquipmentEffectRelation relation;
-  final String language;
-
-  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
-    'lib/screens/equipment_library_screen.dart',
-    language,
-    en,
-    switch (language) {
-      'es' => es,
-      'ru' => ru,
-      _ => en,
-    },
-  );
+  final EquipmentEffectView view;
 
   @override
-  Widget build(BuildContext context) {
-    final effectId = effectCatalogIdForTechnicalType(relation.effectId);
-    final entry = effectCatalogEntryById(effectId);
-    final values = <String>[
-      _originLabel(relation.origin),
-      if (relation.activation != null && relation.activation!.isNotEmpty)
-        '${_t('Activation', 'Activación', 'Активация')}: ${EquipmentPresentation.cleanIdentifier(relation.activation!)}',
-      if (relation.value != null)
-        '${_t('Value', 'Valor', 'Значение')}: ${_number(relation.value!)}',
-      if (relation.duration != null && relation.duration! > 0)
-        '${_t('Duration', 'Duración', 'Длительность')}: ${_number(relation.duration!)} s',
-    ];
-    return Card(
-      margin: const EdgeInsets.only(bottom: 6),
-      child: ListTile(
-        dense: true,
-        leading: IconBadge.asset(
-          assetName: UiMapper.effectIcon(effectId),
-          size: 24,
-          padding: EdgeInsets.zero,
-        ),
-        title: Text(
-          entry?.nameFor(language) ??
-              EquipmentPresentation.effectLabel(relation.effectId, language),
-        ),
-        subtitle: Text(values.join(' · ')),
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.only(bottom: 6),
+    child: ListTile(
+      dense: true,
+      leading: IconBadge.asset(
+        assetName: UiMapper.effectIcon(view.id),
+        size: 24,
+        padding: EdgeInsets.zero,
       ),
-    );
-  }
-
-  String _originLabel(String origin) => switch (origin) {
-    'upgrade' => _t('Upgrade route', 'Ruta de mejora', 'Путь улучшения'),
-    'attack' => _t(
-      'Attack-applied',
-      'Aplicado por ataque',
-      'Накладывается атакой',
+      title: Text(view.label),
+      subtitle: view.detail.isEmpty ? null : Text(view.detail),
     ),
-    _ => _t('Equipped', 'Equipado', 'Экипировано'),
-  };
-
-  String _number(double value) => value == value.roundToDouble()
-      ? '${value.round()}'
-      : value.toStringAsFixed(2);
+  );
 }
 
 class _EquipmentAttackCard extends StatelessWidget {
@@ -1835,11 +1708,13 @@ class _EquipmentAttackCard extends StatelessWidget {
     required this.attack,
     required this.ordinal,
     required this.language,
+    this.ammunition,
   });
 
   final EquipmentAttack attack;
   final int ordinal;
   final String language;
+  final String? ammunition;
 
   String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
     'lib/screens/equipment_library_screen.dart',
@@ -1865,7 +1740,8 @@ class _EquipmentAttackCard extends StatelessWidget {
         '${_t('Charged', 'Cargado', 'Заряженный')}: ${_number(attack.chargedDamage!)}',
       if (attack.perfectChargedDamage != null)
         '${_t('Perfect charged', 'Carga perfecta', 'Идеальный заряд')}: ${_number(attack.perfectChargedDamage!)}',
-      if (attack.stun != null) 'Stun: ${_number(attack.stun!)}',
+      if (attack.stun != null)
+        '${uiText(language, 'Stun', 'Aturdimiento', 'Оглушение', 'Atordoamento')}: ${_number(attack.stun!)}',
       if (attack.poiseDamage != null)
         '${_t('Poise', 'Postura', 'Стойкость')}: ${_number(attack.poiseDamage!)}',
       if (attack.pushback != null && attack.pushback != 0)
@@ -1889,7 +1765,11 @@ class _EquipmentAttackCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${_t('Profile', 'Perfil', 'Профиль')} $ordinal',
+              ammunition != null
+                  ? '${uiText(language, 'Ammunition', 'Munición', 'Боеприпасы', 'Munição')} · ${WeaponPresentation.item('g2', ammunition!, language)}'
+                  : (attack.sourceRow ?? '').endsWith('AttackDisplay')
+                  ? uiText(language, 'Weapon reference', 'Referencia del arma', 'Справочные данные оружия', 'Referência da arma')
+                  : '${_t('Profile', 'Perfil', 'Профиль')} $ordinal',
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
             if (values.isNotEmpty) ...[
@@ -2023,8 +1903,17 @@ class _EquipmentIngredientLink extends StatelessWidget {
       final item = matches == null || matches.isEmpty ? null : matches.first;
       final name =
           item?.name.resolve(language) ??
-          EquipmentPresentation.cleanIdentifier(ingredient.itemId);
-      final label = Text('$name ×${ingredient.count}');
+          uiText(language, 'Unidentified material', 'Material sin identificar',
+            'Неопознанный материал', 'Material não identificado');
+      final label = Row(
+        children: [
+          Expanded(child: NativeItemLabel(
+            game: 'g2', language: language, itemId: ingredient.itemId,
+            fallback: name,
+          )),
+          Text('×${ingredient.count}'),
+        ],
+      );
       if (item == null || item.id == currentItemId) return label;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2137,6 +2026,9 @@ class _EquipmentRecipeUsers extends StatelessWidget {
           for (final item in items)
             ListTile(
               contentPadding: EdgeInsets.zero,
+              leading: Image.asset(EntityAssetResolver.resolveEquipment(item).asset,
+                width: 36, height: 36, cacheWidth: 72, cacheHeight: 72,
+                errorBuilder: (_, _, _) => const Icon(Icons.inventory_2_outlined)),
               title: Text(item.name.resolve(language)),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => onOpen(item),
@@ -2146,3 +2038,79 @@ class _EquipmentRecipeUsers extends StatelessWidget {
     },
   );
 }
+
+String _projectileLabelFor(String id, String language) {
+    const es = <String, String>{
+      'Arrow': 'Flecha',
+      'ArrowCrow': 'Flecha de cuervo',
+      'ArrowEMP': 'Flecha PEM',
+      'ArrowGas': 'Flecha de gas',
+      'ArrowHealing': 'Flecha curativa',
+      'ArrowLips': 'Flecha Lips',
+      'ArrowMint': 'Flecha fresca',
+      'ArrowPoison': 'Flecha venenosa',
+      'ArrowPollen': 'Flecha de polen',
+      'ArrowSour': 'Flecha agria',
+      'ArrowSpicy': 'Flecha picante',
+      'ArrowSplinter': 'Flecha de astilla',
+      'ArrowSplinterGas': 'Flecha de astilla gaseosa',
+      'ArrowUnderwater': 'Flecha subacuática',
+      'GreatArrowCrow': 'Flecha grande de cuervo',
+      'GreatArrowLips': 'Flecha grande Lips',
+      'GreatArrowMint': 'Flecha grande fresca',
+      'GreatArrowSour': 'Flecha grande agria',
+      'GreatArrowSpicy': 'Flecha grande picante',
+      'GreatArrowVenom': 'Flecha grande venenosa',
+      'PaintballBlue': 'Bola de pintura azul',
+      'PaintballGreen': 'Bola de pintura verde',
+      'PaintballOrange': 'Bola de pintura naranja',
+      'PaintballPurple': 'Bola de pintura morada',
+      'PaintballRed': 'Bola de pintura roja',
+      'PaintballWash': 'Bola de pintura de lavado',
+      'PaintballYellow': 'Bola de pintura amarilla',
+      'SplinterShot': 'Munición de astillas',
+      'SplinterShotMint': 'Munición de astillas fresca',
+      'SplinterShotSour': 'Munición de astillas agria',
+      'SplinterShotSpicy': 'Munición de astillas picante',
+    };
+    const en = <String, String>{
+      'Arrow': 'Arrow',
+      'ArrowCrow': 'Crow Arrow',
+      'ArrowEMP': 'EMP Arrow',
+      'ArrowGas': 'Gas Arrow',
+      'ArrowHealing': 'Healing Arrow',
+      'ArrowLips': 'Lips Arrow',
+      'ArrowMint': 'Fresh Arrow',
+      'ArrowPoison': 'Poison Arrow',
+      'ArrowPollen': 'Pollen Arrow',
+      'ArrowSour': 'Sour Arrow',
+      'ArrowSpicy': 'Spicy Arrow',
+      'ArrowSplinter': 'Splinter Arrow',
+      'ArrowSplinterGas': 'Gas Splinter Arrow',
+      'ArrowUnderwater': 'Underwater Arrow',
+      'GreatArrowCrow': 'Great Crow Arrow',
+      'GreatArrowLips': 'Great Lips Arrow',
+      'GreatArrowMint': 'Great Fresh Arrow',
+      'GreatArrowSour': 'Great Sour Arrow',
+      'GreatArrowSpicy': 'Great Spicy Arrow',
+      'GreatArrowVenom': 'Great Venom Arrow',
+      'PaintballBlue': 'Blue Paintball',
+      'PaintballGreen': 'Green Paintball',
+      'PaintballOrange': 'Orange Paintball',
+      'PaintballPurple': 'Purple Paintball',
+      'PaintballRed': 'Red Paintball',
+      'PaintballWash': 'Wash Paintball',
+      'PaintballYellow': 'Yellow Paintball',
+      'SplinterShot': 'Splinter Ammunition',
+      'SplinterShotMint': 'Fresh Splinter Ammunition',
+      'SplinterShotSour': 'Sour Splinter Ammunition',
+      'SplinterShotSpicy': 'Spicy Splinter Ammunition',
+    };
+    // No official RU strings were supplied by the projectile extractor. Keep
+    // the stable, readable English fallback rather than inventing translations.
+    return switch (language) {
+      'es' => es[id] ?? EquipmentPresentation.cleanIdentifier(id),
+      'en' => en[id] ?? EquipmentPresentation.cleanIdentifier(id),
+      _ => en[id] ?? EquipmentPresentation.cleanIdentifier(id),
+    };
+  }

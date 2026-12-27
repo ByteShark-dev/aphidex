@@ -22,15 +22,20 @@ class AphidexHomeShell extends StatefulWidget {
 class _AphidexHomeShellState extends State<AphidexHomeShell> {
   static const _sectionKey = 'ui_primary_section_v1';
   late int _index;
+  final Set<int> _visited = {};
 
   @override
   void initState() {
     super.initState();
     _index = LocalStorage.getInt(_sectionKey).clamp(0, 2);
+    _visited.add(_index);
   }
 
   void _select(int value) {
-    setState(() => _index = value);
+    setState(() {
+      _index = value;
+      _visited.add(value);
+    });
     LocalStorage.setInt(_sectionKey, value);
   }
 
@@ -72,7 +77,14 @@ class _AphidexHomeShellState extends State<AphidexHomeShell> {
           const EquipmentGameScopeScreen(),
           MapGameScopeScreen(active: _index == 2),
         ];
-    final body = IndexedStack(index: _index, children: pages);
+    // Keep visited pages alive while deferring the first map/catalog load.
+    final body = IndexedStack(
+      index: _index,
+      children: [
+        for (var i = 0; i < pages.length; i++)
+          if (_visited.contains(i)) pages[i] else const SizedBox.shrink(),
+      ],
+    );
 
     if (MediaQuery.sizeOf(context).width >= 840) {
       return Scaffold(

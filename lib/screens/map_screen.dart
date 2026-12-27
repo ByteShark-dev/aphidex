@@ -1,3 +1,4 @@
+import '../widgets/map_ng_badge.dart';
 import '../i18n/pt_br_overlay.dart';
 import '../i18n/ui_text.dart';
 import 'dart:async';
@@ -7,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 
 import '../data/content_repositories.dart';
+import '../data/g2_taming_repository.dart';
+import '../data/garter_snake_route_repository.dart';
 import '../data/enemy_repository.dart';
 import '../data/entity_asset_resolver.dart';
 import '../data/local_storage.dart';
@@ -55,6 +58,12 @@ class _MapScreenState extends State<MapScreen>
   late MapLayer _layer;
   late final AnimationController _pulse;
   late final Future<MapCatalog> _catalogFuture;
+  bool get _snakeRoute =>
+      widget.request?.target.type == MapTargetType.creature &&
+      widget.request?.target.id == GarterSnakeRouteRepository.targetId;
+  late final Future<List<Offset>>? _route = _snakeRoute
+      ? GarterSnakeRouteRepository.load()
+      : null;
   bool _abyssNoticeOpen = false;
   bool _mapAvailableNoticeOpen = false;
   Future<Map<String, _MarkerPresentation>>? _presentationsFuture;
@@ -70,9 +79,15 @@ class _MapScreenState extends State<MapScreen>
       vsync: this,
       duration: const Duration(milliseconds: 650),
     );
-    _catalogFuture = widget.catalogOverride == null
-        ? MapRepository.load()
-        : SynchronousFuture(widget.catalogOverride!);
+    _catalogFuture = widget.catalogOverride != null
+        ? SynchronousFuture(widget.catalogOverride!)
+        : widget.request?.target.type == MapTargetType.egg
+        ? () async {
+            final map = await MapRepository.load();
+            final eggs = await G2TamingRepository.load();
+            return MapCatalog(maps: map.maps, markers: [...map.markers, ...eggs.markers]);
+          }()
+        : MapRepository.load();
     if (widget.request != null && widget.catalogOverride == null) {
       LocalStorage.setString(_contextKey, widget.request!.target.id);
     }
@@ -96,15 +111,32 @@ class _MapScreenState extends State<MapScreen>
   }
 
   String get _language => Localizations.localeOf(context).languageCode;
-  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation('lib/screens/map_screen.dart', _language, en, switch (_language) {
-    'es' => es,
-    'ru' => ru,
-    _ => en,
-  });
+  String _t(String en, String es, String ru) => PtBrOverlay.surfacePresentation(
+    'lib/screens/map_screen.dart',
+    _language,
+    en,
+    switch (_language) {
+      'es' => es,
+      'ru' => ru,
+      _ => en,
+    },
+  );
 
   String _layerName(MapLayer layer) => layer == MapLayer.surface
-      ? uiText(_language, /* l10n:map.surface */ 'Surface', 'Superficie', 'Поверхность', 'Superfície')
-      : uiText(_language, /* l10n:map.abyss */ 'Abyss', 'Abismo', 'Бездна', 'Abismo');
+      ? uiText(
+          _language,
+          /* l10n:map.surface */ 'Surface',
+          'Superficie',
+          'Поверхность',
+          'Superfície',
+        )
+      : uiText(
+          _language,
+          /* l10n:map.abyss */ 'Abyss',
+          'Abismo',
+          'Бездна',
+          'Abismo',
+        );
 
   @override
   void didChangeDependencies() {
@@ -181,18 +213,38 @@ class _MapScreenState extends State<MapScreen>
                   ],
                 ),
               ),
+              if (_snakeRoute && _layer == MapLayer.surface)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    uiText(
+                      _language,
+                      'Patrol spline · approximate route, not current position or travel direction',
+                      'Patrulla · recorrido aproximado, sin posición actual ni dirección de marcha',
+                      'Патруль · примерный маршрут без текущего положения и направления движения',
+                      'Patrulha · rota aproximada, sem posição atual ou direção de movimento',
+                    ),
+                  ),
+                ),
               Expanded(
                 child: FutureBuilder<Map<String, _MarkerPresentation>>(
                   future: _presentationsFuture,
-                  builder: (context, presentations) => _MapCanvas(
-                    definition: catalog.maps[_layer]!,
-                    markers: current,
-                    presentations:
-                        presentations.data ??
-                        const <String, _MarkerPresentation>{},
-                    focusResults: widget.request != null,
-                    onMarkerTap: _showMarker,
-                  ),
+                  builder: (context, presentations) =>
+                      FutureBuilder<List<Offset>>(
+                        future: _route,
+                        builder: (context, route) => _MapCanvas(
+                          route: _layer == MapLayer.surface
+                              ? route.data ?? const []
+                              : const [],
+                          definition: catalog.maps[_layer]!,
+                          markers: current,
+                          presentations:
+                              presentations.data ??
+                              const <String, _MarkerPresentation>{},
+                          focusResults: widget.request != null,
+                          onMarkerTap: _showMarker,
+                        ),
+                      ),
                 ),
               ),
             ],
@@ -210,11 +262,19 @@ class _MapScreenState extends State<MapScreen>
     final exists = catalog.maps.containsKey(layer);
     final count = filtered.where((marker) => marker.layer == layer).length;
     final button = OutlinedButton.icon(
-      onPressed: exists && (widget.request == null || count > 0)
+      onPressed:
+          exists &&
+              (widget.request == null ||
+                  count > 0 ||
+                  (_snakeRoute && layer == MapLayer.surface))
           ? () => _selectLayer(layer)
           : null,
       icon: Icon(layer == MapLayer.surface ? Icons.landscape : Icons.water),
-      label: Text(widget.request == null ? _layerName(layer) : '${_layerName(layer)} ($count)'),
+      label: Text(
+        widget.request == null || (_snakeRoute && layer == MapLayer.surface)
+            ? _layerName(layer)
+            : '${_layerName(layer)} ($count)',
+      ),
       style: OutlinedButton.styleFrom(
         backgroundColor: _layer == layer
             ? Theme.of(context).colorScheme.secondaryContainer
@@ -324,7 +384,17 @@ class _MapScreenState extends State<MapScreen>
       builder: (dialogContext) => AlertDialog(
         title: Row(
           children: [
-            Expanded(child: Text(uiText(_language, 'Diving gear required', 'Equipo de buceo requerido', 'Требуется водолазное снаряжение', 'Equipamento de mergulho necessário'))),
+            Expanded(
+              child: Text(
+                uiText(
+                  _language,
+                  'Diving gear required',
+                  'Equipo de buceo requerido',
+                  'Требуется водолазное снаряжение',
+                  'Equipamento de mergulho necessário',
+                ),
+              ),
+            ),
             IconButton(
               tooltip: _t(
                 /* l10n:map.suppress */ 'Do not show again',
@@ -410,7 +480,9 @@ class _MapScreenState extends State<MapScreen>
         }
         break;
       case MapTargetType.equipment:
-        final catalog = await EquipmentRepository.load(ptBrPreview: PtBrOverlay.isPreview(language));
+        final catalog = await EquipmentRepository.load(
+          ptBrPreview: PtBrOverlay.isPreview(language),
+        );
         final item = catalog.items.cast<EquipmentItem?>().firstWhere(
           (value) => value?.id == marker.targetId,
           orElse: () => null,
@@ -435,8 +507,26 @@ class _MapScreenState extends State<MapScreen>
           );
         }
         break;
+      case MapTargetType.egg:
+        final data = await G2TamingRepository.load();
+        final recipe = data.recipe(marker.targetId)!;
+        final egg = recipe['eggId'] as String;
+        title = data.name(egg, language);
+        image = data.item(egg)['icon'] as String;
+        actionLabel = uiText(language, 'View taming guide', 'Ver domesticación',
+            'Открыть руководство по приручению', 'Ver domesticação');
+        final entries = await EnemyRepository.loadGame('g2', language);
+        final entry = entries.where((e) => e.id == marker.targetId).firstOrNull;
+        if (entry != null) {
+          action = () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => EnemyDetailScreen(summary: entry),
+          ));
+        }
+        break;
       case MapTargetType.defense:
-        final defenses = await DefenseRepository.load(ptBrPreview: PtBrOverlay.isPreview(language));
+        final defenses = await DefenseRepository.load(
+          ptBrPreview: PtBrOverlay.isPreview(language),
+        );
         final defense = defenses.cast<DefenseDetail?>().firstWhere(
           (value) =>
               value?.variants.any((row) => row.id == marker.targetId) == true,
@@ -534,6 +624,22 @@ class _MapScreenState extends State<MapScreen>
   }
 
   String _appearanceLabel(String type) => switch (type) {
+    'static_egg' => uiText(_language, 'Possible egg location', 'Posible ubicación de huevo',
+      'Возможное место яйца', 'Possível local de ovo'),
+    'static_bird_perch' => uiText(
+      _language,
+      'Perch area · visits vary',
+      'Percha · visitas variables',
+      'Место посадки · посещения различаются',
+      'Poleiro · visitas variáveis',
+    ),
+    'placed_encounter' => uiText(
+      _language,
+      'Encounter area · current position unverified',
+      'Zona de encuentro · posición actual sin verificar',
+      'Область встречи · текущее положение не подтверждено',
+      'Área de encontro · posição atual não verificada',
+    ),
     'native_static_pickup' => _t(
       /* l10n:map.nativeStaticPickup */ 'Native fixed source; in-game presence unverified',
       'Fuente fija nativa; presencia en el juego sin verificar',
@@ -575,7 +681,9 @@ class _MapScreenState extends State<MapScreen>
             ),
         };
       case MapTargetType.defense:
-        final defenses = await DefenseRepository.load(ptBrPreview: PtBrOverlay.isPreview(language));
+        final defenses = await DefenseRepository.load(
+          ptBrPreview: PtBrOverlay.isPreview(language),
+        );
         return {
           for (final defense in defenses)
             for (final variant in defense.variants)
@@ -590,7 +698,9 @@ class _MapScreenState extends State<MapScreen>
               ),
         };
       case MapTargetType.equipment:
-        final equipment = await EquipmentRepository.load(ptBrPreview: PtBrOverlay.isPreview(language));
+        final equipment = await EquipmentRepository.load(
+          ptBrPreview: PtBrOverlay.isPreview(language),
+        );
         return {
           for (final item in equipment.items)
             _presentationKey(
@@ -601,13 +711,22 @@ class _MapScreenState extends State<MapScreen>
               image: EntityAssetResolver.resolveEquipment(item).asset,
             ),
         };
+      case MapTargetType.egg:
+        final data = await G2TamingRepository.load();
+        return {
+          for (final r in (data.raw['records'] as List).cast<Map>())
+            _presentationKey(MapTargetType.egg, r['creatureId'] as String):
+              _MarkerPresentation(
+                name: data.name(r['eggId'] as String, language),
+                image: data.item(r['eggId'] as String)['icon'] as String,
+              ),
+        };
       case null:
         return const <String, _MarkerPresentation>{};
     }
   }
 }
 
-@visibleForTesting
 String mapCreatureCardAsset(EnemyIndexEntry creature) =>
     EntityAssetResolver.resolveEnemyIndex(
       creature,
@@ -651,11 +770,32 @@ Widget buildMapCanvas({
   required List<LocationRecord> markers,
   required ValueChanged<LocationRecord> onMarkerTap,
   bool focusResults = true,
+  List<Offset> route = const [],
+  Map<String, ({String name, String image})> creaturePresentations = const {},
+  Map<String, ({String name, String image})> equipmentPresentations = const {},
+  Map<String, ({String name, String image})> defensePresentations = const {},
 }) => _MapCanvas(
   definition: definition,
   markers: markers,
-  presentations: const <String, _MarkerPresentation>{},
+  presentations: {
+    for (final entry in creaturePresentations.entries)
+      _presentationKey(MapTargetType.creature, entry.key): _MarkerPresentation(
+        name: entry.value.name,
+        image: entry.value.image,
+      ),
+    for (final entry in equipmentPresentations.entries)
+      _presentationKey(MapTargetType.equipment, entry.key): _MarkerPresentation(
+        name: entry.value.name,
+        image: entry.value.image,
+      ),
+    for (final entry in defensePresentations.entries)
+      _presentationKey(MapTargetType.defense, entry.key): _MarkerPresentation(
+        name: entry.value.name,
+        image: entry.value.image,
+      ),
+  },
   focusResults: focusResults,
+  route: route,
   onMarkerTap: onMarkerTap,
 );
 
@@ -686,7 +826,9 @@ class _MapCanvas extends StatefulWidget {
     required this.presentations,
     required this.focusResults,
     required this.onMarkerTap,
+    this.route = const [],
   });
+  final List<Offset> route;
   final MapDefinition definition;
   final List<LocationRecord> markers;
   final Map<String, _MarkerPresentation> presentations;
@@ -825,6 +967,14 @@ class _MapCanvasState extends State<_MapCanvas> {
                       fit: BoxFit.contain,
                     ),
                   ),
+                  if (widget.route.length > 1)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          painter: SnakeRoutePainter(widget.route),
+                        ),
+                      ),
+                    ),
                   for (final cluster in clusters)
                     _positionedMarker(cluster, mode, texture, viewport),
                 ],
@@ -844,80 +994,64 @@ class _MapCanvasState extends State<_MapCanvas> {
   ) {
     final isCluster =
         mode == _MapRenderMode.clusters || cluster.markers.length > 1;
+    final ngState = mapNgState(cluster.markers);
     final width = mode == _MapRenderMode.cards && !isCluster ? 140.0 : 48.0;
     final height = mode == _MapRenderMode.cards && !isCluster ? 82.0 : 48.0;
-    final left = cluster.u * texture.width - width / 2;
+    // Marker dimensions are screen pixels even as the texture zooms.
+    final scale = math.max(_controller.value.getMaxScaleOnAxis(), .01);
+    final left = cluster.u * texture.width - width / (2 * scale);
     final top =
         cluster.v * texture.height -
-        (mode == _MapRenderMode.cards && !isCluster ? 70 : height / 2);
+        (mode == _MapRenderMode.cards && !isCluster ? 70 : height / 2) / scale;
     return Positioned(
       left: left,
       top: top,
-      width: width,
-      height: height,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: isCluster
-                ? _MapClusterMarker(
-                    count: cluster.markers.length,
-                    onTap: () => _zoomToCluster(cluster, viewport),
-                  )
-                : mode == _MapRenderMode.cards
-                ? _MapMiniCardMarker(
-                    presentation:
-                        widget.presentations[_presentationKey(
-                          cluster.markers.single.targetType,
-                          cluster.markers.single.targetId,
-                        )],
-                    onTap: () => widget.onMarkerTap(cluster.markers.single),
-                  )
-                : _MapPointerMarker(
-                    onTap: () => widget.onMarkerTap(cluster.markers.single),
-                  ),
-          ),
-          if (!isCluster && cluster.markers.single.ngPlusMin != null)
-            Positioned(
-              top: -5,
-              right: -5,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: cluster.markers.single.ngPlusExclusive
-                        ? const Color(0xFFCA5AFF)
-                        : const Color(0xFF45265A),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ColoredBox(
-                          color: const Color(0xFF352044),
-                          child: Image.asset(
-                            'assets/g1/ngplus_tinted_toast.png',
-                            width: 13,
-                            height: 13,
-                          ),
-                        ),
-                        Text(
-                          'NG+${cluster.markers.single.ngPlusMin}',
-                          style: TextStyle(
-                            color: cluster.markers.single.ngPlusExclusive
-                                ? Colors.black
-                                : Colors.white,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ],
+      width: width / scale,
+      height: height / scale,
+      child: FittedBox(
+        fit: BoxFit.fill,
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: isCluster
+                    ? _MapClusterMarker(
+                        count: cluster.markers.length,
+                        ngState: ngState,
+                        onTap: () => _openCluster(cluster, viewport),
+                      )
+                    : mode == _MapRenderMode.cards
+                    ? _MapMiniCardMarker(
+                        ngState: ngState,
+                        presentation:
+                            widget.presentations[_presentationKey(
+                              cluster.markers.single.targetType,
+                              cluster.markers.single.targetId,
+                            )],
+                        onTap: () => widget.onMarkerTap(cluster.markers.single),
+                      )
+                    : _MapPointerMarker(
+                        ngState: ngState,
+                        onTap: () => widget.onMarkerTap(cluster.markers.single),
+                      ),
+              ),
+              if (ngState != MapNgState.none)
+                Positioned(
+                  top: -5,
+                  right: -5,
+                  child: IgnorePointer(
+                    child: MapNgBadge(
+                      state: ngState,
+                      minimum: isCluster ? null : cluster.markers.single.ngPlusMin,
                     ),
                   ),
                 ),
-              ),
-            ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -925,20 +1059,32 @@ class _MapCanvasState extends State<_MapCanvas> {
   void _scheduleFocus(Size viewport) {
     final key =
         '${viewport.width}:${viewport.height}:${widget.definition.layer.id}:'
-        '${widget.markers.map((item) => item.id).join(',')}';
+        '${widget.markers.map((item) => item.id).join(',')}:${widget.route.length}';
     if (_appliedFocus == key) return;
     _appliedFocus = key;
     final bounds = widget.focusResults && widget.markers.isNotEmpty
         ? MapViewportTransform.boundsFor(widget.markers)
+        : widget.focusResults && widget.route.isNotEmpty
+        ? widget.route
+              .skip(1)
+              .fold<Rect>(
+                Rect.fromPoints(widget.route.first, widget.route.first),
+                (bounds, point) =>
+                    bounds.expandToInclude(Rect.fromPoints(point, point)),
+              )
         : null;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final saved = widget.focusResults ? null : _layerViewports[widget.definition.layer];
-      _controller.value = saved?.clone() ?? MapViewportTransform.frame(
-        viewport: viewport,
-        texture: widget.definition.textureSize,
-        normalizedBounds: bounds,
-      );
+      final saved = widget.focusResults
+          ? null
+          : _layerViewports[widget.definition.layer];
+      _controller.value =
+          saved?.clone() ??
+          MapViewportTransform.frame(
+            viewport: viewport,
+            texture: widget.definition.textureSize,
+            normalizedBounds: bounds,
+          );
     });
   }
 
@@ -950,14 +1096,74 @@ class _MapCanvasState extends State<_MapCanvas> {
       padding: 70,
     );
   }
+
+  Future<void> _openCluster(MapCluster cluster, Size viewport) async {
+    final markers = cluster.markers;
+    final coincident =
+        markers.length > 1 &&
+        markers.every(
+          (m) =>
+              (m.u - markers.first.u).abs() < .000001 &&
+              (m.v - markers.first.v).abs() < .000001,
+        );
+    final framed = MapViewportTransform.frame(
+      viewport: viewport,
+      texture: widget.definition.textureSize,
+      normalizedBounds: MapViewportTransform.boundsFor(markers),
+      padding: 70,
+    );
+    final canZoom =
+        framed.getMaxScaleOnAxis() >
+        _controller.value.getMaxScaleOnAxis() * 1.05;
+    if (!coincident && canZoom) {
+      _zoomToCluster(cluster, viewport);
+      return;
+    }
+    final selected = await showModalBottomSheet<LocationRecord>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView.builder(
+          shrinkWrap: true,
+          itemCount: markers.length,
+          itemBuilder: (context, index) {
+            final marker = markers[index];
+            final presentation =
+                widget.presentations[_presentationKey(
+                  marker.targetType,
+                  marker.targetId,
+                )];
+            return ListTile(
+              leading: const Icon(Icons.place_outlined),
+              title: Text(
+                presentation?.name ??
+                    uiText(
+                      Localizations.localeOf(context).languageCode,
+                      'Location ${index + 1}',
+                      'Ubicación ${index + 1}',
+                      'Место ${index + 1}',
+                      'Local ${index + 1}',
+                    ),
+              ),
+              onTap: () => Navigator.pop(context, marker),
+            );
+          },
+        ),
+      ),
+    );
+    if (selected != null && mounted) widget.onMarkerTap(selected);
+  }
 }
 
 enum _MapRenderMode { clusters, pointers, cards }
 
 class _MapClusterMarker extends StatelessWidget {
-  const _MapClusterMarker({required this.count, required this.onTap});
+  const _MapClusterMarker({
+    required this.count, required this.onTap, required this.ngState,
+  });
 
   final int count;
+  final MapNgState ngState;
   final VoidCallback onTap;
 
   @override
@@ -965,7 +1171,8 @@ class _MapClusterMarker extends StatelessWidget {
     button: true,
     label: PtBrOverlay.isPreview(Localizations.localeOf(context).languageCode)
         ? PtBrOverlay.template('map:clusterA11y', {'count': count})
-        : /* l10n:map.clusterA11y */ '$count markers',
+        : uiText(Localizations.localeOf(context).languageCode,
+            '$count markers', '$count marcadores', 'Меток: $count', '$count marcadores'),
     child: GestureDetector(
       key: const ValueKey('map-cluster-marker'),
       behavior: HitTestBehavior.opaque,
@@ -975,9 +1182,15 @@ class _MapClusterMarker extends StatelessWidget {
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: Colors.cyan.shade300,
+            color: ngState == MapNgState.exclusive
+                ? mapNgExclusiveColor
+                : Colors.cyan.shade300,
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.black, width: 2),
+            border: Border.all(
+              color: ngState == MapNgState.mixed || ngState == MapNgState.conditional
+                  ? mapNgExclusiveColor : Colors.black,
+              width: 2,
+            ),
             boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black54)],
           ),
           alignment: Alignment.center,
@@ -995,26 +1208,35 @@ class _MapClusterMarker extends StatelessWidget {
 }
 
 class _MapPointerMarker extends StatelessWidget {
-  const _MapPointerMarker({required this.onTap});
+  const _MapPointerMarker({required this.onTap, required this.ngState});
 
   final VoidCallback onTap;
+  final MapNgState ngState;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: /* l10n:map.markerA11y */ 'Map marker',
+    label: uiText(
+      Localizations.localeOf(context).languageCode,
+      'Map marker',
+      'Marcador del mapa',
+      'Метка карты',
+      'Marcador do mapa',
+    ),
     child: GestureDetector(
       key: const ValueKey('map-pointer-marker'),
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: const Center(
+      child: Center(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.amber,
+            color: ngState == MapNgState.exclusive ? mapNgExclusiveColor : Colors.amber,
             shape: BoxShape.circle,
-            boxShadow: [BoxShadow(blurRadius: 4, color: Colors.black54)],
+            border: ngState == MapNgState.mixed || ngState == MapNgState.conditional
+                ? Border.all(color: mapNgExclusiveColor, width: 2) : null,
+            boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black54)],
           ),
-          child: Padding(
+          child: const Padding(
             padding: EdgeInsets.all(6),
             child: Icon(Icons.location_on, size: 24, color: Colors.black),
           ),
@@ -1025,17 +1247,28 @@ class _MapPointerMarker extends StatelessWidget {
 }
 
 class _MapMiniCardMarker extends StatelessWidget {
-  const _MapMiniCardMarker({required this.presentation, required this.onTap});
+  const _MapMiniCardMarker({
+    required this.presentation, required this.onTap, required this.ngState,
+  });
 
   final _MarkerPresentation? presentation;
   final VoidCallback onTap;
+  final MapNgState ngState;
 
   @override
   Widget build(BuildContext context) {
     final data = presentation;
     return Semantics(
       button: true,
-      label: data?.name ?? 'Map marker',
+      label:
+          data?.name ??
+          uiText(
+            Localizations.localeOf(context).languageCode,
+            'Map marker',
+            'Marcador del mapa',
+            'Метка карты',
+            'Marcador do mapa',
+          ),
       child: GestureDetector(
         key: const ValueKey('map-mini-card-marker'),
         behavior: HitTestBehavior.opaque,
@@ -1045,7 +1278,12 @@ class _MapMiniCardMarker extends StatelessWidget {
           children: [
             Material(
               elevation: 4,
-              borderRadius: BorderRadius.circular(10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+                side: ngState == MapNgState.none
+                    ? BorderSide.none
+                    : const BorderSide(color: mapNgExclusiveColor, width: 2),
+              ),
               color: Theme.of(context).colorScheme.surface,
               child: SizedBox(
                 height: 58,
@@ -1055,18 +1293,26 @@ class _MapMiniCardMarker extends StatelessWidget {
                     children: [
                       SizedBox.square(
                         dimension: 46,
-                        child: Image.asset(
-                          data?.image ??
-                              EntityAssetResolver.creatureCardFallback,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, _, _) =>
-                              const Icon(Icons.pest_control),
-                        ),
+                        child: data == null || data.image.isEmpty
+                            ? const Icon(Icons.location_on_outlined)
+                            : Image.asset(
+                                data.image,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, _, _) =>
+                                    const Icon(Icons.pest_control),
+                              ),
                       ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          data?.name ?? 'Marker',
+                          data?.name ??
+                              uiText(
+                                Localizations.localeOf(context).languageCode,
+                                'Map location',
+                                'Ubicación del mapa',
+                                'Метка',
+                                'Local do mapa',
+                              ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -1080,10 +1326,43 @@ class _MapMiniCardMarker extends StatelessWidget {
                 ),
               ),
             ),
-            const Icon(Icons.location_on, size: 24, color: Colors.amber),
+            Icon(Icons.location_on, size: 24,
+              color: ngState == MapNgState.exclusive ? mapNgExclusiveColor : Colors.amber),
           ],
         ),
       ),
     );
   }
+}
+
+/// Dibuja la spline proyectada sin cerrar el recorrido.
+class SnakeRoutePainter extends CustomPainter {
+  const SnakeRoutePainter(this.points);
+  final List<Offset> points;
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (points.length < 2) return;
+    final path = Path()
+      ..moveTo(points.first.dx * size.width, points.first.dy * size.height);
+    for (final point in points.skip(1)) {
+      path.lineTo(point.dx * size.width, point.dy * size.height);
+    }
+    for (final paint in [
+      Paint()
+        ..color = const Color(0xff182433)
+        ..strokeWidth = 6
+        ..style = PaintingStyle.stroke,
+      Paint()
+        ..color = const Color(0xffffd54f)
+        ..strokeWidth = 3
+        ..style = PaintingStyle.stroke,
+    ]) {
+      paint.strokeJoin = StrokeJoin.round;
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant SnakeRoutePainter oldDelegate) =>
+      oldDelegate.points != points;
 }

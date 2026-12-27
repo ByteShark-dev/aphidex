@@ -63,7 +63,7 @@ class AphidexWeakpointResolver implements WeakpointResolver {
         .toSet()
         .toList(growable: false);
     final damage = switch (weakpoint.susceptibleDamage) {
-      'stabbing_arrows_only' => 'projectile_piercing',
+      'stabbing_arrows_only' || 'stabbingArrowsOnly' => 'projectile_piercing',
       final value when value.trim().isNotEmpty => value,
       _ => 'unknown',
     };

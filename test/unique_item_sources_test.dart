@@ -63,7 +63,7 @@ void main() {
     EquipmentRepository.clearCache();
     final map = await MapRepository.load();
     final equipment = await EquipmentRepository.load();
-    expect(map.markers, hasLength(4565));
+    expect(map.markers, hasLength(4579));
     final sources = map.markers
         .where((marker) => marker.targetType == MapTargetType.equipment)
         .toList();
@@ -86,23 +86,23 @@ void main() {
     }
   });
 
-  test('G1 schematic map loads 35 approximate sites and five visual controls',
+  test('G1 schematic map loads 35 approximate sites and ten defenses',
       () async {
     MapRepository.clearCache();
     final map = await MapRepository.loadG1();
     expect(map.maps.keys, contains(MapLayer.surface));
-    expect(map.markers, hasLength(40));
+    expect(map.markers, hasLength(45));
     expect(
       map.markers.where((marker) => marker.type == 'approximate_native_source'),
       hasLength(35),
     );
     expect(
-      map.markers.where((marker) => marker.type == 'static_visual_reference'),
-      hasLength(5),
+      map.markers.where((marker) => marker.type == 'defense_event'),
+      hasLength(10),
     );
     expect(
       map.markers.map((marker) => marker.id).toSet(),
-      hasLength(40),
+      hasLength(45),
     );
     expect(
       map.markers.every(

@@ -130,12 +130,18 @@ class _TutorialHostState extends State<TutorialHost>
         return 'detailSummary';
       case TutorialStep.detailVariant:
         return 'detailVariant';
+      case TutorialStep.detailCombat:
+        return 'detailCombat';
       case TutorialStep.detailRecommendations:
         return 'detailRecommendations';
       case TutorialStep.detailEffects:
         return 'detailEffects';
       case TutorialStep.detailEffect:
         return 'detailEffect';
+      case TutorialStep.detailLoot:
+        return 'detailLoot';
+      case TutorialStep.detailLocation:
+        return 'detailLocation';
       case TutorialStep.codexCard:
         return 'codexCard';
       case TutorialStep.codexEquipment:

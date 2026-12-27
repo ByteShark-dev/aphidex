@@ -346,21 +346,15 @@ void main() {
     await tester.tap(find.text('Weapon recommendations'));
     await tester.pumpWidget(screen(raid, 'raid'));
     await tester.pumpWidget(screen(named, 'named'));
-    for (
-      var i = 0;
-      i < 10 && find.text('Verified variant parameters').evaluate().isEmpty;
-      i++
-    ) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 30)),
-      );
+    for (var i = 0; i < 20 &&
+        find.textContaining('Selected context · named').evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.textContaining('Selected context · named'), findsOneWidget);
     expect(find.textContaining('Selected context · raid'), findsNothing);
-    await tester.tap(find.text('Verified variant parameters'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('1375.0'), findsOneWidget);
+    expect(find.text('Verified variant parameters'), findsNothing);
+    expect(find.textContaining('1375.0'), findsNothing);
     expect(find.textContaining('1075.0'), findsNothing);
   });
 

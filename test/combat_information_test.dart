@@ -135,7 +135,11 @@ void main() {
     expect(find.text('Guardia enemiga'), findsOneWidget);
     await tester.tap(find.text('Grounded 1'));
     await tester.pump();
-    expect(find.textContaining('G1 V2 ofrece perfiles'), findsOneWidget);
+    expect(
+      find.textContaining('Hay perfiles individuales de aturdimiento'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('G1 V2'), findsNothing);
     expect(find.text('Mosquito'), findsOneWidget);
   });
 }

@@ -1,22 +1,54 @@
 import 'equipment.dart';
 import 'location.dart';
 
+/// Condiciones explícitas de una entrada del calendario.
+class ScheduleConditions {
+  const ScheduleConditions({this.startActivated, this.minimumPlayers});
+  final bool? startActivated;
+  final int? minimumPlayers;
+  factory ScheduleConditions.fromJson(Object? raw) {
+    final json = raw is Map ? raw : const {};
+    return ScheduleConditions(
+      startActivated: json['startActivated'] as bool?,
+      minimumPlayers: json['minimumPlayers'] as int?,
+    );
+  }
+}
+
+class ScheduledEncounter {
+  const ScheduledEncounter({required this.conditions, required this.creatures});
+  final ScheduleConditions conditions;
+  final List<ScheduledCreature> creatures;
+  factory ScheduledEncounter.fromJson(Map<String, dynamic> json) =>
+      ScheduledEncounter(
+        conditions: ScheduleConditions.fromJson(json['conditions']),
+        creatures: (json['rows'] as List? ?? const [])
+            .whereType<Map>()
+            .map((r) => ScheduledCreature.fromJson(r.cast<String, dynamic>()))
+            .toList(growable: false),
+      );
+}
+
 class ScheduledCreature {
   final String technicalId;
   final String? publicId;
   final int count;
+  final ScheduleConditions conditions;
 
   const ScheduledCreature({
     required this.technicalId,
     this.publicId,
     required this.count,
+    this.conditions = const ScheduleConditions(),
   });
 
   factory ScheduledCreature.fromJson(Map<String, dynamic> json) =>
       ScheduledCreature(
-        technicalId: json['technicalId']?.toString() ?? '',
+        technicalId:
+            json['technicalId']?.toString() ?? json['id']?.toString() ?? '',
         publicId: json['publicId']?.toString(),
         count: json['count'] as int? ?? 0,
+        conditions: ScheduleConditions.fromJson(json['conditions']),
       );
 }
 
@@ -27,6 +59,7 @@ class ScheduledGroup {
   final int? declaredScheduledCreatures;
   final String compositionStatus;
   final List<ScheduledCreature> creatures;
+  final List<ScheduledEncounter> encounters;
 
   const ScheduledGroup({
     required this.sourceIndex,
@@ -35,18 +68,31 @@ class ScheduledGroup {
     this.declaredScheduledCreatures,
     this.compositionStatus = 'complete',
     required this.creatures,
+    this.encounters = const [],
   });
 
   factory ScheduledGroup.fromJson(Map<String, dynamic> json) => ScheduledGroup(
     sourceIndex: json['index'] as int? ?? 0,
     displayOrdinal: json['displayOrdinal'] as int? ?? 0,
+    encounters: (json['encounters'] as List? ?? const [])
+        .whereType<Map>()
+        .map((r) => ScheduledEncounter.fromJson(r.cast<String, dynamic>()))
+        .toList(growable: false),
     timeSeconds: (json['timeSeconds'] as num?)?.toDouble(),
     declaredScheduledCreatures: json['declaredScheduledCreatures'] as int?,
     compositionStatus: json['compositionStatus']?.toString() ?? 'complete',
-    creatures: (json['creatures'] as List? ?? const [])
-        .whereType<Map>()
-        .map((item) => ScheduledCreature.fromJson(item.cast<String, dynamic>()))
-        .toList(growable: false),
+    creatures:
+        (json['creatures'] as List? ??
+                (json['encounters'] as List? ?? const [])
+                    .whereType<Map>()
+                    .expand((e) => e['rows'] as List? ?? const [])
+                    .toList())
+            .whereType<Map>()
+            .map(
+              (item) =>
+                  ScheduledCreature.fromJson(item.cast<String, dynamic>()),
+            )
+            .toList(growable: false),
   );
 }
 
@@ -192,6 +238,11 @@ class DefenseVariant {
   final String image;
   final String markerAsset;
   final String imageStatus;
+  final num? health;
+  final int? hits;
+  final int? science;
+  final Map? activation;
+  final Map? completion;
 
   const DefenseVariant({
     required this.id,
@@ -204,6 +255,11 @@ class DefenseVariant {
     required this.rewards,
     required this.image,
     this.markerAsset = '',
+    this.health,
+    this.hits,
+    this.science,
+    this.activation,
+    this.completion,
     required this.imageStatus,
   });
 
@@ -214,6 +270,11 @@ class DefenseVariant {
       id: json['id']?.toString() ?? '',
       name: EquipmentLabel.fromJson(json['name']),
       difficulty: json['difficulty']?.toString(),
+      health: json['health'] as num?,
+      hits: json['hits'] as int?,
+      science: json['science'] as int?,
+      activation: json['activation'] as Map?,
+      completion: json['completion'] as Map?,
       totalCreatures: json['totalCreatures'] as int? ?? 0,
       location: LocationRecord(
         id: '${json['id']}_location',

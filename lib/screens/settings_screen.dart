@@ -9,6 +9,8 @@ import '../controllers/monetization_controller.dart';
 import '../controllers/review_prompt_controller.dart';
 import '../controllers/theme_controller.dart';
 import '../controllers/tutorial_controller.dart';
+import '../controllers/whats_new_controller.dart';
+import '../i18n/ui_text.dart';
 import '../i18n/app_localizations.dart';
 import '../i18n/data_management_strings.dart';
 import 'credits_screen.dart';
@@ -372,6 +374,14 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
             ],
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.new_releases_outlined),
+                title: Text(uiText(l10n.languageCode, "What's new", 'Novedades',
+                    'Что нового', 'Novidades')),
+                onTap: () => WhatsNewController.openHistory(context),
+              ),
+            ),
             Card(
               child: ListTile(
                 key: const ValueKey('restart-tutorial-tile'),

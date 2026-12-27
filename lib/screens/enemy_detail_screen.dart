@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../i18n/pt_br_overlay.dart';
 import '../i18n/ui_text.dart';
@@ -19,12 +21,28 @@ import '../data/weakpoint_resolver.dart';
 import '../i18n/app_localizations.dart';
 import '../layout/app_breakpoints.dart';
 import '../models/enemy.dart';
+import '../models/catalog_entry_kind.dart';
 import '../models/creature_combat_context.dart';
 import '../services/g2_variant_profile.dart';
-import '../data/loot_summary.dart';
+import '../data/native_loot_repository.dart';
+import '../data/native_item_repository.dart';
+import '../data/progression_repository.dart';
+import '../data/loot_presentation.dart';
+import '../data/g1_encounter_repository.dart';
+import '../data/content_repositories.dart';
+import '../models/defense_event.dart';
+import '../data/garter_snake_route_repository.dart';
+import '../data/creature_detail_presentation.dart';
+import '../widgets/native_item_label.dart';
+import '../widgets/g2_taming_guide.dart';
+import 'g1_equipment_map_screen.dart';
 import '../widgets/progression_sections.dart';
 import '../widgets/global_damage_reduction.dart';
 import '../widgets/combat_information.dart';
+import '../widgets/stun_resistance_panel.dart';
+import '../widgets/creature_mobility_section.dart';
+import '../widgets/g1_attack_impacts.dart';
+import '../widgets/g2_attack_effect_details.dart';
 import '../models/enemy_index_entry.dart';
 import '../models/game_pick.dart';
 import '../models/location.dart';
@@ -35,7 +53,6 @@ import '../widgets/weapon_recommendations_section_v2.dart';
 import '../widgets/overflow_marquee_text.dart';
 import '../widgets/state_panels.dart';
 import 'defense_detail_screen.dart';
-import '../widgets/defense_loadout_section.dart';
 import 'effect_codex_screen.dart';
 import 'map_screen.dart';
 
@@ -63,6 +80,8 @@ bool _hasVisibleLocalizedList(
 /// Single navigation guard shared by the detail UI and isolation tests.
 bool canOpenCreatureMap(Enemy enemy) {
   if (enemy.game != 'g2') return false;
+  if (enemy.id == 'g2_crow') return true;
+  if (enemy.id == GarterSnakeRouteRepository.targetId) return true;
   if (enemy.locations.isNotEmpty) return true;
   return enemy.eventAppearances.isNotEmpty;
 }
@@ -71,6 +90,7 @@ Future<void> _openTutorialAwareEffectDetails(
   BuildContext context,
   String effectId, {
   String? tutorialEffectId,
+  required String game,
 }) async {
   final tutorial = TutorialController.instance;
   if (tutorial.step == TutorialStep.detailEffect &&
@@ -79,7 +99,7 @@ Future<void> _openTutorialAwareEffectDetails(
     return;
   }
 
-  await showEffectInfoSheet(context, effectId: effectId);
+  await showEffectInfoSheet(context, effectId: effectId, initialGame: game);
 }
 
 List<String> _mergeStringIds(
@@ -156,6 +176,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
   _DetailSection _detailSection = _DetailSection.summary;
   bool _initialCombatContextPending = true;
   final _detailScrollController = ScrollController();
+  final _airborneSelections = <String, bool>{};
   TutorialStep? _lastTutorialStep;
 
   void _syncTutorialSection() {
@@ -163,20 +184,26 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
     final step = tutorial.step;
     if (step == _lastTutorialStep) return;
     _lastTutorialStep = step;
-    if (tutorial.demoEnemyId != _currentId) return;
+    if (!tutorial.isDemoVariant(_currentId)) return;
     final section = switch (step) {
+      TutorialStep.detailCombat ||
       TutorialStep.detailRecommendations ||
       TutorialStep.detailEffects ||
       TutorialStep.detailEffect => _DetailSection.combat,
+      TutorialStep.detailLoot => _DetailSection.loot,
+      TutorialStep.detailLocation => _DetailSection.location,
       TutorialStep.detailSummary ||
       TutorialStep.detailVariant => _DetailSection.summary,
       _ => null,
     };
-    if (section == null || section == _detailSection) return;
+    if (section == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || tutorial.step != step) return;
+      final changedSection = _detailSection != section;
       setState(() => _detailSection = section);
-      if (_detailScrollController.hasClients) _detailScrollController.jumpTo(0);
+      if (changedSection && _detailScrollController.hasClients) {
+        _detailScrollController.jumpTo(0);
+      }
     });
   }
 
@@ -402,6 +429,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
       context,
       effectId,
       tutorialEffectId: tutorialEffectId,
+      game: _currentGame,
     );
   }
 
@@ -412,19 +440,13 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
     };
   }
 
-  Future<void> _selectVariant(String game) async {
+  void _selectVariant(String game) {
     final nextIndex = _variantIndexWhereGame(game);
     if (nextIndex == -1 || nextIndex == _selectedIndex) {
       return;
     }
 
-    await LocalStorage.setString(
-      _variantPreferenceKey(_currentSpeciesKey),
-      game,
-    );
-    if (!mounted) {
-      return;
-    }
+    final preferenceKey = _variantPreferenceKey(_currentSpeciesKey);
     final languageCode = _loadedLanguageCode ?? context.l10n.languageCode;
     final nextGroupSummaries = _loadGroupSummaries(
       languageCode,
@@ -445,6 +467,8 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
         );
       }
     });
+    TutorialController.instance.selectDemoVariant(_currentId);
+    unawaited(LocalStorage.setString(preferenceKey, game));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       TutorialController.instance.requestTargetRefresh();
     });
@@ -476,6 +500,15 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
             return _buildLoadingScaffold(context);
           }
           if (snapshot.hasError || !snapshot.hasData) {
+            if (TutorialController.instance.isDemoVariant(_currentId)) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) {
+                  TutorialController.instance.markDetailUnavailable(
+                    widget.tutorialTargetScope,
+                  );
+                }
+              });
+            }
             return _buildErrorScaffold(context, snapshot.error);
           }
           return _buildLoaded(context, snapshot.data!);
@@ -720,11 +753,14 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
       if (enemy.loot.isNotEmpty ||
           enemy.advancedLootTable.isNotEmpty ||
           enemy.lootTransformations.isNotEmpty ||
-          enemy.rewardUnlocks.isNotEmpty)
+          enemy.rewardUnlocks.isNotEmpty ||
+          NativeLootRepository.cached?.profiles(enemy.game, enemy.id).isNotEmpty == true)
         _DetailSection.loot,
       if (_hasVisibleLocalizedList(enemy.environments, languageCode) ||
           _hasLocalizedText(enemy.respawnInfo, languageCode) ||
           enemy.locations.isNotEmpty ||
+          (enemy.game == 'g1' &&
+              G1EncounterData.creatureIds.contains(enemy.id)) ||
           enemy.eventAppearances.isNotEmpty ||
           enemy.appearanceType != 'unknown')
         _DetailSection.location,
@@ -732,6 +768,28 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
     final activeSection = availableSections.contains(_detailSection)
         ? _detailSection
         : _DetailSection.summary;
+    final tutorialStep = tutorial.step;
+    final expectedSection = switch (tutorialStep) {
+      TutorialStep.detailSummary || TutorialStep.detailVariant =>
+        _DetailSection.summary,
+      TutorialStep.detailCombat ||
+      TutorialStep.detailRecommendations ||
+      TutorialStep.detailEffects ||
+      TutorialStep.detailEffect => _DetailSection.combat,
+      TutorialStep.detailLoot => _DetailSection.loot,
+      TutorialStep.detailLocation => _DetailSection.location,
+      _ => null,
+    };
+    if (tutorialStep != null &&
+        expectedSection != null &&
+        expectedSection == _detailSection &&
+        tutorial.isDemoVariant(enemy.id)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          tutorial.markDetailReady(tutorialStep, widget.tutorialTargetScope);
+        }
+      });
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -756,7 +814,20 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
       body: SafeArea(
         top: false,
         minimum: const EdgeInsets.only(bottom: 12),
-        child: ListView(
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(pagePadding.left, 4, pagePadding.right, 4),
+              child: _DetailSectionPicker(
+                selected: activeSection,
+                sections: availableSections,
+                language: languageCode,
+                tutorialScope: widget.tutorialTargetScope,
+                onSelected: _selectDetailSection,
+              ),
+            ),
+            Expanded(child: _DetailScroll(
+              eager: tutorial.isActive && tutorial.isDemoVariant(enemy.id),
           controller: _detailScrollController,
           padding: EdgeInsets.fromLTRB(
             pagePadding.left,
@@ -803,7 +874,8 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
               ),
               const SizedBox(height: 12),
             ],
-            useSummaryRow
+            if (activeSection == _DetailSection.summary)
+              useSummaryRow
                 ? Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -881,15 +953,58 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
               ),
               const SizedBox(height: 12),
             ],
-            _DetailSectionPicker(
-              selected: activeSection,
-              sections: availableSections,
-              language: languageCode,
-              onSelected: (section) => setState(() => _detailSection = section),
-            ),
-            const SizedBox(height: 16),
             if (activeSection == _DetailSection.summary) ...[
               const SizedBox(height: 18),
+              if (enemy.healthDisplay.shouldRender && !enemy.hideHealth) ...[
+                _HealthBar(
+                  health: effectiveHealth,
+                  displayMode: enemy.healthDisplay,
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (normalizedElementalWeaknesses.isNotEmpty ||
+                  normalizedDamageWeaknesses.isNotEmpty) ...[
+                Text(
+                  l10n.weaknessesTitle,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                _BonusWrap(
+                  game: enemy.game,
+                  bonuses: [
+                    ...normalizedElementalWeaknesses,
+                    ...normalizedDamageWeaknesses,
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (specificResistance.isNotEmpty) ...[
+                Text(
+                  l10n.resistancesTitle,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                _BonusWrap(game: enemy.game, bonuses: specificResistance, dim: true),
+                const SizedBox(height: 12),
+              ],
+              if (globalReduction != null)
+                GlobalDamageReductionNotice(
+                  bonus: globalReduction,
+                  language: languageCode,
+                  condition: globalCondition,
+                ),
+              if (availableSections.contains(_DetailSection.combat))
+                TextButton.icon(
+                  onPressed: () => _selectDetailSection(_DetailSection.combat),
+                  icon: const Icon(Icons.sports_mma),
+                  label: Text(
+                    uiText(
+                      languageCode,
+                      'View combat',
+                      'Ver combate',
+                      'Посмотреть бой',
+                      'Ver combate',
+                    ),
+                  ),
+                ),
               if (CreatureKillTracking.supportsEnemy(enemy)) ...[
                 _KillCountSection(enemyId: enemy.id),
                 const SizedBox(height: 18),
@@ -917,9 +1032,38 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   health: effectiveHealth,
                   displayMode: enemy.healthDisplay,
                 ),
+                if ((enemy.game == 'g1' || enemy.game == 'g2') &&
+                    enemy.isKillable &&
+                    enemy.entryKind == CatalogEntryKind.creature) ...[
+                  const SizedBox(height: 8),
+                  if (enemy.bossPhases.isEmpty)
+                    StunResistancePanel(
+                      combat: combatContext,
+                      airborneSelection:
+                          _airborneSelections[combatContext.identity],
+                      onAirborneChanged: (value) {
+                        _airborneSelections[combatContext.identity] = value;
+                      },
+                    )
+                  else
+                    Text(
+                      uiText(
+                        languageCode,
+                        'Phase-specific stun values are unavailable.',
+                        'Los valores de aturdimiento por fase no están disponibles.',
+                        'Значения оглушения по фазам недоступны.',
+                        'Valores de atordoamento por fase indisponíveis.',
+                      ),
+                    ),
+                ],
                 const SizedBox(height: 18),
               ],
               if ((enemy.game == 'g1' || enemy.game == 'g2') &&
+                  enemy.isKillable &&
+                  enemy.entryKind == CatalogEntryKind.creature)
+                CreatureMobilitySection(combat: combatContext),
+              if ((enemy.game == 'g1' || enemy.game == 'g2') &&
+                  enemy.isKillable &&
                   selectedEncounter == null &&
                   selectedInfusion == null)
                 CombatProfileLink(
@@ -928,16 +1072,32 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   label: enemy.name.resolve(languageCode),
                 ),
               if ((enemy.game == 'g1' || enemy.game == 'g2') &&
-                  !enemy.hideHealth) ...[
-                WeaponRecommendationsSection(
-                  enemy: enemy,
-                  combatContext: combatContext,
-                  contextLabel: [
-                    if (selectedEncounter != null)
-                      selectedEncounter.name.resolve(languageCode),
-                    if (selectedInfusion != null)
-                      selectedInfusion.name.resolve(languageCode),
-                  ].join(' · '),
+                  !combatContext.isVariant &&
+                  enemy.isKillable &&
+                  enemy.entryKind == CatalogEntryKind.creature)
+                CombatProfileExample(
+                  game: enemy.game,
+                  id: enemy.id,
+                  includeStun: false,
+                ),
+              if ((enemy.game == 'g1' || enemy.game == 'g2') &&
+                  enemy.isKillable &&
+                  !enemy.hideHealth &&
+                  enemy.collectionGroup != 'buggy' &&
+                  enemy.buggyProfile == null &&
+                  enemy.entryKind == CatalogEntryKind.creature) ...[
+                wrapTutorialAnchor(
+                  tutorialAnchorDetailRecommendations,
+                  child: WeaponRecommendationsSection(
+                    enemy: enemy,
+                    combatContext: combatContext,
+                    contextLabel: [
+                      if (selectedEncounter != null)
+                        selectedEncounter.name.resolve(languageCode),
+                      if (selectedInfusion != null)
+                        selectedInfusion.name.resolve(languageCode),
+                    ].join(' · '),
+                  ),
                 ),
                 const SizedBox(height: 18),
               ],
@@ -958,6 +1118,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                             ),
                             const SizedBox(height: 8),
                             _BonusWrap(
+                              game: enemy.game,
                               bonuses: normalizedElementalWeaknesses,
                               tutorialEffectId: tutorialEffectId,
                               tutorialEffectKeyBuilder:
@@ -981,6 +1142,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                             ),
                             const SizedBox(height: 8),
                             _BonusWrap(
+                              game: enemy.game,
                               bonuses: normalizedDamageWeaknesses,
                               tutorialEffectId: tutorialEffectId,
                               tutorialEffectKeyBuilder:
@@ -993,6 +1155,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                     ],
                     if (enemy.resolvedWeakPoints.isNotEmpty) ...[
                       _WeakPointsSection(
+                        game: enemy.game,
                         points: enemy.resolvedWeakPoints,
                         tutorialEffectId: tutorialEffectId,
                         tutorialEffectKeyBuilder: consumeTutorialEffectKey,
@@ -1020,6 +1183,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                             ),
                             const SizedBox(height: 8),
                             _BonusWrap(
+                              game: enemy.game,
                               bonuses: specificResistance,
                               dim: true,
                               tutorialEffectId: tutorialEffectId,
@@ -1128,6 +1292,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                     ],
                     if (enemy.resolvedWeakPoints.isNotEmpty) ...[
                       _WeakPointsSection(
+                        game: enemy.game,
                         points: enemy.resolvedWeakPoints,
                         tutorialEffectId: tutorialEffectId,
                         tutorialEffectKeyBuilder: consumeTutorialEffectKey,
@@ -1193,6 +1358,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   enemy.inflicts.isNotEmpty ||
                   effectiveTraits.isNotEmpty) ...[
                 _InflictsTraitsSection(
+                  game: enemy.game,
                   inflictsEffects: effectiveInflictsEffects,
                   inflicts: enemy.inflicts,
                   traits: effectiveTraits,
@@ -1235,6 +1401,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                 _CombatStatsSection(
                   stats: enemy.combatStats!,
                   fallbackHealth: effectiveHealth?.value,
+                  showStun: enemy.game != 'g1' && enemy.game != 'g2',
                   showHealth:
                       !enemy.healthDisplay.shouldRender && !enemy.hideHealth,
                   l10n: l10n,
@@ -1248,6 +1415,10 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   languageCode: languageCode,
                 ),
                 const SizedBox(height: 18),
+                if (enemy.game == 'g2') ...[
+                  G2TamingSection(creatureId: enemy.id),
+                  const SizedBox(height: 18),
+                ],
               ],
               if (enemy.bossPhases.isNotEmpty) ...[
                 _BossPhasesSection(
@@ -1263,7 +1434,8 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                 ),
                 const SizedBox(height: 18),
               ],
-              if ((_hasCombatMoves(enemy) || effectiveAttacks.isNotEmpty) &&
+              if (!g1NonDuelIds.contains(enemy.id) &&
+                  (_hasCombatMoves(enemy) || effectiveAttacks.isNotEmpty) &&
                   enemy.bossPhases.isEmpty) ...[
                 _CollapsibleCardSection(
                   title: enemy.abilities.isNotEmpty
@@ -1278,9 +1450,37 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                         )
                       : _AttackListSection(
                           attacks: effectiveAttacks,
+                          enemyId:
+                              enemy.game == 'g1' && !combatContext.isVariant
+                              ? enemy.id
+                              : null,
+                          g2EnemyId:
+                              enemy.game == 'g2' && !combatContext.isVariant
+                              ? enemy.id
+                              : null,
                           embedded: true,
                         ),
                 ),
+                if (enemy.game == 'g2' &&
+                    !combatContext.isVariant &&
+                    enemy.abilities.isNotEmpty &&
+                    effectiveAttacks.any((a) => a.statusEffects.isNotEmpty))
+                  _CollapsibleCardSection(
+                    title: uiText(
+                      languageCode,
+                      'Effects by attack',
+                      'Efectos por ataque',
+                      'Эффекты атак',
+                      'Efeitos por ataque',
+                    ),
+                    child: _AttackListSection(
+                      attacks: effectiveAttacks
+                          .where((a) => a.statusEffects.isNotEmpty)
+                          .toList(),
+                      g2EnemyId: enemy.id,
+                      embedded: true,
+                    ),
+                  ),
                 const SizedBox(height: 18),
               ],
               if (behavior != null) ...[
@@ -1309,8 +1509,11 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
             if (activeSection == _DetailSection.loot) ...[
               if (enemy.loot.isNotEmpty ||
                   enemy.advancedLootTable.isNotEmpty ||
-                  enemy.lootTransformations.isNotEmpty) ...[
-                _LootSection(
+                  enemy.lootTransformations.isNotEmpty ||
+                  NativeLootRepository.cached?.profiles(enemy.game, enemy.id).isNotEmpty == true) ...[
+                CreatureLootSection(
+                  creatureId: enemy.id,
+                  game: enemy.game,
                   loot: enemy.loot,
                   advancedLoot: enemy.advancedLootTable,
                   transformations: enemy.lootTransformations,
@@ -1318,11 +1521,6 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   languageCode: languageCode,
                   embedded: true,
                 ),
-                if (enemy.game == 'g1')
-                  G1ProgressionLoot(
-                    creatureId: enemy.id,
-                    language: languageCode,
-                  ),
                 const SizedBox(height: 18),
               ],
               if (enemy.rewardUnlocks.isNotEmpty) ...[
@@ -1359,10 +1557,46 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
               child: const InlineBannerAdCard(),
             ),
           ],
+        )),
+          ],
         ),
       ),
     );
   }
+
+  void _selectDetailSection(_DetailSection section) {
+    if (_detailSection == section) return;
+    setState(() => _detailSection = section);
+    if (_detailScrollController.hasClients) _detailScrollController.jumpTo(0);
+  }
+}
+
+/// During the guide, keep anchors mounted so they can be scrolled into view.
+/// Normal browsing keeps the lazy list.
+class _DetailScroll extends StatelessWidget {
+  const _DetailScroll({
+    required this.eager,
+    required this.controller,
+    required this.padding,
+    required this.children,
+  });
+
+  final bool eager;
+  final ScrollController controller;
+  final EdgeInsets padding;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => eager
+      ? SingleChildScrollView(
+          controller: controller,
+          padding: padding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        )
+      : ListView(controller: controller, padding: padding, children: children);
 }
 
 class _DetailSectionPicker extends StatelessWidget {
@@ -1370,11 +1604,13 @@ class _DetailSectionPicker extends StatelessWidget {
     required this.selected,
     required this.sections,
     required this.language,
+    required this.tutorialScope,
     required this.onSelected,
   });
   final _DetailSection selected;
   final List<_DetailSection> sections;
   final String language;
+  final TutorialTargetScope tutorialScope;
   final ValueChanged<_DetailSection> onSelected;
 
   String _label(_DetailSection section) {
@@ -1399,14 +1635,33 @@ class _DetailSectionPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    runSpacing: 4,
+    spacing: 6,
+    runSpacing: 2,
     children: [
       for (final section in sections)
-        ChoiceChip(
-          label: Text(_label(section)),
-          selected: selected == section,
-          onSelected: (_) => onSelected(section),
+        KeyedSubtree(
+          key: switch (section) {
+            _DetailSection.combat => TutorialController.instance.keyFor(
+              tutorialAnchorDetailCombat,
+              scope: tutorialScope,
+            ),
+            _DetailSection.loot => TutorialController.instance.keyFor(
+              tutorialAnchorDetailLoot,
+              scope: tutorialScope,
+            ),
+            _DetailSection.location => TutorialController.instance.keyFor(
+              tutorialAnchorDetailLocation,
+              scope: tutorialScope,
+            ),
+            _DetailSection.summary => null,
+          },
+          child: ChoiceChip(
+            label: Text(_label(section)),
+            showCheckmark: false,
+            visualDensity: VisualDensity.compact,
+            selected: selected == section,
+            onSelected: (_) => onSelected(section),
+          ),
         ),
     ],
   );
@@ -1723,13 +1978,15 @@ class _DetailPhotoPanel extends StatelessWidget {
       );
     }
 
-    return ClipRRect(
+    final ownerPhoto = photoAsset ==
+        'assets/g2/creatures/photos/owner_irgo_diving_bell_20261226.jpg';
+    final image = ClipRRect(
       borderRadius: BorderRadius.circular(18),
       child: AspectRatio(
-        aspectRatio: 16 / 10,
+        aspectRatio: ownerPhoto ? 16 / 9 : 16 / 10,
         child: Image.asset(
           photoAsset,
-          fit: BoxFit.cover,
+          fit: ownerPhoto ? BoxFit.contain : BoxFit.cover,
           cacheWidth: 1280,
           errorBuilder: (context, error, stackTrace) {
             return AphidexStatePanel(
@@ -1742,6 +1999,19 @@ class _DetailPhotoPanel extends StatelessWidget {
           },
         ),
       ),
+    );
+    if (!ownerPhoto) return image;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        image,
+        Text(
+          uiText(Localizations.localeOf(context).languageCode,
+              'Owner’s capture', 'Captura del propietario',
+              'Снимок владельца', 'Captura do proprietário'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
     );
   }
 }
@@ -1762,11 +2032,16 @@ class _DetailSummarySidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isBuggy = enemy.collectionGroup == 'buggy';
+    final showDanger =
+        !isBuggy &&
+        !g1NonDuelIds.contains(enemy.id) &&
+        enemy.id != 'g2_crow' &&
+        !isKoiEncounter(enemy.id);
     return Column(
       children: [
         Row(
           children: [
-            if (!isBuggy)
+            if (showDanger)
               Expanded(
                 child: _SummaryStatCard(
                   icon: IconBadge.asset(
@@ -1787,7 +2062,7 @@ class _DetailSummarySidebar extends StatelessWidget {
                         ),
                 ),
               ),
-            if (!isBuggy) const SizedBox(width: 10),
+            if (showDanger) const SizedBox(width: 10),
             Expanded(
               child: _SummaryStatCard(
                 icon: Image.asset(
@@ -1811,6 +2086,10 @@ class _DetailSummarySidebar extends StatelessWidget {
             ),
           ],
         ),
+        if (g1NonDuelIds.contains(enemy.id) || enemy.id == 'g2_crow' || isKoiEncounter(enemy.id))
+          Text(uiText(Localizations.localeOf(context).languageCode,
+            'Colossus · Non-combat encounter', 'Coloso · Encuentro sin combate',
+            'Колосс · Встреча без боя', 'Colosso · Encontro sem combate')),
         if (showCreatureCards && enemy.hasCreatureCard) ...[
           const SizedBox(height: 16),
           ValueListenableBuilder<CreatureCardProgressMap>(
@@ -2436,7 +2715,6 @@ class _BuggyProfileSection extends StatelessWidget {
       hauling,
       '',
     );
-    final ingredients = profile.ingredients;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -2468,22 +2746,6 @@ class _BuggyProfileSection extends StatelessWidget {
                   ),
                 ),
               ),
-              if (profile.recipeRow != null) ...[
-                const SizedBox(height: 4),
-                Text(switch (languageCode) {
-                  'es' => 'Incubadora: ${profile.recipeRow}',
-                  'ru' => 'Инкубатор: ${profile.recipeRow}',
-                  _ => 'Hatchery: ${profile.recipeRow}',
-                }, style: const TextStyle(fontWeight: FontWeight.w700)),
-              ],
-              if (ingredients.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                ...ingredients.map(
-                  (item) => Text(
-                    '• ${item['itemRow'] ?? item['type'] ?? 'Unknown'} × ${item['count'] ?? '?'}',
-                  ),
-                ),
-              ],
             ],
           ),
         ),
@@ -2654,7 +2916,7 @@ class _BossPhasesSection extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
-                _BonusWrap(bonuses: phase.elementalWeaknesses),
+                _BonusWrap(game: enemy.game, bonuses: phase.elementalWeaknesses),
                 const SizedBox(height: 10),
               ],
               if (phase.damageWeaknesses.isNotEmpty) ...[
@@ -2663,7 +2925,7 @@ class _BossPhasesSection extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
-                _BonusWrap(bonuses: phase.damageWeaknesses),
+                _BonusWrap(game: enemy.game, bonuses: phase.damageWeaknesses),
                 const SizedBox(height: 10),
               ],
               if (globalDamageReduction(phase.resistancesV2)
@@ -2683,6 +2945,7 @@ class _BossPhasesSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 _BonusWrap(
+                  game: enemy.game,
                   bonuses: specificResistances(phase.resistancesV2),
                   dim: true,
                 ),
@@ -2691,6 +2954,7 @@ class _BossPhasesSection extends StatelessWidget {
               if (phase.inflictsEffects.isNotEmpty ||
                   phase.specialTraits.isNotEmpty) ...[
                 _InflictsTraitsSection(
+                  game: enemy.game,
                   inflictsEffects: phase.inflictsEffects,
                   inflicts: const [],
                   traits: phase.specialTraits,
@@ -2831,7 +3095,10 @@ class _CreatureAppearanceSection extends StatelessWidget {
         enemy.collectionGroup == 'ogrr' ||
         (enemy.technicalId ?? '').toLowerCase().contains('ogre');
     final eventOnly =
-        enemy.locations.isEmpty && enemy.eventAppearances.isNotEmpty;
+        enemy.game != 'g1' &&
+        enemy.id != GarterSnakeRouteRepository.targetId &&
+        enemy.locations.isEmpty &&
+        enemy.eventAppearances.isNotEmpty;
     final isGroundedTwo = enemy.game == 'g2';
     final canOpenMap = canOpenCreatureMap(enemy);
     final environments = _visibleLocalizedValues(
@@ -2862,8 +3129,14 @@ class _CreatureAppearanceSection extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            Text(
-              '${_t('Appearance', 'Aparición', 'Появление')}: ${_appearanceTypeLabel(enemy.appearanceType)}',
+            if (enemy.game != 'g1') Text(
+              '${_t('Appearance', 'Aparición', 'Появление')}: ${enemy.id == GarterSnakeRouteRepository.targetId
+                  ? CreatureDetailPresentation.patrol(languageCode)
+                  : isKoiEncounter(enemy.id)
+                  ? uiText(languageCode, 'Encounter area', 'Zona de encuentro', 'Область встречи', 'Área de encontro')
+                  : enemy.id == 'g2_crow'
+                  ? uiText(languageCode, 'Perch locations', 'Ubicaciones de perchas', 'Места посадки', 'Locais de pouso')
+                  : _appearanceTypeLabel(enemy.appearanceType)}',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             if (environments.isNotEmpty) ...[
@@ -2918,11 +3191,11 @@ class _CreatureAppearanceSection extends StatelessWidget {
                       'Существ OGRR можно освободить из лаборатории у пугала. После этого они могут появляться в разных местах, преимущественно ночью.',
                     ),
               ),
-            if (!eventOnly && !isOgrr)
+            if (!eventOnly && !isOgrr && (surface > 0 || abyss > 0))
               Text(
                 [
-                  if (surface > 0) 'Surface: $surface',
-                  if (abyss > 0) 'Abyss: $abyss',
+                  if (surface > 0) '${uiText(languageCode, 'Surface', 'Superficie', 'Поверхность', 'Superfície')}: $surface',
+                  if (abyss > 0) '${uiText(languageCode, 'Abyss', 'Abismo', 'Бездна', 'Abismo')}: $abyss',
                 ].join(' · '),
               ),
             if (hasStoryRoute)
@@ -2960,13 +3233,26 @@ class _CreatureAppearanceSection extends StatelessWidget {
                   'g1_mixr_defenses',
                   'g1_javamatic_cable_defense',
                 }.contains(enemy.id))
-              DefenseLoadoutSection(
-                eventId: enemy.id,
-                game: 'g1',
-                attackers: const [],
-                groups: const [],
-                declared: null,
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => DefenseDetailScreen(defenseId: enemy.id),
+                  ),
+                ),
+                icon: const Icon(Icons.shield_outlined),
+                label: Text(
+                  uiText(
+                    languageCode,
+                    'View defenses',
+                    'Ver defensas',
+                    'Показать оборону',
+                    'Ver defesas',
+                  ),
+                ),
               ),
+            if (enemy.game == 'g1' &&
+                enemy.entryKind == CatalogEntryKind.creature)
+              _G1CreatureLocations(enemy: enemy),
             if (canOpenMap) ...[
               const SizedBox(height: 10),
               FilledButton.icon(
@@ -2995,15 +3281,32 @@ class _CreatureAppearanceSection extends StatelessWidget {
                       filter: MapFilter(
                         type: MapTargetType.creature,
                         targetId: enemy.id,
+                        markerId: enemy.id == 'g2_ogre_diving_bell_spider'
+                            ? 'spawn_irgo_diving_bell_static'
+                            : null,
                       ),
                       focus: MapFocus(
-                        preferredLayer: enemy.locations.first.layer,
+                        preferredLayer:
+                            enemy.id == GarterSnakeRouteRepository.targetId ||
+                                enemy.id == 'g2_crow'
+                            ? MapLayer.surface
+                            : enemy.locations.first.layer,
                       ),
                     ),
                   );
                 },
                 icon: const Icon(Icons.map),
-                label: Text(_t('Open map', 'Abrir mapa', 'Открыть карту')),
+                label: Text(
+                  isKoiEncounter(enemy.id) || enemy.id == 'g2_crow'
+                      ? uiText(
+                          languageCode,
+                          'Open encounter map',
+                          'Abrir mapa de encuentros',
+                          'Открыть карту встреч',
+                          'Abrir mapa de encontros',
+                        )
+                      : _t('Open map', 'Abrir mapa', 'Открыть карту'),
+                ),
               ),
             ],
           ],
@@ -3041,21 +3344,106 @@ class _CreatureAppearanceSection extends StatelessWidget {
 
   Future<void> _openMixr(BuildContext context) async {
     final eventId = enemy.eventAppearances.first;
-    final variant = switch (eventId) {
-      'mixr_picnic' => 1,
-      'mixr_resting' => 2,
-      _ => 0,
-    };
-    await LocalStorage.setInt(
-      'defense_g2_mixr_defenses_selected_variant_v1',
-      variant,
-    );
-    if (!context.mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            const DefenseDetailScreen(defenseId: 'g2_mixr_defenses'),
+        builder: (_) => DefenseDetailScreen(
+          defenseId: 'g2_mixr_defenses',
+          initialVariantId: eventId,
+        ),
       ),
+    );
+  }
+}
+
+class _G1CreatureLocations extends StatelessWidget {
+  const _G1CreatureLocations({required this.enemy});
+  final Enemy enemy;
+  static final _data = Future.wait<Object>([
+    G1EncounterRepository.load(),
+    DefenseRepository.loadG1(),
+  ]);
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = Localizations.localeOf(context).languageCode;
+    return FutureBuilder<List<Object>>(
+      future: _data,
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return const SizedBox.shrink();
+        final encounters = snapshot.data![0] as G1EncounterData;
+        final defenses = snapshot.data![1] as DefenseDetail;
+        final natural = encounters.markers.where(
+          (r) => r.targetId == enemy.id,
+        ).toList();
+        final eventContexts = encounters.eventMarkers.where(
+          (r) => r.targetId == enemy.id,
+        ).toList();
+        final centers = natural.where((r) => r.type == 'encounter');
+        final unconditional = centers.where((r) => !r.conditional).length;
+        final conditional = centers.length - unconditional;
+        final events = defenses.variants.where(
+          (v) => v.groups.any(
+            (g) => g.creatures.any((r) => r.publicId == enemy.id),
+          ),
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (unconditional > 0)
+              Text('${uiText(lang, 'Unconditional encounter centers', 'Centros de encuentro sin condiciones', 'Центры встреч без условий', 'Centros de encontro sem condições')} · $unconditional'),
+            if (conditional > 0)
+              Text('${uiText(lang, 'Conditional encounter centers', 'Centros de encuentro condicionados', 'Центры встреч с условиями', 'Centros de encontro condicionais')} · $conditional'),
+            if (natural.any((r) => r.type == 'static_bird_perch'))
+              Text('${uiText(lang, 'Perch locations', 'Ubicaciones de perchas', 'Места посадки', 'Locais de pouso')} · ${natural.where((r) => r.type == 'static_bird_perch').length}'),
+            if (natural.any((r) => r.type == 'static_interactable_queen_lair'))
+              Text('${uiText(lang, 'Queen lairs', 'Guaridas de reinas', 'Логова маток', 'Covas de rainhas')} · ${natural.where((r) => r.type == 'static_interactable_queen_lair').length}'),
+            if (natural.isNotEmpty)
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => G1MapScreen(initialCreatureId: enemy.id),
+                  ),
+                ),
+                icon: const Icon(Icons.map),
+                label: Text(
+                  uiText(
+                    lang,
+                    'Open encounter map',
+                    'Abrir mapa de encuentros',
+                    'Открыть карту встреч',
+                    'Abrir mapa de encontros',
+                  ),
+                ),
+              ),
+            if (eventContexts.isNotEmpty)
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => G1MapScreen(
+                      initialCreatureId: enemy.id,
+                      eventContextsOnly: true,
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.event_outlined),
+                label: Text(uiText(lang, 'View event contexts', 'Ver contextos de evento',
+                  'Посмотреть контексты событий', 'Ver contextos de evento')),
+              ),
+            for (final event in events)
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => DefenseDetailScreen(
+                      defenseId: event.id,
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.shield_outlined),
+                label: Text(event.name.resolve(lang)),
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -3066,6 +3454,7 @@ class _CombatStatsSection extends StatelessWidget {
   final AppLocalizations l10n;
   final String languageCode;
   final bool showHealth;
+  final bool showStun;
 
   const _CombatStatsSection({
     required this.stats,
@@ -3073,6 +3462,7 @@ class _CombatStatsSection extends StatelessWidget {
     required this.l10n,
     required this.languageCode,
     required this.showHealth,
+    required this.showStun,
   });
 
   @override
@@ -3082,10 +3472,10 @@ class _CombatStatsSection extends StatelessWidget {
     if (showHealth && healthValue != null) {
       rows.add(MapEntry(l10n.healthTitle, '$healthValue HP'));
     }
-    if (stats.stunThreshold != null) {
+    if (showStun && stats.stunThreshold != null) {
       rows.add(MapEntry(l10n.stunThresholdLabel, '${stats.stunThreshold}'));
     }
-    if (stats.stunCooldownSeconds != null) {
+    if (showStun && stats.stunCooldownSeconds != null) {
       rows.add(
         MapEntry(
           l10n.stunCooldownLabel,
@@ -3099,7 +3489,8 @@ class _CombatStatsSection extends StatelessWidget {
         languageCode,
       );
       if (attackDamage != null) {
-        rows.add(MapEntry(l10n.attackDamageLabel, attackDamage));
+        rows.add(MapEntry(l10n.attackDamageLabel,
+          CreatureDetailPresentation.attackSummary(attackDamage, languageCode)));
       }
     }
     if (rows.isEmpty) {
@@ -3150,194 +3541,529 @@ class _CombatStatsSection extends StatelessWidget {
   }
 }
 
-class _LootSection extends StatelessWidget {
-  final List<LootEntry> loot;
-  final List<AdvancedLootEntry> advancedLoot;
-  final List<LootTransformationInfo> transformations;
-  final AppLocalizations l10n;
-  final String languageCode;
-  final bool embedded;
-
-  const _LootSection({
+class CreatureLootSection extends StatelessWidget {
+  const CreatureLootSection({
+    super.key,
+    required this.creatureId,
+    required this.game,
     required this.loot,
-    this.advancedLoot = const [],
-    this.transformations = const [],
+    required this.advancedLoot,
+    required this.transformations,
     required this.l10n,
     required this.languageCode,
     this.embedded = false,
   });
 
+  final String creatureId, game, languageCode;
+  final List<LootEntry> loot;
+  final List<AdvancedLootEntry> advancedLoot;
+  final List<LootTransformationInfo> transformations;
+  final AppLocalizations l10n;
+  final bool embedded;
+
+  String t(String en, String es, String ru, String pt) =>
+      uiText(languageCode, en, es, ru, pt);
+
+  String? _nativeId(
+    NativeItemData items,
+    String? english,
+    Set<String> nativeIds,
+  ) => english == null
+      ? null
+      : items.lootIdForCreature(game, creatureId, english, nativeIds);
+
   @override
   Widget build(BuildContext context) {
-    final grouped = <String, List<LootEntry>>{};
-    for (final entry in loot) {
-      grouped.putIfAbsent(entry.section, () => <LootEntry>[]).add(entry);
+    final data = NativeLootRepository.cached;
+    final items = NativeItemRepository.cached;
+    if (data != null && items != null && ProgressionRepository.cached != null) {
+      return _content(context, data, items, ProgressionRepository.cached);
     }
+    return FutureBuilder<(NativeLootData, NativeItemData, ProgressionData)>(
+      future: _lootFuture,
+      builder: (context, snapshot) => _content(context, snapshot.data?.$1, snapshot.data?.$2, snapshot.data?.$3),
+    );
+  }
 
-    final summary = summarizeLoot(loot, advancedLoot);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (!embedded) ...[
-          Text(
-            l10n.lootTitle,
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-        ],
-        for (final row in summary)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _LootItemLabel(label: row.name.resolve(languageCode)),
-                ),
-                Text(row.quantities.join(' / ')),
-              ],
+  Widget _content(BuildContext context, NativeLootData? data, NativeItemData? items, ProgressionData? progression) {
+      final profiles = data?.profiles(game, creatureId) ?? const <Map>[];
+      final rows = [
+        for (final profile in profiles)
+          for (final row in (profile['rows'] as List).cast<Map>()) row,
+      ];
+      final nativeIds = {for (final row in rows) row['id'] as String};
+      final presentedIds = <String>{};
+      final extraProgression = <String, List<Map>>{};
+      if (game == 'g1' && progression != null) {
+        for (final row in progression.loot(creatureId)) {
+          if (rows.any((native) =>
+              native['id'] == row['itemId'] &&
+              native['minNg'] == row['minNgPlus'] &&
+              native['maxNg'] == row['maxNgPlusRaw'] &&
+              native['chance'] == row['dropChanceRaw'])) {
+            continue;
+          }
+          extraProgression.putIfAbsent(row['itemId'] as String, () => []).add(row);
+        }
+      }
+      Map? represented(String? english) {
+        if (items == null) return null;
+        final id = _nativeId(items, english, nativeIds);
+        if (id == null || !rows.any((row) => row['id'] == id)) return null;
+        return items.item(game, id);
+      }
+      bool representedEntry(LootEntry entry) {
+        final id = items == null ? null : _nativeId(items, entry.item.en, nativeIds);
+        if (id == null) return false;
+        final matching = rows.where((row) => row['id'] == id);
+        return switch (entry.section) {
+          'loot' => matching.isNotEmpty,
+          'rare' => matching.any((row) =>
+              row['chance'] is num && (row['chance'] as num) < 1),
+          'ng_plus' => matching.any((row) => (row['minNg'] as num? ?? 0) > 0) ||
+              (game == 'g1' && progression != null &&
+               progression.loot(creatureId).any((row) => row['itemId'] == id)),
+          'passive' => matching.isNotEmpty,
+          _ => false,
+        };
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!embedded)
+            Text(
+              l10n.lootTitle,
+              style: const TextStyle(fontWeight: FontWeight.w800),
             ),
-          ),
-        if (grouped.isNotEmpty ||
-            advancedLoot.isNotEmpty ||
-            transformations.isNotEmpty)
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            title: Text(l10n.advancedLootTitle),
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.black12),
+          for (var i = 0; i < profiles.length; i++) ...[
+            if (profiles.length > 1)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  profiles[i]['wave'] == true
+                      ? t(
+                          'Wave profile',
+                          'Perfil de oleada',
+                          'Профиль волны',
+                          'Perfil de onda',
+                        )
+                      : '${t('Encounter profile', 'Perfil de encuentro', 'Профиль встречи', 'Perfil de encontro')} ${i + 1}',
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
+              ),
+            for (final group in _groupRows(profiles[i]).entries)
+              _nativeGroup(
+                context, group.key, group.value, items!, nativeIds,
+                profiles, presentedIds.add(group.key),
+              ),
+          ],
+          if (progression != null)
+            for (final group in extraProgression.entries)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        NativeItemLabel(game: game, language: languageCode,
+                          itemId: group.key,
+                          fallback: progression.name(group.key, languageCode)),
+                        for (final row in group.value) ...[
+                          Text(ngMinimum(languageCode, row['minNgPlus'])),
+                          if (row['dropChanceRaw'] is num)
+                            _chance((row['dropChanceRaw'] as num).toDouble()),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+          for (final entry in loot)
+            if (!representedEntry(entry) &&
+                !(entry.section == 'loot' && entry.notes == null &&
+                    items != null && _nativeId(items, entry.item.en, nativeIds) != null &&
+                    advancedLoot.any((a) =>
+                        _nativeId(items, a.item.en, nativeIds) == _nativeId(items, entry.item.en, nativeIds))))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ...grouped.entries.map(
-                      (section) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.lootSectionLabel(section.key),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            ...section.value.map(
-                              (entry) => Padding(
-                                padding: const EdgeInsets.only(bottom: 6),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      child: _LootItemLabel(
-                                        label: entry.item.resolve(languageCode),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Text('${entry.minCount}-${entry.maxCount}'),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    _LootItemLabel(
+                      label: localizedLootName(entry.item, languageCode),
+                      english: entry.item.en,
+                      game: game,
+                      language: languageCode,
                     ),
-                    if (advancedLoot.isNotEmpty) ...[
-                      if (grouped.isNotEmpty) const SizedBox(height: 4),
-                      Text(
-                        l10n.advancedLootTitle,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: 8),
-                      ...advancedLoot.map(
-                        (entry) => ExpansionTile(
-                          tilePadding: EdgeInsets.zero,
-                          title: _LootItemLabel(
-                            label: entry.item.resolve(languageCode),
-                          ),
-                          subtitle: Text(
-                            '${entry.countLabel} · ${entry.chancePct}%',
-                          ),
-                          children: [
-                            LinearProgressIndicator(
-                              value: entry.chancePct.clamp(0, 100) / 100,
-                              minHeight: 8,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            if (entry.rollCount > 1)
-                              Text(
-                                '${uiText(languageCode, 'Rolls', 'Tiradas', 'Броски', 'Rolagens')} · ${entry.rollCount}',
-                              ),
-                            if (entry.notes != null)
-                              Text(entry.notes!.resolve(languageCode)),
-                          ],
-                        ),
-                      ),
-                    ],
-                    if (transformations.isNotEmpty) ...[
-                      if (grouped.isNotEmpty || advancedLoot.isNotEmpty)
-                        const SizedBox(height: 8),
-                      Text(
-                        l10n.lootTransformationsTitle,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: 8),
-                      ...transformations.map(
-                        (entry) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (entry.effects.isNotEmpty) ...[
-                                Wrap(
-                                  spacing: 4,
-                                  children: entry.effects
-                                      .map(
-                                        (effectId) => IconBadge.asset(
-                                          assetName: UiMapper.effectIcon(
-                                            effectId,
-                                          ),
-                                          size: 22,
-                                        ),
-                                      )
-                                      .toList(),
-                                ),
-                                const SizedBox(width: 10),
-                              ],
-                              Expanded(
-                                child: Text(
-                                  entry.description.resolve(languageCode),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                    Text(l10n.lootSectionLabel(entry.section)),
+                    Text(
+                      '${t('Quantity', 'Cantidad', 'Количество', 'Quantidade')} · ${entry.minCount == entry.maxCount ? entry.minCount : '${entry.minCount}–${entry.maxCount}'}',
+                    ),
+                    if (entry.notes != null)
+                      Text(entry.notes!.resolve(languageCode)),
                   ],
                 ),
               ),
+          for (final entry in advancedLoot)
+            if (represented(entry.item.en) == null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _LootItemLabel(
+                      label: localizedLootName(entry.item, languageCode),
+                      english: entry.item.en,
+                      game: game,
+                      language: languageCode,
+                    ),
+                    Text(
+                      '${t('Quantity', 'Cantidad', 'Количество', 'Quantidade')} · ${entry.countLabel}',
+                    ),
+                    _chance(entry.chancePct / 100),
+                    Text(
+                      '${t('Rolls', 'Tiradas', 'Броски', 'Rolagens')} · ${entry.rollCount}',
+                    ),
+                    if (entry.notes != null)
+                      Text(entry.notes!.resolve(languageCode)),
+                  ],
+                ),
+              ),
+          if (transformations.isNotEmpty) ...[
+            Text(
+              l10n.lootTransformationsTitle,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            for (final entry in transformations)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final effect in entry.effects)
+                      IconBadge.asset(
+                        assetName: UiMapper.effectIcon(effect),
+                        size: 22,
+                      ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(entry.description.resolve(languageCode)),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ],
+      );
+  }
+
+  static final Future<(NativeLootData, NativeItemData, ProgressionData)> _lootFuture = _loadLoot();
+
+  static Future<(NativeLootData, NativeItemData, ProgressionData)> _loadLoot() async {
+    final data = await Future.wait<Object>([
+      NativeLootRepository.load(),
+      NativeItemRepository.load(),
+      ProgressionRepository.load(),
+    ]);
+    return (data[0] as NativeLootData, data[1] as NativeItemData, data[2] as ProgressionData);
+  }
+
+  bool _matchesAdvanced(
+    AdvancedLootEntry entry,
+    List<Map> rows,
+    NativeItemData? items,
+    Set<String> nativeIds,
+  ) {
+    if (items == null) return false;
+    final id = _nativeId(items, entry.item.en, nativeIds);
+    if (id == null) return false;
+    final minimum = _legacyNgMinimum(entry.notes);
+    if (_hasNgNote(entry.notes) && minimum == null) {
+      // A variant or other qualification cannot be inferred from the NG+ tier.
+      return false;
+    }
+    if (minimum != null) {
+      final candidates = rows.where((row) =>
+          row['id'] == id &&
+          _matchesQuantity(row['quantity'], entry.countLabel) &&
+          row['chance'] is num &&
+          (((row['chance'] as num) * 100) - entry.chancePct).abs() < 0.00001 &&
+          row['minNg'] == minimum && row['maxNg'] == -1 &&
+          row['source'] == 'SpawnOnInteract' &&
+          row['location'] == 'ELootLocationType::Inventory' &&
+          row['conditional'] == false && row['decay'] == false &&
+          row['conditionKey'] == null);
+      final editorialRolls = advancedLoot.where((other) =>
+          _nativeId(items, other.item.en, nativeIds) == id &&
+          other.countLabel == entry.countLabel &&
+          other.chancePct == entry.chancePct &&
+          _legacyNgMinimum(other.notes) == minimum)
+          .fold<int>(0, (count, other) => count + other.rollCount);
+      // Do not combine rolls with different native conditions to establish
+      // equivalence. The native card still displays each condition separately.
+      return candidates.any((row) => candidates.where((other) =>
+          const ['source', 'location', 'minNg', 'maxNg', 'conditional',
+            'decay', 'ignoreLuck', 'stealable', 'conditionKey']
+              .every((key) => row[key] == other[key]))
+          .fold<int>(0, (count, other) => count + (other['rolls'] as int))
+              >= editorialRolls);
+    }
+    // A legacy table can list several rolls with the same quantity and
+    // chance. Count coverage within one profile, while the native cards
+    // continue to display rows with different conditions separately.
+    final nativeRolls = rows.where((row) {
+      return row['id'] == id &&
+          _matchesQuantity(row['quantity'], entry.countLabel) &&
+          row['chance'] is num &&
+          (((row['chance'] as num) * 100) - entry.chancePct).abs() < 0.00001 &&
+          row['minNg'] == 0 &&
+          (row['maxNg'] as num? ?? -1) < 0;
+    }).fold<int>(0, (count, row) => count + (row['rolls'] as int));
+    final editorialRolls = advancedLoot
+        .where((other) => _nativeId(items, other.item.en, nativeIds) == id &&
+            other.countLabel == entry.countLabel &&
+            other.chancePct == entry.chancePct &&
+            !_hasNgNote(other.notes))
+        .fold<int>(0, (count, other) => count + other.rollCount);
+    return nativeRolls >= editorialRolls;
+  }
+
+  bool _hasNgNote(LocalizedText? notes) => game == 'g1' &&
+      notes != null &&
+      [notes.en, notes.es, notes.ru, notes.ptBr]
+          .whereType<String>().any((note) => note.contains('NG+'));
+
+  int? _legacyNgMinimum(LocalizedText? notes) {
+    if (game != 'g1' || notes == null) return null;
+    final values = [notes.en, notes.es, notes.ru, notes.ptBr].whereType<String>();
+    final pattern = RegExp(
+      r'^(?:NG\+([0-9]+)? only|(?:Solo|Только|Apenas|Somente) NG\+([0-9]+)?)$',
+    );
+    int? minimum;
+    for (final value in values) {
+      final match = pattern.firstMatch(value);
+      if (match == null) return null;
+      final parsed = int.tryParse(match.group(1) ?? match.group(2) ?? '1');
+      if (parsed == null || parsed < 1 || (minimum != null && minimum != parsed)) {
+        return null;
+      }
+      minimum = parsed;
+    }
+    return minimum;
+  }
+
+  bool _matchesQuantity(Object? quantity, String label) {
+    // G1 editorial tables prefix single quantities with x. Ranges and
+    // unrecognised labels remain separate from native scalar quantities.
+    final match = RegExp(r'^x?([0-9]+)$').firstMatch(label);
+    return match != null && quantity is num &&
+        quantity == int.tryParse(match.group(1)!);
+  }
+
+  Map<String, List<Map>> _groupRows(Map profile) {
+    final groups = <String, List<Map>>{};
+    for (final row in (profile['rows'] as List).cast<Map>()) {
+      final group = groups.putIfAbsent(row['id'] as String, () => []);
+      final existing = group.where((other) => const [
+        'quantity', 'chance', 'source', 'minNg', 'maxNg', 'conditional',
+        'decay', 'ignoreLuck', 'stealable', 'location', 'conditionKey',
+      ].every((key) => other[key] == row[key])).firstOrNull;
+      if (existing == null) {
+        group.add(Map.of(row));
+      } else {
+        existing['rolls'] = (existing['rolls'] as int) + (row['rolls'] as int);
+      }
+    }
+    return groups;
+  }
+
+  Widget _chance(double chance) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        '${t('Chance per roll', 'Probabilidad por tirada', 'Шанс за бросок', 'Chance por rolagem')} · ${(chance * 100).toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')}%',
+      ),
+      LinearProgressIndicator(
+        value: chance.clamp(0.0, 1.0),
+        minHeight: 8,
+        borderRadius: BorderRadius.circular(999),
+      ),
+    ],
+  );
+
+  Widget _nativeGroup(
+    BuildContext context,
+    String id,
+    List<Map> rows,
+    NativeItemData items,
+    Set<String> nativeIds,
+    List<Map> profiles,
+    bool includeEditorial,
+  ) {
+    final item = items.item(game, id)!;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            NativeItemLabel(
+              game: game,
+              language: languageCode,
+              itemId: id,
+              fallback: items.name(item, languageCode) ??
+                  _editorialName(items, id, nativeIds) ?? (item['names'] as Map)['en'] as String,
+              size: 36,
+            ),
+            for (final entry in loot)
+              if (_nativeId(items, entry.item.en, nativeIds) == id &&
+                  (entry.section == 'passive' ||
+                   (entry.section == 'rare' && rows.any((r) => (r['chance'] as num? ?? 1) < 1)) ||
+                   (entry.section == 'ng_plus' && rows.any((r) => (r['minNg'] as num? ?? 0) > 0)) ||
+                   entry.section == 'loot')) ...[
+                if (entry.section == 'passive')
+                  Text(l10n.lootSectionLabel(entry.section)),
+                if (entry.section == 'passive' && entry.maxCount > 0)
+                  Text('${t('Quantity', 'Cantidad', 'Количество', 'Quantidade')} · ${entry.minCount == entry.maxCount ? entry.minCount : '${entry.minCount}–${entry.maxCount}'}'),
+                if (entry.notes != null) Text(entry.notes!.resolve(languageCode)),
+              ],
+            for (final note in {
+              for (final entry in advancedLoot)
+                if (entry.notes != null && _legacyNgMinimum(entry.notes) == null &&
+                    _matchesAdvanced(entry, rows, items, nativeIds))
+                  entry.notes!.resolve(languageCode),
+            })
+              Text(note),
+            for (final row in rows) ...[
+              const SizedBox(height: 10),
+              Text(
+                '${t('Quantity per roll', 'Cantidad por tirada', 'Количество за бросок', 'Quantidade por rolagem')} · ${row['quantity']}',
+              ),
+              Text(
+                '${t('Rolls', 'Tiradas', 'Броски', 'Rolagens')} · ${row['rolls']}',
+              ),
+              if (row['chance'] is num)
+                _chance((row['chance'] as num).toDouble()),
+              Text(_source(row['source'] as String)),
+              if ((row['minNg'] as num? ?? 0) > 0)
+                Text(
+                  'NG+ · ${t('Minimum', 'Mínimo', 'Минимум', 'Mínimo')} ${row['minNg']}',
+                ),
+              if ((row['maxNg'] as num? ?? -1) >= 0)
+                Text(
+                  'NG+ · ${t('Maximum', 'Máximo', 'Максимум', 'Máximo')} ${row['maxNg']}',
+                ),
+              if (row['conditional'] == true)
+                Text(
+                  t(
+                    'Additional conditions apply',
+                    'Se aplican condiciones adicionales',
+                    'Есть дополнительные условия',
+                    'Há condições adicionais',
+                  ),
+                ),
+              if (row['decay'] == true)
+                Text(
+                  t(
+                    'On decay',
+                    'Al descomponerse',
+                    'При разложении',
+                    'Ao se decompor',
+                  ),
+                ),
+              if (row['ignoreLuck'] == true)
+                Text(
+                  t(
+                    'Unaffected by luck',
+                    'Sin modificadores de suerte',
+                    'Не зависит от удачи',
+                    'Sem modificadores de sorte',
+                  ),
+                ),
             ],
-          ),
-      ],
+            if (includeEditorial)
+              for (final entry in advancedLoot)
+                if (_nativeId(items, entry.item.en, nativeIds) == id &&
+                    !profiles.any((profile) => _matchesAdvanced(
+                      entry, (profile['rows'] as List).cast<Map>(), items, nativeIds,
+                    ))) ...[
+                  const SizedBox(height: 10),
+                  Text(t(
+                    'Additional catalog entry',
+                    'Entrada adicional del catálogo',
+                    'Дополнительная запись каталога',
+                    'Entrada adicional do catálogo',
+                  )),
+                  Text(
+                    '${t('Quantity', 'Cantidad', 'Количество', 'Quantidade')} · ${entry.countLabel}',
+                  ),
+                  _chance(entry.chancePct / 100),
+                  Text(
+                    '${t('Rolls', 'Tiradas', 'Броски', 'Rolagens')} · ${entry.rollCount}',
+                  ),
+                  if (entry.notes != null)
+                    Text(entry.notes!.resolve(languageCode)),
+                ],
+          ],
+        ),
+      ),
     );
   }
+
+  String? _editorialName(NativeItemData items, String id, Set<String> nativeIds) {
+    String? translated(LocalizedText item) {
+      final label = localizedLootName(item, languageCode);
+      return languageCode != 'en' && label == item.en ? null : label;
+    }
+    for (final entry in loot) {
+      if (_nativeId(items, entry.item.en, nativeIds) == id) {
+        final label = translated(entry.item);
+        if (label != null) return label;
+      }
+    }
+    for (final entry in advancedLoot) {
+      if (_nativeId(items, entry.item.en, nativeIds) == id) {
+        final label = translated(entry.item);
+        if (label != null) return label;
+      }
+    }
+    return null;
+  }
+
+  String _source(String source) => switch (source) {
+    'SpawnOnHit' => t('On hit', 'Al golpear', 'При попадании', 'Ao atingir'),
+    'SpawnOnDeath' => t('On death', 'Al morir', 'При смерти', 'Ao morrer'),
+    'SpawnOnInteract' => t(
+      'On interaction',
+      'Al interactuar',
+      'При взаимодействии',
+      'Ao interagir',
+    ),
+    _ => t(
+      'Source unavailable',
+      'Origen no disponible',
+      'Источник неизвестен',
+      'Origem indisponível',
+    ),
+  };
 }
 
 class _LootItemLabel extends StatelessWidget {
-  const _LootItemLabel({required this.label});
+  const _LootItemLabel({
+    required this.label,
+    required this.english,
+    required this.game,
+    required this.language,
+  });
 
-  final String label;
+  final String label, game, language;
+  final String? english;
 
   @override
   Widget build(BuildContext context) {
     final isRawScience = UiMapper.isRawScienceLabel(label);
+    if (!isRawScience) return Text(label);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -3358,6 +4084,7 @@ class _LootItemLabel extends StatelessWidget {
 }
 
 class _InflictsTraitsSection extends StatelessWidget {
+  final String game;
   final List<String> inflictsEffects;
   final List<LocalizedText> inflicts;
   final List<LocalizedText> traits;
@@ -3365,6 +4092,7 @@ class _InflictsTraitsSection extends StatelessWidget {
   final String languageCode;
 
   const _InflictsTraitsSection({
+    required this.game,
     required this.inflictsEffects,
     required this.inflicts,
     required this.traits,
@@ -3400,7 +4128,7 @@ class _InflictsTraitsSection extends StatelessWidget {
                     key: ValueKey('inflicts-effect-$effectId'),
                     borderRadius: BorderRadius.circular(999),
                     onTap: () =>
-                        showEffectInfoSheet(context, effectId: effectId),
+                        showEffectInfoSheet(context, effectId: effectId, initialGame: game),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -3535,8 +4263,15 @@ class _AbilitiesSection extends StatelessWidget {
 class _AttackListSection extends StatelessWidget {
   final List<EnemyAttack> attacks;
   final bool embedded;
+  final String? enemyId;
+  final String? g2EnemyId;
 
-  const _AttackListSection({required this.attacks, this.embedded = false});
+  const _AttackListSection({
+    required this.attacks,
+    this.embedded = false,
+    this.enemyId,
+    this.g2EnemyId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -3550,7 +4285,13 @@ class _AttackListSection extends StatelessWidget {
           ),
           const SizedBox(height: 8),
         ],
-        ...attacks.map((attack) => _AttackTile(attack: attack)),
+        ...attacks.map(
+          (attack) => _AttackTile(
+            attack: attack,
+            enemyId: enemyId,
+            g2EnemyId: g2EnemyId,
+          ),
+        ),
       ],
     );
   }
@@ -3717,12 +4458,14 @@ String formatBonusLabel(
 }
 
 class _BonusWrap extends StatelessWidget {
+  final String game;
   final List<BonusInfo> bonuses;
   final bool dim;
   final String? tutorialEffectId;
   final GlobalKey? Function(String effectId)? tutorialEffectKeyBuilder;
 
   const _BonusWrap({
+    required this.game,
     required this.bonuses,
     this.dim = false,
     this.tutorialEffectId,
@@ -3758,6 +4501,7 @@ class _BonusWrap extends StatelessWidget {
                 context,
                 effectId,
                 tutorialEffectId: tutorialEffectId,
+                game: game,
               ),
               child: Container(
                 padding: const EdgeInsets.symmetric(
@@ -3791,7 +4535,9 @@ class _BonusWrap extends StatelessWidget {
 }
 
 class _WeakPointsSection extends StatelessWidget {
+  final String game;
   const _WeakPointsSection({
+    required this.game,
     required this.points,
     this.tutorialEffectId,
     this.tutorialEffectKeyBuilder,
@@ -3822,6 +4568,7 @@ class _WeakPointsSection extends StatelessWidget {
                 children: [
                   for (var i = 0; i < points.length; i++) ...[
                     _WeakPointCard(
+                      game: game,
                       info: points[i],
                       tutorialEffectId: i == 0 ? tutorialEffectId : null,
                       tutorialEffectKeyBuilder: tutorialEffectKeyBuilder,
@@ -3840,6 +4587,7 @@ class _WeakPointsSection extends StatelessWidget {
                   SizedBox(
                     width: width,
                     child: _WeakPointCard(
+                      game: game,
                       info: points[i],
                       tutorialEffectId: i == 0 ? tutorialEffectId : null,
                       tutorialEffectKeyBuilder: tutorialEffectKeyBuilder,
@@ -3855,11 +4603,13 @@ class _WeakPointsSection extends StatelessWidget {
 }
 
 class _WeakPointCard extends StatelessWidget {
+  final String game;
   final WeakPointInfo info;
   final String? tutorialEffectId;
   final GlobalKey? Function(String effectId)? tutorialEffectKeyBuilder;
 
   const _WeakPointCard({
+    required this.game,
     required this.info,
     this.tutorialEffectId,
     this.tutorialEffectKeyBuilder,
@@ -3944,6 +4694,7 @@ class _WeakPointCard extends StatelessWidget {
                                 context,
                                 effectId,
                                 tutorialEffectId: tutorialEffectId,
+                                game: game,
                               ),
                               child: IconBadge.asset(
                                 assetName: UiMapper.effectIcon(effectId),
@@ -3973,8 +4724,10 @@ class _WeakPointCard extends StatelessWidget {
 
 class _AttackTile extends StatelessWidget {
   final EnemyAttack attack;
+  final String? enemyId;
+  final String? g2EnemyId;
 
-  const _AttackTile({required this.attack});
+  const _AttackTile({required this.attack, this.enemyId, this.g2EnemyId});
 
   String? _resolve(LocalizedText? text, String languageCode) {
     if (text == null) {
@@ -4042,6 +4795,8 @@ class _AttackTile extends StatelessWidget {
               ),
               _number(attack.damage!),
             ),
+          if (enemyId != null && attack.actionType.isOffensive)
+            G1AttackImpacts(enemyId: enemyId!, attack: attack),
           if (attack.cooldownSeconds != null)
             _kv(
               PtBrOverlay.surfacePresentation(
@@ -4091,7 +4846,7 @@ class _AttackTile extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
-          if (attack.statusEffects.isNotEmpty) ...[
+          if (attack.statusEffects.isNotEmpty && g2EnemyId == null) ...[
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
@@ -4126,6 +4881,8 @@ class _AttackTile extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
+          if (g2EnemyId != null)
+            G2AttackEffectDetails(enemyId: g2EnemyId!, attack: attack),
           if (tell != null) _kv(l10n.attackTell, tell),
           if (howToAvoid != null) _kv(l10n.attackAvoid, howToAvoid),
           if (notes != null) _kv(l10n.attackNotes, notes),

@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:aphidex/data/progression_repository.dart';
 import 'package:aphidex/widgets/progression_sections.dart';
+import 'package:aphidex/data/g1_catalog_repository.dart';
+import 'package:aphidex/screens/g1_equipment_map_screen.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main() {
   final raw =
@@ -174,4 +177,100 @@ void main() {
     expect(find.textContaining('Analizar'), findsNWidgets(2));
     expect(find.textContaining('Investigación'), findsOneWidget);
   });
+
+  testWidgets('Coaltana unlock opens its defense in all four languages', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await ProgressionRepository.load();
+    });
+    String? opened;
+    for (final (language, instruction, button) in [
+      ('en', 'Complete the Spicy Coaltana defense', 'View defense'),
+      ('es', 'Completa la defensa de Brasatana picante', 'Ver defensa'),
+      ('ru', 'Завершите оборону «Острая угольная катана»', 'Открыть оборону'),
+      ('pt-BR', 'Conclua a defesa da Carvana Picante', 'Ver defesa'),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: RecipeUnlockSection(
+                game: 'g1',
+                itemId: 'grounded1:item:KatanaSpicy',
+                language: language,
+                onDefense: (id) => opened = id,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('• $instruction'), findsOneWidget);
+      expect(find.textContaining('Unidentified item'), findsNothing);
+      expect(find.textContaining('Objeto sin identificar'), findsNothing);
+      await tester.tap(find.text(button));
+      expect(opened, 'g1_spicy_coaltana_event');
+      opened = null;
+    }
+  });
+
+  testWidgets('G1 equipment without a recipe does not imply one is missing', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await ProgressionRepository.load();
+    });
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: RecipeUnlockSection(
+            game: 'g1',
+            itemId: 'grounded1:item:AntClubRotten',
+            language: 'pt-BR',
+            hideWhenUnknown: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Recipe'), findsNothing);
+    expect(find.textContaining('Receita'), findsNothing);
+  });
+
+  testWidgets(
+    'G1 weapon shows tier and known location without empty acquisition copy',
+    (tester) async {
+      await tester.runAsync(() async {
+        await G1CatalogRepository.load();
+        await ProgressionRepository.load();
+      });
+      await tester.pumpWidget(
+        const MaterialApp(
+          locale: Locale('es'),
+          supportedLocales: [Locale('en'), Locale('es')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: G1EquipmentLibraryScreen(initialItemId: 'AntClubRotten'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      await tester.runAsync(() async {
+        await G1CatalogRepository.load();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Tier: 2'), findsOneWidget);
+      expect(find.text('Ver posición aproximada'), findsOneWidget);
+      expect(find.textContaining('Evidencia nativa'), findsNothing);
+      expect(find.textContaining('Sin punto fijo'), findsNothing);
+      expect(
+        find.textContaining('Desbloqueo de receta sin verificar'),
+        findsNothing,
+      );
+    },
+  );
 }
