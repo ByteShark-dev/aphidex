@@ -72,6 +72,23 @@
   },
   "markers": [
     {
+      "id": "spawn_irgo_diving_bell_static",
+      "targetType": "creature",
+      "targetId": "g2_ogre_diving_bell_spider",
+      "technicalId": "SpiderDivingBellOGRE",
+      "map": "surface",
+      "world": {
+        "x": -28800.74,
+        "y": 7415.3267,
+        "z": -11530.327
+      },
+      "u": 0.8716858437225636,
+      "v": 0.31774725752930266,
+      "type": "placed_encounter",
+      "conditional": false,
+      "environmentHazards": []
+    },
+    {
       "id": "spawn_9b89641e6d34886f",
       "targetType": "creature",
       "targetId": "g2_black_soldier_ant",

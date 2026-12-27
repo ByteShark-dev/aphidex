@@ -63,7 +63,7 @@ void main() {
     EquipmentRepository.clearCache();
     final map = await MapRepository.load();
     final equipment = await EquipmentRepository.load();
-    expect(map.markers, hasLength(4578));
+    expect(map.markers, hasLength(4579));
     final sources = map.markers
         .where((marker) => marker.targetType == MapTargetType.equipment)
         .toList();

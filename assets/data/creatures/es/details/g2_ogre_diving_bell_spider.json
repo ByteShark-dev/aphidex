@@ -19,7 +19,7 @@
   "hasGoldCreatureCard": true,
   "hasSelectableCardVariants": true,
   "defaultCardVariant": "normal",
-  "photo": "assets/global/Aphidex_Proximamente.webp",
+  "photo": "assets/g2/creatures/photos/owner_irgo_diving_bell_20261226.jpg",
   "listIconAsset": "",
   "mapMarkerAsset": "",
   "customAsset": "",
@@ -211,7 +211,25 @@
       "notes": null
     }
   ],
-  "locations": [],
+  "locations": [
+    {
+      "id": "spawn_irgo_diving_bell_static",
+      "targetType": "creature",
+      "targetId": "g2_ogre_diving_bell_spider",
+      "technicalId": "SpiderDivingBellOGRE",
+      "map": "surface",
+      "world": {
+        "x": -28800.74,
+        "y": 7415.3267,
+        "z": -11530.327
+      },
+      "u": 0.8716858437225636,
+      "v": 0.31774725752930266,
+      "type": "placed_encounter",
+      "conditional": false,
+      "environmentHazards": []
+    }
+  ],
   "environments": [
     "Augusta Main — encuentro submarino"
   ],
@@ -223,11 +241,11 @@
     "extractorTechnicalId": "SpiderDivingBellOGRE",
     "extractorStatus": "resolved_release_0_6_completion",
     "localization": "resolved_runtime_en_es_MX",
-    "locationStatus": "not_resolved",
-    "spawn": "user_confirmed_editorial_no_coordinates"
+    "locationStatus": "static_surface_candidate",
+    "spawn": "static_surface_candidate_runtime_unverified"
   },
   "dataRevision": "extractor_release_0_6_completion",
-  "description": "A diving bell spider with something seriously wrong going on. They are resistant to the flavor of their mutation.",
+  "description": "Una araña campana de buceo alterada. Resiste el tipo de daño de su mutación.",
   "cardEvidence": {
     "normal": "T_UI_Tier2_DivingBell_OGRR",
     "gold": "T_UI_Tier2_DivingBell_OGRR_G",
@@ -344,5 +362,11 @@
         "Fresh es la respuesta elemental más limpia si la criatura te deja sostener el ritmo."
       ]
     }
-  ]
+  ],
+  "appearanceCondition": {
+    "en": "A static underwater encounter candidate on the Surface map. Current availability and exact in-game position are unverified.",
+    "es": "Posible encuentro submarino señalado en el mapa de Superficie. La disponibilidad y posición exacta en el juego siguen sin verificarse.",
+    "ru": "Возможная подводная встреча на карте поверхности. Доступность и точное положение в игре не подтверждены.",
+    "pt-BR": "Possível encontro subaquático no mapa da Superfície. A disponibilidade e a posição exata no jogo não foram verificadas."
+  }
 }

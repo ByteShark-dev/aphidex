@@ -185,7 +185,8 @@ void main() {
       await tester.tap(find.widgetWithText(ChoiceChip, 'Groups'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Scheduled time'), findsWidgets);
-      expect(find.textContaining('Starts activated'), findsWidgets);
+      // The source flag is retained in data but is not a player-facing label.
+      expect(find.textContaining('Starts activated'), findsNothing);
       expect(find.text('Equipment'), findsNothing);
       expect(tester.takeException(), isNull);
     },

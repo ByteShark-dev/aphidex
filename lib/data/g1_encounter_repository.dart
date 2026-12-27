@@ -6,20 +6,80 @@ import '../models/location.dart';
 
 /// Static level-relative encounter centers. Conditions remain separate per row.
 class G1EncounterData {
-  G1EncounterData(List<dynamic> raw)
+  G1EncounterData(List<dynamic> raw, [Map<String, dynamic>? overlay])
     : records = {
         for (final row in raw.cast<Map<String, dynamic>>())
           row['id'] as String: row,
-      };
+      } {
+    if (overlay == null) return;
+    for (final id in (overlay['replacedCenters'] as List).cast<String>()) {
+      records.remove(id);
+    }
+    for (final row
+        in (overlay['records'] as List).cast<Map<String, dynamic>>()) {
+      records[row['id'] as String] = row;
+    }
+    for (final entry in (overlay['ngBounds'] as Map).entries) {
+      final rows = records[entry.key]!['rows'] as List;
+      (rows.single as Map)['ng'] = entry.value;
+    }
+    // Coincident centers share a map point while retaining every source row
+    // and its conditions. Event contexts remain a separate layer.
+    final centers = <(String, String, num, num), String>{};
+    for (final id in records.keys.toList()) {
+      final row = records[id]!;
+      final key = (
+        row['target'] as String,
+        row['kind'] as String,
+        row['u'] as num,
+        row['v'] as num,
+      );
+      final firstId = centers.putIfAbsent(key, () => id);
+      if (firstId == id) continue;
+      final first = records[firstId]!;
+      final previous = (first['rows'] as List).cast<Map>();
+      final incoming = (row['rows'] as List).cast<Map>();
+      first['rows'] = [
+        for (final r in previous)
+          {...r, 'sourceCenterId': r['sourceCenterId'] ?? firstId},
+        for (final r in incoming)
+          {...r, 'sourceCenterId': r['sourceCenterId'] ?? id},
+      ];
+      records.remove(id);
+    }
+  }
 
   final Map<String, Map<String, dynamic>> records;
 
-  Iterable<LocationRecord> get markers => records.values.map((row) {
+  Iterable<LocationRecord> get markers => records.values
+      .where((row) => row['kind'] != 'event_context')
+      .map(_marker);
+
+  Iterable<LocationRecord> get eventMarkers => records.values
+      .where((row) => row['kind'] == 'event_context')
+      .map(_marker);
+
+  LocationRecord _marker(Map<String, dynamic> row) {
     final spawns = (row['rows'] as List).cast<Map>();
-    final hasNg = spawns.any((spawn) => spawn['ng'] != null);
-    // Only a row without an NG+ condition establishes a mixed center.
-    // The comparison semantics do not establish a minimum.
-    final mixed = hasNg && spawns.any((spawn) => spawn['ng'] == null);
+    bool possibleNg(Map spawn) {
+      final ng = spawn['ng'] as Map?;
+      return ng != null &&
+          (ng['maxNgPlus'] == null || (ng['maxNgPlus'] as int) >= 1);
+    }
+
+    bool exclusiveNg(Map spawn) =>
+        ((spawn['ng'] as Map?)?['minNgPlus'] as int? ?? 0) > 0;
+    final hasNg = spawns.any(possibleNg);
+    final exclusive = spawns.isNotEmpty && spawns.every(exclusiveNg);
+    final minimum = exclusive
+        ? spawns
+              .map((s) => (s['ng'] as Map)['minNgPlus'] as int)
+              .reduce((a, b) => a < b ? a : b)
+        : null;
+    final mixed =
+        hasNg &&
+        (spawns.any((s) => !possibleNg(s)) ||
+            (spawns.any(exclusiveNg) && !exclusive));
     return LocationRecord(
       id: row['id'] as String,
       targetType: MapTargetType.creature,
@@ -28,6 +88,8 @@ class G1EncounterData {
       u: (row['u'] as num).toDouble(),
       v: (row['v'] as num).toDouble(),
       type: row['kind'] as String,
+      ngPlusMin: minimum,
+      ngPlusExclusive: exclusive,
       ngPlusConditional: hasNg,
       ngPlusMixed: mixed,
       conditional: (row['rows'] as List).any(
@@ -37,7 +99,7 @@ class G1EncounterData {
             r['variant'] == true,
       ),
     );
-  });
+  }
 
   bool hasCreature(String id) => creatureIds.contains(id);
 
@@ -119,12 +181,16 @@ class G1EncounterData {
 class G1EncounterRepository {
   static Future<G1EncounterData>? _cache;
   static Future<G1EncounterData> load() => _cache ??= _load();
-  static Future<G1EncounterData> _load() async => G1EncounterData(
-    jsonDecode(
-          await rootBundle.loadString(
-            'assets/data/g1_encounter_centers_v1.json',
-          ),
-        )
-        as List<dynamic>,
-  );
+  static Future<G1EncounterData> _load() async {
+    final data = await Future.wait([
+      rootBundle.loadString('assets/data/g1_encounter_centers_v1.json'),
+      rootBundle.loadString(
+        'assets/data/g1_encounter_waypoint_overlay_v4.json',
+      ),
+    ]);
+    return G1EncounterData(
+      jsonDecode(data[0]) as List<dynamic>,
+      jsonDecode(data[1]) as Map<String, dynamic>,
+    );
+  }
 }

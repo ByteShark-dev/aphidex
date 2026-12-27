@@ -81,7 +81,7 @@ void main() {
         final markers = (map['markers'] as List).cast<Map>();
         expect(
           markers.where((item) => item['targetType'] == 'creature'),
-          hasLength(4552),
+          hasLength(4553),
         );
         expect(markers.where((m) => m['type'] == 'static_bird_perch'), hasLength(13));
         expect(

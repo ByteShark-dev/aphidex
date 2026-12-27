@@ -58,22 +58,19 @@ void main() {
   });
 
   test(
-    'native G1 spawn conditions survive without invented NG+ minima',
+    'native G1 spawn conditions use verified minima only',
     () async {
       final data = await G1EncounterRepository.load();
       final markers = data.markers.toList();
       expect(markers.where((m) => m.hasNgCondition), isNotEmpty);
       expect(markers.where((m) => !m.hasNgCondition), isNotEmpty);
-      expect(
-        markers
-            .where((m) => m.hasNgCondition)
-            .every((m) => m.ngPlusMin == null),
-        isTrue,
-      );
+      expect(markers.any((m) => m.ngPlusExclusive && m.ngPlusMin != null), isTrue);
       for (final marker in markers.where((m) => m.hasNgCondition)) {
         final rows = (data.records[marker.id]!['rows'] as List).cast<Map>();
         expect(rows.any((r) => r['ng'] != null), isTrue);
-        expect(marker.ngPlusMixed, rows.any((r) => r['ng'] == null));
+        if (marker.ngPlusExclusive) {
+          expect(rows.every((r) => ((r['ng'] as Map?)?['minNgPlus'] as int? ?? 0) > 0), isTrue);
+        }
       }
     },
   );

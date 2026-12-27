@@ -30,7 +30,7 @@ void main() {
       final markers = data.markers.toList();
       expect(markers.length, 1268);
       expect(
-        markers.map((m) => m.targetId).toSet(),
+        [...markers, ...data.eventMarkers].map((m) => m.targetId).toSet(),
         G1EncounterData.creatureIds,
       );
       expect(G1EncounterData.creatureIds.length, 71);
@@ -49,7 +49,7 @@ void main() {
       var perches = 0, lairs = 0;
       for (final record in data.records.values) {
         final rows = (record['rows'] as List).cast<Map>();
-        if (record['kind'] == 'encounter') {
+        if (record['kind'] == 'encounter' || record['kind'] == 'event_context') {
           encounterRows += rows.length;
           variants += rows.where((r) => r['variant'] == true).length;
           ngConditions += rows.where((r) => r['ng'] != null).length;
@@ -64,13 +64,14 @@ void main() {
           .expand((event) => event.groups)
           .expand((group) => group.creatures)
           .length;
-      expect(encounterRows + eventRows, 1512);
+      expect(encounterRows + eventRows, 1513);
       expect(eventRows, 196);
+      expect(data.eventMarkers.length, 32);
       expect(variants, 216);
       expect(ngConditions, 32);
       expect(perches, 6);
       expect(lairs, 6);
-      expect(markers.every((m) => m.ngPlusMin == null), isTrue);
+      expect(markers.where((m) => m.ngPlusExclusive), isNotEmpty);
       expect(
         markers.where((m) => m.targetId == 'g1_infected_ant_queen').length,
         3,

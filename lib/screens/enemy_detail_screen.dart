@@ -1963,13 +1963,15 @@ class _DetailPhotoPanel extends StatelessWidget {
       );
     }
 
-    return ClipRRect(
+    final ownerPhoto = photoAsset ==
+        'assets/g2/creatures/photos/owner_irgo_diving_bell_20261226.jpg';
+    final image = ClipRRect(
       borderRadius: BorderRadius.circular(18),
       child: AspectRatio(
-        aspectRatio: 16 / 10,
+        aspectRatio: ownerPhoto ? 16 / 9 : 16 / 10,
         child: Image.asset(
           photoAsset,
-          fit: BoxFit.cover,
+          fit: ownerPhoto ? BoxFit.contain : BoxFit.cover,
           cacheWidth: 1280,
           errorBuilder: (context, error, stackTrace) {
             return AphidexStatePanel(
@@ -1982,6 +1984,19 @@ class _DetailPhotoPanel extends StatelessWidget {
           },
         ),
       ),
+    );
+    if (!ownerPhoto) return image;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        image,
+        Text(
+          uiText(Localizations.localeOf(context).languageCode,
+              'Owner’s capture', 'Captura del propietario',
+              'Снимок владельца', 'Captura do proprietário'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
     );
   }
 }
@@ -3268,6 +3283,9 @@ class _CreatureAppearanceSection extends StatelessWidget {
                       filter: MapFilter(
                         type: MapTargetType.creature,
                         targetId: enemy.id,
+                        markerId: enemy.id == 'g2_ogre_diving_bell_spider'
+                            ? 'spawn_irgo_diving_bell_static'
+                            : null,
                       ),
                       focus: MapFocus(
                         preferredLayer:
@@ -3359,6 +3377,9 @@ class _G1CreatureLocations extends StatelessWidget {
         final natural = encounters.markers.where(
           (r) => r.targetId == enemy.id,
         ).toList();
+        final eventContexts = encounters.eventMarkers.where(
+          (r) => r.targetId == enemy.id,
+        ).toList();
         final centers = natural.where((r) => r.type == 'encounter');
         final unconditional = centers.where((r) => !r.conditional).length;
         final conditional = centers.length - unconditional;
@@ -3395,6 +3416,20 @@ class _G1CreatureLocations extends StatelessWidget {
                     'Abrir mapa de encontros',
                   ),
                 ),
+              ),
+            if (eventContexts.isNotEmpty)
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => G1MapScreen(
+                      initialCreatureId: enemy.id,
+                      eventContextsOnly: true,
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.event_outlined),
+                label: Text(uiText(lang, 'View event contexts', 'Ver contextos de evento',
+                  'Посмотреть контексты событий', 'Ver contextos de evento')),
               ),
             for (final event in events)
               OutlinedButton.icon(

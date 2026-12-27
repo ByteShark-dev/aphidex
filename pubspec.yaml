@@ -68,6 +68,7 @@ flutter:
     - assets/data/g1_mobility_v1.json
     - assets/data/g2_attack_effect_presentation_v1.json
     - assets/data/g1_encounter_centers_v1.json
+    - assets/data/g1_encounter_waypoint_overlay_v4.json
     - assets/data/g1_v2_identity_links.json
     - assets/data/g1_map_reference_anchors.json
     - assets/data/g1_unique_item_sources_v2.json

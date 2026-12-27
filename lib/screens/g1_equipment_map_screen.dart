@@ -379,13 +379,14 @@ Widget _g1Icon(Map<String, dynamic> item, {required double size}) {
 }
 
 class G1MapScreen extends StatefulWidget {
-  const G1MapScreen({super.key, this.embedded = false, this.initialItemId, this.initialSiteId, this.initialCreatureId, this.initialDefenseId});
+  const G1MapScreen({super.key, this.embedded = false, this.initialItemId, this.initialSiteId, this.initialCreatureId, this.initialDefenseId, this.eventContextsOnly = false});
 
   final bool embedded;
   final String? initialItemId;
   final String? initialSiteId;
   final String? initialCreatureId;
   final String? initialDefenseId;
+  final bool eventContextsOnly;
 
   @override
   State<G1MapScreen> createState() => _G1MapScreenState();
@@ -394,6 +395,7 @@ class G1MapScreen extends StatefulWidget {
 class _G1MapScreenState extends State<G1MapScreen> {
   bool _ngOnly = false;
   bool _showCreatures = false;
+  bool _showEventContexts = false;
   late Future<(MapCatalog, G1CatalogData, ProgressionData, G1EncounterData, List<EnemyIndexEntry>, DefenseDetail)> _data;
   String? _loadedLanguage;
 
@@ -506,7 +508,10 @@ class _G1MapScreenState extends State<G1MapScreen> {
           ...siteMarkers,
           if (widget.initialDefenseId == null && (widget.initialCreatureId != null ||
               (_showCreatures && widget.initialItemId == null && widget.initialSiteId == null)))
-            for (final marker in encounters.markers)
+            for (final marker in [
+              if (!widget.eventContextsOnly) ...encounters.markers,
+              if (widget.eventContextsOnly || _showEventContexts) ...encounters.eventMarkers,
+            ])
               if ((widget.initialCreatureId == null || marker.targetId == widget.initialCreatureId) &&
                   (!_ngOnly || marker.hasNgCondition))
                 marker,
@@ -517,7 +522,12 @@ class _G1MapScreenState extends State<G1MapScreen> {
               margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: Text(widget.initialCreatureId != null ? _mt(
+                child: Text(widget.eventContextsOnly ? _mt(
+                  'Event appearance contexts. These markers do not indicate natural spawns.',
+                  'Contextos de aparición por evento. Estas marcas no indican apariciones naturales.',
+                  'Контексты появления в событиях. Эти метки не обозначают естественные появления.',
+                  'Contextos de aparição por evento. Estas marcas não indicam surgimentos naturais.',
+                ) : widget.initialCreatureId != null ? _mt(
                   'Approximate encounter centers. Activation and exact in-game positions are unverified.',
                   'Centros aproximados de encuentros. Activación y posiciones exactas sin verificar.',
                   'Приблизительные центры встреч. Активация и точные позиции не подтверждены.',
@@ -549,6 +559,14 @@ class _G1MapScreenState extends State<G1MapScreen> {
                 label: Text(_mt('Creature encounters', 'Encuentros de criaturas', 'Встречи существ', 'Encontros com criaturas')),
                 selected: _showCreatures,
                 onSelected: (value) => setState(() => _showCreatures = value),
+              ),
+            if (_showCreatures && widget.initialCreatureId == null &&
+                widget.initialItemId == null && widget.initialSiteId == null &&
+                widget.initialDefenseId == null)
+              FilterChip(
+                label: Text(_mt('Event contexts', 'Contextos de evento', 'Контексты событий', 'Contextos de evento')),
+                selected: _showEventContexts,
+                onSelected: (value) => setState(() => _showEventContexts = value),
               ),
             Expanded(
               child: buildMapCanvas(
@@ -644,6 +662,11 @@ class _G1MapScreenState extends State<G1MapScreen> {
             children: [
               Text(creature?.name ?? _mt('Creature encounter', 'Encuentro de criatura', 'Встреча существа', 'Encontro com criatura'),
                 style: Theme.of(context).textTheme.titleLarge),
+              if (marker.type == 'event_context')
+                Text(_mt('Event appearance context, not a natural spawn.',
+                  'Contexto de aparición por evento, sin aparición natural en este punto.',
+                  'Контекст появления в событии, не естественное появление.',
+                  'Contexto de aparição por evento, sem surgimento natural neste ponto.')),
               Text(_mt(
                 'Approximate encounter area. The exact position and current availability are unverified.',
                 'Área aproximada del encuentro. La posición exacta y la disponibilidad actual no están verificadas.',
@@ -663,7 +686,12 @@ class _G1MapScreenState extends State<G1MapScreen> {
                       if (row['variant'] == true) _mt('Character variant', 'Variante de personaje', 'Вариант персонажа', 'Variante de personagem'),
                       if (row['condition'] != null && row['condition'].toString() != '{}')
                         _mt('Conditional activation', 'Activación condicional', 'Условная активация', 'Ativação condicional'),
-                      if (row['ng'] != null)
+                      if (row['ng'] is Map && (row['ng'] as Map).containsKey('minNgPlus') &&
+                          (row['ng'] as Map)['minNgPlus'] != null)
+                        '${_mt('Minimum NG+', 'NG+ mínimo', 'Минимум NG+', 'NG+ mínimo')} · ${(row['ng'] as Map)['minNgPlus']}',
+                      if (row['ng'] is Map && (row['ng'] as Map)['maxNgPlus'] != null)
+                        '${_mt('Maximum NG+', 'NG+ máximo', 'Максимум NG+', 'NG+ máximo')} · ${(row['ng'] as Map)['maxNgPlus']}',
+                      if (row['ng'] != null && !(row['ng'] as Map).containsKey('minNgPlus'))
                         _mt('NG+ condition, minimum unverified', 'Condición NG+, mínimo sin verificar', 'Условие NG+, минимум не подтверждён', 'Condição NG+, mínimo não verificado'),
                       ..._conditionValues(row),
                     ].join(' · ')),
