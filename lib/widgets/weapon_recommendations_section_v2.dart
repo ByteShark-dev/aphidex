@@ -38,6 +38,24 @@ class WeaponRecommendationsSection extends StatefulWidget {
       _WeaponRecommendationsSectionState();
 }
 
+class _UnderwaterNotice extends StatelessWidget {
+  const _UnderwaterNotice({required this.language});
+  final String language;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(uiText(language, 'Underwater combat', 'Combate submarino',
+          'Подводный бой', 'Combate subaquático')),
+      Text(uiText(language, 'Weapon choices are limited underwater.',
+          'Hay menos opciones de armas bajo el agua.',
+          'Под водой выбор оружия ограничен.',
+          'As opções de armas são limitadas debaixo d’água.')),
+    ],
+  );
+}
+
 class _WeaponRecommendationsSectionState
     extends State<WeaponRecommendationsSection> {
   late Future<(WeaponOptions, Map<String, dynamic>)> _data;
@@ -399,7 +417,7 @@ class _WeaponRecommendationsSectionState
   Widget _loadingRecommendations() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      if (widget.contextLabel != null)
+      if (widget.contextLabel?.trim().isNotEmpty == true)
         Text('${_ui('Selected context', 'Contexto seleccionado', 'Выбранный контекст', 'Contexto selecionado')} · ${widget.contextLabel}'),
       const LinearProgressIndicator(),
     ],
@@ -409,7 +427,7 @@ class _WeaponRecommendationsSectionState
     title: Text(_ui('Weapon recommendations', 'Recomendaciones de armas',
       'Рекомендации оружия', 'Recomendações de armas')),
     subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (widget.contextLabel != null)
+      if (widget.contextLabel?.trim().isNotEmpty == true)
         Text('${_ui('Selected context', 'Contexto seleccionado', 'Выбранный контекст', 'Contexto selecionado')} · ${widget.contextLabel}'),
       Text(_ui('No recommendations for this encounter.',
         'No hay recomendaciones para este encuentro.',
@@ -420,6 +438,7 @@ class _WeaponRecommendationsSectionState
   @override
   Widget build(BuildContext context) {
     if (!widget.enemy.isKillable || widget.enemy.hideHealth ||
+        widget.enemy.collectionGroup == 'buggy' || widget.enemy.buggyProfile != null ||
         widget.enemy.entryKind != CatalogEntryKind.creature) {
       return const SizedBox.shrink();
     }
@@ -638,11 +657,11 @@ class _WeaponRecommendationsSectionState
                           ],
                           onChanged: (v) => setState(() => _ng = v ?? 0),
                         ),
-                      if (medium == 'underwater' || medium == 'surface')
-                        Text(medium == 'underwater'
-                          ? _ui('Underwater combat', 'Combate submarino', 'Подводный бой', 'Combate subaquático')
-                          : _ui('Surface combat', 'Combate en superficie', 'Наземный бой', 'Combate na superfície')),
-                      if (unresolvedContext && widget.contextLabel != null)
+                      if (medium == 'underwater')
+                        _UnderwaterNotice(language: _language)
+                      else if (medium == 'surface')
+                        Text(_ui('Surface combat', 'Combate en superficie', 'Наземный бой', 'Combate na superfície')),
+                      if (unresolvedContext && widget.contextLabel?.trim().isNotEmpty == true)
                         Text(
                           '${_t('Selected context', 'Contexto seleccionado', 'Выбранный контекст')} · ${widget.contextLabel}',
                         ),
@@ -1606,6 +1625,7 @@ class _AffinityPanelState extends State<_AffinityPanel> {
                 ),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
+              if (medium == 'underwater') _UnderwaterNotice(language: language),
               if (results.isNotEmpty ||
                   mode == WeaponRecommendationMode.equipment) ...[
                 Text(

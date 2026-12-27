@@ -5,6 +5,8 @@ import '../models/location.dart';
 
 enum MapNgState { none, exclusive, conditional, mixed }
 
+const mapNgExclusiveColor = Color(0xffca5aff);
+
 MapNgState mapNgState(Iterable<LocationRecord> markers) {
   final rows = markers.toList(growable: false);
   if (!rows.any((m) => m.hasNgCondition)) return MapNgState.none;

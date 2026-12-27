@@ -1075,6 +1075,8 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
               if ((enemy.game == 'g1' || enemy.game == 'g2') &&
                   enemy.isKillable &&
                   !enemy.hideHealth &&
+                  enemy.collectionGroup != 'buggy' &&
+                  enemy.buggyProfile == null &&
                   enemy.entryKind == CatalogEntryKind.creature) ...[
                 wrapTutorialAnchor(
                   tutorialAnchorDetailRecommendations,

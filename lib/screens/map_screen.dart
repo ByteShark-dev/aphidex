@@ -994,6 +994,7 @@ class _MapCanvasState extends State<_MapCanvas> {
   ) {
     final isCluster =
         mode == _MapRenderMode.clusters || cluster.markers.length > 1;
+    final ngState = mapNgState(cluster.markers);
     final width = mode == _MapRenderMode.cards && !isCluster ? 140.0 : 48.0;
     final height = mode == _MapRenderMode.cards && !isCluster ? 82.0 : 48.0;
     // Marker dimensions are screen pixels even as the texture zooms.
@@ -1019,10 +1020,12 @@ class _MapCanvasState extends State<_MapCanvas> {
                 child: isCluster
                     ? _MapClusterMarker(
                         count: cluster.markers.length,
+                        ngState: ngState,
                         onTap: () => _openCluster(cluster, viewport),
                       )
                     : mode == _MapRenderMode.cards
                     ? _MapMiniCardMarker(
+                        ngState: ngState,
                         presentation:
                             widget.presentations[_presentationKey(
                               cluster.markers.single.targetType,
@@ -1031,16 +1034,17 @@ class _MapCanvasState extends State<_MapCanvas> {
                         onTap: () => widget.onMarkerTap(cluster.markers.single),
                       )
                     : _MapPointerMarker(
+                        ngState: ngState,
                         onTap: () => widget.onMarkerTap(cluster.markers.single),
                       ),
               ),
-              if (mapNgState(cluster.markers) != MapNgState.none)
+              if (ngState != MapNgState.none)
                 Positioned(
                   top: -5,
                   right: -5,
                   child: IgnorePointer(
                     child: MapNgBadge(
-                      state: mapNgState(cluster.markers),
+                      state: ngState,
                       minimum: isCluster ? null : cluster.markers.single.ngPlusMin,
                     ),
                   ),
@@ -1154,9 +1158,12 @@ class _MapCanvasState extends State<_MapCanvas> {
 enum _MapRenderMode { clusters, pointers, cards }
 
 class _MapClusterMarker extends StatelessWidget {
-  const _MapClusterMarker({required this.count, required this.onTap});
+  const _MapClusterMarker({
+    required this.count, required this.onTap, required this.ngState,
+  });
 
   final int count;
+  final MapNgState ngState;
   final VoidCallback onTap;
 
   @override
@@ -1175,9 +1182,15 @@ class _MapClusterMarker extends StatelessWidget {
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: Colors.cyan.shade300,
+            color: ngState == MapNgState.exclusive
+                ? mapNgExclusiveColor
+                : Colors.cyan.shade300,
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.black, width: 2),
+            border: Border.all(
+              color: ngState == MapNgState.mixed || ngState == MapNgState.conditional
+                  ? mapNgExclusiveColor : Colors.black,
+              width: 2,
+            ),
             boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black54)],
           ),
           alignment: Alignment.center,
@@ -1195,9 +1208,10 @@ class _MapClusterMarker extends StatelessWidget {
 }
 
 class _MapPointerMarker extends StatelessWidget {
-  const _MapPointerMarker({required this.onTap});
+  const _MapPointerMarker({required this.onTap, required this.ngState});
 
   final VoidCallback onTap;
+  final MapNgState ngState;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -1213,14 +1227,16 @@ class _MapPointerMarker extends StatelessWidget {
       key: const ValueKey('map-pointer-marker'),
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: const Center(
+      child: Center(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: Colors.amber,
+            color: ngState == MapNgState.exclusive ? mapNgExclusiveColor : Colors.amber,
             shape: BoxShape.circle,
-            boxShadow: [BoxShadow(blurRadius: 4, color: Colors.black54)],
+            border: ngState == MapNgState.mixed || ngState == MapNgState.conditional
+                ? Border.all(color: mapNgExclusiveColor, width: 2) : null,
+            boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black54)],
           ),
-          child: Padding(
+          child: const Padding(
             padding: EdgeInsets.all(6),
             child: Icon(Icons.location_on, size: 24, color: Colors.black),
           ),
@@ -1231,10 +1247,13 @@ class _MapPointerMarker extends StatelessWidget {
 }
 
 class _MapMiniCardMarker extends StatelessWidget {
-  const _MapMiniCardMarker({required this.presentation, required this.onTap});
+  const _MapMiniCardMarker({
+    required this.presentation, required this.onTap, required this.ngState,
+  });
 
   final _MarkerPresentation? presentation;
   final VoidCallback onTap;
+  final MapNgState ngState;
 
   @override
   Widget build(BuildContext context) {
@@ -1259,7 +1278,12 @@ class _MapMiniCardMarker extends StatelessWidget {
           children: [
             Material(
               elevation: 4,
-              borderRadius: BorderRadius.circular(10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+                side: ngState == MapNgState.none
+                    ? BorderSide.none
+                    : const BorderSide(color: mapNgExclusiveColor, width: 2),
+              ),
               color: Theme.of(context).colorScheme.surface,
               child: SizedBox(
                 height: 58,
@@ -1302,7 +1326,8 @@ class _MapMiniCardMarker extends StatelessWidget {
                 ),
               ),
             ),
-            const Icon(Icons.location_on, size: 24, color: Colors.amber),
+            Icon(Icons.location_on, size: 24,
+              color: ngState == MapNgState.exclusive ? mapNgExclusiveColor : Colors.amber),
           ],
         ),
       ),
