@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import '../i18n/ui_text.dart';
+import '../widgets/g2_taming_guide.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -1236,6 +1239,15 @@ class _EnemyListScreenState extends State<EnemyListScreen>
                                 _scheduleViewStatePersist();
                               });
                             },
+                          ),
+                        if (classOptions.contains(EnemyDisplayGroup.buggy))
+                          ActionChip(
+                            avatar: const Icon(Icons.egg_outlined, size: 18),
+                            label: Text(uiText(Localizations.localeOf(context).languageCode,
+                              'Taming guide', 'Guía de domesticación', 'Руководство по приручению', 'Guia de domesticação')),
+                            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => const G2TamingGuideScreen(),
+                            )),
                           ),
                       ],
                     ),

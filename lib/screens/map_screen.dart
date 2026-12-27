@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 
 import '../data/content_repositories.dart';
+import '../data/g2_taming_repository.dart';
 import '../data/garter_snake_route_repository.dart';
 import '../data/enemy_repository.dart';
 import '../data/entity_asset_resolver.dart';
@@ -78,9 +79,15 @@ class _MapScreenState extends State<MapScreen>
       vsync: this,
       duration: const Duration(milliseconds: 650),
     );
-    _catalogFuture = widget.catalogOverride == null
-        ? MapRepository.load()
-        : SynchronousFuture(widget.catalogOverride!);
+    _catalogFuture = widget.catalogOverride != null
+        ? SynchronousFuture(widget.catalogOverride!)
+        : widget.request?.target.type == MapTargetType.egg
+        ? () async {
+            final map = await MapRepository.load();
+            final eggs = await G2TamingRepository.load();
+            return MapCatalog(maps: map.maps, markers: [...map.markers, ...eggs.markers]);
+          }()
+        : MapRepository.load();
     if (widget.request != null && widget.catalogOverride == null) {
       LocalStorage.setString(_contextKey, widget.request!.target.id);
     }
@@ -500,6 +507,22 @@ class _MapScreenState extends State<MapScreen>
           );
         }
         break;
+      case MapTargetType.egg:
+        final data = await G2TamingRepository.load();
+        final recipe = data.recipe(marker.targetId)!;
+        final egg = recipe['eggId'] as String;
+        title = data.name(egg, language);
+        image = data.item(egg)['icon'] as String;
+        actionLabel = uiText(language, 'View taming guide', 'Ver domesticación',
+            'Открыть руководство по приручению', 'Ver domesticação');
+        final entries = await EnemyRepository.loadGame('g2', language);
+        final entry = entries.where((e) => e.id == marker.targetId).firstOrNull;
+        if (entry != null) {
+          action = () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => EnemyDetailScreen(summary: entry),
+          ));
+        }
+        break;
       case MapTargetType.defense:
         final defenses = await DefenseRepository.load(
           ptBrPreview: PtBrOverlay.isPreview(language),
@@ -601,6 +624,8 @@ class _MapScreenState extends State<MapScreen>
   }
 
   String _appearanceLabel(String type) => switch (type) {
+    'static_egg' => uiText(_language, 'Possible egg location', 'Posible ubicación de huevo',
+      'Возможное место яйца', 'Possível local de ovo'),
     'static_bird_perch' => uiText(
       _language,
       'Perch area · visits vary',
@@ -685,6 +710,16 @@ class _MapScreenState extends State<MapScreen>
               name: item.name.resolve(language),
               image: EntityAssetResolver.resolveEquipment(item).asset,
             ),
+        };
+      case MapTargetType.egg:
+        final data = await G2TamingRepository.load();
+        return {
+          for (final r in (data.raw['records'] as List).cast<Map>())
+            _presentationKey(MapTargetType.egg, r['creatureId'] as String):
+              _MarkerPresentation(
+                name: data.name(r['eggId'] as String, language),
+                image: data.item(r['eggId'] as String)['icon'] as String,
+              ),
         };
       case null:
         return const <String, _MarkerPresentation>{};

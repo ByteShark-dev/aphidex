@@ -58,6 +58,7 @@ flutter:
     - assets/data/creature_effect_relations_v1.json
     - assets/data/progression_v1.json
     - assets/data/g1_armor_protection_v1.json
+    - assets/data/g2_taming_v1.json
     - assets/data/g2_garter_snake_route_v1.json
     - assets/data/native_item_presentation_v1.json
     - assets/data/native_loot_bindings_v1.json

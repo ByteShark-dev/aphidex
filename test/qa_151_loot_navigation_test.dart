@@ -188,8 +188,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         WhatsNewText(locale.languageCode).highlightsFor('1.5.1'),
-        hasLength(5),
+        hasLength(6),
       );
+      final taming = WhatsNewText(locale.languageCode).highlightsFor('1.5.1')[4];
+      expect(find.text('• $taming'), findsOneWidget);
       expect(find.textContaining('Grounded 1'), findsOneWidget);
       expect(
         find.text(WhatsNewText(locale.languageCode).fixes),

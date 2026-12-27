@@ -14,6 +14,7 @@ import 'weapon_recommendations_v2.dart';
 /// keeps unresolved identities separate from the executable models.
 class WeaponSimulationRepository {
   static Future<G2VariantProfiles>? _variantProfiles;
+  static final _affinityMedia = <String, Future<Map<String, dynamic>>>{};
 
   static Future<G2VariantProfiles> variantProfiles() =>
       _variantProfiles ??= () async {
@@ -40,10 +41,11 @@ class WeaponSimulationRepository {
             infusionId: infusionId,
           )
         : null;
+    Map<String, dynamic>? base;
     if (profile != null &&
         encounterId != null &&
         profile.data['baseModelReuseCandidate'] == true) {
-      final base = await encounter(game, id);
+      base = await encounter(game, id);
       if (profile.matchesBaseModel(base)) {
         return {
           ...base,
@@ -53,7 +55,38 @@ class WeaponSimulationRepository {
         };
       }
     }
-    return {'medium': 'unknown', 'sourceVariant': profile, 'variant': true};
+    String? medium;
+    if (profile?.data['lineageVerified'] == true) {
+      final context =
+          base ??
+          await _affinityMedia.putIfAbsent('$game:$id', () async {
+            final model = await encounter(game, id);
+            return {'medium': model['medium'], 'movement': model['movement']};
+          });
+      final candidate = context['medium'];
+      final movement = context['movement'];
+      final variantMovement = profile!.movement;
+      final sameMovement =
+          movement is Map &&
+          variantMovement.isNotEmpty &&
+          variantMovement.entries.every((e) => movement[e.key] == e.value);
+      final canUseMedium = candidate == 'surface'
+          ? (variantMovement['MaxWalkSpeed'] is num &&
+                    (variantMovement['MaxWalkSpeed'] as num) > 0) ||
+                (variantMovement['MaxFlySpeed'] is num &&
+                    (variantMovement['MaxFlySpeed'] as num) > 0)
+          : candidate == 'underwater' &&
+                variantMovement['MaxSwimSpeed'] is num &&
+                (variantMovement['MaxSwimSpeed'] as num) > 0;
+      if (sameMovement && canUseMedium) medium = candidate as String;
+    }
+    return {
+      'medium': 'unknown',
+      'sourceVariant': profile,
+      'variant': true,
+      if (medium == 'surface' || medium == 'underwater')
+        'affinityMedium': medium,
+    };
   }
 
   static Future<Map<String, dynamic>>? _coverage;

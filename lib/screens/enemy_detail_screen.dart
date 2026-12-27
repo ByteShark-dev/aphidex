@@ -34,6 +34,7 @@ import '../models/defense_event.dart';
 import '../data/garter_snake_route_repository.dart';
 import '../data/creature_detail_presentation.dart';
 import '../widgets/native_item_label.dart';
+import '../widgets/g2_taming_guide.dart';
 import 'g1_equipment_map_screen.dart';
 import '../widgets/progression_sections.dart';
 import '../widgets/global_damage_reduction.dart';
@@ -1404,6 +1405,10 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   languageCode: languageCode,
                 ),
                 const SizedBox(height: 18),
+                if (enemy.game == 'g2') ...[
+                  G2TamingSection(creatureId: enemy.id),
+                  const SizedBox(height: 18),
+                ],
               ],
               if (enemy.bossPhases.isNotEmpty) ...[
                 _BossPhasesSection(
@@ -2700,7 +2705,6 @@ class _BuggyProfileSection extends StatelessWidget {
       hauling,
       '',
     );
-    final ingredients = profile.ingredients;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -2732,22 +2736,6 @@ class _BuggyProfileSection extends StatelessWidget {
                   ),
                 ),
               ),
-              if (profile.recipeRow != null) ...[
-                const SizedBox(height: 4),
-                Text(switch (languageCode) {
-                  'es' => 'Incubadora: ${profile.recipeRow}',
-                  'ru' => 'Инкубатор: ${profile.recipeRow}',
-                  _ => 'Hatchery: ${profile.recipeRow}',
-                }, style: const TextStyle(fontWeight: FontWeight.w700)),
-              ],
-              if (ingredients.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                ...ingredients.map(
-                  (item) => Text(
-                    '• ${item['itemRow'] ?? item['type'] ?? 'Unknown'} × ${item['count'] ?? '?'}',
-                  ),
-                ),
-              ],
             ],
           ),
         ),

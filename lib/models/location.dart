@@ -12,7 +12,7 @@ enum MapLayer {
   String get id => name;
 }
 
-enum MapTargetType { creature, equipment, defense }
+enum MapTargetType { creature, equipment, defense, egg }
 
 class EnvironmentHazard {
   final String type;
@@ -111,6 +111,7 @@ class LocationRecord {
       targetType: switch (rawType) {
         'equipment' => MapTargetType.equipment,
         'defense' => MapTargetType.defense,
+        'egg' => MapTargetType.egg,
         _ => MapTargetType.creature,
       },
       targetId: json['targetId']?.toString() ?? '',

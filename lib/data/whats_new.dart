@@ -119,6 +119,13 @@ class WhatsNewText {
           ),
           uiText(
             language,
+            'Explore the Grounded 2 taming guide for eggs, ingredients and unlocks.',
+            'Consulta la guía de domesticación de Grounded 2 con huevos, ingredientes y desbloqueos.',
+            'В руководстве по приручению Grounded 2 доступны яйца, ингредиенты и разблокировки.',
+            'Consulte o guia de domesticação de Grounded 2 com ovos, ingredientes e desbloqueios.',
+          ),
+          uiText(
+            language,
             'Loot displays item icons and individual roll chances.',
             'El botín muestra iconos y probabilidades por tirada.',
             'В добыче показаны значки предметов и шансы отдельных бросков.',
