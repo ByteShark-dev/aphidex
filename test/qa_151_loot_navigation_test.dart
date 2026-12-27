@@ -4,6 +4,7 @@ import 'package:aphidex/data/enemy_repository.dart';
 import 'package:aphidex/data/native_item_repository.dart';
 import 'package:aphidex/data/loot_presentation.dart';
 import 'package:aphidex/data/native_loot_repository.dart';
+import 'package:aphidex/data/progression_repository.dart';
 import 'package:aphidex/data/whats_new.dart';
 import 'package:aphidex/i18n/app_localizations.dart';
 import 'package:aphidex/models/enemy.dart';
@@ -25,6 +26,7 @@ void main() {
     await Hive.openBox('aphidex');
     await NativeLootRepository.load();
     await NativeItemRepository.load();
+    await ProgressionRepository.load();
     g1 = await EnemyRepository.loadDetail('g1', 'g1_red_worker_ant', 'en');
     g2 = await EnemyRepository.loadDetail('g2', 'g2_red_worker_ant', 'en');
   });
@@ -115,9 +117,18 @@ void main() {
           final partName =
               items.name(part, language) ??
               editorial(game == 'g1' ? 'Red Ant Part' : 'Ant Part');
-          expect(find.text(headName), findsWidgets);
-          expect(find.text(partName), findsWidgets);
-          expect(find.byType(LinearProgressIndicator), findsNWidgets(game == 'g2' ? 10 : 8));
+          // G2 has separate normal and wave profiles.
+          expect(find.text(headName), findsNWidgets(game == 'g2' ? 2 : 1));
+          expect(find.text(partName), findsNWidgets(game == 'g2' ? 2 : 1));
+          final rolls = switch (language) {
+            'es' => 'Tiradas', 'ru' => 'Броски', 'pt' => 'Rolagens', _ => 'Rolls',
+          };
+          expect(find.text('$rolls · 3'), findsNWidgets(game == 'g2' ? 2 : 1));
+          expect(find.byType(LinearProgressIndicator), findsWidgets);
+          final lastBar = find.byType(LinearProgressIndicator).last;
+          await tester.ensureVisible(lastBar);
+          await tester.pumpAndSettle();
+          expect(lastBar.hitTestable(), findsOneWidget);
           expect(find.byType(ExpansionTile), findsNothing);
           final paths = tester.widgetList<Image>(find.byType(Image)).map((w) {
             final provider = w.image;

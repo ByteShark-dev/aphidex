@@ -1,3 +1,4 @@
+import '../widgets/map_ng_badge.dart';
 import '../i18n/pt_br_overlay.dart';
 import '../i18n/ui_text.dart';
 import 'dart:async';
@@ -998,43 +999,14 @@ class _MapCanvasState extends State<_MapCanvas> {
                         onTap: () => widget.onMarkerTap(cluster.markers.single),
                       ),
               ),
-              if (!isCluster && cluster.markers.single.ngPlusMin != null)
+              if (mapNgState(cluster.markers) != MapNgState.none)
                 Positioned(
                   top: -5,
                   right: -5,
                   child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: cluster.markers.single.ngPlusExclusive
-                            ? const Color(0xFFCA5AFF)
-                            : const Color(0xFF45265A),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ColoredBox(
-                              color: const Color(0xFF352044),
-                              child: Image.asset(
-                                'assets/g1/ngplus_tinted_toast.png',
-                                width: 13,
-                                height: 13,
-                              ),
-                            ),
-                            Text(
-                              'NG+${cluster.markers.single.ngPlusMin}',
-                              style: TextStyle(
-                                color: cluster.markers.single.ngPlusExclusive
-                                    ? Colors.black
-                                    : Colors.white,
-                                fontSize: 10,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    child: MapNgBadge(
+                      state: mapNgState(cluster.markers),
+                      minimum: isCluster ? null : cluster.markers.single.ngPlusMin,
                     ),
                   ),
                 ),

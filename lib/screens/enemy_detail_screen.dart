@@ -26,6 +26,7 @@ import '../models/creature_combat_context.dart';
 import '../services/g2_variant_profile.dart';
 import '../data/native_loot_repository.dart';
 import '../data/native_item_repository.dart';
+import '../data/progression_repository.dart';
 import '../data/loot_presentation.dart';
 import '../data/g1_encounter_repository.dart';
 import '../data/content_repositories.dart';
@@ -1505,11 +1506,6 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   languageCode: languageCode,
                   embedded: true,
                 ),
-                if (enemy.game == 'g1')
-                  G1ProgressionLoot(
-                    creatureId: enemy.id,
-                    language: languageCode,
-                  ),
                 const SizedBox(height: 18),
               ],
               if (enemy.rewardUnlocks.isNotEmpty) ...[
@@ -3535,45 +3531,70 @@ class CreatureLootSection extends StatelessWidget {
   String t(String en, String es, String ru, String pt) =>
       uiText(languageCode, en, es, ru, pt);
 
-  // Editorial names are used only to suppress an already represented row.
-  // Native identity and profile selection always come from the binding.
-  bool represents(Map item, String? english) {
-    if (english == null) return false;
-    final name = (item['names'] as Map?)?['en'];
-    if (name == english) return true;
-    return const {
-          'g2_red_worker_ant': {
-            'Ant Head': 'Red Ant Head',
-            'Ant Part': 'Red Ant Part',
-          },
-        }[creatureId]?[english] ==
-        name;
+  String? _nativeId(NativeItemData items, String? english) {
+    if (english == null) return null;
+    // The G2 editorial ant labels refer to these exact native item IDs.
+    final scopedId = const {
+      'g2_red_worker_ant': {
+        'Ant Head': 'grounded2:item:AntHead',
+        'Ant Part': 'grounded2:item:AntPart',
+      },
+    }[creatureId]?[english];
+    return items.legacyLootId(game, english) ?? scopedId;
   }
 
   @override
   Widget build(BuildContext context) {
     final data = NativeLootRepository.cached;
     final items = NativeItemRepository.cached;
-    if (data != null && items != null) return _content(context, data, items);
-    return FutureBuilder<(NativeLootData, NativeItemData)>(
+    if (data != null && items != null && ProgressionRepository.cached != null) {
+      return _content(context, data, items, ProgressionRepository.cached);
+    }
+    return FutureBuilder<(NativeLootData, NativeItemData, ProgressionData)>(
       future: _lootFuture,
-      builder: (context, snapshot) => _content(context, snapshot.data?.$1, snapshot.data?.$2),
+      builder: (context, snapshot) => _content(context, snapshot.data?.$1, snapshot.data?.$2, snapshot.data?.$3),
     );
   }
 
-  Widget _content(BuildContext context, NativeLootData? data, NativeItemData? items) {
+  Widget _content(BuildContext context, NativeLootData? data, NativeItemData? items, ProgressionData? progression) {
       final profiles = data?.profiles(game, creatureId) ?? const <Map>[];
       final rows = [
         for (final profile in profiles)
           for (final row in (profile['rows'] as List).cast<Map>()) row,
       ];
+      final extraProgression = <String, List<Map>>{};
+      if (game == 'g1' && progression != null) {
+        for (final row in progression.loot(creatureId)) {
+          if (rows.any((native) =>
+              native['id'] == row['itemId'] &&
+              native['minNg'] == row['minNgPlus'] &&
+              native['maxNg'] == row['maxNgPlusRaw'] &&
+              native['chance'] == row['dropChanceRaw'])) {
+            continue;
+          }
+          extraProgression.putIfAbsent(row['itemId'] as String, () => []).add(row);
+        }
+      }
       Map? represented(String? english) {
         if (items == null) return null;
-        for (final row in rows) {
-          final item = items.item(game, row['id'] as String);
-          if (item != null && represents(item, english)) return item;
-        }
-        return null;
+        final id = _nativeId(items, english);
+        if (id == null || !rows.any((row) => row['id'] == id)) return null;
+        return items.item(game, id);
+      }
+      bool representedEntry(LootEntry entry) {
+        final id = items == null ? null : _nativeId(items, entry.item.en);
+        if (id == null) return false;
+        final matching = rows.where((row) => row['id'] == id);
+        return switch (entry.section) {
+          'loot' => matching.isNotEmpty,
+          'rare' => matching.any((row) =>
+              row['chance'] is num && (row['chance'] as num) < 1),
+          'ng_plus' => matching.any((row) => (row['minNg'] as num? ?? 0) > 0) ||
+              (game == 'g1' && progression != null &&
+               progression.loot(creatureId).any((row) => row['itemId'] == id)),
+          'passive' => matching.isNotEmpty,
+          _ => false,
+        };
       }
 
       return Column(
@@ -3603,10 +3624,32 @@ class CreatureLootSection extends StatelessWidget {
             for (final group in _groupRows(profiles[i]).entries)
               _nativeGroup(context, group.key, group.value, items!),
           ],
+          if (progression != null)
+            for (final group in extraProgression.entries)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        NativeItemLabel(game: game, language: languageCode,
+                          itemId: group.key,
+                          fallback: progression.name(group.key, languageCode)),
+                        for (final row in group.value) ...[
+                          Text(ngMinimum(languageCode, row['minNgPlus'])),
+                          if (row['dropChanceRaw'] is num)
+                            _chance((row['dropChanceRaw'] as num).toDouble()),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
           for (final entry in loot)
-            if (represented(entry.item.en) == null &&
+            if (!representedEntry(entry) &&
                 !(entry.section == 'loot' && entry.notes == null &&
-                    advancedLoot.any((a) => a.item.en == entry.item.en)))
+                    items != null && _nativeId(items, entry.item.en) != null &&
+                    advancedLoot.any((a) =>
+                        _nativeId(items, a.item.en) == _nativeId(items, entry.item.en))))
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Column(
@@ -3681,14 +3724,15 @@ class CreatureLootSection extends StatelessWidget {
       );
   }
 
-  static final Future<(NativeLootData, NativeItemData)> _lootFuture = _loadLoot();
+  static final Future<(NativeLootData, NativeItemData, ProgressionData)> _lootFuture = _loadLoot();
 
-  static Future<(NativeLootData, NativeItemData)> _loadLoot() async {
+  static Future<(NativeLootData, NativeItemData, ProgressionData)> _loadLoot() async {
     final data = await Future.wait<Object>([
       NativeLootRepository.load(),
       NativeItemRepository.load(),
+      ProgressionRepository.load(),
     ]);
-    return (data[0] as NativeLootData, data[1] as NativeItemData);
+    return (data[0] as NativeLootData, data[1] as NativeItemData, data[2] as ProgressionData);
   }
 
   bool _matchesAdvanced(
@@ -3697,15 +3741,15 @@ class CreatureLootSection extends StatelessWidget {
     NativeItemData? items,
   ) {
     if (items == null) return false;
+    final id = _nativeId(items, entry.item.en);
+    if (id == null) return false;
     return rows.any((row) {
-      final item = items.item(game, row['id'] as String);
-      return item != null &&
-          represents(item, entry.item.en) &&
+      return row['id'] == id &&
           '${row['quantity']}' == entry.countLabel &&
           row['chance'] is num &&
           (((row['chance'] as num) * 100) - entry.chancePct).abs() < 0.00001 &&
           (row['rolls'] as int) >= advancedLoot
-              .where((other) => represents(item, other.item.en) &&
+              .where((other) => _nativeId(items, other.item.en) == id &&
                   other.countLabel == entry.countLabel &&
                   other.chancePct == entry.chancePct)
               .fold<int>(0, (count, other) => count + other.rollCount) &&
@@ -3717,7 +3761,16 @@ class CreatureLootSection extends StatelessWidget {
   Map<String, List<Map>> _groupRows(Map profile) {
     final groups = <String, List<Map>>{};
     for (final row in (profile['rows'] as List).cast<Map>()) {
-      groups.putIfAbsent(row['id'] as String, () => []).add(row);
+      final group = groups.putIfAbsent(row['id'] as String, () => []);
+      final existing = group.where((other) => const [
+        'quantity', 'chance', 'source', 'minNg', 'maxNg', 'conditional',
+        'decay', 'ignoreLuck', 'stealable', 'location', 'conditionKey',
+      ].every((key) => other[key] == row[key])).firstOrNull;
+      if (existing == null) {
+        group.add(Map.of(row));
+      } else {
+        existing['rolls'] = (existing['rolls'] as int) + (row['rolls'] as int);
+      }
     }
     return groups;
   }
@@ -3755,14 +3808,19 @@ class CreatureLootSection extends StatelessWidget {
               language: languageCode,
               itemId: id,
               fallback: items.name(item, languageCode) ??
-                  _editorialName(item) ?? (item['names'] as Map)['en'] as String,
+                  _editorialName(items, id) ?? (item['names'] as Map)['en'] as String,
               size: 36,
             ),
             for (final entry in loot)
-              if (entry.section != 'loot' &&
-                  !(entry.section == 'rare' && rows.any((row) => (row['chance'] as num? ?? 0) >= 0.5)) &&
-                  represents(item, entry.item.en)) ...[
-                Text(l10n.lootSectionLabel(entry.section)),
+              if (_nativeId(items, entry.item.en) == id &&
+                  (entry.section == 'passive' ||
+                   (entry.section == 'rare' && rows.any((r) => (r['chance'] as num? ?? 1) < 1)) ||
+                   (entry.section == 'ng_plus' && rows.any((r) => (r['minNg'] as num? ?? 0) > 0)) ||
+                   entry.section == 'loot')) ...[
+                if (entry.section == 'passive')
+                  Text(l10n.lootSectionLabel(entry.section)),
+                if (entry.section == 'passive' && entry.maxCount > 0)
+                  Text('${t('Quantity', 'Cantidad', 'Количество', 'Quantidade')} · ${entry.minCount == entry.maxCount ? entry.minCount : '${entry.minCount}–${entry.maxCount}'}'),
                 if (entry.notes != null) Text(entry.notes!.resolve(languageCode)),
               ],
             for (final note in {
@@ -3824,14 +3882,14 @@ class CreatureLootSection extends StatelessWidget {
     );
   }
 
-  String? _editorialName(Map item) {
+  String? _editorialName(NativeItemData items, String id) {
     for (final entry in loot) {
-      if (represents(item, entry.item.en)) {
+      if (_nativeId(items, entry.item.en) == id) {
         return localizedLootName(entry.item, languageCode);
       }
     }
     for (final entry in advancedLoot) {
-      if (represents(item, entry.item.en)) {
+      if (_nativeId(items, entry.item.en) == id) {
         return localizedLootName(entry.item, languageCode);
       }
     }

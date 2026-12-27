@@ -14,8 +14,13 @@ class G1EncounterData {
 
   final Map<String, Map<String, dynamic>> records;
 
-  Iterable<LocationRecord> get markers => records.values.map(
-    (row) => LocationRecord(
+  Iterable<LocationRecord> get markers => records.values.map((row) {
+    final spawns = (row['rows'] as List).cast<Map>();
+    final hasNg = spawns.any((spawn) => spawn['ng'] != null);
+    // Only a row without an NG+ condition establishes a mixed center.
+    // The comparison semantics do not establish a minimum.
+    final mixed = hasNg && spawns.any((spawn) => spawn['ng'] == null);
+    return LocationRecord(
       id: row['id'] as String,
       targetType: MapTargetType.creature,
       targetId: row['target'] as String,
@@ -23,14 +28,16 @@ class G1EncounterData {
       u: (row['u'] as num).toDouble(),
       v: (row['v'] as num).toDouble(),
       type: row['kind'] as String,
+      ngPlusConditional: hasNg,
+      ngPlusMixed: mixed,
       conditional: (row['rows'] as List).any(
         (r) =>
             (r['condition'] as Object?) != null &&
                 r['condition'].toString() != '{}' ||
             r['variant'] == true,
       ),
-    ),
-  );
+    );
+  });
 
   bool hasCreature(String id) => creatureIds.contains(id);
 

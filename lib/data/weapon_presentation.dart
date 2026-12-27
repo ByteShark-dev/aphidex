@@ -6,6 +6,7 @@ import '../i18n/pt_br_preview_values.dart';
 import '../i18n/ui_text.dart';
 import 'effect_catalog.dart';
 import 'native_item_repository.dart';
+import 'g1_weapon_details.dart';
 
 /// Presentation of source IDs. Stored choices always retain their original IDs.
 class WeaponPresentation {
@@ -14,11 +15,14 @@ class WeaponPresentation {
   static final _names = <String, Map<String, dynamic>>{};
   static final _icons = <String, Map<String, String>>{};
 
-  static String? icon(String game, String id) => _icons[game]?[id];
+  static String? icon(String game, String id) =>
+      _icons[game]?[id] ??
+      NativeItemRepository.cached?.item(game, id)?['icon'] as String?;
   static final _loads = <String, Future<void>>{};
   static final _g2EditorialSpanish = <String>{};
 
   static Future<void> load(String game) => _loads.putIfAbsent(game, () async {
+    final extraIcons = <String, String>{};
     if (game == 'g2') await NativeItemRepository.load();
     if (game == 'g2') {
       final equipment =
@@ -32,6 +36,17 @@ class WeaponPresentation {
               'aphidex_translation')
             item['id'].toString(),
       ]);
+      for (final item in (equipment['items'] as List).whereType<Map>()) {
+        if (item['icon'] is String && (item['icon'] as String).isNotEmpty) {
+          extraIcons[item['id'].toString()] = item['icon'] as String;
+        }
+      }
+    } else if (game == 'g1') {
+      final details = await G1WeaponDetails.load();
+      for (final entry in details.weapons.entries) {
+        final icon = (entry.value as Map)['icon'];
+        if (icon is String && icon.isNotEmpty) extraIcons[entry.key] = icon;
+      }
     }
     final path = game == 'g1'
         ? 'assets/data/g1_catalog_candidates_v2.json'
@@ -45,6 +60,7 @@ class WeaponPresentation {
       for (final item in (document['items'] as List).whereType<Map>())
         if (item['icon'] is String && (item['icon'] as String).isNotEmpty)
           item['id'].toString(): item['icon'] as String,
+      ...extraIcons,
     };
   });
 

@@ -44,6 +44,7 @@ class _WeaponRecommendationsSectionState
   WeaponRecommendationMode _mode = WeaponRecommendationMode.base;
   List<WeaponChoice> _profiles = [];
   int _ng = 0;
+  int? _selectedTier;
   bool _expanded = false;
   bool _perfect = false;
   final _preferences = CombatRecommendationPreferencesController.instance
@@ -85,6 +86,7 @@ class _WeaponRecommendationsSectionState
         oldWidget.enemy.game != widget.enemy.game ||
         oldWidget.combatContext?.identity != widget.combatContext?.identity) {
       _mediumChoice = null;
+      _selectedTier = null;
       _resultKey = null;
       _results = null;
       if (oldWidget.enemy.game != widget.enemy.game) {
@@ -130,59 +132,111 @@ class _WeaponRecommendationsSectionState
     _ => _ui('Source profile unavailable', 'Perfil de origen sin verificar', 'Исходный профиль не подтверждён', 'Perfil de origem não verificado'),
   };
 
-  String _estimateLabel(WeaponEstimate r, WeaponOptions options) =>
-      '+${r.level} · T${r.tier} · ${WeaponPresentation.upgrade(r.flavor, _language)}\n'
-      '${r.ammo.isEmpty ? '' : '${_ammo(options, r.ammo)}${options.ammoTiers[r.ammo] == null ? '' : ' T${options.ammoTiers[r.ammo]}'} · '}${WeaponPresentation.mode(r.attackMode, _language)} · '
-      '${r.group == 'unmodeled' ? _t('Unmodeled', 'Sin modelo', 'Нет модели') : '${_ui('Scenarios won', 'Escenarios con victoria', 'Побед в сценариях', 'Cenários vencidos')} · ${r.wins}/${r.cases}'}';
-
-  String _timeLabel(WeaponEstimate r) => r.fastest == null
-      ? '—'
-      : '${_ui('Estimated time to defeat', 'Tiempo estimado para vencer', 'Оценка времени до победы', 'Tempo estimado para vencer')} · ${r.fastest == r.slowest
-        ? r.fastest!.toStringAsFixed(1)
-        : '${r.fastest!.toStringAsFixed(1)}–${r.slowest!.toStringAsFixed(1)}'} s';
-
   Widget _resultGroups(
     List<WeaponEstimate> results,
     WeaponOptions options,
     Map<String, dynamic> encounter,
   ) {
+    final tiers = results.map((r) => r.tier).toSet().toList()..sort();
+    final selected = tiers.contains(_selectedTier) ? _selectedTier : null;
+    final top = results.where((r) => r.tier <= widget.enemy.tier).toList();
+    final visible = selected == null
+        ? (top.isEmpty ? results : top)
+        : results.where((r) => r.tier == selected).toList();
     final groups = <String, List<WeaponEstimate>>{};
-    for (final result in results) {
+    for (final result in visible) {
       groups.putIfAbsent(result.weapon, () => []).add(result);
     }
+    final tierLanguage = _language;
+    final bestTime = visible
+        .where((r) => r.robust && r.slowest != null && r.group != 'unmodeled')
+        .fold<double?>(null, (best, r) =>
+            best == null || r.slowest! < best ? r.slowest : best);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final group in groups.entries.take(
-          _preferences.weaponRecommendationCount.value,
-        ))
-          if (group.value.length == 1)
-            ListTile(
-              onTap: () => _details(options, encounter, group.value.first),
-              leading: _WeaponThumbnail(game: options.game, id: group.key),
-              title: Text(_name(options, group.key)),
-              subtitle: _EstimatePresentation(result: group.value.first, options: options,
-                label: '${_estimateLabel(group.value.first, options)}\n${_timeLabel(group.value.first)}'),
-              isThreeLine: true,
-            )
-          else
-            ExpansionTile(
-              leading: _WeaponThumbnail(game: options.game, id: group.key),
-              title: Text(_name(options, group.key)),
-              subtitle: Text(
-                '${_ui('Configurations', 'Configuraciones', 'Конфигурации', 'Configurações')} · ${group.value.length}',
+        if (tiers.isNotEmpty)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [
+              ChoiceChip(
+                label: Text(_ui('Top', 'Principales', 'Лучшие', 'Principais')),
+                selected: selected == null,
+                onSelected: (_) => setState(() => _selectedTier = null),
               ),
-              children: [
-                for (final result in group.value)
-                  ListTile(
-                    title: _EstimatePresentation(result: result, options: options,
-                      label: '${_estimateLabel(result, options)}\n${_timeLabel(result)}'),
-                    onTap: () => _details(options, encounter, result),
-                  ),
+              for (final tier in tiers) ...[
+                const SizedBox(width: 6),
+                ChoiceChip(
+                  avatar: Image.asset(UiMapper.tierIcon(tier: tier, isBoss: false, game: options.game),
+                    width: 22, height: 22, cacheWidth: 44, cacheHeight: 44,
+                    errorBuilder: (_, _, _) => const Icon(Icons.layers_outlined, size: 20)),
+                  label: Text('Tier $tier'),
+                  selected: selected == tier,
+                  onSelected: (_) => setState(() => _selectedTier = tier),
+                ),
               ],
+            ]),
+          ),
+        ValueListenableBuilder<int>(
+          valueListenable: _preferences.weaponRecommendationCount,
+          builder: (context, count, _) => Row(children: [
+            Expanded(child: Text(uiText(tierLanguage, 'Showing up to $count weapons', 'Hasta $count armas',
+              'До $count единиц оружия', 'Até $count armas'))),
+            DropdownButton<int>(
+              value: count,
+              items: [for (var i = 3; i <= 8; i++)
+                DropdownMenuItem(value: i, child: Text('$i'))],
+              onChanged: (value) { if (value != null) _preferences.setCount(value); },
             ),
+          ]),
+        ),
+        for (final group in groups.entries.take(_preferences.weaponRecommendationCount.value))
+          Card(
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: _estimateColor(group.value.first, bestTime).withValues(alpha: .8)),
+            ),
+            child: group.value.length == 1
+                ? Semantics(
+                    button: true,
+                    label: '${_name(options, group.key)} · ${_ui('Estimate details', 'Detalles de estimación', 'Детали оценки', 'Detalhes da estimativa')}',
+                    child: InkWell(
+                      onTap: () => _details(options, encounter, group.value.first),
+                      child: _estimateRow(options, group.key, group.value.first, bestTime),
+                    ),
+                  )
+                : ExpansionTile(
+                    leading: _WeaponThumbnail(game: options.game, id: group.key),
+                    title: Text(_name(options, group.key), style: const TextStyle(fontWeight: FontWeight.w800)),
+                    subtitle: Text('${_ui('Configurations', 'Configuraciones', 'Конфигурации', 'Configurações')} · ${group.value.length}'),
+                    children: [
+                      for (final result in group.value)
+                        ListTile(
+                          title: _EstimatePresentation(result: result, options: options, language: _language, bestTime: bestTime),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _details(options, encounter, result),
+                        ),
+                    ],
+                  ),
+          ),
       ],
     );
   }
+
+  Widget _estimateRow(WeaponOptions options, String id, WeaponEstimate result, double? bestTime) =>
+      Padding(
+        padding: const EdgeInsets.all(10),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _WeaponThumbnail(game: options.game, id: id),
+          const SizedBox(width: 10),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_name(options, id), style: const TextStyle(fontWeight: FontWeight.w800)),
+            _EstimatePresentation(result: result, options: options, language: _language, bestTime: bestTime),
+          ])),
+          const Icon(Icons.chevron_right),
+        ]),
+      );
 
   String _name(WeaponOptions options, String id) =>
       _weaponName(options, id, _language);
@@ -501,32 +555,32 @@ class _WeaponRecommendationsSectionState
                             ),
                           ),
                         ),
-                      if (options.game == 'g2')
-                        Text(g2PracticalAmmoNotice(_language)),
                       if (globalDamageReduction(
                         widget.combatContext?.resistances ?? widget.enemy.resistancesV2,
                       ) case final bonus?)
                         GlobalDamageReductionNotice(bonus: bonus, language: _language,
                           condition: widget.contextLabel),
-                      if (encounter['gaps'] is List)
-                        Text(
-                          (encounter['gaps'] as List).map(_gapLabel).toSet().join(' · '),
-                        ),
-                      if (encounter['coverageDetails'] != null)
-                        Text(
-                          _ui('Additional source evidence is required for this encounter.',
-                            'Este encuentro requiere datos de origen adicionales.',
-                            'Для этой встречи нужны дополнительные исходные данные.',
-                            'Este encontro exige dados de origem adicionais.'),
-                        ),
-                      if (encounter['variantDetails'] != null)
-                        Text(
-                          _t(
-                            'Variant-specific actor and attack evidence is pending.',
-                            'Falta evidencia del actor y los ataques de esta variante.',
-                            'Нет подтверждённых данных об атаках и акторе варианта.',
-                          ),
-                        ),
+                      ExpansionTile(
+                        tilePadding: EdgeInsets.zero,
+                        title: Text(_ui('About these estimates', 'Sobre estas estimaciones',
+                          'Об этих оценках', 'Sobre estas estimativas')),
+                        children: [
+                          Text(_ui(
+                            'Estimates depend on skill, equipment and combat conditions. Ranges are not probabilities. Maximum configurations are hypothetical.',
+                            'Las estimaciones dependen de la habilidad, el equipo y las condiciones. Los rangos no son probabilidades. Las configuraciones máximas son hipotéticas.',
+                            'Оценки зависят от навыка, снаряжения и условий. Диапазоны не являются вероятностями. Максимальные конфигурации гипотетичны.',
+                            'As estimativas dependem da habilidade, do equipamento e das condições. Intervalos não são probabilidades. Configurações máximas são hipotéticas.',
+                          )),
+                          if (options.game == 'g2') Text(g2PracticalAmmoNotice(_language)),
+                          if (encounter['gaps'] is List)
+                            Text((encounter['gaps'] as List).map(_gapLabel).toSet().join(' · ')),
+                          if (encounter['coverageDetails'] != null || encounter['variantDetails'] != null)
+                            Text(_ui('Some encounter details are unverified.', 'Algunos detalles del encuentro no están verificados.',
+                              'Некоторые сведения о встрече не подтверждены.', 'Alguns detalhes do encontro não foram verificados.')),
+                          if (encounter['sourceVariant'] case final G2VariantProfile profile)
+                            G2VariantSourceInformation(profile: profile),
+                        ],
+                      ),
                       if (encounter['nativeEvidence'] case final Map native)
                         ExpansionTile(
                           title: Text(
@@ -762,23 +816,7 @@ class _WeaponRecommendationsSectionState
                             'Nenhuma arma salva ainda. Adicione uma arma para ver os resultados do seu equipamento.',
                           ),
                         ),
-                      ValueListenableBuilder<int>(
-                        valueListenable: _preferences.weaponRecommendationCount,
-                        builder: (context, count, _) => Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _ui(
-                                'Showing up to $count weapons · ${results.map((r) => r.weapon).toSet().length} available',
-                                'Hasta $count armas · ${results.map((r) => r.weapon).toSet().length} disponibles',
-                                'Лимит оружия: $count · доступно: ${results.map((r) => r.weapon).toSet().length}',
-                                'Até $count armas · ${results.map((r) => r.weapon).toSet().length} disponíveis',
-                              ),
-                            ),
-                            _resultGroups(results, options, encounter),
-                          ],
-                        ),
-                      ),
+                      _resultGroups(results, options, encounter),
                     ],
                   ],
                 ),
@@ -814,69 +852,82 @@ String _weaponName(WeaponOptions options, String id, String language) {
   return WeaponPresentation.item(options.game, id, language);
 }
 
+Color _estimateColor(WeaponEstimate result, double? bestTime) {
+  if (result.cases <= 0 || result.fastest == null || result.group == 'unmodeled') {
+    return Colors.grey;
+  }
+  if (result.robust && result.slowest == bestTime) return Colors.green;
+  if (result.robust) return Colors.teal;
+  if (result.wins > 0) return Colors.orange;
+  return Colors.red;
+}
+
 class _EstimatePresentation extends StatelessWidget {
-  const _EstimatePresentation({required this.result, required this.options, required this.label});
+  const _EstimatePresentation({required this.result, required this.options, required this.language, required this.bestTime});
   final WeaponEstimate result;
   final WeaponOptions options;
-  final String label;
+  final String language;
+  final double? bestTime;
 
   @override
   Widget build(BuildContext context) {
+    String t(String en, String es, String ru, String pt) => uiText(language, en, es, ru, pt);
+    final color = _estimateColor(result, bestTime);
     final ammoIcon = result.ammo.isEmpty ? null : WeaponPresentation.icon(options.game, result.ammo);
-    final flavor = result.flavor.replaceFirst('WeaponUpgrade.', '');
-    final element = switch (flavor) {
-      'Mint' => 'fresh',
-      'Salt' || 'Salty' => 'salty',
-      'Sour' => 'sour',
-      'Spicy' => 'spicy',
-      _ => null,
+    final element = switch (result.flavor.replaceFirst('WeaponUpgrade.', '')) {
+      'Mint' => 'fresh', 'Salt' || 'Salty' => 'salty', 'Sour' => 'sour',
+      'Spicy' => 'spicy', _ => null,
     };
-    final color = switch (result.tier) {
-      1 => const Color(0xff637c55),
-      2 => const Color(0xff35759a),
-      3 => const Color(0xff9263a5),
-      _ => const Color(0xff876b43),
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Wrap(
-          spacing: 6, crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(6)),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                child: Text('T${result.tier}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              ),
-            ),
-            if (ammoIcon != null)
-              Image.asset(ammoIcon, width: 24, height: 24, cacheWidth: 48, cacheHeight: 48, fit: BoxFit.contain),
-            if (element != null)
-              Image.asset(UiMapper.effectIcon(element), width: 24, height: 24,
-                cacheWidth: 48, cacheHeight: 48, fit: BoxFit.contain),
-            if (options.game == 'g2')
-              FutureBuilder<CombatRecommendationCatalog>(
-                future: CombatRecommendationRepository.load(),
-                builder: (context, snapshot) {
-                  final compatible = snapshot.data?.weapons.any(
-                    (w) => w.id == result.weapon && w.shieldCompatible,
-                  ) ?? false;
-                  if (!compatible) return const SizedBox.shrink();
-                  return Tooltip(
-                    message: uiText(Localizations.localeOf(context).languageCode,
-                      'Shield compatible', 'Compatible con escudo',
-                      'Совместимо со щитом', 'Compatível com escudo'),
-                    child: const Icon(Icons.shield_outlined, size: 24),
-                  );
-                },
-              ),
-          ],
-        ),
-        Text(label),
-      ],
-    );
+    final coverage = result.cases <= 0 || result.fastest == null
+        ? t('No timed estimate', 'Sin estimación temporal', 'Нет оценки времени', 'Sem estimativa de tempo')
+        : result.wins == result.cases
+        ? t('Estimated win in all scenarios', 'Victoria estimada en todos los escenarios', 'Расчётная победа во всех сценариях', 'Vitória estimada em todos os cenários')
+        : t('Estimated win in some scenarios', 'Victoria estimada en algunos escenarios', 'Расчётная победа в части сценариев', 'Vitória estimada em alguns cenários');
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (result.robust && result.slowest != null && result.slowest == bestTime)
+        Text(t('Lowest worst-case estimate', 'Menor tiempo máximo estimado', 'Наименьшее расчётное время в худшем случае', 'Menor tempo máximo estimado'),
+          style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+      Text(coverage, style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+      if (result.fastest != null)
+        Text('${t('Estimated time', 'Tiempo estimado', 'Оценка времени', 'Tempo estimado')} · '
+          '${result.fastest!.toStringAsFixed(1)}${result.slowest != null && result.slowest != result.fastest ? '–${result.slowest!.toStringAsFixed(1)}' : ''} s'),
+      Wrap(spacing: 5, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Image.asset(UiMapper.tierIcon(tier: result.tier, isBoss: false, game: options.game),
+          width: 22, height: 22, cacheWidth: 44, cacheHeight: 44,
+          errorBuilder: (_, _, _) => const Icon(Icons.layers_outlined, size: 20)),
+        Text('Tier ${result.tier} · +${result.level}'),
+        if (result.group == 'conditional')
+          Chip(visualDensity: VisualDensity.compact,
+            label: Text(t('Hypothesis', 'Hipótesis', 'Гипотеза', 'Hipótese'))),
+        if (element != null) Image.asset(UiMapper.effectIcon(element), width: 22, height: 22),
+        if (result.ammo.isNotEmpty)
+          Chip(visualDensity: VisualDensity.compact,
+            avatar: ammoIcon == null ? null : Image.asset(ammoIcon, width: 18, height: 18,
+              errorBuilder: (_, _, _) => const Icon(Icons.arrow_outward, size: 16)),
+            label: Text(WeaponPresentation.item(options.game, result.ammo, language))),
+        if (element != null || result.flavor != 'base')
+          Chip(visualDensity: VisualDensity.compact,
+            label: Text(WeaponPresentation.upgrade(result.flavor, language))),
+        if (result.attackRoute.isNotEmpty)
+          Chip(visualDensity: VisualDensity.compact,
+            label: Text(WeaponPresentation.route(result.attackRoute, language))),
+        if (options.game == 'g2')
+          FutureBuilder<CombatRecommendationCatalog>(
+            future: CombatRecommendationRepository.load(),
+            builder: (context, snapshot) {
+              final compatible = snapshot.data?.weapons.any(
+                (w) => w.id == result.weapon && w.shieldCompatible,
+              ) ?? false;
+              return compatible
+                  ? Chip(visualDensity: VisualDensity.compact,
+                      avatar: const Icon(Icons.shield_outlined, size: 16),
+                      label: Text(t('Shield compatible', 'Compatible con escudo', 'Совместимо со щитом', 'Compatível com escudo')))
+                  : const SizedBox.shrink();
+            },
+          ),
+      ]),
+      Text(WeaponPresentation.mode(result.attackMode, language)),
+    ]);
   }
 }
 
@@ -888,7 +939,7 @@ class _WeaponThumbnail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = WeaponPresentation.icon(game, id);
-    const fallback = Icon(Icons.gavel_outlined);
+    const fallback = Icon(Icons.help_outline);
     final image = SizedBox.square(
       dimension: 44,
       child: icon == null

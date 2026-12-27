@@ -40,6 +40,8 @@ class LocationRecord {
   final bool conditional;
   final int? ngPlusMin;
   final bool ngPlusExclusive;
+  final bool ngPlusConditional;
+  final bool ngPlusMixed;
   final List<EnvironmentHazard> environmentHazards;
 
   const LocationRecord({
@@ -55,6 +57,8 @@ class LocationRecord {
     required this.conditional,
     this.ngPlusMin,
     this.ngPlusExclusive = false,
+    this.ngPlusConditional = false,
+    this.ngPlusMixed = false,
     this.environmentHazards = const [],
   });
 
@@ -73,7 +77,11 @@ class LocationRecord {
         environmentHazards: environmentHazards,
         ngPlusMin: minimum,
         ngPlusExclusive: exclusive,
+        ngPlusConditional: true,
+        ngPlusMixed: !exclusive,
       );
+
+  bool get hasNgCondition => ngPlusMin != null || ngPlusConditional;
 
   factory LocationRecord.fromJson(
     Map<String, dynamic> json, {

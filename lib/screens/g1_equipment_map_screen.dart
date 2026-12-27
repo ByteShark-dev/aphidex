@@ -476,7 +476,7 @@ class _G1MapScreenState extends State<G1MapScreen> {
               final exclusive = progression.exclusiveSite(marker.id, sources);
               return marker.withProgression(min, exclusive: exclusive);
             })
-            .where((marker) => !_ngOnly || marker.ngPlusMin != null)
+            .where((marker) => !_ngOnly || marker.hasNgCondition)
             .where((_) => widget.initialCreatureId == null)
             .where((m) => widget.initialDefenseId == null ||
                 (m.targetType == MapTargetType.defense && m.targetId == widget.initialDefenseId))
@@ -504,10 +504,11 @@ class _G1MapScreenState extends State<G1MapScreen> {
         }
         final markers = [
           ...siteMarkers,
-          if (widget.initialDefenseId == null && !_ngOnly && (widget.initialCreatureId != null ||
+          if (widget.initialDefenseId == null && (widget.initialCreatureId != null ||
               (_showCreatures && widget.initialItemId == null && widget.initialSiteId == null)))
             for (final marker in encounters.markers)
-              if (widget.initialCreatureId == null || marker.targetId == widget.initialCreatureId)
+              if ((widget.initialCreatureId == null || marker.targetId == widget.initialCreatureId) &&
+                  (!_ngOnly || marker.hasNgCondition))
                 marker,
         ];
         return Column(
@@ -663,7 +664,7 @@ class _G1MapScreenState extends State<G1MapScreen> {
                       if (row['condition'] != null && row['condition'].toString() != '{}')
                         _mt('Conditional activation', 'Activación condicional', 'Условная активация', 'Ativação condicional'),
                       if (row['ng'] != null)
-                        '${_mt('NG+ condition, comparison unverified', 'Condición NG+, comparación sin verificar', 'Условие NG+, сравнение не подтверждено', 'Condição NG+, comparação não verificada')} · ${(row['ng'] as Map)['nativeCompareValue']}',
+                        _mt('NG+ condition, minimum unverified', 'Condición NG+, mínimo sin verificar', 'Условие NG+, минимум не подтверждён', 'Condição NG+, mínimo não verificado'),
                       ..._conditionValues(row),
                     ].join(' · ')),
                   ),
