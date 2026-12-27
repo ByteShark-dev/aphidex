@@ -88,6 +88,7 @@ Future<void> _openTutorialAwareEffectDetails(
   BuildContext context,
   String effectId, {
   String? tutorialEffectId,
+  required String game,
 }) async {
   final tutorial = TutorialController.instance;
   if (tutorial.step == TutorialStep.detailEffect &&
@@ -96,7 +97,7 @@ Future<void> _openTutorialAwareEffectDetails(
     return;
   }
 
-  await showEffectInfoSheet(context, effectId: effectId);
+  await showEffectInfoSheet(context, effectId: effectId, initialGame: game);
 }
 
 List<String> _mergeStringIds(
@@ -425,6 +426,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
       context,
       effectId,
       tutorialEffectId: tutorialEffectId,
+      game: _currentGame,
     );
   }
 
@@ -964,6 +966,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 _BonusWrap(
+                  game: enemy.game,
                   bonuses: [
                     ...normalizedElementalWeaknesses,
                     ...normalizedDamageWeaknesses,
@@ -976,7 +979,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   l10n.resistancesTitle,
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                _BonusWrap(bonuses: specificResistance, dim: true),
+                _BonusWrap(game: enemy.game, bonuses: specificResistance, dim: true),
                 const SizedBox(height: 12),
               ],
               if (globalReduction != null)
@@ -1103,6 +1106,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                             ),
                             const SizedBox(height: 8),
                             _BonusWrap(
+                              game: enemy.game,
                               bonuses: normalizedElementalWeaknesses,
                               tutorialEffectId: tutorialEffectId,
                               tutorialEffectKeyBuilder:
@@ -1126,6 +1130,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                             ),
                             const SizedBox(height: 8),
                             _BonusWrap(
+                              game: enemy.game,
                               bonuses: normalizedDamageWeaknesses,
                               tutorialEffectId: tutorialEffectId,
                               tutorialEffectKeyBuilder:
@@ -1138,6 +1143,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                     ],
                     if (enemy.resolvedWeakPoints.isNotEmpty) ...[
                       _WeakPointsSection(
+                        game: enemy.game,
                         points: enemy.resolvedWeakPoints,
                         tutorialEffectId: tutorialEffectId,
                         tutorialEffectKeyBuilder: consumeTutorialEffectKey,
@@ -1165,6 +1171,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                             ),
                             const SizedBox(height: 8),
                             _BonusWrap(
+                              game: enemy.game,
                               bonuses: specificResistance,
                               dim: true,
                               tutorialEffectId: tutorialEffectId,
@@ -1273,6 +1280,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                     ],
                     if (enemy.resolvedWeakPoints.isNotEmpty) ...[
                       _WeakPointsSection(
+                        game: enemy.game,
                         points: enemy.resolvedWeakPoints,
                         tutorialEffectId: tutorialEffectId,
                         tutorialEffectKeyBuilder: consumeTutorialEffectKey,
@@ -1338,6 +1346,7 @@ class _EnemyDetailScreenState extends State<EnemyDetailScreen> {
                   enemy.inflicts.isNotEmpty ||
                   effectiveTraits.isNotEmpty) ...[
                 _InflictsTraitsSection(
+                  game: enemy.game,
                   inflictsEffects: effectiveInflictsEffects,
                   inflicts: enemy.inflicts,
                   traits: effectiveTraits,
@@ -2898,7 +2907,7 @@ class _BossPhasesSection extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
-                _BonusWrap(bonuses: phase.elementalWeaknesses),
+                _BonusWrap(game: enemy.game, bonuses: phase.elementalWeaknesses),
                 const SizedBox(height: 10),
               ],
               if (phase.damageWeaknesses.isNotEmpty) ...[
@@ -2907,7 +2916,7 @@ class _BossPhasesSection extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
-                _BonusWrap(bonuses: phase.damageWeaknesses),
+                _BonusWrap(game: enemy.game, bonuses: phase.damageWeaknesses),
                 const SizedBox(height: 10),
               ],
               if (globalDamageReduction(phase.resistancesV2)
@@ -2927,6 +2936,7 @@ class _BossPhasesSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 _BonusWrap(
+                  game: enemy.game,
                   bonuses: specificResistances(phase.resistancesV2),
                   dim: true,
                 ),
@@ -2935,6 +2945,7 @@ class _BossPhasesSection extends StatelessWidget {
               if (phase.inflictsEffects.isNotEmpty ||
                   phase.specialTraits.isNotEmpty) ...[
                 _InflictsTraitsSection(
+                  game: enemy.game,
                   inflictsEffects: phase.inflictsEffects,
                   inflicts: const [],
                   traits: phase.specialTraits,
@@ -3880,6 +3891,7 @@ class _LootItemLabel extends StatelessWidget {
 }
 
 class _InflictsTraitsSection extends StatelessWidget {
+  final String game;
   final List<String> inflictsEffects;
   final List<LocalizedText> inflicts;
   final List<LocalizedText> traits;
@@ -3887,6 +3899,7 @@ class _InflictsTraitsSection extends StatelessWidget {
   final String languageCode;
 
   const _InflictsTraitsSection({
+    required this.game,
     required this.inflictsEffects,
     required this.inflicts,
     required this.traits,
@@ -3922,7 +3935,7 @@ class _InflictsTraitsSection extends StatelessWidget {
                     key: ValueKey('inflicts-effect-$effectId'),
                     borderRadius: BorderRadius.circular(999),
                     onTap: () =>
-                        showEffectInfoSheet(context, effectId: effectId),
+                        showEffectInfoSheet(context, effectId: effectId, initialGame: game),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -4252,12 +4265,14 @@ String formatBonusLabel(
 }
 
 class _BonusWrap extends StatelessWidget {
+  final String game;
   final List<BonusInfo> bonuses;
   final bool dim;
   final String? tutorialEffectId;
   final GlobalKey? Function(String effectId)? tutorialEffectKeyBuilder;
 
   const _BonusWrap({
+    required this.game,
     required this.bonuses,
     this.dim = false,
     this.tutorialEffectId,
@@ -4293,6 +4308,7 @@ class _BonusWrap extends StatelessWidget {
                 context,
                 effectId,
                 tutorialEffectId: tutorialEffectId,
+                game: game,
               ),
               child: Container(
                 padding: const EdgeInsets.symmetric(
@@ -4326,7 +4342,9 @@ class _BonusWrap extends StatelessWidget {
 }
 
 class _WeakPointsSection extends StatelessWidget {
+  final String game;
   const _WeakPointsSection({
+    required this.game,
     required this.points,
     this.tutorialEffectId,
     this.tutorialEffectKeyBuilder,
@@ -4357,6 +4375,7 @@ class _WeakPointsSection extends StatelessWidget {
                 children: [
                   for (var i = 0; i < points.length; i++) ...[
                     _WeakPointCard(
+                      game: game,
                       info: points[i],
                       tutorialEffectId: i == 0 ? tutorialEffectId : null,
                       tutorialEffectKeyBuilder: tutorialEffectKeyBuilder,
@@ -4375,6 +4394,7 @@ class _WeakPointsSection extends StatelessWidget {
                   SizedBox(
                     width: width,
                     child: _WeakPointCard(
+                      game: game,
                       info: points[i],
                       tutorialEffectId: i == 0 ? tutorialEffectId : null,
                       tutorialEffectKeyBuilder: tutorialEffectKeyBuilder,
@@ -4390,11 +4410,13 @@ class _WeakPointsSection extends StatelessWidget {
 }
 
 class _WeakPointCard extends StatelessWidget {
+  final String game;
   final WeakPointInfo info;
   final String? tutorialEffectId;
   final GlobalKey? Function(String effectId)? tutorialEffectKeyBuilder;
 
   const _WeakPointCard({
+    required this.game,
     required this.info,
     this.tutorialEffectId,
     this.tutorialEffectKeyBuilder,
@@ -4479,6 +4501,7 @@ class _WeakPointCard extends StatelessWidget {
                                 context,
                                 effectId,
                                 tutorialEffectId: tutorialEffectId,
+                                game: game,
                               ),
                               child: IconBadge.asset(
                                 assetName: UiMapper.effectIcon(effectId),

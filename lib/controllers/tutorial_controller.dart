@@ -713,6 +713,9 @@ class TutorialController extends ChangeNotifier {
   @visibleForTesting
   Future<void> debugOpenDetailTutorialRouteForTests() => _openDemoEnemy();
 
+  @visibleForTesting
+  Future<void> debugOpenDemoCodexForTests() => _openDemoCodex();
+
   void updateListLayout({
     required AppSurfaceSize surface,
     required bool isTabletLike,
@@ -893,7 +896,17 @@ class TutorialController extends ChangeNotifier {
       return;
     }
 
-    unawaited(openEffectCodex(context, initialEffectId: effectId));
+    final enemy =
+        _demoVariants.where((entry) => entry.id == _activeDemoId).firstOrNull ??
+        _demoEnemy;
+    if (enemy == null) return;
+    unawaited(
+      openEffectCodex(
+        context,
+        initialEffectId: effectId,
+        initialGame: enemy.game,
+      ),
+    );
     await _waitForSettledUi();
   }
 

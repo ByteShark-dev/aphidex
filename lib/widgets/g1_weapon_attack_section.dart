@@ -142,7 +142,11 @@ class _Profile extends StatelessWidget {
                 label: Text(
                   EquipmentPresentation.effectLabel(effect, language),
                 ),
-                onPressed: () => showEffectInfoSheet(context, effectId: effect),
+                onPressed: () => showEffectInfoSheet(
+                  context,
+                  effectId: effect,
+                  initialGame: 'g1',
+                ),
               ),
           ],
         ),

@@ -36,6 +36,7 @@ Future<void> openEffectCodex(
 Future<void> showEffectInfoSheet(
   BuildContext context, {
   required String effectId,
+  String initialGame = 'g2',
 }) async {
   final entry = effectCatalogEntryById(effectId);
   if (entry == null) {
@@ -46,7 +47,7 @@ Future<void> showEffectInfoSheet(
     context: context,
     showDragHandle: true,
     useSafeArea: true,
-    builder: (_) => _EffectInfoSheet(entry: entry),
+    builder: (_) => _EffectInfoSheet(entry: entry, initialGame: initialGame),
   );
 }
 
@@ -266,7 +267,10 @@ class _EffectCodexScreenState extends State<EffectCodexScreen> {
                     ),
                     body: SingleChildScrollView(
                       padding: const EdgeInsets.all(16),
-                      child: CombatInformationSection(game: widget.initialGame, showHeading: false),
+                      child: CombatInformationSection(
+                        game: widget.initialGame,
+                        showHeading: false,
+                      ),
                     ),
                   ),
                 ),
@@ -682,7 +686,9 @@ String _effectText(String language, String en, String es, String ru) =>
 class _EffectInfoSheet extends StatelessWidget {
   final EffectCatalogEntry entry;
 
-  const _EffectInfoSheet({required this.entry});
+  final String initialGame;
+
+  const _EffectInfoSheet({required this.entry, required this.initialGame});
 
   @override
   Widget build(BuildContext context) {
@@ -747,7 +753,11 @@ class _EffectInfoSheet extends StatelessWidget {
                 final navigator = Navigator.of(context);
                 final parentContext = navigator.context;
                 navigator.pop();
-                await openEffectCodex(parentContext, initialEffectId: entry.id);
+                await openEffectCodex(
+                  parentContext,
+                  initialEffectId: entry.id,
+                  initialGame: initialGame,
+                );
               },
               icon: const Icon(Icons.menu_book_rounded),
               label: Text(l10n.effectCodexTitle),
