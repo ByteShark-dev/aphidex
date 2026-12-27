@@ -18,6 +18,33 @@ class NativeItemData {
   String? legacyLootId(String game, String english) =>
       ((raw['legacyLoot'] as Map)[game] as Map?)?[english] as String?;
 
+  /// Resolve an editorial label only against the creature's native loot IDs.
+  String? lootIdForCreature(
+    String game,
+    String creatureId,
+    String english,
+    Set<String> nativeIds,
+  ) {
+    final scopedId = const {
+      'g2_red_worker_ant': {
+        'Ant Head': 'grounded2:item:AntHead',
+        'Ant Part': 'grounded2:item:AntPart',
+      },
+    }[creatureId]?[english];
+    // The G2 editorial O.R.C. Chip is the native ORCChip row, displayed
+    // in game as O.R.C. Receiver. Still require it in this profile.
+    final exactAlias = game == 'g2' && english == 'O.R.C.Chip'
+        ? 'grounded2:item:ORCChip'
+        : null;
+    final mapped = legacyLootId(game, english) ?? scopedId ?? exactAlias;
+    if (mapped != null && nativeIds.contains(mapped)) return mapped;
+    // The exact native row spelling can differ from the official display
+    // name. Accept it only when present in this creature's native profiles.
+    final rowId =
+        "grounded${game == 'g1' ? 1 : 2}:item:${english.replaceAll(' ', '')}";
+    return nativeIds.contains(rowId) ? rowId : null;
+  }
+
   String? name(Map item, String language) {
     final names = item['names'] as Map;
     final key = switch (language) {
